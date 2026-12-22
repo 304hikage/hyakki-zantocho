@@ -79,11 +79,11 @@ addEventListener('pointermove', e => { if (!fingers.has(e.pointerId)) return; co
 for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (fingers.delete(e.pointerId)) touchBits() });
 let hits = [];
 /* rep: keeps firing while the finger stays down */
-let holding = null;
+let holding = null, finger = false;      // finger: the last press on the screen was a touch, not a mouse
 const hit = (x, y, w, h, fn, rep) => hits.push({ x, y, w, h, fn, rep });
 for (const t of ['pointerup', 'pointercancel', 'blur']) addEventListener(t, () => { holding = null });
 cv.addEventListener('pointerdown', e => {
-  e.preventDefault(); cv.focus({ preventScroll: true }); if (e.pointerType === 'touch' && !TOUCH) { TOUCH = true; layout() }
+  finger = e.pointerType === 'touch'; e.preventDefault(); cv.focus({ preventScroll: true }); if (e.pointerType === 'touch' && !TOUCH) { TOUCH = true; layout() }
   const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * VW, y = (e.clientY - r.top) / r.height * VH;
   for (let i = hits.length - 1; i >= 0; i--) { const h = hits[i]; if (x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h) { if (h.rep) holding = { fn: h.fn, t: 0 }; h.fn(); return } }
   if (!(cur.duel && !cur.menu)) press('tap');
@@ -109,16 +109,21 @@ function press(k) {
   cur.key && cur.key(k);
 }
 class Menu {
-  constructor(items, o = {}) { Object.assign(this, { items, sel: 0, x: 176, y: 40, dy: 21, w: 136 }, o) }
+  constructor(items, o = {}) { Object.assign(this, { items, sel: 0, armed: -1, x: 176, y: 40, dy: 21, w: 136 }, o) }
   pick(i) { const it = this.items[i]; this.sel = i; if (!it.go) return; SND.play('ok'); it.go() }
+  /* on a phone the first tap only points at an item, the second one on the same item decides. A lone button, or an on/off switch, needs one */
+  tap(i) {
+    if (!finger || this.items.length < 2 || this.items[i].one || this.armed === i) { this.armed = -1; this.pick(i); return }
+    this.armed = this.sel = i; SND.play('move');
+  }
   key(k) {
-    const n = this.items.length; if (k === 'up' || k === 'down') { this.sel = (this.sel + (k === 'up' ? n - 1 : 1)) % n; SND.play('move'); const t = this.items[this.sel].t; $('say').textContent = typeof t === 'function' ? t() : t }
+    this.armed = -1; const n = this.items.length; if (k === 'up' || k === 'down') { this.sel = (this.sel + (k === 'up' ? n - 1 : 1)) % n; SND.play('move'); const t = this.items[this.sel].t; $('say').textContent = typeof t === 'function' ? t() : t }
     else if (k === 'ok') this.pick(this.sel); else if ((k === 'left' || k === 'right') && this.items[this.sel].adj) { this.items[this.sel].adj(k === 'left' ? -1 : 1); SND.play('move') } else if ((k === 'back' || k === 'pause') && this.back) { SND.play('no'); this.back() }
   }
-  draw(g) { this.items.forEach((it, i) => { const y = this.y + i * this.dy, on = i === this.sel, s = typeof it.t === 'function' ? it.t() : it.t; if (on) { rect(g, R_, this.x - 6, y - 1, this.w, Math.min(20, this.dy + 1)) } text(g, s, this.x, y, on ? W_ : L_); hit(this.x - 6, y - 2, this.w, this.dy, () => this.pick(i));
+  draw(g) { this.items.forEach((it, i) => { const y = this.y + i * this.dy, on = i === this.sel, s = typeof it.t === 'function' ? it.t() : it.t; if (on) { rect(g, R_, this.x - 6, y - 1, this.w, Math.min(20, this.dy + 1)) } text(g, s, this.x, y, on ? W_ : L_); hit(this.x - 6, y - 2, this.w, this.dy, () => this.tap(i)); if (on && this.armed === i && T % 40 < 26 && !(it.adj && s.includes('▶'))) text(g, '▶', this.x + this.w - 15, y, W_);
     /* a phone has no left and right keys: the two arrows are buttons. Everything left of ◀ and right of ▶ counts too */
     const l = it.adj ? s.indexOf('◀') : -1, r = s.indexOf('▶'); if (l < 0 || r < 0) return;
-    const at = n => this.x + textMask(s.slice(0, n) || ' ', W_, JP, 16).width, x0 = this.x - 6, x1 = x0 + this.w, turn = d => () => { this.sel = i; it.adj(d); SND.play('move') };
+    const at = n => this.x + textMask(s.slice(0, n) || ' ', W_, JP, 16).width, x0 = this.x - 6, x1 = x0 + this.w, turn = d => () => { this.sel = i; this.armed = -1; it.adj(d); SND.play('move') };
     hit(x0, y - 2, at(l) + 18 - x0, this.dy, turn(-1), 1); hit(at(r) - 10, y - 2, x1 - at(r) + 10, this.dy, turn(1), 1) }) }
 }
 const frame = (g, x, y, w, h) => { rect(g, K, x, y, w, h); rect(g, W_, x + 2, y + 2, w - 4, 1); rect(g, W_, x + 2, y + h - 3, w - 4, 1); rect(g, W_, x + 2, y + 2, 1, h - 4); rect(g, W_, x + w - 3, y + 2, 1, h - 4) };
@@ -176,7 +181,7 @@ const Home = () => {
   } };
 };
 const Settings = () => {
-  const tog = (k, name, a = '入', b = '切') => { const f = d => { OPT[k] = !OPT[k]; save(); applyOpt(); layout() }; return { t: () => name + '　' + (OPT[k] ? a : b), go: f, adj: f } };
+  const tog = (k, name, a = '入', b = '切') => { const f = d => { OPT[k] = !OPT[k]; save(); applyOpt(); layout() }; return { t: () => name + '　' + (OPT[k] ? a : b), go: f, adj: f, one: 1 } };
   return menuScreen('設定', [tog('music', '音楽'), tog('sfx', '効果音'), tog('crt', '走査線'), tog('calm', '点滅と揺れ', '控えめ', 'ふつう'), tog('flip', '操作ボタン', '左右逆', 'ふつう')], () => go(Home()), g => text(g, TOUCH ? '◀◀　▶▶　二度押しで　素早く動く' : '←→二度で素早く　Z斬 X弾 C守', 12, 158, L_), { x: 40, y: 40, w: 230, dy: 22 });
 };
 const Book = () => { const done = SAVE.cleared ? 100 : SAVE.n - 1, open = t => { SND.play('ok'); go(Foe(t)) }; return {
@@ -364,8 +369,8 @@ function Keypad() {
 }
 function waitScreen(lines, tick) { const s = { tick, key(k) { if (k === 'back') go(NetMenu()) }, draw(g) { rect(g, K, 0, 0, VW, VH); text(g, '通信対戦', 12, 6, W_); rect(g, R_, 0, 26, VW, 2); lines().forEach(([t, y, c, o]) => text(g, t, 160, y, c, { a: .5, ...o })); for (let i = 0; i < 5; i++) rect(g, Math.floor(T / 12) % 5 === i ? R_ : D_, 136 + i * 10, 152, 6, 6); backMark(g, () => go(NetMenu())) } }; return s }
 function seek() {
-  netOff(); let picked = 0; const L = NET.lobby = new Link('lobby', NET.id, m => { if (picked || NET.lobby !== L) return; if (m.k === 'seek' && NET.id < m.id) { picked = 1; const code = 'r' + Math.random().toString(36).slice(2, 9); L.send({ k: 'pick', to: m.id, code }); join(code, 'any') } else if (m.k === 'pick' && typeof m.code === 'string' && /^r\w{3,12}$/.test(m.code)) { picked = 1; join(m.code, 'any') } });
-  go(waitScreen(() => [['相手を　さがしています', 64, W_], [L.up ? '待っている人が来たら始まります' : T > 420 ? 'つながりません。通信を確かめて' : '中継所に　つないでいます', 92, L_]], () => { if (T % 60 === 1) L.send({ k: 'seek' }) }));
+  netOff(); let picked = 0; const again = 1200 + Math.floor(Math.random() * 600); const L = NET.lobby = new Link('lobby', NET.id, m => { if (picked || NET.lobby !== L) return; if (m.k === 'seek' && NET.id < m.id) { picked = 1; const code = 'r' + Math.random().toString(36).slice(2, 9); L.send({ k: 'pick', to: m.id, code }); join(code, 'any') } else if (m.k === 'pick' && typeof m.code === 'string' && /^r\w{3,12}$/.test(m.code)) { picked = 1; join(m.code, 'any') } });
+  go(waitScreen(() => [['相手を　さがしています', 64, W_], [L.up ? '待っている人が来たら始まります' : T > 420 ? 'つながりません。通信を確かめて' : '中継所に　つないでいます', 92, L_]], () => { if (T % 60 === 1) L.send({ k: 'seek' }); if (T % again === 0) L.redial() }));
 }
 function join(code, how) {
   if (NET.lobby) { const l = NET.lobby; NET.lobby = null; setTimeout(() => l.close(), 1500) } if (NET.link) NET.link.close();
@@ -375,7 +380,8 @@ function join(code, how) {
     if (m.k === 'hi') { if (N.m < 0) { N.eq = okGear(m.eq); N.dp = m.dp | 0 } if (m.ok === NET.id && N.m < 0) begin(0) } else if (m.k === 'i') { if (N.m < 0) begin(0); if (m.m === N.m) { N.heard = true; N.rb.receive(m) } } else if (m.k === 'again') { if ((m.m | 0) > N.again) { N.again = m.m | 0; N.dp = m.dp | 0 } } else if (m.k === 'bye') lost();
   });
   const sayAgain = () => L.send({ k: 'again', m: N.mine, dp: SAVE.dp });
-  const beat = () => { N.clock++; if (N.clock % 30 === 1 && !N.heard) { if (N.m <= 0) L.send({ k: 'hi', eq: SAVE.eq, dp: SAVE.dp, ok: N.peer }); else sayAgain() } if (N.m >= 0 && N.clock - N.last > 540) lost() };
+  const again = 900 + Math.floor(Math.random() * 300);
+  const beat = () => { N.clock++; if (!N.peer && N.clock % again === 0) L.redial(); if (N.clock % 30 === 1 && !N.heard) { if (N.m <= 0) L.send({ k: 'hi', eq: SAVE.eq, dp: SAVE.dp, ok: N.peer }); else sayAgain() } if (N.m >= 0 && N.clock - N.last > 540) lost() };
   const lost = () => { if (N.gone) return; N.gone = true; go(menuScreen('通信対戦', [{ t: 'もどる', go: () => go(NetMenu()) }], () => go(NetMenu()), g => { text(g, '相手との通信が　切れました。', 160, 62, W_, { a: .5 }) }, { x: 134, y: 104, w: 68 })) };
   function begin(m) {
     N.m = m; const side = NET.id < N.peer ? 0 : 1, eq = side ? [N.eq, SAVE.eq] : [SAVE.eq, N.eq], [pa, pb] = eq.map(e => gearP(e, 26));

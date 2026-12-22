@@ -55,7 +55,7 @@ function relay(url, user, pw, sub, onText, onUp) {
     };
   }
   open();
-  return { get up() { return up }, send(topic, t) { if (up) raw(pack(0x30, [...str(topic), ...TE.encode(t)])) }, close() { dead = true; clearTimeout(retry); clearInterval(ping); try { ws.close() } catch (e) {} } };
+  return { get up() { return up }, kick() { if (up) { up = false; try { ws.close() } catch (e) {} } }, send(topic, t) { if (up) raw(pack(0x30, [...str(topic), ...TE.encode(t)])) }, close() { dead = true; clearTimeout(retry); clearInterval(ping); try { ws.close() } catch (e) {} } };
 }
 let roomP; const claudeRoom = () => roomP || (roomP = (async () => { try { if (window.claude && window.claude.use) return await window.claude.use('room') } catch (e) {} return null })());
 
@@ -75,6 +75,8 @@ class Link {
     for (const r of this.relays) r.send(this.topic, t);
     if (this.room && m.k !== 'sdp' && m.k !== 'ice') this.room.presence({ [m.k]: m }).catch(() => {});
   }
+  /* nobody found for a while: a relay can look fine and still pass nothing on, so dial it again */
+  redial() { this.relays.forEach(r => r.kick()) }
   /* try for a direct line; the relays keep working whether or not it opens */
   goDirect(far, caller) {
     this.far = far; if (this.rtc || typeof RTCPeerConnection === 'undefined') return;
