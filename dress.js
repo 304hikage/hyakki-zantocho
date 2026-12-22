@@ -1,0 +1,83 @@
+'use strict';
+/* More heads and bodies: the ronin's wardrobe (order matches the lists in gear.js) and six more opponents. */
+const HAIR = ['.DD.............', 'DDKD............', '.DDDDDDDD.......', '..DDKDDDDDD.....', '..DDDDDKDDDD....', '..DDDDDDDDKDD...', '..DDDLDDDWWDD...', '..DDLLWWWWWWW...', '..DLLWWWWWWW....', '..DLLWKKWWKK....', '..DLLWWWWWWWW...', '...LLLWWWWWW....', '....LLLWKKW.....', '.....LLLWW......'];
+const BASKET = ['.....LLLLL......', '...LLWWLWWLL....', '..LLWLLWLLWLL...', '..LWLLWLLWLLL...', '.LLLWLLWLLWLLL..', '.LWLLWLLWLLWLL..', '.LLWLLWLLWLLWL..', '.LWLLKKKKKKKLL..', '.LLWKWWKKWWKWL..', '.LLLWLLWLLWLLL..', '.LWLLWLLWLLWLL..', '..LLWLLWLLWLL...', '..DDDDDDDDDDD...', '....LLWWW.......'];
+Object.assign(HEAD, {
+  /* 着せ替え */
+  g4: { n: HEAD.ronin.n, r: HEAD.ronin.r.map((r, i) => i < 6 ? r.replace(/W/g, 'D') : r) },
+  g5: { n: [7, 13], r: HAIR },
+  g6: { n: [7, 13], r: ['..WW.....WW.....', '..WRW...WRRW....', ...HAIR.slice(2)] },
+  g7: { n: [7, 12], r: [
+    '...W.......W....', '...WW.....WW....', '.DDDWWDDDWWDD...', 'DDKDDDDDDDDDDD..', '.DDRRRRRRRRRRD..', '.DDRKKRRRRKKRR..', '.DDRRWKRRRWKRR..',
+    '.DDRRRRRKRRRRR..', '.DDRRKKKKKKKRR..', '..DRWWKWKWKWWR..', '..DDRRKKKKKRR...', '...LLRRRRRR.....', '.....LLWW.......'] },
+  g8: { n: [7, 14], r: [
+    '...DDDD.........', '..DDLDDD........', '..DLDDDDD.......', '..DLDDDDD.......', '..DDLDDDDD......', '..DDDDDDDD......', '.WWWWWWWWWWW....',
+    '..DDDDDDDDDD....', ...HAIR.slice(7)] },
+  g9: { n: [7, 12], r: [
+    '....DDDDDD......', '..DDDDDDDDDD....', '.DDDLDDDDDDDD...', '.DDLDDDDDDDDD...', 'RRRRRRRRRRRRRR..', 'RDRDDDDDDDDDDD..', 'R.DDLWKKWWKKW...',
+    'R.DDLWWWWWWWW...', '..DDDDDDDDDDDD..', '..DDDDDLDDDDDD..', '...DDDDDDDDDD...', '....DDDDDDD.....', '.....DDDDD......'] },
+  g10: { n: [8, 13], r: BASKET },
+  g11: { n: HEAD.gasha.n, r: HEAD.gasha.r.map((r, i) => i < 3 ? r.replace(/W/g, '.') : r) },
+  /* 新しい敵 */
+  ashigaru: { n: [7, 12], eye: [[6, 7], [10, 7]], r: [
+    '......LL........', '....LLLWLL......', '..LLLLRRLLLL....', 'LLLLLLRRLLLLLLL.', 'KKKKKKKKKKKKKKK.', '..DDDKKKKKKKK...', '..DDLLWWWWWWW...',
+    '..DDLWKKWWKK....', '..DLLWWWWWWWW...', '...LLWWWWWWW....', '...RLLLWKKW.....', '....RRRRRR......', '.....LLWW.......'] },
+  tsuji: { n: [8, 13], eye: [[5, 8], [9, 8]], r: BASKET },
+  neko: { n: [7, 12], eye: [[4, 6], [10, 6]], r: [
+    '.DD.........DD..', '.DRD.......DRD..', '.DRRD.....DRRD..', '.DLLLLDLDLLLLD..', 'DLLLLLDLDLLLLL..', 'DLLLLLLLLLLLLL..', 'DLLWWKLLLLWKWL..',
+    'DLLWKKLLLLKKWL..', 'DLLLLLLWWWWWLL..', 'WWWLLLWWRRWWWWW.', '.DLLLLWKWKWKW...', '..DLLLLWWWWW....', '...DDLLLLL......'] },
+  yuki: { n: [7, 13], eye: [[7, 7], [11, 7]], r: [
+    '....DDDDDDD.....', '..DDLLDDDDDDD...', '.DLLDDDDDDDDDD..', '.DLDDDDWWDDDDD..', 'DDLDDDWWWWWDDD..', 'DLDDDWWWWWWWDD..', 'DLDDDWWWWWWWW...',
+    'DLDDLWWKKWWKK...', 'DLDDLWWWWWWWW...', 'DLDDLWWWWWWWW...', 'DLDDLLWWWRRW....', 'DLDDDLLWWWW.....', 'DLDDD.LLWW......', 'DLDDD..LWW......',
+    'DLDDD...........', 'DLDDD...........', 'DLDD............', '.DDD............', '.DD.............'] },
+  nyudo: { n: [8, 14], eye: [[7, 7]], r: [
+    '.....WWWWW......', '...LLLWWWWWW....', '..LLLLLLLLLLL...', '..LLLLLLLLLLLL..', '.LLLLKKKKKKLLL..', '.LLLKWWWWWWKLL..', 'DLLLKWWKKWWKLL..',
+    'DLLLKWWKKWWKLL..', 'DDLLLKWWWWKLLL..', '.DLLLLKKKKLLLL..', '.DLLLLLLLLLLLL..', '.DDLLKKKKKKKL...', '..DLLKWWWWWKL...', '..DDLLLLLLLL....', '....DDLLLL......'] },
+  musha: { n: [9, 16], eye: [[7, 10], [12, 10]], r: [
+    '.W.............W.', 'WW.............WW', 'WWW...........WWW', '.WWWW..RRR..WWWW.', '..WWWWWWRWWWWWW..', '....WWWWRWWWW....', '...DDDDDRDDDDD...', '..DDLDDDRDDDLDD..',
+    '.RRRRRRRRRRRRRRR.', 'RRDKKKKKKKKKKKKK.', 'RDRDKLWWKKLWWKK..', 'DRDRKKKKKKKKKKK..', 'RDRDRRRRRRRRRRR..', 'DRDRRKWKWKWKWRR..', '.DRDRRKKKKKKRR...', '..DRDRRRRRRRR....', '.....DDDDDD......'] },
+});
+Object.assign(BODY_OF, {
+  ashigaru: { top: [D_, D_], leg: ['bare', L_, D_, 3], arm: [W_, L_], skin: W_, plate: 1, wp: 'yari' },
+  tsuji:    { top: [D_, D_], leg: ['hak', D_, D_], arm: [D_, D_], skin: W_, sash: R_ },
+  neko:     { top: [R_, R_], leg: ['bare', L_, D_, 2.8], arm: [L_, D_, 2.8], skin: L_, tails: { c: L_, tip: W_, n: 2 }, blade: 24 },
+  yuki:     { top: [W_, L_], leg: ['hak', W_, L_], arm: [W_, L_], skin: W_, float: 1, sash: L_ },
+  nyudo:    { top: [D_, D_], leg: ['hak', L_, D_], arm: [L_, D_, 4], skin: L_, beads: 1, staff: 1, k: 1.2, blade: 40 },
+  musha:    { top: [R_, D_], leg: ['hak', D_, D_], arm: [R_, D_], skin: D_, plate: 1, k: 1.1, wp: 'nito' },
+});
+
+/* cloth: a colour, or a pattern given the distance from the hip */
+const md = (a, n) => ((Math.floor(a) % n) + n) % n;
+const CHECK = (a, b) => (x, y) => md(x / 3, 2) === md(y / 3, 2) ? a : b, STRIPE = (a, b, n = 4) => x => md(x, n) < n / 2 ? a : b, BAND = (a, b, n = 6) => (x, y) => md(y, n) < n / 2 ? a : b;
+const SCALE = (a, b) => (x, y) => md(x + (md(y / 4, 2) ? 2 : 0), 5) <= md(y, 4) ? a : b, DOTS = (a, b) => (x, y) => md(x + (md(y / 4, 2) ? 3 : 0), 6) < 2 && md(y, 4) < 2 ? a : b;
+const ROBE = [[W_, L_], [D_, D_], [R_, R_], [L_, D_], [CHECK(W_, D_), 0], [STRIPE(W_, D_), 0], [SCALE(R_, W_), 0], [DOTS(R_, W_), 0], [BAND(R_, W_), 0], [CHECK(R_, D_), 0], [DOTS(W_, D_), 0], [(x, y) => y < -9 ? R_ : W_, 0]];
+const HAKAMA = [D_, W_, R_, L_, STRIPE(D_, L_), CHECK(D_, L_), STRIPE(R_, W_), (x, y) => y > 10 ? R_ : D_, (x, y) => y > 8 && md(x + y, 6) < 3 ? W_ : D_];
+const SCARF = [{ c: [R_, R_] }, { c: [W_, W_] }, { c: [D_, D_] }, { c: [R_, W_] }, { c: [W_, D_] }, { c: [R_, R_], len: .5 }, { c: [R_, R_], len: 1.35 }, { c: [R_, W_], two: 1 }, { c: [L_, L_] }, null, { c: [R_, W_, R_, D_], len: 1.35, two: 1 }];
+const FEET = [{ c: W_ }, { c: R_ }, { c: D_ }, { c: L_, geta: 1 }, { c: R_, geta: 1 }, { c: W_, band: W_ }, { c: W_, band: R_ }, { c: D_, band: L_ }];
+
+/* ---------- five more: 僧兵, 忍, 岡っ引き, 琉球の武人, 鎖鎌の野伏 ---------- */
+Object.assign(HEAD, {
+  sohei: { n: [7, 13], eye: [[7, 6], [11, 6]], r: [
+    '....WWWWWWW.....', '..WWWWWWWWWWW...', '.LWWWWWWWWWWWW..', '.LWWLWWWWWWWWW..', 'LWWLLLLLLLLLLW..', 'LWWLWWWWWWWWWW..', 'LWWDWWKKWWKKWD..', 'LWWDWWWWWWWWWD..', 'LWWWLLLLLLLLLW..',
+    'LWWWWWWWWWWWWW..', '.LWWWLWWWWWWW...', '.LLWWWLLWWWW....', '..LLWWWWWWW.....', '.LLLWWWWWWWW....'] },
+  shinobi: { n: [7, 12], eye: [[6, 6], [10, 6]], r: [
+    '....DDDDDD......', '..DDDDDDDDDD....', '.DDDDDDDDDDDD...', '.DDDDDLLLLLLD...', '.DDDDLWWKWWWLD..', '.DDDDKKKKKKKKD..', '.DDDWWKKWWKKWD..', '.DDDDWWWWWWWDD..', 'RDDDDDDDDDDDDD..', 'RRDDDDDDKDDDDD..',
+    'R.DDDDDDDDDDD...', '...DDDDDDDDD....', '....DDDDDD......'] },
+  okappiki: { n: [7, 13], eye: [[6, 9], [10, 9]], r: HAIR.map((r, i) => i === 6 ? '.RRRRRRRRRRRR...' : i === 7 ? 'R.DLLWWWWWWW....' : r) },
+  ryukyu: { n: [7, 14], eye: [[6, 8], [10, 8]], r: [
+    '....DD..........', '...DDDD.........', '...DKDDDDD......', '..DDDDDDDDDD....', '.RRRRRRRRRRRR...', '.RWRWRWRWRWRR...', 'RRRRRRRRRRRRR...', 'R.DLLWWWWWWWW...', 'R.DLLWKKWWKKW...', '..DLLWWWWWWWWW..', '...LLWWWWWWWW...',
+    '...LDDDDDDDD....', '....DDWKKWD.....', '.....DDDDD......', '......DDD.......'] },
+  kusari: { n: [8, 13], eye: [[7, 7], [11, 7]], r: [
+    '..D..DD..D......', '.DDDDDDDDDD.D...', 'DDKDDDDDDDDDD...', '.DDDDKDDDDDDDD..', 'DDDDDDDKDDDDD...', 'DDDDDDDDDDDDD...', '.DDDLWWWWWWWW...', 'DDDLLWKKWWKKW...', '.DDLLWWWWWWWWW..', '.DDRRRRRRRRRRR..',
+    'DD.RRRRKRKRRR...', '.D..RRRRRRRR....', '....RRRRRRR.....', '.....LRRR.......'] },
+});
+Object.assign(BODY_OF, {
+  sohei:    { top: [W_, L_], leg: ['hak', D_, D_], arm: [D_, D_, 3.8], skin: W_, beads: 1, sash: L_, wp: 'nagi', k: 1.06 },
+  shinobi:  { top: [D_, D_], leg: ['hak', D_, D_], arm: [D_, D_], skin: W_, sash: R_, wp: 'kunai' },
+  okappiki: { top: [STRIPE(L_, D_), 0], leg: ['bare', D_, D_, 3], arm: [STRIPE(L_, D_), D_], skin: W_, sash: R_, wp: 'jitte' },
+  ryukyu:   { top: [L_, D_], leg: ['bare', W_, L_, 3], arm: [W_, L_, 3], skin: W_, sash: R_, wp: 'sai' },
+  kusari:   { top: [CHECK(D_, L_), 0], leg: ['hak', L_, D_], arm: [W_, L_, 3.2], skin: W_, sash: K, wp: 'kusari' },
+});
+/* 影: the ronin's own shape without its colours; carries whatever the player carries */
+HEAD.kage = { n: HEAD.ronin.n, eye: [[10, 8], [14, 8]], r: HEAD.ronin.r.map((r, i) => i < 6 ? r.replace(/[WL]/g, 'D') : r.replace(/[WL]/g, 'K')) };
+BODY_OF.kage = { top: [D_, K], leg: ['hak', K, K], arm: [D_, K], skin: L_, sash: R_ };

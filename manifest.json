@@ -1,0 +1,1 @@
+{ "name": "百鬼斬刀帖", "short_name": "百鬼斬刀帖", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#0b0b0d", "theme_color": "#0b0b0d", "icons": [{ "src": "icon-180.png", "sizes": "180x180", "type": "image/png" }, { "src": "icon-504.png", "sizes": "504x504", "type": "image/png" }] }

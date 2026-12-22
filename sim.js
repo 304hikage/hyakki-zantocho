@@ -1,0 +1,293 @@
+'use strict';
+/* 百鬼斬刀帖 — the duel itself. No drawing, no sound, no randomness in here, so two machines given the same
+   buttons always reach the same result (online play depends on that).
+
+   The four-way read:   斬 beats 詰   詰 beats 守 (body-check)   弾 beats 斬   守 is safe from 斬
+   and 寸止め (press 守 while the sword is still raised) makes the other side swing 弾 at nothing. */
+const SIM = (() => {
+const L = 1, R = 2, A = 4, G = 8, D = 16;            // left, right, 斬 attack, 守 guard, 弾 deflect
+const LEFT = 20, RIGHT = 300, BODY = 24;             // arena edges, closest two bodies can stand
+const INTRO = 84, NEXT = 60, END = 170, TIME = 45 * 60, DUSK = 15 * 60;      // NEXT: opening of later rounds; DUSK: how long 日没 lasts
+const BASE = { W: 24, act: 4, rec: 25, reach: 46, lunge: 3, wf: 1.25, wb: 1, dv: 3.1, df: 8, heavy: 0, leap: 0, combo: 0,
+  dw: 10, dt: 38, ft: 5, gs: 14, bk: 54, rip: .62, sk: 48, near: 0, hv: 3.6,
+  twin: 0, pull: 0, sweep: 0, thr: 0, hook: 0, grow: 0, way: 0, gl: 18, sm: 0 };   // what a weapon can do (see ARM); way = how it is swung, for the drawing only
+const KSPD = 4.8, KWAIT = 160;                       // クナイ: speed in the air, frames until the next throw   // deflect window / whole deflect / feint / guard shock / broken / riposte speed;
+
+const fighter = (x, dir, P) => ({ x, dir, P: { ...BASE, ...P }, st: 'idle', fr: 0, sid: 1, prev: 0, ba: 0, bd: 0, dc: 0, q: 0,
+  w: 0, win: 0, hit: 0, lp: 0, cb: 0, tried: 0, ext: 0, mv: 0, ts: 0, tt: 0, dd: 0, db: 0,
+  tw: 0, kv: 0, kx: 0, kc: 0, kn: 0, tx: 0, bx: 0 });       // bx: extra time a smashed guard stays open; tw: this swing is a throw; kv/kx: the クナイ in the air; kc: wait; kn: throws so far; tx: where the chain drags to
+const create = (pa, pb, o = {}) => ({ t: 0, phase: 'intro', pt: 0, tm: 0, fz: 0, ch: 0, round: 1, w: [0, 0], lose: -1, dr: 0, sq: 0, skip: !!o.skip, need: o.need || 2,
+  endless: !!o.endless, endT: o.end || END, timed: o.timed !== false, in1: o.intro || INTRO, n: [0, 0, 0, 0, 0, 0], log: [], pa, pb, ev: [], f: [fighter(92, 1, pa), fighter(228, -1, pb)] });
+/* n: deflects tried, deflects made, blocks (per side); log: how each round ended. n and log are replaced, never changed in place, so clone() may share them */
+const count = (S, k) => { S.n = S.n.map((v, i) => i === k ? v + 1 : v) };
+const clone = S => ({ ...S, w: [...S.w], ev: [], f: [{ ...S.f[0] }, { ...S.f[1] }] });
+const go = (f, st) => { f.st = st; f.fr = 0; f.sid++ };
+const free = st => st === 'idle' || st === 'guard';
+
+function startWind(S, f, o) {
+  go(f, 'wind'); f.ba = 0; f.hit = 0; f.lp = 0;
+  f.w = f.q > 0 ? Math.max(11, Math.round(f.P.W * f.P.rip) - S.ch) : f.P.W + f.ext;
+  f.q = 0; f.dc = Math.max(f.dc, 10);
+  f.tw = f.P.thr && !f.kc && !f.kv && Math.abs(o.x - f.x) > 56 ? 1 : 0;
+  if (f.P.leap && Math.abs(o.x - f.x) > f.P.reach + 14) f.lp = 1;
+}
+const slash = (S, f, o) => { startWind(S, f, o); if (f.P.twin) f.cb = 1 };      // 二刀流: the second sword always follows
+function startDef(S, f) { go(f, 'def'); f.bd = 0; f.win = f.tried ? Math.max(5, f.P.dw - S.ch) : f.P.dw }
+
+function act(S, f, o, inp) {
+  const press = inp & ~f.prev; f.prev = inp;
+  f.ba = press & A ? 7 : f.ba > 0 ? f.ba - 1 : 0;
+  f.bd = press & D ? 7 : f.bd > 0 ? f.bd - 1 : 0;
+  if (f.dc > 0) f.dc--;
+  if (f.kc > 0) f.kc--;
+  if (f.q > 0) f.q--;
+  f.fr++; f.mv = 0;
+  const fwd = f.dir > 0 ? R : L, back = f.dir > 0 ? L : R;
+  // the same direction pressed twice within a quarter second: a quick step that way (remembered for 6 frames)
+  if (f.tt > 0) f.tt--; if (f.db > 0) f.db--;
+  const side = press & fwd ? 1 : press & back ? -1 : 0;
+  if (side) { if (side === f.ts && f.tt > 0) { f.dd = side; f.db = 6; f.ts = 0 } else { f.ts = side; f.tt = 16 } }
+  switch (f.st) {
+    case 'idle': case 'guard':
+      f.tried = 0;
+      if (f.bd) startDef(S, f);
+      else if (f.ba) slash(S, f, o);
+      else if (inp & G) { if (f.st !== 'guard') go(f, 'guard') }
+      else {
+        if (f.st === 'guard') go(f, 'idle');
+        if (f.db && !f.dc) { go(f, f.dd > 0 ? 'dash' : 'hop'); f.db = 0; f.dc = 24 }
+        else if (inp & fwd && !(inp & back)) { f.x += f.P.wf * f.dir; f.mv = 1 }
+        else if (inp & back && !(inp & fwd)) { f.x -= f.P.wb * f.dir; f.mv = -1 }
+      }
+      break;
+    case 'dash':
+      f.x += f.P.dv * f.dir; f.mv = 1;
+      if (f.fr >= 4 && f.ba) slash(S, f, o); else if (f.fr >= f.P.df) go(f, 'idle');
+      break;
+    case 'hop': f.x -= f.P.hv * f.dir; f.mv = -1; if (f.fr >= 9) go(f, 'idle'); break;
+    case 'wind': {
+      if (press & G && f.fr < f.w - 4) { go(f, 'feint'); f.lp = f.tw = 0; f.cb = 0; break }
+      const left = f.w - f.fr;
+      if (f.lp && left < 14) f.x += Math.max(0, Math.min(7, (Math.abs(o.x - f.x) - 36) / (left + 3))) * f.dir;
+      if (f.fr >= f.w) { go(f, 'act'); if (f.tw) { f.hit = 1; f.kv = f.dir; f.kx = f.x + 18 * f.dir; f.kc = KWAIT; f.kn++; S.ev.push({ k: 'throw', i: S.f[0] === f ? 0 : 1 }) } }
+      break }
+    case 'act':
+      if (!f.tw) f.x += f.P.lunge * f.dir;
+      if (f.fr >= f.P.act) { if (f.cb > 0) { f.cb--; f.q = 9; startWind(S, f, o) } else go(f, 'rec') }
+      break;
+    case 'rec': if (f.fr >= f.P.rec) go(f, 'idle'); break;
+    case 'feint': if (f.fr >= f.P.ft) { f.q = 24; go(f, 'idle') } break;
+    case 'def': if (f.fr >= f.P.dt) { f.tried = 0; go(f, 'idle') } break;
+    case 'parry': if (f.ba) f.ba = 7;      // 斬 pressed right after a deflect is kept until the sword is free
+      if (f.fr >= 6) { f.q = 45; go(f, 'idle') } break;
+    case 'bash': if (f.fr >= 12) go(f, 'idle'); break;
+    case 'bind':      // caught by 十手, or dragged in by the chain of 鎖鎌
+      if (f.tx && f.fr <= 9) f.x += (f.tx - f.x) * .4;
+      if (f.fr >= 10 && f.bd) { f.tx = 0; startDef(S, f) }      // too late to guard, but 弾 still works
+      else if (f.fr >= (f.tx ? 28 : 20)) { f.tx = 0; go(f, inp & G ? 'guard' : 'idle') } break;
+    case 'reel': if (f.fr >= 8) { f.q = 16; go(f, 'idle') } break;
+    case 'gstun': if (f.fr >= f.P.gs) go(f, inp & G ? 'guard' : 'idle'); break;
+    case 'clash': f.x -= (f.fr < 9 ? 1.8 : 0) * f.dir; if (f.fr >= 20) go(f, 'idle'); break;
+    case 'stag':      // sword knocked away: the only thing left is to deflect the answer, once
+      if (f.tx) { if (f.fr <= 9) f.x += (f.tx - f.x) * .4; else f.tx = 0 }      // a deflected chain drags its owner in
+      if (f.fr >= 8 && f.bd && !f.tried) { f.tried = 1; startDef(S, f) }
+      else if (f.fr >= f.P.sk) { S.ch = 0; go(f, 'idle') }
+      break;
+    case 'brk': f.x -= (f.fr < 8 ? 1.2 : 0) * f.dir; if (f.fr >= f.P.bk + f.bx) { f.bx = 0; go(f, 'idle') } break;
+  }
+}
+function strike(S, i) {
+  const f = S.f[i], o = S.f[1 - i];
+  const far = f.P.reach * (f.P.grow ? Math.min(1, f.fr / f.P.grow) : 1) + (f.P.sweep && o.st === 'hop' ? 26 : 0);      // a chain takes time to fly out; 薙刀 catches a step back
+  if (f.st !== 'act' || f.hit || Math.abs(f.x - o.x) > far || Math.abs(f.x - o.x) < f.P.near) return;   // near: a spear is useless up close
+  f.hit = 1;
+  if (o.st === 'act' && !o.hit) { o.hit = 1; f.cb = o.cb = 0; go(f, 'clash'); go(o, 'clash'); S.ch = 0; S.fz = 6; S.ev.push({ k: 'clash' }); return }
+  if (o.st === 'def' && o.fr < o.win) {
+    if (f.P.twin && f.cb) { f.cb = 0; f.q = 9; startWind(S, f, o); o.tried = 0; go(o, 'parry'); S.ch++; S.fz = 7; S.ev.push({ k: 'deflect', i: 1 - i, n: S.ch }); return }
+    f.cb = 0; f.tried = 0; go(f, 'stag'); if (f.P.pull) f.tx = o.x + 38 * o.dir; else f.x -= 5 * f.dir; o.tried = 0; go(o, 'parry'); S.ch++; S.fz = 7; S.ev.push({ k: 'deflect', i: 1 - i, n: S.ch }); return }
+  if (o.st === 'guard' || o.st === 'gstun') {
+    S.ch = 0; S.fz = 4;
+    if (f.P.pull) { go(f, 'reel'); go(o, 'bind'); o.tx = Math.max(LEFT, Math.min(RIGHT, f.x + 34 * f.dir)); S.ev.push({ k: 'pull', i }) }
+    else if (o.P.hook && !f.P.heavy) { f.cb = 0; go(f, 'bind'); f.tx = o.x + 32 * o.dir; go(o, 'parry'); S.ev.push({ k: 'hook', i: 1 - i }) }
+    else if (f.P.heavy) { go(o, 'brk'); o.bx = f.P.sm; S.ev.push({ k: 'smash', i }) }
+    else { go(o, 'gstun'); o.x -= 7 * o.dir; f.x -= 4 * f.dir; S.ev.push({ k: 'block', i: 1 - i }) }
+    return }
+  const why = o.st, mv = o.mv; go(o, 'dead'); S.phase = 'end'; S.pt = 0; S.lose = 1 - i; S.w[i]++; S.ch = 0; S.ev.push({ k: 'kill', i, why, mv });
+}
+/* クナイ in the air: knocked away by 弾, stopped by 守, cut down by a swing, otherwise it ends the round */
+function fly(S, i) {
+  const f = S.f[i], o = S.f[1 - i]; if (!f.kv) return;
+  f.kx += KSPD * f.kv;
+  if (f.kx < LEFT - 14 || f.kx > RIGHT + 14) { f.kv = 0; return }
+  if (o.kv && (f.kx - o.kx) * f.kv >= 0) { f.kv = o.kv = 0; S.ev.push({ k: 'flick', x: f.kx }); return }
+  if ((o.x - f.kx) * f.kv > 10) return;
+  f.kv = 0; S.fz = 3;
+  if (o.st === 'def' && o.fr < o.win) { o.tried = 0; go(o, 'parry'); S.ev.push({ k: 'flick', x: f.kx, i: 1 - i }) }
+  else if (o.st === 'act' && !o.tw) S.ev.push({ k: 'flick', x: f.kx, i: 1 - i });
+  else if (o.st === 'guard' || o.st === 'gstun') { go(o, 'gstun'); S.ev.push({ k: 'block', i: 1 - i }) }
+  else { S.fz = 0; const why = o.st; go(o, 'dead'); S.phase = 'end'; S.pt = 0; S.lose = 1 - i; S.w[i]++; S.ch = 0; S.ev.push({ k: 'kill', i, why, air: 1 }) }
+}
+function resetRound(S) {
+  const [a, b] = S.f; S.f = [fighter(92, 1, S.pa), fighter(228, -1, S.pb)]; S.f[0].prev = a.prev; S.f[1].prev = b.prev;
+  S.phase = 'intro'; S.pt = 0; S.tm = 0; S.fz = 0; S.ch = 0; S.lose = -1; S.sq = 0;
+}
+/* what the review after a match is made of */
+function note(S) {
+  for (const e of S.ev) { if (e.k === 'deflect') count(S, 2 + e.i); else if (e.k === 'block') count(S, 4 + e.i); else if (e.k === 'kill' || e.k === 'draw') S.log = [...S.log, { i: e.k === 'draw' ? -1 : e.i, why: e.why, mv: e.mv | 0, air: e.air | 0 }] }
+}
+function step(S, i0, i1) { run(S, i0, i1); if (S.ev.length) note(S); return S }
+function run(S, i0, i1) {
+  S.ev = []; S.t++; S.pt++;
+  const [a, b] = S.f;
+  if (S.phase === 'over') return S;
+  if (S.phase === 'intro') { a.prev = i0; b.prev = i1; if (S.pt >= (S.round === 1 ? S.in1 : NEXT)) { S.phase = 'fight'; S.pt = 0; S.ev.push({ k: 'start' }) } return S }
+  if (S.phase === 'end') {
+    if (S.skip && S.pt >= 84 && i0 & ~a.prev & A) S.pt = S.endT;      // 斬 moves on once the fall has been seen
+    a.prev = i0; b.prev = i1; a.fr++; b.fr++;
+    if (S.pt >= S.endT) { if (!S.endless && (Math.max(...S.w) >= S.need || S.dr > 1)) { S.phase = 'over'; S.pt = 0 } else { S.round++; resetRound(S) } }
+    return S }
+  /* 日没: the light goes, the ground closes in and nobody can guard any more; a second round without a cut ends the match */
+  const late = S.timed && S.tm >= TIME; if (late) { i0 &= ~G; i1 &= ~G; S.sq = Math.min(100, (S.tm - TIME) / 5) }
+  if (S.fz > 0) {         // hit-stop: remember presses made during it
+    S.fz--;
+    for (const [f, inp] of [[a, i0], [b, i1]]) { const p = inp & ~f.prev; f.prev = inp; if (p & A) f.ba = 7; if (p & D) f.bd = 7 }
+    return S }
+  act(S, a, b, i0); act(S, b, a, i1);
+  if (a.st === 'def' && !a.fr) count(S, 0); if (b.st === 'def' && !b.fr) count(S, 1);
+  // bodies: nobody passes through anybody, nobody leaves the ground
+  const clamp = f => { f.x = Math.max(LEFT + S.sq, Math.min(RIGHT - S.sq, f.x)) };
+  clamp(a); clamp(b);
+  let gap = b.x - a.x;
+  for (const [f, o] of [[a, b], [b, a]])
+    if (f.mv > 0 && free(f.st) | f.st === 'dash' && o.st === 'guard' && gap <= BODY + 2) { go(f, 'bash'); go(o, 'brk'); S.fz = 5; S.ev.push({ k: 'bash', i: f === a ? 0 : 1 }) }
+  if (gap < BODY) { const p = (BODY - gap) / 2; a.x -= p; b.x += p; clamp(a); clamp(b); gap = b.x - a.x; if (gap < BODY) { if (a.x <= LEFT + S.sq) b.x = a.x + BODY; else a.x = b.x - BODY } }
+  // both swords land on the same frame -> 相打ち (clash); decided inside strike()
+  const both = a.st === 'act' && b.st === 'act' && !a.hit && !b.hit;
+  strike(S, 0); if (!both || S.f[1].st === 'act') if (S.phase === 'fight') strike(S, 1);
+  if (S.phase === 'fight') fly(S, 0); if (S.phase === 'fight') fly(S, 1);
+  if (S.phase === 'fight' && S.timed && ++S.tm === TIME) S.ev.push({ k: 'dusk' });
+  if (S.phase === 'fight' && S.timed && S.tm >= TIME + DUSK) { S.dr++; S.phase = 'end'; S.pt = 0; S.lose = -1; S.ev.push({ k: 'draw' }) }
+  return S;
+}
+return { L, R, A, G, D, BASE, NEXT, DUSK, KSPD, KWAIT, INTRO, END, TIME, create, clone, step };
+})();
+
+/* ---------- weapons other than swords: shared by the player's list and the opponents. W is added to the wind-up ---------- */
+const ARM = {
+  yari:   { W: 2, reach: 66, near: 33, lunge: 1, rec: 29, way: 1 },                      // 槍: a level thrust, nothing up close
+  nito:   { W: -1, twin: 1, reach: 41, rec: 31 },                                        // 二刀流: two cuts, the second comes even after a deflect
+  kusari: { W: 15, pull: 1, reach: 62, grow: 6, act: 8, lunge: 0, rec: 58, sk: 58, way: 3 },   // 鎖鎌: thrown, drags a guarding opponent in
+  nagi:   { W: 9, sweep: 1, reach: 54, act: 6, rec: 36, way: 2 },                        // 薙刀: a wide sweep that catches a step back
+  kunai:  { W: -3, thr: 1, reach: 36, rec: 26 },                                         // クナイ: thrown from afar, a quick cut up close
+  jitte:  { hook: 1, reach: 42, rec: 24 },                                               // 十手: a guard that catches the blade
+  sai:    { dw: 14, rip: .45, reach: 40, way: 1 },                                       // サイ: long deflect, very fast answer
+};
+const arm = (k, o = {}) => { const { W, rec, ...p } = ARM[k]; return { ...p, ...o } };
+/* ---------- enemies ---------- */
+const FOES = [
+  { id: 'nobushi', name: '野武士', kana: 'のぶし',        P: {},                                             ai: {} },
+  { id: 'kappa',   name: '河童',   kana: 'かっぱ',        P: { reach: 41, wf: 1.7, wb: 1.6, dv: 3.8 },       ai: { hop: .5, bash: .55, pf: .1 } },
+  { id: 'gasha',   name: '骸骨武者', kana: 'がいこつむしゃ', P: { reach: 56, wf: 1, wb: .8 },                   ai: { delay: 24, pg: .12 } },
+  { id: 'tengu',   name: '天狗',   kana: 'てんぐ',        P: { leap: 1, wf: 1.5, wb: 1.7, reach: 46 },       ai: { leap: .5, hop: .2 } },
+  { id: 'kitsune', name: '妖狐',   kana: 'ようこ',        P: { wf: 1.4, wb: 1.3, dv: 4.4, df: 9 },           ai: { pf: .35, jumpy: -.2 } },
+  { id: 'oni',     name: '鬼',     kana: 'おに',          P: { heavy: 1, reach: 58, wf: 1.05, lunge: 3.6 },  ai: { combo: 1, pg: -.1, ag: .1 } },
+  { id: 'ashigaru', name: '足軽', kana: 'あしがる', dW: 3, dR: 5, P: arm('yari', { reach: 68, wf: .95, wb: 1.25 }), ai: { ag: .1, pg: -.05 } },
+  { id: 'tsuji',   name: '辻斬り', kana: 'つじぎり', dW: -5, dR: 10, P: { reach: 49, wf: 1.1, dv: 3.8 },            ai: { ag: -.12, hop: .3, pf: .05 } },
+  { id: 'neko',    name: '猫又',   kana: 'ねこまた', dW: -2, P: { reach: 38, wf: 1.9, wb: 1.9, leap: 1, dv: 4 },    ai: { leap: .35, hop: .6, pg: -.1 } },
+  { id: 'yuki',    name: '雪女',   kana: 'ゆきおんな', P: { reach: 51, wf: 1.1, wb: 2 },                            ai: { hop: .5, pf: .2, delay: 16 } },
+  { id: 'nyudo',   name: '一つ目入道', kana: 'ひとつめにゅうどう', dW: 6, dR: 2, P: { reach: 57, wf: .9, sk: 32 }, ai: { ag: .1, delay: 10 } },
+  { id: 'musha',   name: '鎧武者', kana: 'よろいむしゃ', dR: 6, P: arm('nito', { reach: 47, gs: 6, wf: 1.05, dw: 11 }), ai: { pg: .22, bash: .3, ag: .05 } },
+  { id: 'sohei',   name: '僧兵',   kana: 'そうへい', dW: 5, dR: 6, P: arm('nagi', { reach: 59, wf: 1 }),              ai: { ag: .08 } },
+  { id: 'shinobi', name: '忍',   kana: 'しのび', dW: -3, P: arm('kunai', { wf: 1.7, wb: 1.8, dv: 4 }),            ai: { hop: .7, pg: -.08 } },
+  { id: 'okappiki', name: '岡っ引き', kana: 'おかっぴき', P: arm('jitte', { wf: 1.35 }),                             ai: { pg: .12, bash: .4 } },
+  { id: 'ryukyu',  name: '琉球の武人', kana: 'りゅうきゅうのぶじん', P: arm('sai', { wf: 1.45, dv: 3.6 }),            ai: { pd: .12, ag: -.05 } },
+  { id: 'kusari',  name: '鎖鎌の野伏', kana: 'くさりがまののぶせり', dW: 9, dR: 20, P: arm('kusari', { wf: 1.05 }),    ai: { ag: .05, hop: .3 } },
+  { id: 'kage',    name: '影',     kana: 'かげ', P: { wf: 1.4, wb: 1.2, dv: 3.6 },                                  ai: { pf: .1, hop: .2 } },
+];
+const RANK = ['はぐれ', '手練の', '荒ぶる', '闇夜の', '首狩り', '血染めの', '狂える', '名高き', '冥府の', '百鬼の'];
+/* who stands at battle n (1..100). New faces join over the first three volumes; every tenth is a boss */
+const BOSS = [5, 11, 2, 4, 9, 5, 12, 11, 17, 5];
+const FIRST = [[0, 0, 6, 1, 2, 3, 4, 0, 6], [7, 14, 8, 12, 1, 6, 14, 3, 12], [13, 9, 16, 10, 15, 7, 13, 2, 16]], ALL = [6, 13, 1, 14, 8, 2, 12, 7, 16, 3, 15, 9, 4, 10, 0];
+function foeAt(n) {
+  const k = (n - 1) % 10, v = Math.floor((n - 1) / 10);
+  const type = k === 9 ? BOSS[v] : FIRST[v] ? FIRST[v][k] : ALL[(k + (v - 3) * 9) % 15];
+  return { type, rank: Math.min(9, v), lv: Math.min(1, (n - 1) / 99 + (k === 9 && type !== 5 && type !== 11 ? .12 : 0)) };
+}
+const mix = (a, b, t) => a + (b - a) * t;
+function foeParams(type, lv) { const F = FOES[type]; return { ...F.P, W: Math.round(mix(42, 20, Math.pow(lv, .8))) + (F.id === 'oni' ? 3 : F.dW || 0), rec: Math.round(mix(34, 24, lv)) + (F.dR || 0), gl: Math.round(mix(21, 14, lv)) } }      // gl: the blade flashes this long before it lands
+
+const free0 = st => st === 'idle' || st === 'guard';
+function makeAI(type, lv, rnd = Math.random) {
+  if (FOES[type].id === 'oni') lv *= .82;
+  const s = FOES[type].ai, { L, R, A, G, D } = SIM;
+  const c = { r: mix(21, 10, lv), pd: mix(.2, .74, lv) + (s.pd || 0), pg: mix(.16, .12, lv) + (s.pg || 0), pb: .14, jumpy: Math.max(.06, mix(.6, .14, lv) + (s.jumpy || 0)),
+    pc: mix(.25, .85, lv), ag: mix(.2, .62, lv) + (s.ag || 0), pf: mix(0, .22, lv) + (s.pf || 0) * mix(.35, 1, lv), pun: mix(.35, .95, lv), err: mix(7, 1.6, lv) };
+  let hab = 0, run = 0, wSid = -1, q = [], seen = -1, at = -1, atSid = -1, kSeen = -1, kAct = 0, guard = 0, back = 0, aSid = -1, pr = 0, idleT = 0;
+  const tap = b => q.push([b, 2], [0, 2]);
+  const quick = (b, n = 2) => q.push([b, 2], [0, 2], [b, n]);
+  const slash = (f, feint) => {
+    if (s.delay) f.ext = Math.floor(rnd() * rnd() * s.delay * mix(.5, 1, lv));
+    if (s.combo) f.cb = !feint && rnd() < mix(.15, .75, lv) ? (lv > .6 && rnd() < .5 ? 2 : 1) : 0;
+    q = []; tap(A);
+    if (feint) { q.push([0, Math.floor(f.P.W * mix(.3, .55, rnd()))], [G, 3]); if (rnd() < .7) { q.push([0, 4]); tap(A) } }
+  };
+  return (S, i) => {
+    const f = S.f[i], o = S.f[1 - i], d = Math.abs(f.x - o.x), F = f.dir > 0 ? R : L, B = f.dir > 0 ? L : R;
+    if (S.phase !== 'fight') { q = []; at = kSeen = -1; guard = back = 0; run = 0; idleT = 20 + rnd() * 40 * (1 - lv); return 0 }
+    if (S.fz) return 0;
+    const me = f.P, late = o.P.grow ? Math.min(o.P.grow, d / o.P.reach * o.P.grow) : 0;
+    // habits: does this opponent keep walking straight in and cutting?
+    const out = o.P.reach - me.reach > 3;
+    if (o.st === 'wind') { if (o.sid !== wSid) { wSid = o.sid; hab = run > 12 ? Math.min(5, hab + 1) : hab * .7 } run = 0 } else if (o.mv > 0) run++; else if (o.st === 'def' || o.st === 'guard' || o.st === 'hop') { run = 0; if (o.fr === 1) hab *= .8 }
+    // a クナイ on its way
+    if (o.kv && o.kn !== kSeen) { kSeen = o.kn; const x = rnd(); kAct = x < c.pd ? D : x < mix(.82, .97, lv) ? G : 0; if (kAct) q = [] }
+    if (o.kv && kAct && free0(f.st)) { const eta = (Math.abs(f.x - o.kx) - 10) / SIM.KSPD; if (kAct === G ? eta < 10 : eta < 6) { if (kAct === G) guard = 14; const b = kAct; kAct = 0; q = []; return b } }
+    if (o.kv && kAct && f.st === 'idle' && at < 0 && !guard) return 0;      // stand and watch it come
+    // the other side raised the sword: notice it after a reaction delay, answer once
+    if (o.st === 'wind' && o.sid !== seen && o.fr >= Math.min(c.r, o.w - 7)) {
+      seen = o.sid;
+      if (!o.tw && (d <= o.P.reach + o.P.lunge * 4 + 10 || o.lp)) {
+        const n = (rnd() + rnd() - 1) * c.err, on = o.w - 1 - rnd() * 7 + n + late;
+        if (f.st === 'stag' || f.st === 'bind') { if (rnd() < c.pc * Math.pow(.93, S.ch)) { at = on; atSid = o.sid } }
+        else {
+          const x = rnd() - Math.min(.35, hab * .1 + (out ? .1 : 0)) * lv;      // the same walk-in over and over is read more and more
+          if (x < c.pd) { at = rnd() < c.jumpy ? o.fr + 1 : on; atSid = o.sid; q = [] }
+          else if (x < c.pd + c.pg + (me.hook ? .16 : 0)) { guard = o.w - o.fr + 12; q = [] }
+          else if (x < c.pd + c.pg + c.pb) { back = 24; q = [] }
+          else if (rnd() < .35) slash(f, 0);
+        }
+      }
+    }
+    if (at >= 0) { if (o.sid !== atSid) { at = -1 } else if (o.fr >= at) { at = -1; return D } }
+    if (S.tm >= SIM.TIME) guard = 0;
+    if (guard > 0) { guard--; return G }
+    if (back > 0) { back--; return back > 21 || back < 20 ? B : 0 }
+    if (f.P.near && f.st === 'idle' && d < f.P.near + 5 && !q.length && rnd() < .2) { q.push([B, 12]) }
+    // openings: after a deflect, a missed deflect, a missed swing, a broken guard
+    const open = o.st === 'stag' || o.st === 'brk' || o.st === 'bind' || o.st === 'rec' && o.fr < 12 || o.st === 'def' && o.fr > o.win + c.r * .5;
+    if (open && o.sid !== aSid && f.st === 'idle') {
+      aSid = o.sid; pr = o.st === 'rec' ? c.pun * .6 : c.pun;
+      if (d <= f.P.reach + f.P.lunge * 3 && rnd() < pr) slash(f, o.st === 'stag' && rnd() < c.pf * .5);
+      else if (d < f.P.reach + 34 && rnd() < pr) { q = []; quick(F); q.push([0, 4]); tap(A) }
+    }
+    // somebody walking straight in: cut so that the blade lands as they arrive
+    if (!out && hab >= 1 && f.st === 'idle' && o.mv > 0 && (o.st === 'idle' || o.st === 'dash') && d > me.reach * .8 && d < me.reach + me.lunge * 3 + o.P.wf * me.W * .75 && rnd() < .06 * hab * lv) { slash(f, 0); return 0 }
+    if (q.length) { const e = q[0]; if (--e[1] <= 0) q.shift(); return e[0] }
+    if (!(f.st === 'idle')) return 0;
+    if (idleT > 0) { idleT--; return 0 }
+    const range = f.P.reach + f.P.lunge * 3, x = rnd();
+    if (o.st === 'guard' && me.pull && d < me.reach && x < .5) { slash(f, 0); return 0 }
+    if (o.st === 'guard' && d < 62 && x < .1 + (s.bash || .3)) { q.push([0, 2]); quick(F, d < 40 ? 6 : 14); return 0 }
+    if (d > range + 6) {
+      if (me.thr && !f.kc && d > 66 && x < .35) { slash(f, rnd() < c.pf * .4); return 0 }
+      if (s.leap && d > 66 && d < 128 && x < s.leap * c.ag * .5) { slash(f, 0); return 0 }
+      if (out && rnd() < .5 * lv) q.push([0, 10]); else if (x < .4) quick(F, 4 + Math.floor(rnd() * 10)); else if (x < .75) q.push([F, 8 + Math.floor(rnd() * 14)]); else if (x < .85) q.push([B, 10]);
+      else q.push([0, Math.floor(mix(34, 10, lv) * rnd()) + 4]);
+    } else if (x < c.ag * (out ? 1 - .7 * lv : 1)) slash(f, rnd() < c.pf);
+    else if (x < c.ag + .12 + (s.hop || 0) * .4) { if (rnd() < .5) quick(B, 6); else q.push([B, 14 + Math.floor(rnd() * 14)]); q.push([0, 6]) }
+    else if (x < c.ag + .2 + (s.hop || 0) * .4) q.push([G, 14 + Math.floor(rnd() * 20)]);
+    else q.push([0, Math.floor(mix(40, 12, lv) * rnd()) + 5]);
+    return 0;
+  };
+}
+if (typeof module !== 'undefined') module.exports = { ARM, SIM, FOES, RANK, foeAt, foeParams, makeAI };

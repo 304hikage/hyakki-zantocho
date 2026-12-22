@@ -1,0 +1,147 @@
+'use strict';
+/* Shows one duel: fighters, sparks, the killing cut, and the numbers on top. The rules themselves live in sim.js. */
+const KNUM = '〇一二三四五六七八九';
+const kan = n => n >= 100 ? '百' : n >= 10 ? (n >= 20 ? KNUM[Math.floor(n / 10)] : '') + '十' + (n % 10 ? KNUM[n % 10] : '') : KNUM[n];
+
+class Duel {
+  /* o: looks [idA,idB], ranks, names, place, need, pa/pb params, brain(S,i)->bits, endless, net, onEvent, onOver, label, tip */
+  constructor(o) {
+    Object.assign(this, { place: 'waste', ranks: [0, 0], alt: [false, false], me: 0 }, o);
+    this.S = SIM.create(o.pa || {}, o.pb || {}, { need: o.need, endless: o.endless, end: o.end, timed: o.timed, intro: o.intro, skip: o.skip });
+    this.t = 0; this.bits = []; this.arcs = []; this.words = []; this.shake = 0; this.stage = 0; this.round = 0; this.done = false; this.seen = [-1, -1]; this.trail = []; this.hurt = 0; this.dfT = -999; this.rip = 0; this.why = null; this.gls = [-1, -1];
+  }
+  get net() { return this.rb }
+  /* the killing cut only plays once nobody's late button can undo it */
+  get certain() { return !this.rb || this.S.phase !== 'end' || this.S.t - this.S.pt <= this.rb.sure }
+  /* what each side holds: decides the trail of a swing and where the blade glints */
+  kind(i) { const id = this.looks[i], G = this.gear && this.gear[i] || (id === 'ronin' ? MYGEAR : null); return G ? GEAR[0].items[G[0]].kind : BODY_OF[id].wp }
+  tick(bits) {
+    this.t++;
+    if (this.rb) { const ev = this.rb.tick(bits); this.S = this.rb.S; if (ev) for (const e of ev) this.fx(e) }
+    else { SIM.step(this.S, bits, this.brain ? this.brain(this.S, 1) : 0); for (const e of this.S.ev) this.fx(e) }
+    const S = this.S;
+    if (S.round !== this.round) { this.round = S.round; this.stage = 0; this.bits = this.bits.filter(b => !b.stay); SND.play('taiko'); if (this.last) SND.music(null) }
+    if (S.phase === 'intro' && Math.floor(this.introT(S)) === 42) SND.play('taiko');
+    S.f.forEach((f, i) => {           // little sounds and dust that follow from what each fighter is doing
+      if (f.st === 'wind' && this.gls[i] !== f.sid && f.w - f.fr <= Math.min(f.P.gl, f.w - 2)) { this.gls[i] = f.sid; if (i !== this.me) SND.play('glint') }
+      const id = f.sid + f.st; if (this.seen[i] === id) return; this.seen[i] = id;
+      if (f.st === 'wind') SND.play('raise'); else if (f.st === 'act') { if (f.tw) SND.play('throw'); else if (f.P.pull) SND.play('chain'); else { SND.play('swing'); this.arcs.push({ i, t: 0 }) } } else if (f.st === 'def') SND.play('miss');
+      else if (f.st === 'feint') { SND.play('feint'); this.say('寸止め', f.x, 86, W_, 26) } else if (f.st === 'dash') { SND.play('step'); this.dust(f.x - f.dir * 12, 6, -f.dir) } else if (f.st === 'hop') { SND.play('step'); this.dust(f.x + f.dir * 10, 6, f.dir) }
+    });
+    if (S.phase === 'end' && S.lose >= 0 && this.certain) this.killing(S);
+    for (const b of this.bits) { if (b.rest) continue; b.x += b.vx; b.y += b.vy; b.vy += b.g; b.n--; if (b.stay && b.y >= b.stay) { b.rest = 1; b.y = b.stay } }
+    this.bits = this.bits.filter(b => b.rest || b.n > 0); if (this.bits.length > 420) this.bits.splice(0, this.bits.length - 420);
+    for (const w of this.words) w.t++; this.words = this.words.filter(w => w.t < w.n); for (const a of this.arcs) a.t++; this.arcs = this.arcs.filter(a => a.t < 9);
+    if (this.star && ++this.star.t > 10) this.star = null;
+    if (this.shake > 0) this.shake--;
+    if (S.phase === 'over' && !this.done && (!this.rb || S.t - S.pt <= this.rb.sure)) { this.done = true; this.onOver && this.onOver(S) }
+  }
+  /* one all: the last cut is fought in silence */
+  get last() { return !this.endless && !this.plain && this.S.need > 1 && Math.min(...this.S.w) === this.S.need - 1 }
+  /* time inside the usual 84-frame opening; negative while the extra first-round card is up */
+  introT(S) { return S.round === 1 ? S.pt - (S.in1 - SIM.INTRO) : S.pt / SIM.NEXT * SIM.INTRO }
+  say(s, x, y, c = W_, n = 40, z = 1) { this.words.push({ s, x, y, c, n, z, t: 0 }) }
+  spray(x, y, n, c, sp, up = 0, g = .08, o = {}) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = Math.random() * sp; this.bits.push({ x, y, vx: Math.cos(a) * v + (o.vx || 0), vy: Math.sin(a) * v - up, g, n: 14 + Math.random() * 22, c: Array.isArray(c) ? c[i % c.length] : c, s: Math.random() < .4 ? 2 : 1, ...o.set }) } }
+  dust(x, n, d) { for (let i = 0; i < n; i++) this.bits.push({ x, y: GROUND + 1, vx: d * Math.random() * 1.3, vy: -Math.random() * .8, g: .03, n: 10 + Math.random() * 10, c: i % 2 ? L_ : W_, s: 2 }) }
+  fx(e) {
+    const S = this.S, [a, b] = S.f, mid = (a.x + b.x) / 2;
+    this.onEvent && this.onEvent(e, S);
+    if (e.k === 'start') { SND.play('start'); this.say('勝負', 160, 58, W_, 34, 2) }
+    if (e.k === 'dusk') { SND.play('taiko'); this.say('日没　守れない', 160, 58, R_, 80, 1) }
+    if (e.k === 'deflect' && e.i === this.me) this.dfT = this.t;
+    if (e.k === 'kill') { if (e.i === this.me) { if (this.t - this.dfT < 110) this.rip++ } else { this.hurt++; this.why = e } }
+    if (e.k === 'deflect') {
+      SND.play('deflect', e.n); this.star = { x: mid, y: 106, t: 0, r: 14 + Math.min(e.n, 6) * 4 }; this.spray(mid, 106, 12 + e.n * 4, [W_, W_, R_, L_], 3.4, .6, .1); this.shake = 4 + Math.min(e.n, 5);
+      this.say(e.n > 1 ? kan(e.n) + '合' : '弾', mid, 66, W_, 32, 2);
+    }
+    if (e.k === 'clash') { SND.play('clash'); this.star = { x: mid, y: 108, t: 0, r: 26 }; this.spray(mid, 108, 26, [W_, L_, R_], 3.8, .6); this.shake = 8; this.say('相打ち', 160, 66, W_, 36, 2) }
+    if (e.k === 'block') { SND.play('block'); this.star = { x: mid, y: 112, t: 0, r: 9 }; this.spray(mid, 112, 7, [L_, W_], 2, .3); this.shake = 2 }
+    if (e.k === 'flick') { SND.play('deflect', 1); this.star = { x: e.x, y: 110, t: 0, r: 11 }; this.spray(e.x, 110, 8, [W_, L_], 2.6, .8); this.shake = 2 }
+    if (e.k === 'hook') { SND.play('clash'); this.star = { x: mid, y: 110, t: 0, r: 16 }; this.spray(mid, 110, 12, [W_, R_], 2.6, .4); this.shake = 5; this.say('からめた', S.f[e.i].x, 78, W_, 40) }
+    if (e.k === 'pull') { SND.play('chain'); SND.play('bash'); this.spray(S.f[1 - e.i].x, 112, 12, [W_, L_], 2.4, .3); this.dust(S.f[1 - e.i].x, 8, S.f[1 - e.i].dir); this.shake = 6; this.say('引き寄せ', S.f[1 - e.i].x, 78, W_, 40) }
+    if (e.k === 'bash') { const f = S.f[1 - e.i]; SND.play('bash'); this.spray(mid, 118, 12, [W_, L_], 2.4, .4); this.dust(f.x, 8, -f.dir); this.shake = 6; this.say('崩し', f.x, 80, W_, 40) }
+    if (e.k === 'smash') { const f = S.f[1 - e.i]; SND.play('smash'); this.star = { x: mid, y: 108, t: 0, r: 22 }; this.spray(mid, 108, 22, [R_, W_], 3.4, .5); this.shake = 10; this.say('砕けた', f.x, 78, W_, 44) }
+    if (e.k === 'draw') { SND.play('no'); this.say('引き分け', 160, 58, W_, 90, 2) }
+  }
+  killing(S) {
+    const f = S.f[S.lose], once = (n, at, fn) => { if (this.stage === n && S.pt >= at) { this.stage = n + 1; fn() } };
+    once(0, 0, () => { this.fade = 0; SND.play('kill'); this.words = []; this.arcs = []; this.star = null });
+    once(1, 46, () => { SND.play('blood'); this.shake = 5; for (let i = 0; i < 90; i++) this.bits.push({ x: f.x - f.dir * 2, y: 112 + Math.random() * 6, vx: -f.dir * (Math.random() * 2.6) + (Math.random() - .5) * .8, vy: -Math.random() * 3.6, g: .13, n: 200, c: R_, s: Math.random() < .5 ? 2 : 1, stay: GROUND + 1 + Math.random() * 6 }) });
+    if (S.pt > 46 && S.pt < 72 && this.t % 2) this.bits.push({ x: f.x - f.dir * 2, y: 116, vx: -f.dir * Math.random() * 1.6, vy: -1.4 - Math.random(), g: .13, n: 200, c: R_, s: 2, stay: GROUND + 2 + Math.random() * 5 });
+    once(2, 74, () => { SND.play('fall'); this.dust(f.x + 16, 7, 1); this.dust(f.x - 16, 7, -1); this.onCut && this.onCut(S) });
+    if (!['ronin', 'nobushi', 'ashigaru', 'tsuji', 'musha', 'sohei', 'shinobi', 'okappiki', 'ryukyu', 'kusari'].includes(this.looks[S.lose]) && S.pt > 100) { this.fade = Math.min(1, (S.pt - 100) / 36); if (S.pt < 130) for (let i = 0; i < 3; i++) this.bits.push({ x: f.x + (Math.random() - .3) * 44 * f.dir, y: 142 + Math.random() * 8, vx: (Math.random() - .5) * .5, vy: -.5 - Math.random() * .9, g: 0, n: 26, c: [K, D_, W_][i], s: 2 }) } else this.fade = 0;
+  }
+  drawFighter(g, i, mode = 0) {
+    const S = this.S, f = S.f[i], id = this.looks[i], sure = this.certain, pt = sure ? S.pt : 0; let pn, dy = 0;
+    if (S.phase === 'over') pn = S.lose === i ? 'down0' : 'win1';
+    else if (S.phase === 'end') pn = S.lose === i ? poseOf({ st: 'dead' }, 0, pt) : S.lose < 0 ? 'idle0' : pt < 96 ? 'act1' : pt < 116 ? 'win0' : 'win1';
+    else pn = poseOf(f, this.t, 0);
+    if (f.lp && S.phase === 'fight' && (f.st === 'wind' && f.w - f.fr < 14)) dy = -Math.sin((14 - f.w + f.fr) / 15 * Math.PI) * 26;
+    if (f.st === 'hop' && S.phase === 'fight') dy = -Math.sin(f.fr / 9 * Math.PI) * 5;
+    if (id === 'kitsune' && f.st === 'dash' && this.t % 2) return;
+    const x = Math.round(f.x), y = GROUND + Math.round(dy), wv = Math.floor(this.t / 9) % 4;
+    if (mode === 0 && S.phase === 'end' && S.lose === i && this.fade) { if (this.fade >= 1) return; g.save(); g.beginPath(); for (let k = 0; k < 60; k++) if (((k * 37) % 60) / 60 > this.fade) g.rect(x - 80 + (k % 60) * 3, 60, 3, 100); g.clip() }
+    const s = sprite(id, pn, wv, f.dir, this.ranks[i], this.alt[i], mode, this.gear && this.gear[i]);
+    if (!mode && this.ranks[i] >= 6 && S.phase !== 'end' && Math.floor(this.t / 4) % 2) { const r = sprite(id, pn, wv, f.dir, 0, 0, 2, this.gear && this.gear[i]); for (const [ax, ay] of [[-2, 0], [2, 0], [0, -2]]) g.drawImage(r.c, x - r.ox + ax, y - r.oy + ay) }
+    if (id === 'kage' && !mode && S.phase !== 'end') { const r = sprite(id, pn, wv, f.dir, 0, 0, 3, this.gear && this.gear[i]); for (const [ax, ay] of [[-1, 0], [1, 0], [0, -1]]) g.drawImage(r.c, x - r.ox + ax, y - r.oy + ay) }      // a pale rim, or nobody could see it at night
+    g.drawImage(s.c, x - s.ox, y - s.oy);
+    if (mode === 0 && S.phase === 'end' && S.lose === i && this.fade) g.restore();
+    /* the blade flashes shortly before it falls (P.gl frames, shorter in later battles): seeing it is the cue to deflect. Red = cannot be guarded. */
+    if (!mode && f.st === 'wind') {
+      const left = f.w - f.fr, gl = Math.min(f.P.gl, f.w - 2), k = BODY_OF[id].k || 1;
+      if (left <= gl && left > gl - 9) { const at = { yari: [40, -34], sai: [12, -40], nagi: [-34, -44], kusari: [8, -84], kunai: [0, -76], jitte: [-10, -76] }[this.kind(i)] || [-24, -82], xw = f.P.twin && !f.cb && f.w < f.P.W - 2, hx = x + f.dir * (xw ? -30 : at[0]) * k, hy = y + (xw ? -36 : at[1]) * k, r = [2, 4, 6, 7, 6, 4, 3, 2][gl - left] || 1, c = f.P.heavy ? R_ : W_; rect(g, c, hx - r, hy, r * 2 + 1, 1); rect(g, c, hx, hy - r, 1, r * 2 + 1); rect(g, W_, hx - 1, hy - 1, 3, 3) }
+      if (f.P.heavy && this.t % 6 < 4) text(g, '!', x + 1, y - 100 * k, R_, { a: .5, e: K, f: EN, z: 2 });
+    }
+  }
+  arc(g, a) {
+    const F = this.S.f[a.i];
+    if (F.P.way === 1) {        // a thrust leaves straight lines
+      const n = F.P.reach + 8, y = GROUND - 33, u0 = a.t / 9; for (let k = 0; k <= n; k++) { const u = k / n; if (u < u0) continue; const w = Math.max(1, 5 * u * (1 - a.t / 10)); rect(g, k % 9 < 7 ? W_ : L_, F.x + F.dir * k, y - w / 2, 1, w) } for (const [o, s] of [[-7, .5], [6, .4]]) for (let k = n * Math.max(s, u0); k < n * .9; k++) rect(g, L_, F.x + F.dir * k, y + o, 1, 1); return }
+    if (F.P.way === 2 || F.P.twin && !F.cb) {      // a wide level sweep
+      const r = (F.P.reach + 6), cy = GROUND - 34; for (let k = 0; k <= 70; k++) { const u = k / 70; if (u < (a.t - 2) / 7) continue; const an = (165 - u * 180) * Math.PI / 180, w = Math.sin(u * Math.PI * .9) * 9 * (1 - a.t / 11); for (let d = 0; d < w; d++) rect(g, d < w * .7 ? W_ : L_, F.x + F.dir * Math.cos(an) * (r - d), cy - Math.sin(an) * (r - d) * .34, 1.6, 1.6) } return }
+    const f = this.S.f[a.i], big = BODY_OF[this.looks[a.i]].k || 1, r1 = (this.S.f[a.i].P.reach || 46) * .92, c = f.P.heavy ? R_ : W_;
+    const u0 = Math.max(0, (a.t - 3) / 6), cx = f.x + f.dir * 6, cy = GROUND - 34 * big;
+    for (let k = 0; k <= 60; k++) { const u = k / 60; if (u < u0) continue; const an = (118 - u * 150) * Math.PI / 180, w = Math.sin(u * Math.PI * .92) * 8 * (1 - a.t / 11) * big; for (let d = 0; d < w; d++) rect(g, d < w * .7 ? c : L_, cx + f.dir * Math.cos(an) * (r1 - d), cy - Math.sin(an) * (r1 - d), 1.6, 1.6) }
+  }
+  draw(g) {
+    const S = this.S, kill = S.phase === 'end' && S.lose >= 0, pt = this.certain ? S.pt : 0, still = kill && pt < 74;
+    g.save(); if (this.shake && !OPT.calm) g.translate(((this.shake * 7) % 5) - 2, ((this.shake * 5) % 3) - 1);
+    if (kill && pt < 15) {              // the cut: everything drops to two tones, one red line
+      const w = S.f[1 - S.lose], l = S.f[S.lose], inv = !OPT.calm; rect(g, inv ? W_ : K, -4, -4, VW + 8, VH + 8); rect(g, inv ? K : W_, -4, GROUND + 1, VW + 8, 1);
+      this.drawFighter(g, 0, inv ? 1 : 3); this.drawFighter(g, 1, inv ? 1 : 3);
+      const n = Math.min(1, (pt + 2) / 5), x0 = l.x + w.dir * -70, y0 = 72, x1 = l.x + w.dir * 78, y1 = 152; for (let i = 0; i <= 120 * n; i++) { const u = i / 120, th = Math.sin(u * Math.PI) * 5 * (1 - pt / 22); rect(g, R_, x0 + (x1 - x0) * u, y0 + (y1 - y0) * u - th / 2, 2, Math.max(1, th)) }
+      g.restore(); return;
+    }
+    if (still) { rect(g, K, -4, -4, VW + 8, VH + 8); rect(g, D_, 0, GROUND + 1, VW, 1) }
+    else { g.drawImage(scene(this.place), 0, 0); sceneLife(g, this.place, this.t, 0) }
+    if (!still && this.last) for (let y = 22; y < GROUND; y += 2) for (let x = (y / 2) % 2 * 2; x < VW; x += 4) rect(g, K, x, y, 2, 1);
+    if (!still && S.sq > 0) for (const s of [0, 1]) { const w = S.sq + 6; rect(g, K, s ? VW - w : 0, 22, w, VH); for (let y = 22; y < VH; y += 3) rect(g, y % 2 ? R_ : K, s ? VW - w - 2 : w, y, 2, 2) }
+    for (const b of this.bits) if (b.rest) rect(g, b.c, b.x, b.y, b.s + 1, 1);
+    const first = S.lose === 0 || S.f[1].st === 'act' ? 0 : 1; this.drawFighter(g, first); this.drawFighter(g, 1 - first);
+    for (const a of this.arcs) if (!still) this.arc(g, a);
+    if (S.phase === 'fight') for (const f of S.f) if (f.kv) { const x = Math.round(f.kx), y = 110, v = f.kv; rect(g, K, x - 9, y - 2, 18, 5); rect(g, L_, x - v * 6 - 2, y, 5, 1); rect(g, W_, x - 2, y - 1, 5, 3); rect(g, W_, x + (v > 0 ? 3 : -7), y, 5, 1); rect(g, R_, x - v * 8 - 1, y - 1, 2, 3); for (let i = 1; i < 4; i++) rect(g, L_, x - v * (12 + i * 5), y, 3, 1) }
+    if (this.star) { const s = this.star, r = s.r * (1 - s.t / 11); { for (let i = -r; i <= r; i++) { const w = Math.max(1, (1 - Math.abs(i) / r) * 4); rect(g, W_, s.x + i, s.y - w / 2, 1, w); rect(g, W_, s.x - w / 2, s.y + i, w, 1) } for (let i = 0; i < 20; i++) rect(g, R_, s.x + Math.cos(i / 3.18) * (s.r - r + 6), s.y + Math.sin(i / 3.18) * (s.r - r + 6), 2, 2) } }
+    for (const b of this.bits) if (!b.rest) rect(g, b.c, b.x, b.y, b.s, b.s);
+    if (!still) sceneLife(g, this.place, this.t, 1);
+    g.restore();
+    for (const w of this.words) { const y = w.y - Math.min(6, w.t) * .8; text(g, w.s, Math.max(24 * w.z, Math.min(320 - 24 * w.z, w.x)), y, w.c, { a: .5, z: w.z, e: K }) }
+    if (still) { rect(g, K, 0, 0, VW, 20); return }
+    this.hud(g, S);
+    if (S.phase === 'intro' && this.introT(S) < 0) this.card(g); else if (S.phase === 'intro') { if (this.introT(S) < 40) text(g, this.endless || this.plain ? 'いざ' : this.last ? '最後の一太刀' : kan(S.round) + '本目', 160, 54, this.last ? R_ : W_, { a: .5, z: 2, e: K }); else text(g, '構え', 160, 54, W_, { a: .5, z: 2, e: K }) }
+    if (kill && pt >= 84 && pt < 166) { const last = Math.max(...S.w) >= S.need && !this.endless; text(g, this.plain ? (S.lose === this.me ? '無念' : '斬') : last ? '勝負あり' : '一本', 160, 46, W_, { a: .5, z: 3, e: K }) }
+  }
+  /* before an online match: what each side is carrying */
+  card(g) {
+    for (const i of [0, 1]) { const x = i ? 164 : 4, it = GEAR[0].items[this.gear[i][0]], c = i === this.me ? R_ : W_; rect(g, K, x, 26, 152, 62); rect(g, c, x, 26, 152, 1); rect(g, c, x, 87, 152, 1); text(g, it.name, x + 76, 29, W_, { a: .5 }); text(g, it.up, x + 76, 48, W_, { a: .5 }); text(g, it.down, x + 76, 67, L_, { a: .5 }) }
+  }
+  hud(g, S) {
+    const nm = this.names || ['', ''];
+    rect(g, K, 0, 0, VW, 21); rect(g, W_, 0, 21, VW, 1);
+    text(g, nm[0], 5, 1, W_); text(g, nm[1], 315, 1, W_, { a: 1 });
+    if (this.label) text(g, this.label(), 160, 1, W_, { a: .5 });
+    else if (S.timed) text(g, String(Math.max(0, Math.ceil((SIM.TIME - S.tm) / 60))).padStart(2, '0'), 160, 7, S.tm > SIM.TIME - 600 ? R_ : W_, { a: .5, f: EN });
+    if (!this.endless && !this.plain) for (let s = 0; s < 2; s++) for (let i = 0; i < S.need; i++) { const x = s ? 184 + i * 13 : 136 - i * 13, on = S.w[s] > i; discB(g, W_, x, 11, 5); discB(g, on ? R_ : K, x, 11, on ? 4 : 4) }
+    S.f.forEach((f, i) => { if (!f.P.thr || S.phase !== 'fight') return; const w = 24, x = i ? 291 : 5, u = 1 - f.kc / SIM.KWAIT; rect(g, K, x - 1, 24, w + 2, 6); rect(g, D_, x, 25, w, 4); rect(g, u >= 1 ? W_ : L_, x, 25, w * u, 4) });      // how soon the next クナイ can fly
+    if (this.tip) { const m = this.tip(); if (m) { const y = TOUCH ? 22 : 158; rect(g, K, 0, y, VW, 22); rect(g, W_, 0, TOUCH ? 43 : y, VW, 1); text(g, m, 160, y + 1, W_, { a: .5 }) } }
+  }
+}

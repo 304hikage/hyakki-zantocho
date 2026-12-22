@@ -1,0 +1,153 @@
+'use strict';
+/* Backgrounds (drawn once, dithered) with a few moving bits on top, and the dot text. */
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const TONE = [K, D_, L_, W_];
+const dith = (x, y) => (BAYER[(y & 3) * 4 + (x & 3)] + .5) / 16;
+/* fn gives brightness 0..1, dithered between the four tones */
+function shade(g, x0, y0, x1, y1, fn) {
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const v = Math.max(0, Math.min(2.999, fn(x, y) * 3)), i = Math.floor(v); g.fillStyle = PAL[TONE[v - i > dith(x, y) ? i + 1 : i]]; g.fillRect(x, y, 1, 1) }
+}
+const rect = (g, c, x, y, w, h) => { g.fillStyle = PAL[c]; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)) };
+function discB(g, c, x, y, r, skip) { g.fillStyle = PAL[c]; for (let j = -r; j <= r; j++) { if (skip && skip(j)) continue; const w = Math.floor(Math.sqrt(Math.max(0, r * r + r * .8 - j * j))); g.fillRect(x - w, y + j, w * 2 + 1, 1) } }
+function polyB(g, c, p) { const b = new Pix(VW, VH); b.poly(p, c); g.drawImage(b.canvas(), 0, 0) }
+const seeded = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+function ridge(g, c, y, amp, seed, end = GROUND) { const r = seeded(seed), a = [r() * 6, r() * 6, r() * 6]; for (let x = 0; x < VW; x++) { const h = Math.round(y - amp * (Math.sin(x / 47 + a[0]) + .5 * Math.sin(x / 19 + a[1]) + .22 * Math.sin(x / 7 + a[2]))); rect(g, c, x, h, 1, end - h) } }
+function floor(g, near = .12, far = .42) { shade(g, 0, GROUND - 4, VW, VH, (x, y) => far + (near - far) * Math.min(1, (y - GROUND + 4) / 14)); rect(g, W_, 0, GROUND - 4, VW, 1) }
+
+const SCENES = {
+  waste(g) {
+    shade(g, 0, 0, VW, GROUND, (x, y) => .02 + Math.pow(y / GROUND, 2.2) * .62);
+    discB(g, R_, 160, 96, 48, j => j > 8 && (j - 8) % 9 < Math.min(5, (j - 4) / 8));
+    ridge(g, D_, 126, 7, 11); ridge(g, K, 137, 5, 29); floor(g);
+  },
+  river(g) {
+    shade(g, 0, 0, VW, 104, (x, y) => .03 + y / 104 * .22 + Math.max(0, .3 - Math.hypot(x - 238, y - 44) / 190));
+    discB(g, W_, 238, 44, 19); discB(g, L_, 232, 40, 3); discB(g, L_, 244, 50, 4);
+    ridge(g, K, 96, 6, 7, 108);
+    shade(g, 0, 104, VW, GROUND, (x, y) => .1 + (y - 104) / 46 * .16);
+    for (let y = 106; y < 146; y += 3) { const w = 6 + ((y * 13) % 17); rect(g, W_, 238 - w / 2 + ((y * 7) % 9) - 4, y, w, 1) }
+    for (let x = 0; x < 150; x++) {                          // arched bridge
+      const h = 112 - Math.round(20 * Math.sin((x + 12) / 170 * Math.PI)); rect(g, K, x, h, 1, 7); rect(g, L_, x, h, 1, 1); rect(g, R_, x, h - 11, 1, 2);
+      if (x % 18 === 4) { rect(g, R_, x, h - 14, 2, 14); rect(g, K, x + 2, h - 14, 1, 14) } if (x % 40 === 20) rect(g, K, x, h, 4, 34);
+    }
+    const r = seeded(5); for (let i = 0; i < 15; i++) { const x = 252 + i * 5, l = 40 + r() * 62; for (let y = 0; y < l; y++) rect(g, y % 5 < 2 ? D_ : K, x + Math.sin(y / 17 + i) * 3, y, y % 5 < 2 ? 3 : 1, 1) }
+    floor(g, .1, .36);
+  },
+  grave(g) {
+    shade(g, 0, 0, VW, GROUND, (x, y) => .03 + Math.pow(y / GROUND, 1.6) * .42);
+    discB(g, W_, 84, 40, 17); discB(g, K, 92, 35, 15);
+    ridge(g, D_, 122, 5, 41); ridge(g, K, 134, 4, 63);
+    const r = seeded(17);
+    for (let i = 0; i < 11; i++) {
+      const x = 8 + i * 29 + r() * 12, h = 14 + r() * 20, y = 146 - h;
+      if (i % 3 === 1) { rect(g, K, x - 1, y - 18, 3, h + 18); rect(g, D_, x, y - 18, 1, h + 18); for (let k = 0; k < 24; k++) rect(g, i === 4 ? R_ : L_, x + 2, y - 16 + k, 13 - (k > 15 ? (k * 7) % 9 : 0) + Math.sin(k / 4) * 2, 1); rect(g, K, x + 5, y - 10, 5, 5) }
+      else if (i % 3 === 0) { rect(g, K, x - 6, y - 1, 14, h + 2); rect(g, D_, x - 5, y, 12, h); rect(g, L_, x - 5, y, 12, 2); rect(g, K, x, y + 5, 2, h - 8) }
+      else { rect(g, L_, x, y + 6, 1, h - 6); rect(g, W_, x + 1, y + 6, 1, h - 6); rect(g, L_, x - 3, y + 6, 8, 1); rect(g, D_, x, y, 2, 6) }
+    }
+    floor(g, .08, .34);
+  },
+  bamboo(g) {
+    shade(g, 0, 0, VW, GROUND, (x, y) => .1 + .3 * Math.exp(-Math.pow((x - 160) / 90, 2)) + (y / GROUND) * .16);
+    const r = seeded(77);
+    for (const [n, c, e, w] of [[22, D_, K, 3], [13, L_, D_, 5], [6, K, D_, 8]]) for (let i = 0; i < n; i++) {
+      const x = r() * 330 - 8, tl = (r() - .5) * 14; if (w === 8 && x > 60 && x < 252) continue;
+      for (let y = 0; y < GROUND - 2; y++) { const X = x + tl * (1 - y / GROUND), k = (y + i * 11) % (18 + w) === 0; rect(g, k ? K : c, X, y, w, 1); if (!k) rect(g, e, X, y, w > 4 ? 2 : 1, 1) }
+    }
+    floor(g, .08, .3);
+  },
+  torii(g) {
+    shade(g, 0, 0, VW, GROUND, (x, y) => .04 + Math.pow(y / GROUND, 1.5) * .34);
+    ridge(g, K, 112, 9, 13);
+    for (const [s, y] of [[.3, 132], [.46, 137], [.7, 142], [1.08, 147]]) {
+      const X = v => 160 + v * s * 100, w = Math.max(2, Math.round(9 * s)), top = y - 104 * s, hd = Math.max(2, Math.round(9 * s));
+      for (const sd of [-.62, .62]) { rect(g, K, X(sd) - w / 2 - 1, top, w + 2, y - top); rect(g, R_, X(sd) - w / 2, top, w, y - top); rect(g, K, X(sd) - w / 2, y - 7 * s, w, 7 * s) }
+      rect(g, K, X(-.95) - 1, top - hd - 2, X(.95) - X(-.95) + 2, hd + 4); rect(g, R_, X(-.92), top - hd + 1, X(.92) - X(-.92), hd - 1); rect(g, W_, X(-.95), top - hd - 1, X(.95) - X(-.95), Math.max(1, 2 * s)); rect(g, R_, X(-.76), top + 14 * s, X(.76) - X(-.76), Math.max(2, 6 * s));
+    }
+    for (const x of [18, 292]) { rect(g, K, x - 7, 104, 16, 44); rect(g, L_, x - 6, 105, 14, 4); rect(g, D_, x - 4, 109, 10, 10); rect(g, R_, x - 1, 111, 4, 6); rect(g, L_, x - 6, 119, 14, 3); rect(g, D_, x - 2, 122, 6, 22); rect(g, L_, x - 6, 143, 14, 4) }
+    shade(g, 0, GROUND - 4, VW, VH, (x, y) => .92 - (y - GROUND + 4) / 34 * .3); rect(g, W_, 0, GROUND - 5, VW, 2);
+  },
+  castle(g) {
+    shade(g, 0, 0, VW, GROUND, (x, y) => .02 + (y / GROUND) * .16);
+    for (let x = 0; x < VW; x++) { const h = 40 + 26 * Math.abs(Math.sin(x / 23)) + 18 * Math.abs(Math.sin(x / 9 + 1)) + 22 * Math.exp(-Math.pow((x - 160) / 70, 2)); for (let y = 0; y < h; y++) if ((1 - y / h) * 1.25 > dith(x, 147 - y)) rect(g, R_, x, 147 - y, 1, 1) }
+    const T = (y, w, h, roof) => {
+      rect(g, K, 160 - w / 2, y, w, h); polyB(g, K, [[160 - w / 2 - roof, y + 5], [160 - w / 2 + 6, y - 7], [160 + w / 2 - 6, y - 7], [160 + w / 2 + roof, y + 5]]);
+      rect(g, D_, 160 - w / 2 - roof + 1, y + 5, w + roof * 2 - 2, 1); for (let x = 160 - w / 2 + 6; x < 160 + w / 2 - 6; x += 11) rect(g, R_, x, y + 11, 3, 4);
+    };
+    T(34, 44, 24, 9); T(56, 68, 26, 10); T(80, 96, 28, 12); T(106, 130, 30, 14); polyB(g, K, [[84, 134], [236, 134], [254, 148], [66, 148]]);
+    floor(g, .06, .26);
+  },
+  town(g) {
+    shade(g, 0, 0, VW, GROUND, (x, y) => .03 + Math.pow(y / GROUND, 2) * .3); discB(g, W_, 160, 38, 15);
+    for (const [x, w, h] of [[-20, 96, 62], [80, 58, 44], [182, 60, 48], [246, 100, 66]]) {
+      const y = 146 - h; rect(g, K, x, y, w, h); polyB(g, D_, [[x - 8, y + 4], [x + 8, y - 12], [x + w - 8, y - 12], [x + w + 8, y + 4]]); rect(g, L_, x - 8, y + 4, w + 16, 1); for (let i = x - 4; i < x + w + 4; i += 6) rect(g, K, i, y - 8, 1, 11);
+      for (let i = x + 8; i < x + w - 12; i += 20) { rect(g, L_, i, y + 14, 14, 16); for (let j = 1; j < 4; j++) rect(g, K, i + j * 3.5, y + 14, 1, 16); rect(g, K, i, y + 22, 14, 1) }
+    }
+    for (const x of [76, 240]) { rect(g, K, x, 92, 1, 8); rect(g, K, x - 5, 99, 11, 15); rect(g, R_, x - 4, 100, 9, 13); rect(g, W_, x - 1, 104, 3, 5) }
+    floor(g, .08, .3);
+  },
+  camp(g) {
+    shade(g, 0, 0, VW, GROUND, (x, y) => .04 + Math.pow(y / GROUND, 1.8) * .4); ridge(g, D_, 92, 12, 51); ridge(g, K, 106, 6, 8);
+    for (let x = 0; x < VW; x++) { const y = 104 + Math.sin(x / 13) * 2; rect(g, x % 64 < 1 ? K : W_, x, y, 1, 42); if (Math.floor(x / 32) % 2) rect(g, R_, x, y + 12, 1, 18); rect(g, K, x, y, 1, 1) }
+    for (let x = 8; x < VW; x += 64) { rect(g, K, x, 60, 3, 88); const c = (x / 64 | 0) % 2 ? R_ : W_; for (let k = 0; k < 34; k++) rect(g, c, x + 3, 62 + k, 13 + Math.sin(k / 5 + x) * 2, 1); discB(g, c === R_ ? W_ : R_, x + 10, 78, 4) }
+    floor(g, .1, .36);
+  },
+  snow(g) {
+    shade(g, 0, 0, VW, GROUND, (x, y) => .06 + y / GROUND * .34); for (let x = 0; x < VW; x++) { const y = Math.round(98 - 20 * Math.sin(x / 47 + 1) - 9 * Math.abs(Math.sin(x / 17)) - 2 * Math.sin(x / 5)); rect(g, D_, x, y, 1, 146 - y); rect(g, W_, x, y, 1, 5 + (Math.floor(x / 3) * 5) % 7) }
+    const r = seeded(21); for (let i = 0; i < 12; i++) { const x = r() * 320, h = 30 + r() * 34; if (x > 110 && x < 210) continue; rect(g, K, x, 146 - h, 2, h); for (let k = 0; k < 4; k++) { const w = 6 + k * 4, y = 146 - h + k * h * .2; polyB(g, K, [[x, y], [x + w, y + 9], [x - w, y + 9]]); rect(g, W_, x - w / 2, y + 5, w, 1) } }
+    shade(g, 0, GROUND - 4, VW, VH, (x, y) => .94 - (y - GROUND + 4) / 34 * .26); rect(g, W_, 0, GROUND - 5, VW, 2);
+  },
+  dojo(g) {
+    rect(g, L_, 0, 0, VW, 112);
+    for (let x = 0; x < VW; x += 40) { rect(g, W_, x + 3, 30, 34, 60); for (let i = 1; i < 4; i++) rect(g, L_, x + 3 + i * 8.5, 30, 1, 60); for (let i = 1; i < 5; i++) rect(g, L_, x + 3, 30 + i * 12, 34, 1); rect(g, K, x, 0, 3, 112) }
+    rect(g, K, 0, 24, VW, 4); rect(g, D_, 0, 90, VW, 22); rect(g, K, 0, 90, VW, 2);
+    rect(g, K, 138, 28, 44, 66); rect(g, W_, 141, 30, 38, 60); rect(g, R_, 141, 30, 38, 3); rect(g, R_, 141, 87, 38, 3);
+    shade(g, 0, 112, VW, VH, (x, y) => .52 - (y - 112) / 68 * .3);
+    for (let i = -12; i < 13; i++) for (let y = 112; y < VH; y++) rect(g, K, 160 + i * (14 + (y - 112) * .5), y, 1, 1);
+    rect(g, K, 0, 112, VW, 2);
+  },
+};
+const SCENE_OF = { nobushi: 'waste', kappa: 'river', gasha: 'grave', tengu: 'bamboo', kitsune: 'torii', oni: 'castle', ashigaru: 'camp', tsuji: 'town', neko: 'town', yuki: 'snow', nyudo: 'grave', musha: 'camp', sohei: 'torii', shinobi: 'castle', okappiki: 'town', ryukyu: 'river', kusari: 'waste', kage: 'grave', ronin: 'waste' };
+const bgs = {};
+function scene(n) { if (!bgs[n]) { const c = mk(VW, VH); SCENES[n](c.getContext('2d')); bgs[n] = c } return bgs[n] }
+
+/* moving bits: grass, water, crows, spirit fires, leaves, snow, embers */
+function sceneLife(g, n, t, front) {
+  const r = seeded(99);
+  const bird = (x, y, f, w) => { rect(g, K, x, y, w, 2); rect(g, K, x - w + 1, y - (f ? 2 : -1), w, 1); rect(g, K, x + w - 1, y - (f ? 2 : -1), w, 1) };
+  if (n === 'waste') {
+    if (front) for (let i = 0; i < 46; i++) { const x = i * 7.2 + r() * 5, h = 10 + r() * 15, sw = Math.sin(t / 34 + x / 40) * 4 + 3; for (let y = 0; y < h; y++) rect(g, K, x + sw * (y / h) * (y / h), 182 - y, 1, 1); for (let k = 0; k < 6; k++) rect(g, k % 3 ? L_ : W_, x + sw + k * .7, 178 - h + k, 2, 1) }
+    else for (let i = 0; i < 3; i++) bird((i * 130 + t * .12) % 360 - 20, 40 + i * 13, Math.floor(t / 14 + i) % 2, 3);
+  }
+  if (n === 'river' && !front) for (let i = 0; i < 26; i++) { const y = 108 + r() * 36, x = (r() * 340 + t * (.1 + r() * .2)) % 340 - 10; rect(g, i % 4 ? L_ : W_, x, y, 4 + r() * 9, 1) }
+  if (n === 'grave') for (let i = 0; i < 3; i++) {
+    if (!front) bird(330 - (i * 120 + t * .3) % 370, 52 + i * 11 + Math.sin(t / 30 + i) * 3, Math.floor(t / 9 + i) % 2, 5);
+    else { const x = 40 + i * 118 + Math.sin(t / 60 + i * 2) * 12, y = 92 + Math.sin(t / 38 + i) * 8, f = Math.floor(t / 8 + i) % 3; if (f < 2) { rect(g, R_, x, y, 3, 4); rect(g, R_, x + 1, y - 2 - f, 1, 2); rect(g, W_, x + 1, y + 1, 1, 2) } }
+  }
+  if (n === 'bamboo' && front) for (let i = 0; i < 12; i++) { const y = (r() * 190 + t * (.35 + r() * .3)) % 190, x = r() * 320 + Math.sin(t / 24 + i) * 9, c = i % 3 ? L_ : W_; rect(g, c, x, y, 3, 1); rect(g, c, x + 1, y + 1, 1, 1) }
+  if (n === 'torii' || n === 'snow') for (let i = 0; i < 34; i++) { const a = r(), b = r(), c = r(); if ((i % 2 === 1) !== !!front) continue; const x = a * 340 + Math.sin(t / 40 + i) * 8 - t * .15; rect(g, W_, ((x % 340) + 340) % 340 - 10, (b * 184 + t * (.3 + c * .4)) % 184, front ? 2 : 1, front ? 2 : 1) }
+  if (n === 'castle') for (let i = 0; i < 26; i++) { const a = r(), b = r(), c = r(); if ((i % 3 === 0) !== !!front) continue; const s = c > .6 ? 2 : 1; rect(g, i % 5 ? R_ : W_, a * 320 + Math.sin(t / 20 + i * 2) * 6, 184 - (b * 184 + t * (.4 + c * .6)) % 184, s, s) }
+}
+
+/* ---------- dot text: the web font is snapped to pure on/off pixels so it stays crisp when enlarged ---------- */
+const JP = '"DotGothic16",monospace', EN = '"Press Start 2P",monospace';
+const glyphs = new Map();
+function clearText() { glyphs.clear() }
+/* arrows are drawn as dots, never taken from a font: some devices have no such letters and show an empty box */
+const ARROW = { '◀': [8, (x, y) => x >= Math.abs(y) && x < 7], '▶': [8, (x, y) => x > 0 && 7 - x >= Math.abs(y)], '←': [16, (x, y) => x > 0 && x < 15 && (y === 0 || y === 1 || (x < 7 && (x - 1 === -y || x - 2 === -y || x - 1 === y - 1 || x - 2 === y - 1)))], '→': [16, (x, y) => ARROW['←'][1](15 - x, y)], '▼': [16, (x, y) => y > -5 && y < 5 && Math.abs(x - 7.5) < 5.5 - y] };
+const parts = s => s.split(/([◀▶←→▼])/).filter(Boolean);
+function textMask(s, col, font, size) {
+  const key = font + col + s; let c = glyphs.get(key); if (c) return c;
+  if (glyphs.size > 700) glyphs.clear();
+  const t = mk(4, 4).getContext('2d'); t.font = size + 'px ' + font; const w = Math.max(1, Math.ceil(parts(s).reduce((a, p) => a + (ARROW[p] ? ARROW[p][0] : t.measureText(p).width), 0))), h = size + 4;
+  c = mk(w, h); const g = c.getContext('2d', { willReadFrequently: true }); g.font = size + 'px ' + font; let at = 0;
+  for (const q of parts(s)) { const A = ARROW[q]; if (A) { at = Math.round(at); for (let y = -8; y < 9; y++) for (let x = 0; x < A[0]; x++) if (A[1](x, y)) g.fillRect(at + x, y + size / 2, 1, 1); at += A[0] } else { g.fillText(q, at, size - (font === JP ? 2 : 0)); at += g.measureText(q).width } }
+  const im = g.getImageData(0, 0, w, h), p = RGB[col];
+  for (let i = 0; i < im.data.length; i += 4) { const on = im.data[i + 3] > 118; im.data[i] = p[0]; im.data[i + 1] = p[1]; im.data[i + 2] = p[2]; im.data[i + 3] = on ? 255 : 0 }
+  g.putImageData(im, 0, 0); glyphs.set(key, c); return c;
+}
+/* o: a 0 left / .5 centre / 1 right, z zoom, e edge colour, f font. Returns the width drawn. */
+function text(g, s, x, y, col = W_, o = {}) {
+  s = String(s); const f = o.f || JP, size = f === EN ? 8 : 16, z = o.z || 1, c = textMask(s, col, f, size), w = c.width * z, X = Math.round(x - w * (o.a || 0)); y = Math.round(y);
+  if (o.e) { const m = textMask(s, o.e, f, size); for (const [i, j] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1], [-1, 1], [1, -1], [-1, -1]]) g.drawImage(m, X + i * z, y + j * z, w, c.height * z) }
+  g.drawImage(c, X, y, w, c.height * z); return w;
+}
