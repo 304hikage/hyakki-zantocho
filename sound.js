@@ -1,7 +1,7 @@
 'use strict';
 /* Chip sound: pulse, triangle and noise channels only, all made in code. */
 const SND = (() => {
-  let ac, mus, sfx, pulse, nbuf, timer, song = null, pos = 0, next = 0, on = { m: true, s: true };
+  let ac, mus, sfx, pulse, nbuf, timer, song = null, hot = false, pos = 0, next = 0, on = { m: true, s: true };
   /* Phones only allow sound at the end of a touch (or a click or key), and a context can also get stuck after a call,
      a lock screen or a change of headphones. So every such moment comes through here: build, wake, or rebuild. */
   let tries = 0, stuck = 0, seenT = -1;
@@ -62,17 +62,61 @@ const SND = (() => {
       bass: S('-24 -24 -12 -24 -23 -23 -11 -23 -24 -24 -12 -24 -19 -17 -16 -23'), drum: '#.oo#.o.#.oo#o#o' },
     dawn: { bpm: 72, root: 293.7, lead: S('0 . 5 . 7 . 12 . . . 8 . 7 . . . 5 . 7 . 12 . 17 . . . 13 . 12 . . . 17 . 13 . 12 . 8 . 7 . . . 5 . 1 . 0 . . . . . . . . . . . . . . .'), bass: S('-24 . . . . . . . -19 . . . . . . . -16 . . . . . . . -17 . . . . . . .'), drum: '................' },
   };
+  /* one theme for each chief. v: voice of the lead, vol: how loud it is, alt: a second line, lag: the lead comes back that many steps later,
+     hot: what changes once the chief fights in earnest (always faster as well).
+     Drums: # taiko, o noise, x bones, m wooden fish of a temple, b bronze bell, k iron, t clappers */
+  Object.assign(SONGS, {
+    /* 岩鉄: a gate that does not move. Slow iron steps */
+    gantetsu: { bpm: 124, root: 220, v: 'square', vol: .085, lead: S('0 . . 0 . . 1 . 0 . . . . . . . 0 . . 0 . . 5 . 1 . 0 . . . . . 7 . . 7 . . 8 . 7 . 5 . 1 . . . 0 . . 1 . . 5 . 1 . . . 0 . . .'),
+      bass: S('-24 . . -24 . . -23 . -24 . . . -24 . -24 .'), drum: '#..#..k.#...k.o.', hot: { bpm: 142, drum: '#.o#.ok.#.o#k.oo' } },
+    /* 玄斎: two moons. The same tune falls twice, the second a little later */
+    gensai: { bpm: 148, root: 293.7, lag: 3, lead: S('12 . . . 8 . 7 . . . . . 5 . 7 . 8 . . . 7 . 5 . 1 . . . . . . . 12 . . . 13 . 12 . . . . . 8 . 7 . 5 . 7 . 5 . 1 . 0 . . . . . . .'),
+      bass: S('-24 . -12 . -24 . -12 . -19 . -7 . -19 . -7 . -16 . -4 . -16 . -4 . -23 . -11 . -24 . -12 .'), drum: '#...o...#.#.o...', hot: { bpm: 164, drum: '#.o.o.o.#.#.o.oo' } },
+    /* 白蔵: bones that still march. Short dry notes and rattling joints */
+    hakuzo: { bpm: 138, root: 246.9, short: 1, lead: S('0 . 0 . 7 . . . 6 . 5 . 1 . . . 0 . 0 . 7 . 8 . 12 . . . . . . . 12 . 12 . 8 . . . 7 . 6 . 5 . . . 1 . 5 . 1 . 0 . . . . . . . . .'),
+      bass: S('-24 . . -24 . . -24 . -23 . . -23 . . -19 .'), drum: '#.x.x.xx#.x.xxx.', hot: { bpm: 156, drum: '#xx.#xxx#.xx#xxx' } },
+    /* 小夜: a fox dances in six, high and light, never quite where it should be */
+    sayo: { bpm: 168, root: 349.2, v: 'square', vol: .07, lead: S('12 . 13 12 . 8 . . 7 8 . . 12 . 13 12 . 8 7 . 5 . . . 5 . 7 8 . 7 . . 5 1 . . 0 . 1 5 . 1 0 . . . . .'),
+      bass: S('-24 . . -12 . . -23 . . -11 . . -24 . . -12 . . -19 . . -17 . .'), drum: '#..o.oo..o.t', hot: { bpm: 190, drum: '#.oo.o#.oo.t' } },
+    /* お澄: no drums at all. Snow, and somebody who has been waiting a long time */
+    osumi: { bpm: 80, root: 293.7, v: 'triangle', vol: .17, lead: S('12 . . . . . 8 . 7 . . . . . . . 5 . . . 7 . 8 . 7 . . . . . . . 12 . . . 13 . 12 . 8 . . . 7 . 5 . 1 . . . . . 5 . 1 . . . 0 . . .'),
+      alt: S('. . . . 0 . . . . . . . -4 . . . . . . . . . . . . . -5 . . . . .'), bass: S('-12 . . . . . . . . . . . . . . . -16 . . . . . . . -17 . . . . . . .'), drum: '................b...............', hot: { bpm: 96, drum: '#.......#.......b.......#.......' } },
+    /* 朱羅: four arms, four hammers */
+    shura: { bpm: 176, root: 233.1, lead: S('0 0 1 0 . . 5 . 0 0 1 0 . . 7 . 0 0 1 0 8 . 7 . 5 . 1 . 0 . . . 12 12 13 12 . . 8 . 12 12 13 12 . . 7 . 8 7 5 7 8 . 12 . 13 . 12 . . . . .'),
+      bass: S('-24 -24 -24 -12 -24 -24 -24 -12 -23 -23 -23 -11 -24 -24 -19 -17'), drum: '#o#o#ok.#o#o#okk', hot: { bpm: 194, drum: '#k#o#k#o#k#o#k#k' } },
+    /* 円海: a sutra. One note, a wooden fish, a bell */
+    enkai: { bpm: 126, root: 146.8, v: 'square', vol: .1, short: 1, lead: S('12 12 12 . 12 12 12 . 12 12 13 . 12 . . . 12 12 12 . 12 12 12 . 12 12 8 . 7 . . . 12 12 12 . 13 13 13 . 15 . 13 . 12 . . . 12 12 12 . 8 8 8 . 7 . 8 . 12 . . .'),
+      bass: S('-12 . . . . . . . -12 . . . . . . . -12 . . . . . . . -16 . . . -17 . . .'), drum: 'm.m.m.m.m.m.m.mmb.m.m.m.m.m.m.mm', hot: { bpm: 146, drum: '#.m.#.m.#.m.#.mmb.m.#.m.#.m.#.##' } },
+    /* 宗十: a stage. Clappers, sudden stops, then another face with another tune */
+    soju: { bpm: 144, root: 261.6, lead: S('12 . . 10 7 . . . 5 . 7 . 10 . . . 12 . . 10 7 . 5 . 3 . . . . . . . 0 . 3 . 5 . 7 . . . 10 . 7 . . . 5 . 3 . 0 . . . . . . . . . . .'),
+      bass: S('-24 . . . -24 . -17 . -19 . . . -19 . -17 .'), drum: '#...o...#..o..o.#...o...t.t.tttt', hot: { bpm: 166, v: 'square', vol: .08, lead: S('0 . 1 0 . . 6 . 5 . . . 1 . . . 0 . 1 0 . . 8 . 7 . . . . . . . 12 . 13 12 . . 8 . 7 . 6 . 5 . . . 1 . 5 . 1 . 0 . . . . . . . . .'), bass: S('-24 . -24 -12 . -24 . -23 -24 . -24 -12 . -19 . -18'), drum: '#.tk#.o.#.tk#ttt' } },
+    /* 影: the hero's own battle tune, an octave down and answered by itself; in earnest, the tune of the title, which both learned from the same master */
+    kage: { bpm: 132, root: 146.8, v: 'square', vol: .1, lag: 6, lead: S('12 . . 13 12 . . . . . . . 8 . 7 . 24 . . 20 19 . . . 17 . 19 . 20 . . . 19 17 13 . 12 . . . . . . . . . 12 13 17 . 13 . 12 . . . . . . . . . . .'),
+      bass: S('-12 . -12 . . -12 . -11 -12 . -12 . . -7 . -11'), drum: '#..o....#..o..o.', hot: { bpm: 150, root: 293.7, v: 'pulse', vol: .11, lag: 4, lead: null, bass: S('-24 . -24 . . -24 . -23 -24 . -24 . -17 . -16 .'), drum: '#..o#.o.#..o#ooo' } },
+    /* 黒鋼: the night itself, on the biggest drums there are */
+    kurogane: { bpm: 112, root: 196, v: 'square', vol: .09, lead: S('0 . . . . . 1 . 0 . . . 6 . . . 5 . . . . . 1 . 0 . . . . . . . 12 . . . . . 13 . 12 . . . 8 . 7 . 6 . . . 5 . 1 . 0 . . . . . . .'),
+      alt: S('. . . . . . . . . . . . . . 7 6 . . . . . . . . . . . . 1 . 0 .'), bass: S('-24 . . -24 -24 . . . -24 . . -24 -23 . -18 .'), drum: '#..##...#..##.k.', hot: { bpm: 160, drum: '#.o##.ok#.o##k#k' } },
+  });
+  SONGS.kage.hot.lead = SONGS.title.lead;
+  /* drums other than taiko and noise. All sit high enough for a phone's speaker */
+  const HIT = {
+    x: t => { tone(mus, t, 1450, .035, .1, 'square', 1200); noise(mus, t, .03, .3, 3200, 2200, 4) }, m: t => tone(mus, t, 620, .09, .22, 'triangle', 480), k: t => { tone(mus, t, 1130, .22, .05, 'square', 1115); tone(mus, t, 1690, .15, .035, 'square'); noise(mus, t, .05, .2, 4200, 2500) },
+    b: t => { tone(mus, t, 233, 2.6, .16, 'triangle', 230); tone(mus, t, 551, 1.9, .07, 'triangle', 548); tone(mus, t, 940, .9, .035, 'triangle') }, t: t => { tone(mus, t, 1900, .05, .1, 'square', 1700); noise(mus, t, .04, .35, 2600, 1800, 3) },
+  };
   function pump() {
     if (ac.state === 'running' && !document.hidden) { stuck = ac.currentTime === seenT ? stuck + 1 : 0; seenT = ac.currentTime }
-    if (!song || ac.state !== 'running') return; const s = SONGS[song], st = 30 / s.bpm; if (next < ac.currentTime - .3) next = ac.currentTime + .05;
+    if (!song || ac.state !== 'running') return; const s = hot && SONGS[song].hot ? { ...SONGS[song], ...SONGS[song].hot } : SONGS[song], st = 30 / s.bpm; if (next < ac.currentTime - .3) next = ac.currentTime + .05;
     while (next < ac.currentTime + .15) {
       const l = s.lead[pos % s.lead.length], b = s.bass[pos % s.bass.length], d = s.drum[pos % s.drum.length], f = n => s.root * 2 ** (n / 12);
-      if (l !== null) { let h = 1; while (h < 6 && s.lead[(pos + h) % s.lead.length] === null) h++; tone(mus, next, f(l), st * h * .95, .11, 'pulse'); tone(mus, next + st * .5, f(l), st * h * .6, .03, 'pulse') }
+      if (l !== null) { let h = 1; while (h < 6 && s.lead[(pos + h) % s.lead.length] === null) h++; const v = s.v || 'pulse', g = s.vol || .11, n = s.short ? st * .7 : st * h * .95; tone(mus, next, f(l), n, g, v); if (!s.short) tone(mus, next + st * .5, f(l), st * h * .6, g * .27, v); if (s.lag) tone(mus, next + st * s.lag, f(l), n * .9, g * .5, v); if (hot && !s.lag) tone(mus, next, f(l + 12), n * .7, g * .3, 'pulse') }
+      const a = s.alt && s.alt[pos % s.alt.length]; if (a !== null && a !== undefined) tone(mus, next, f(a), st * 3, .07, 'pulse');
       if (b !== null) { tone(mus, next, f(b), st * 1.3, .3, 'triangle'); tone(mus, next, f(b + 24), st, .05, 'pulse') }
-      if (d === '#') { tone(mus, next, 130, .16, .45, 'triangle', 45); noise(mus, next, .05, .2, 400, 150) } else if (d === 'o') noise(mus, next, .05, .14, 1800, 900);
+      if (d === '#') { tone(mus, next, 130, .16, .45, 'triangle', 45); noise(mus, next, .05, .2, 400, 150) } else if (d === 'o') noise(mus, next, .05, .14, 1800, 900); else if (HIT[d]) HIT[d](next);
       next += st; pos++;
     }
   }
-  return { init, sleep() { if (ac && ac.state === 'running') ac.suspend().catch(() => {}) }, wake() { if (ac) ac.resume().catch(() => {}) }, get ready() { return !!ac && ac.state === 'running' && ac.currentTime > 0 && stuck < 25 }, play(n, a) { if (ac && ac.state === 'running' && FX[n]) FX[n](ac.currentTime + .005, a) }, music(n) { if (n === song) return; song = n; pos = 0; if (ac) next = ac.currentTime + .08 },
+  return { init, sleep() { if (ac && ac.state === 'running') ac.suspend().catch(() => {}) }, wake() { if (ac) ac.resume().catch(() => {}) }, get ready() { return !!ac && ac.state === 'running' && ac.currentTime > 0 && stuck < 25 }, play(n, a) { if (ac && ac.state === 'running' && FX[n]) FX[n](ac.currentTime + .005, a) }, music(n) { if (n === song && !hot) return; song = n; hot = false; pos = 0; if (ac) next = ac.currentTime + .08 },
+    /* 本気: the same theme, faster and harder, from its first bar */
+    fury() { if (!song || hot) return; hot = true; pos = 0; if (ac) next = Math.max(next, ac.currentTime + .08) },
     set(m, s) { on = { m, s }; if (ac) { mus.gain.value = m ? .75 : 0; sfx.gain.value = s ? .9 : 0 } } };
 })();

@@ -22,8 +22,8 @@ class Duel {
     const S = this.S; if (this.omen === 'double') this.ghost(S);
     /* a chief who has lost a round fights the next ones in earnest */
     if (this.rage && !this.raged && S.phase === 'end' && S.lose === 1 && (this.endless || S.w[0] < S.need)) { this.raged = 1; S.pb = this.rage.pb }
-    if (this.raged === 1 && S.round !== this.round) { const r = this.rage; this.raged = 2; if (r.brain) this.brain = r.brain; if (r.look) this.looks = [this.looks[0], r.look]; this.say(r.say, 160, 158, W_, 70); SND.play('smash'); this.shake = 6 }
-    if (S.round !== this.round) { this.round = S.round; this.stage = 0; this.bits = this.bits.filter(b => !b.stay); SND.play('taiko'); if (this.last) SND.music(null) }
+    if (this.raged === 1 && S.round !== this.round) { const r = this.rage; this.raged = 2; if (r.brain) this.brain = r.brain; if (r.look) this.looks = [this.looks[0], r.look]; this.say(r.say, 160, 158, W_, 70); SND.play('smash'); SND.fury(); this.shake = 6 }
+    if (S.round !== this.round) { this.round = S.round; this.stage = 0; this.bits = this.bits.filter(b => !b.stay); SND.play('taiko'); if (this.last && !this.rage) SND.music(null) }
     if (S.phase === 'intro' && Math.floor(this.introT(S)) === 42) SND.play('taiko');
     S.f.forEach((f, i) => {           // little sounds and dust that follow from what each fighter is doing
       if (f.st === 'wind' && this.gls[i] !== f.sid && f.w - f.fr <= Math.min(f.P.gl, f.w - 2)) { this.gls[i] = f.sid; if (i !== this.me) SND.play(f.P.heavy ? 'glintR' : 'glint') }
