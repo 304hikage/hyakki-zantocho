@@ -37,10 +37,21 @@ function localStorageHas() { try { return !!localStorage.getItem('hyakki1') } ca
 const applyOpt = () => { SND.set(OPT.music, OPT.sfx); stage.classList.toggle('crt', OPT.crt); pad.classList.toggle('flip', OPT.flip) };
 
 /* ---------- words ---------- */
-const PROLOGUE = [['夜ごと　百の鬼が', '人の里へ　降りてくる。'], ['名もなき浪人の手に', '一冊の帖と　一振りの刀。'], ['斬れば　帖に名が記され', '百の名がそろえば', '夜は明けるという。']];
+/* the story: a monk sealed a hundred dead villains in the book with his own life; each keeper's life is its lock.
+   The keeper, the ronin's master, was cut down by his first pupil, whom the worst of the hundred had whispered to from inside */
+const PROLOGUE = [['江戸の初め　ある僧が', '死してなお　祟る悪人を', '一冊の帖に　封じた。'], ['名は　百。', '錠となったのは', '僧　自らの命。'], ['その名を　斬刀帖という。', '守り手が　代々', '命の錠を　継いできた。'], ['ある夜　守り手が斬られた。', '浪人の　師であった。', '錠は開き　帖は白紙に。'], ['百の悪人は', '罪の姿を　まとって', '町へ　散った。'], ['残されたのは', '対の刀と　師の赤い布。', 'その刀で斬れば　名は戻る。'], ['師の仇を　追いながら', '百の名を　封じ直す。', '浪人の旅が　始まる。']];
+const AGAIN = [['百の名は　帖に眠り', '浪人は　守り手となった。'], ['だが　ある夜', '黒鋼が　内から錠を破った。'], ['悪人が　また町へ散る。', '刀を取れ　守り手よ。']];
+/* title, two lines, then where the search for the master's killer stands */
 const VOLUMES = [
-  ['荒野', '日の沈む野に', '最初の刃が待っていた。'], ['水音', '川のほとりで', '姿の見えぬ　足音が増えていく。'], ['古戦場', '骨はまだ', '負けたことを知らない。'], ['竹の闇', '風が鳴る。', '斬られた竹が　後から落ちる。'], ['鳥居道', 'くぐるたびに', '来た道が　消えていた。'],
-  ['血の月', '帖が　重くなった。', '刀は　軽くなった。'], ['面の下', '斬った顔が', '夢の中で　名を呼ぶ。'], ['名のある者', 'ここから先は', '妖も　剣を極めている。'], ['冥府口', '影が　ひとつ多い。', 'それは　自分の影ではない。'], ['夜明け前', '残る名は　あと十。', '鬼の城が　燃えている。']];
+  ['荒野', '日の沈む野に', '最初の刃が待っていた。', ['相手は　すでに死んだ者。', '斬るのは　封じるため。']], ['水音', '川のほとりで', '姿の見えぬ　足音が増えていく。', ['師を斬ったのは　誰か。', '悪人どもは　何かを知る。']], ['古戦場', '骨はまだ', '負けたことを知らない。', ['師ほどの者を　一太刀で。', '並の　使い手ではない。']], ['竹の闇', '風が鳴る。', '斬られた竹が　後から落ちる。', ['師を斬って　泣いた男。', 'それは　どんな男か。']], ['鳥居道', 'くぐるたびに', '来た道が　消えていた。', ['同じ師に学んだ　兄弟子。', '思い当たるのは　ひとり。']],
+  ['血の月', '帖が　重くなった。', '刀は　軽くなった。', ['兄弟子は　師が死ぬ前に', 'ふいに　家を出ていた。']], ['面の下', '斬った顔が', '夢の中で　名を呼ぶ。', ['兄弟子は　人を捨てたのか。', '答えは　まだ遠い。']], ['変わり身', '同じ顔が', '同じ手では　来ない。', ['帖の中から　人をあやつる。', 'そんな声が　あったのか。']], ['冥府口', '影が　ひとつ多い。', 'それは　自分の影ではない。', ['この先に　兄弟子がいる。', '師を斬った　男がいる。']], ['夜明け前', '残る名は　あと十。', '鬼の城が　燃えている。', ['師を斬らせた　声の主。', '黒鋼だけは　逃がさない。']]];
+const VPLACE = ['waste', 'river', 'grave', 'bamboo', 'torii', 'grave', 'town', 'camp', 'snow', 'castle'];
+/* what each tenth opponent leaves behind when they fall */
+const LAST = [[['「守り手を　斬ったのは', '俺ではない……。」']], [['「帖の中から　見ていた。', 'ただ一太刀　だったよ。」']], [['「斬った男は', '泣いておったぞ。」']], [['「お前と同じ　構えの男さ。', 'こればかりは　まことよ。」']],
+  [['「やっと　眠れます。', '誰も　殺めておりませぬ。」'], ['この女に　罪はなかった。', '刀を持つ手が　震えていた。']], [['「兄弟子を　探しておるのか。', 'もう人では　ないかもな。」']], [['「帖の中に　ひとり', 'よく喋る男が　おってな。」']], [['「あの男に　ささやいたのは', '黒鋼さまよ。」']],
+  [['とりついた影が　はがれ', '兄弟子の顔が　残った。'], ['「帖の声に　負けた。', '師を斬ったのは　俺だ。」'], ['「強くなったな。', '黒鋼を　封じてくれ。」']], [['「錠のない帖は　また開く。', '百年でも　待つさ。」']]];
+/* what the dead did while they lived */
+const CRIME = { nobushi: '旅人を　斬り捨てた', kappa: '人を　水に沈めた', gasha: '仲間を　見捨てた', tengu: '子どもを　さらった', kitsune: '人をだまし　奪った', oni: '村を　焼き払った', ashigaru: '味方の米を盗んだ', tsuji: '夜道で人を斬った', neko: '主の命を　奪った', yuki: '旅人を凍えさせた', nyudo: '宿の客を　脅した', musha: '主君を　裏切った', sohei: '弔いの金を奪った', shinobi: '井戸に毒を入れた', okappiki: '無実の者を捕えた', ryukyu: '金で人を　斬った', kusari: '人を縛り　売った', kage: '姿を盗んで生きた' };
 /* 異変: from the sixth volume on, each one bends a rule. [key, name, what it does] */
 const OMEN = [['moon', '血の月', 'ふたりとも　振りが速い。'], ['sil', '影絵', '敵の姿が　影になる。'], ['stance', '三つの構え', '一本ごとに　戦い方が変わる。'], ['double', '偽の影', '光らぬ影は　斬ってこない。'], ['fire', '燃える城', '炎が迫り　退く場所が減る。']];
 const omenOf = n => OMEN[Math.floor((n - 1) / 10) - 5] || null;
@@ -53,7 +64,7 @@ function bend(o, om, type, lv) {
   if (om[0] === 'stance') { const a = Math.floor(Math.random() * 3), s = Math.random() < .5 ? 1 : 2, at = r => (a + (r - 1) * s) % 3, ais = STANCE.map(m => makeAI(type, lv, Math.random, m)); o.mood = r => MOOD[at(r)]; o.brain = (S, i) => ais[at(S.round)](S, i) }
   return o;
 }
-const ENDING = [['百の名が　そろった。'], ['東の空が', '静かに　白んでゆく。'], ['帖を閉じようとして', '浪人は　手を止めた。'], ['百一枚目に', '記されていたのは', '浪人自身の　名だった。'], ['刀は　鞘へ戻り', '二度と　鳴らなかった。']];
+const ENDING = [['百の名が　帖に戻った。'], ['だが　錠がなければ', '帖は　また開く。'], ['百一枚目に', '浪人は　筆をとり', '自らの名を　記した。'], ['それは', '次の　守り手の名。'], ['東の空が', '静かに　白んでゆく。'], ['師の赤い布が', '朝の風に　なびいた。'], ['刀は　鞘へ戻り', '帖は　静かに眠った。']];
 const TRAIT = { nobushi: 'まっすぐ斬ってくる。基本の相手', kappa: 'すばやく寄り　守りを崩しにくる', gasha: '刀が長く　斬る間をずらしてくる', tengu: '遠くから　跳んで斬りかかる', kitsune: '寸止めで誘う。早まって弾くな', oni: '金棒は　防げない。よく見て弾け', ashigaru: '槍は　体が触れるほど寄れば届かない', tsuji: '構えが短い。先に手を出すな', neko: '跳び回り　短い爪刀で襲う', yuki: 'すべるように退き　拍子を外す', nyudo: '弾いても　すぐ立て直す', musha: '二刀使い。二の太刀まで　気を抜くな', sohei: '薙刀が広い。退いても届く', shinobi: 'クナイを投げる。守りながら寄れ', okappiki: '十手が刀をからめ取る。崩せ', ryukyu: '弾きが得意。寸止めで誘え', kusari: '守ると鎖で引かれる。弾け', kage: '見覚えのある　構えをしている' };
 /* 図鑑: 間合い, 足の速さ, 振りの速さ (1..5), how it fights, how to beat it */
 const NOTE = {
@@ -71,7 +82,7 @@ const CHIEF = ['門守りの岩鉄', '二つ月の玄斎', '百年の白蔵', '�
 /* what to do about the way you just lost. Anything not listed is answered with the opponent's own weak point */
 const ADVICE = { def: '光って　ひと呼吸おいて弾け。', wind: '先に振るな。隙を待って斬れ。', rec: '届く所まで　寄ってから振れ。', stag: '弾き返されたら　また弾け。', brk: '守り続けず　弾きも使え。', feint: '寸止めは　離れて見せよ。', air: '投げる構えを見たら　守れ。', late: '光ったら　迷わず弾け。' };
 /* what each tenth opponent says before the fight */
-const BOAST = [['その帖の匂い　覚えておるぞ。', '守れるものなら　守ってみよ。'], ['二刀の前に　立つか。', '一本目で死ねるなら　幸せよ。'], ['いくさの日より　数えて百年。', 'まだ　負けたと思うておらぬ。'], ['この光は　まことか　嘘か。', '見抜けたら　通してあげる。'], ['急がなくて　よいのです。', '先に動いた方が　凍るだけ。'], ['また来たか。', '帖が　血を吸うて重かろう。'], ['斬った数だけ　経を読もう。', 'おぬしの分も　用意がある。'], ['この面の下が　見たいか。', '見た者は　みな斬った。'], ['……', 'お前の手は　すべて知っている。'], ['九十九の名を　喰うたか。', 'ならば　おぬしが百の鬼よ。']];
+const BOAST = [['その帖の匂い　覚えておるぞ。', '守れるものなら　守ってみよ。'], ['二刀の前に　立つか。', '一本目で死ねるなら　幸せよ。'], ['帖の中で　百年。', 'いくさは　まだ終わらぬ。'], ['この光は　まことか　嘘か。', '見抜けたら　通してあげる。'], ['急がなくて　よいのです。', 'わたしは　逃げませぬゆえ。'], ['帖が　重くなったろう。', 'おれの罪も　背負ってみろ。'], ['斬った数だけ　経を読もう。', 'おぬしの分も　用意がある。'], ['この面の下が　見たいか。', '見た者は　みな斬った。'], ['お前の手は　すべて知っている。', '同じ師に　学んだ手だ。'], ['よくぞ　九十九を集めた。', 'その帖ごと　喰ろうてやる。']];
 const MARK = ['野', '河', '骸', '天', '狐', '鬼', '足', '辻', '猫', '雪', '入', '鎧', '僧', '忍', '岡', '琉', '鎖', '影'];
 
 
@@ -203,12 +214,12 @@ const Settings = () => {
   const tog = (k, name, a = '入', b = '切') => { const f = d => { OPT[k] = !OPT[k]; save(); applyOpt(); layout() }; return { t: () => name + '　' + (OPT[k] ? a : b), go: f, adj: f, one: 1 } };
   return menuScreen('設定', [tog('music', '音楽'), tog('sfx', '効果音'), tog('crt', '走査線'), tog('calm', '点滅と揺れ', '控えめ', 'ふつう'), tog('flip', '操作ボタン', '左右逆', 'ふつう')], () => go(Home()), g => { if (TOUCH) text(g, '一度押すと　変わります', 60, 6, L_); text(g, TOUCH ? '◀◀　▶▶　二度押しで　素早く動く' : '←→二度で素早く　Z斬 X弾 C守', 12, 158, L_) }, { x: 40, y: 40, w: 230, dy: 22 });
 };
-const Book = () => { const done = SAVE.cleared ? 100 : SAVE.n - 1; let p = done > 50 && done < 100 ? 50 : 0; const flip = () => { p = 50 - p; SND.play('move') }, open = t => { SND.play('ok'); go(Foe(t)) }; return {
+const Book = () => { const done = SAVE.cleared ? 100 : SAVE.n - 1; let p = done > 50 && done < 100 ? 50 : 0; const flip = () => { p = 50 - p; SND.play('move') }, open = t => { SND.play('ok'); go(Foe(t)) }, lore = () => { SND.play('ok'); go(Lore(done)) }; return {
   draw(g) {
     rect(g, K, 0, 0, VW, VH); text(g, '斬刀帖', 8, 6, W_); text(g, done + '人', 66, 6, L_); rect(g, R_, 118, 3, 124, 21); text(g, '敵を知る　' + SAVE.met.length + '/' + FOES.length, 180, 5, W_, { a: .5 }); hit(112, 0, 136, 28, () => open(SAVE.met[0] || 0)); rect(g, R_, 0, 26, VW, 2); cells(g, p, 50, done, 10, 33, 30, 24); backMark(g, () => go(Home()));
-    text(g, '◀　' + (p ? '五十一番　〜　百番' : '一番　〜　五十番') + '　▶', 160, 158, W_, { a: .5 }); hit(0, 154, VW, 26, flip);
+    text(g, '◀　' + (p ? '五十一番　〜　百番' : '一番　〜　五十番') + '　▶', 114, 158, W_, { a: .5 }); hit(0, 154, 222, 26, flip); rect(g, R_, 226, 157, 88, 20); text(g, '帖のいわれ', 270, 158, W_, { a: .5 }); hit(222, 154, 98, 26, lore);
     for (let i = p; i < Math.min(done, p + 50); i++) hit(10 + (i % 10) * 30, 33 + Math.floor((i - p) / 10) * 24, 30, 24, () => open(foeAt(i + 1).type));
-  }, key(k) { if (k === 'right' || k === 'left') flip(); else if (k === 'ok' || k === 'up' || k === 'down') open(SAVE.met[0] || 0); else if (k === 'back') { SND.play('no'); go(Home()) } } } };
+  }, key(k) { if (k === 'right' || k === 'left') flip(); else if (k === 'down') lore(); else if (k === 'ok' || k === 'up') open(SAVE.met[0] || 0); else if (k === 'back') { SND.play('no'); go(Home()) } } } };
 /* one page per opponent; those not met yet stay a shadow */
 const PAGE = [0, 6, 1, 2, 3, 4, 7, 14, 8, 12, 13, 9, 16, 10, 15, 5, 11, 17];
 function Foe(t) {
@@ -219,7 +230,8 @@ function Foe(t) {
     text(g, '敵' + (i + 1) + '/' + PAGE.length + '　記録', 12, 6, W_); rect(g, R_, 0, 26, VW, 2); backMark(g, quit);
     text(g, met ? F.name : '？？？', 219, 32, W_, { a: .5 }); if (met) { const l = SAVE.log[PAGE[i]] || [0, 0, 0]; text(g, '斬' + l[0], 146, 6, W_); [['無', l[1]], ['弾', l[2]]].forEach(([s, on], k) => { rect(g, on ? R_ : D_, 196 + k * 22, 5, 20, 18); text(g, s, 198 + k * 22, 5, on ? W_ : K) }) }
     text(g, '◀', 124, 32, R_); text(g, '▶', 314, 32, R_, { a: 1 }); hit(118, 28, 80, 30, () => turn(-1)); hit(240, 28, 80, 30, () => turn(1));
-    ['間合い', '足', '振り'].forEach((n, k) => { const y = 56 + k * 22; text(g, n, 128, y, L_); for (let j = 0; j < 5; j++) { rect(g, W_, 186 + j * 24, y + 3, 20, 11); rect(g, met && j < N[k] ? R_ : K, 187 + j * 24, y + 4, 18, 9) } });
+    text(g, '罪', 128, 107, met ? R_ : D_); text(g, met ? CRIME[F.id] : '？？？', 152, 107, met ? W_ : D_);
+    ['間合い', '足', '振り'].forEach((n, k) => { const y = 52 + k * 18; text(g, n, 128, y, L_); for (let j = 0; j < 5; j++) { rect(g, W_, 186 + j * 24, y + 3, 20, 11); rect(g, met && j < N[k] ? R_ : K, 187 + j * 24, y + 4, 18, 9) } });
     if (met) { text(g, N[3], 10, 134, W_); text(g, '策', 10, 156, R_); text(g, N[4], 34, 156, W_) } else text(g, 'まだ　出会っていない。', 10, 134, L_);
   } };
 }
@@ -269,10 +281,24 @@ const Resume = () => { const max = SAVE.cleared ? 100 : SAVE.n - 1, over = SAVE.
   return menuScreen('勝ち抜き戦', items, () => go(Home()), g => { const v = Math.floor((pickN - 1) / 10) * 10; cells(g, v, 10, max, 10, 134, 30, 30); const k = pickN - 1 - v; for (const [x, y, w, h] of [[0, 0, 30, 2], [0, 28, 30, 2], [0, 0, 2, 30], [28, 0, 2, 30]]) rect(g, W_, 10 + k * 30 + x, 134 + y, w, h);
     for (let i = 0; i < 10 && v + i < max; i++) hit(10 + i * 30, 130, 30, 40, () => { pickN = v + i + 1; SND.play('move') }); if (SAVE.cleared) text(g, '百人の印は　消えません。', 40, 114, L_) }, { x: 34, y: 36, w: 272, dy: 27 }) };
 const story = () => SAVE.n > 1 || SAVE.cleared ? go(Resume()) : newStory();
-function newStory() { SAVE.n = 1; save(); SND.music(null); go(pages(PROLOGUE, () => battle(1), g => { discB(g, R_, 160, 200, 74) })) }
+/* pictures behind the opening: the fallen master, the hundred scattering, the ronin */
+function openArt(g, p) {
+  discB(g, R_, 160, 200, 74); const put = (id, pose, x, mode, G, alt = 0) => { const s = sprite(id, pose, Math.floor(T / 9) % 4, x > 160 ? -1 : 1, 0, alt, mode, G); g.drawImage(s.c, x - s.ox, 176 - s.oy) };
+  if (p === 3) put('ronin', 'down0', 150, 0, PLAIN, 1); else if (p === 4) for (const [id, x] of [['tengu', 118], ['oni', 158], ['kitsune', 204]]) put(id, 'idle0', x, 1); else if (p > 4) put('ronin', 'idle0', 150, 0);
+}
+/* 帖のいわれ: the opening again, and whatever the fallen have told so far */
+const Lore = done => { const list = PROLOGUE.slice(), n0 = list.length; for (let k = 0; k < Math.floor(done / 10); k++) LAST[k].forEach((q, i) => list.push(i ? q : [CHIEF[k], ...q])); return pages(list, () => go(Book()), (g, p) => p < n0 ? openArt(g, p) : discB(g, R_, 160, 214, 74)) };
+/* the last words of a tenth opponent */
+function farewell(n, then) {
+  const f = foeAt(n), id = FOES[f.type].id;
+  go(pages(LAST[n / 10 - 1], then, (g, p) => { discB(g, R_, 160, 196, 74); const him = n === 90, s = him ? sprite('ronin', 'kneel0', 0, -1, 0, 1, 0, PLAIN) : sprite(id, 'kneel0', 0, -1, f.rank, 0); if (n === 50 && p) return; g.drawImage(s.c, 160 - s.ox, 176 - s.oy) }));
+}
+/* a volume opens on its own land, seen in the dark */
+const land = v => (g, p) => { g.drawImage(scene(VPLACE[v]), 0, 0); if (v === 5) { discB(g, K, 84, 44, 33); discB(g, R_, 84, 44, 31) } for (let y = 0; y < VH; y += 2) for (let x = y % 4 / 2; x < VW; x += 2) rect(g, K, x, y, 1, 1); rect(g, K, 0, 44, VW, 64); rect(g, D_, 0, 44, VW, 1); rect(g, D_, 0, 107, VW, 1) };
+function newStory() { SAVE.n = 1; save(); SND.music(null); go(SAVE.cleared ? pages(AGAIN, () => battle(1), g => openArt(g, 5)) : pages(PROLOGUE, () => battle(1), openArt)) }
 function battle(n) {
   const v = Math.floor((n - 1) / 10), V = VOLUMES[v];
-  if ((n - 1) % 10 === 0 && battle.v !== n) { battle.v = n; SND.music(null); const om = omenOf(n); go(pages([[kan(v + 1) + 'の巻', V[0]], [V[1], V[2]], ...(om ? [['異変　' + om[1], om[2]]] : [])], () => battle(n))); return }
+  if ((n - 1) % 10 === 0 && battle.v !== n) { battle.v = n; SND.music(null); const om = omenOf(n); go(pages([[kan(v + 1) + 'の巻', V[0]], [V[1], V[2]], V[3], ...(om ? [['異変　' + om[1], om[2]]] : [])], () => battle(n), land(v))); return }
   if (n % 10 === 0 && battle.b !== n) { battle.b = n; const f = foeAt(n), id = FOES[f.type].id; SND.music(null); const om = omenOf(n), dark = om && om[0] === 'sil'; go(pages([dark ? ['？？？'] : [FOES[f.type].name, fullName(n)], BOAST[v]], () => battle(n), (g, p) => { discB(g, R_, 160, 196, 74); const s = sprite(id, p ? 'guard0' : 'idle0', Math.floor(T / 9) % 4, -1, dark ? 0 : f.rank, 0, dark ? 1 : 0); g.drawImage(s.c, 160 - s.ox, 176 - s.oy) })); return }
   battle.v = battle.b = 0; go(Versus(n));
 }
@@ -313,10 +339,10 @@ function storyDuel(n, re) {
 }
 function Stamp(n, pay = 0, got = null, again = false) {
   const v = Math.floor((n - 1) / 10) * 10; let left = false;
-  const next = () => { if (left) return; left = true; if (again && n < 100) go(Resume()); else if (n >= 100) { SND.music('dawn'); go(pages(ENDING, () => go(Credits), (g, p) => discB(g, R_, 160, 230 - p * 14, 74))) } else battle(n + 1) };
+  const next = () => { if (left) return; left = true; if (again && n < 100) go(Resume()); else if (n >= 100) farewell(n, () => { SND.music('dawn'); go(pages(ENDING, () => go(Credits), (g, p) => discB(g, R_, 160, 230 - p * 9, 74))) }); else if (n % 10 === 0) farewell(n, () => battle(n + 1)); else battle(n + 1) };
   return { enter() { SND.music(null) }, tick() { if (T === 34) SND.play('stamp'); if (T === 44) SND.play('win'); if (T === 100 && pay) SND.play('coin'); if (T > (got ? 330 : 230)) next() }, key(k) { if (k === 'back') { SND.play('no'); go(Home()) } else if (T > 40) next() }, draw(g) {
     rect(g, K, 0, 0, VW, VH); text(g, '斬刀帖', 160, 10, W_, { a: .5, z: 2 }); cells(g, v, 10, T < 34 ? n - 1 : n, 10, 62, 30, 30); const x = 10 + (n - 1 - v) * 30 + 14, z = T < 34 ? 6 - T / 34 * 5 : 1; if (T < 34) text(g, '斬', x, 76 - 9 * z, R_, { a: .5, z: Math.max(1, Math.round(z)) }); else if (T < 40) for (let i = 0; i < 12; i++) rect(g, R_, x + Math.cos(i / 1.9) * (T - 26) * 3, 76 + Math.sin(i / 1.9) * (T - 26) * 3, 2, 2);
-    if (T > 44) { text(g, fullName(n) + '　を斬った', 160, 104, W_, { a: .5 }); text(g, n < 100 ? '残り　' + (100 - n) + '人' : '百の名が　そろった', 160, 121, R_, { a: .5 }); if (got && T > 100) { rect(g, R_, 0, 42, VW, 18); text(g, got, 160, 42, W_, { a: .5 }) } if (T > 70) text(g, '＋' + pay + '文', 160, 139, W_, { a: .5 }); if (T % 40 < 26) text(g, '▼', 160, 160, W_, { a: .5 }) }
+    if (T > 44) { text(g, fullName(n) + '　を封じた', 160, 104, W_, { a: .5 }); text(g, n < 100 ? '残り　' + (100 - n) + '人' : '百の名が　戻った', 160, 121, R_, { a: .5 }); if (got && T > 100) { rect(g, R_, 0, 42, VW, 18); text(g, got, 160, 42, W_, { a: .5 }) } if (T > 70) text(g, '＋' + pay + '文', 160, 139, W_, { a: .5 }); if (T % 40 < 26) text(g, '▼', 160, 160, W_, { a: .5 }) }
   } };
 }
 /* 策: first an answer to the way you fell, then the opponent's weak point, in turns; never two that contradict each other */
@@ -475,5 +501,5 @@ function paint() {
 let lastT = 0, acc = 0;
 function loop(now) { requestAnimationFrame(loop); acc += Math.min(200, now - lastT); lastT = now; let n = 0; while (acc >= 16.6 && n < 8) { tick(); acc -= 16.667; n++ } if (n >= 8) acc = 0; if (n) paint() }
 pad.querySelectorAll('.l .b').forEach((el, i) => { el.dataset.b = i ? 'right' : 'left' });
-if (document.fonts) { document.fonts.addEventListener('loadingdone', clearText); const all = JSON.stringify([GEAR, NOTE, MARK, PROLOGUE, VOLUMES, ENDING, TRAIT, FOES, RANK, LESSONS, BOAST, WHY, OMEN, MOOD, CHIEF, ADVICE, DAN, HOW, LEARN]) + KNUM + '百鬼斬刀帖ひゃっきざんとうちょう勝負弾相打崩砕構本人（）？＋－…。、　０１２３４５６７８９'; document.fonts.load('16px DotGothic16', all).catch(() => {}); document.fonts.load('8px "Press Start 2P"', 'HIKAGE').catch(() => {}) }
+if (document.fonts) { document.fonts.addEventListener('loadingdone', clearText); const all = JSON.stringify([GEAR, NOTE, MARK, PROLOGUE, VOLUMES, ENDING, TRAIT, FOES, RANK, LESSONS, BOAST, WHY, OMEN, MOOD, CHIEF, ADVICE, AGAIN, LAST, CRIME, DAN, HOW, LEARN]) + KNUM + '罪帖のいわれ封戻百鬼斬刀帖ひゃっきざんとうちょう勝負弾相打崩砕構本人（）？＋－…。、　０１２３４５６７８９'; document.fonts.load('16px DotGothic16', all).catch(() => {}); document.fonts.load('8px "Press Start 2P"', 'HIKAGE').catch(() => {}) }
 applyOpt(); cur = Boot; layout(); Boot.enter(); requestAnimationFrame(t => { lastT = t; loop(t) }); cv.focus({ preventScroll: true });
