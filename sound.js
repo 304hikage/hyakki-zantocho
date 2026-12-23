@@ -62,40 +62,40 @@ const SND = (() => {
       bass: S('-24 -24 -12 -24 -23 -23 -11 -23 -24 -24 -12 -24 -19 -17 -16 -23'), drum: '#.oo#.o.#.oo#o#o' },
     dawn: { bpm: 72, root: 293.7, lead: S('0 . 5 . 7 . 12 . . . 8 . 7 . . . 5 . 7 . 12 . 17 . . . 13 . 12 . . . 17 . 13 . 12 . 8 . 7 . . . 5 . 1 . 0 . . . . . . . . . . . . . . .'), bass: S('-24 . . . . . . . -19 . . . . . . . -16 . . . . . . . -17 . . . . . . .'), drum: '................' },
   };
-  /* one theme for each chief. v: voice of the lead, vol: how loud it is, alt: a second line, lag: the lead comes back that many steps later,
+  /* one theme for each chief, every one faster than the road's own battle tune (132). v: voice of the lead, vol: how loud it is, alt: a second line, lag: the lead comes back that many steps later,
      hot: what changes once the chief fights in earnest (always faster as well).
      Drums: # taiko, o noise, x bones, m wooden fish of a temple, b bronze bell, k iron, t clappers */
   Object.assign(SONGS, {
-    /* 岩鉄: a gate that does not move. Slow iron steps */
-    gantetsu: { bpm: 124, root: 220, v: 'square', vol: .085, lead: S('0 . . 0 . . 1 . 0 . . . . . . . 0 . . 0 . . 5 . 1 . 0 . . . . . 7 . . 7 . . 8 . 7 . 5 . 1 . . . 0 . . 1 . . 5 . 1 . . . 0 . . .'),
-      bass: S('-24 . . -24 . . -23 . -24 . . . -24 . -24 .'), drum: '#..#..k.#...k.o.', hot: { bpm: 142, drum: '#.o#.ok.#.o#k.oo' } },
+    /* 岩鉄: a gate that does not move. Iron steps, and they come at a run */
+    gantetsu: { bpm: 154, root: 220, v: 'square', vol: .085, lead: S('0 . . 0 . . 1 . 0 . . . . . . . 0 . . 0 . . 5 . 1 . 0 . . . . . 7 . . 7 . . 8 . 7 . 5 . 1 . . . 0 . . 1 . . 5 . 1 . . . 0 . . .'),
+      bass: S('-24 -24 . -24 -24 . -23 . -24 -24 . -24 -19 . -23 .'), drum: '#.o#.ok.#.o#k.o.', hot: { bpm: 174, drum: '#oo#ook##oo#k#ok' } },
     /* 玄斎: two moons. The same tune falls twice, the second a little later */
-    gensai: { bpm: 148, root: 293.7, lag: 3, lead: S('12 . . . 8 . 7 . . . . . 5 . 7 . 8 . . . 7 . 5 . 1 . . . . . . . 12 . . . 13 . 12 . . . . . 8 . 7 . 5 . 7 . 5 . 1 . 0 . . . . . . .'),
-      bass: S('-24 . -12 . -24 . -12 . -19 . -7 . -19 . -7 . -16 . -4 . -16 . -4 . -23 . -11 . -24 . -12 .'), drum: '#...o...#.#.o...', hot: { bpm: 164, drum: '#.o.o.o.#.#.o.oo' } },
+    gensai: { bpm: 164, root: 293.7, lag: 3, lead: S('12 . . . 8 . 7 . . . . . 5 . 7 . 8 . . . 7 . 5 . 1 . . . . . . . 12 . . . 13 . 12 . . . . . 8 . 7 . 5 . 7 . 5 . 1 . 0 . . . . . . .'),
+      bass: S('-24 . -12 . -24 . -12 . -19 . -7 . -19 . -7 . -16 . -4 . -16 . -4 . -23 . -11 . -24 . -12 .'), drum: '#.o.o.o.#.#.o.oo', hot: { bpm: 184, drum: '#oo#o.o##o#.o#oo' } },
     /* 白蔵: bones that still march. Short dry notes and rattling joints */
-    hakuzo: { bpm: 138, root: 246.9, short: 1, lead: S('0 . 0 . 7 . . . 6 . 5 . 1 . . . 0 . 0 . 7 . 8 . 12 . . . . . . . 12 . 12 . 8 . . . 7 . 6 . 5 . . . 1 . 5 . 1 . 0 . . . . . . . . .'),
-      bass: S('-24 . . -24 . . -24 . -23 . . -23 . . -19 .'), drum: '#.x.x.xx#.x.xxx.', hot: { bpm: 156, drum: '#xx.#xxx#.xx#xxx' } },
+    hakuzo: { bpm: 160, root: 246.9, short: 1, lead: S('0 . 0 . 7 . . . 6 . 5 . 1 . . . 0 . 0 . 7 . 8 . 12 . . . . . . . 12 . 12 . 8 . . . 7 . 6 . 5 . . . 1 . 5 . 1 . 0 . . . . . . . . .'),
+      bass: S('-24 . -24 -24 . -24 -24 . -23 . -23 -23 . -23 -19 .'), drum: '#.x.x.xx#.x.xxx.', hot: { bpm: 180, drum: '#xx.#xxx#.xx#xxx' } },
     /* 小夜: a fox dances in six, high and light, never quite where it should be */
-    sayo: { bpm: 168, root: 349.2, v: 'square', vol: .07, lead: S('12 . 13 12 . 8 . . 7 8 . . 12 . 13 12 . 8 7 . 5 . . . 5 . 7 8 . 7 . . 5 1 . . 0 . 1 5 . 1 0 . . . . .'),
-      bass: S('-24 . . -12 . . -23 . . -11 . . -24 . . -12 . . -19 . . -17 . .'), drum: '#..o.oo..o.t', hot: { bpm: 190, drum: '#.oo.o#.oo.t' } },
-    /* お澄: no drums at all. Snow, and somebody who has been waiting a long time */
-    osumi: { bpm: 80, root: 293.7, v: 'triangle', vol: .17, lead: S('12 . . . . . 8 . 7 . . . . . . . 5 . . . 7 . 8 . 7 . . . . . . . 12 . . . 13 . 12 . 8 . . . 7 . 5 . 1 . . . . . 5 . 1 . . . 0 . . .'),
-      alt: S('. . . . 0 . . . . . . . -4 . . . . . . . . . . . . . -5 . . . . .'), bass: S('-12 . . . . . . . . . . . . . . . -16 . . . . . . . -17 . . . . . . .'), drum: '................b...............', hot: { bpm: 96, drum: '#.......#.......b.......#.......' } },
+    sayo: { bpm: 186, root: 349.2, v: 'square', vol: .07, lead: S('12 . 13 12 . 8 . . 7 8 . . 12 . 13 12 . 8 7 . 5 . . . 5 . 7 8 . 7 . . 5 1 . . 0 . 1 5 . 1 0 . . . . .'),
+      bass: S('-24 . . -12 . . -23 . . -11 . . -24 . . -12 . . -19 . . -17 . .'), drum: '#..o.oo..o.t', hot: { bpm: 208, drum: '#.oo.o#.oo.t' } },
+    /* お澄: a blizzard, with one cold bell in it */
+    osumi: { bpm: 158, root: 293.7, v: 'pulse', vol: .1, lead: S('12 . 8 . 7 . 8 . 12 . 13 . 12 . . . 8 . 7 . 5 . 7 . 8 . 7 . . . . . 12 . 8 . 7 . 8 . 12 . 13 . 17 . . . 13 . 12 . 8 . 7 . 5 . 1 . 0 . . .'),
+      alt: S('. . . . . . . . . . . . 0 . . . . . . . . . . . . . -5 . . . . .'), bass: S('-24 . -12 -24 . -12 -24 . -24 . -12 -24 . -12 -23 . -28 . -16 -28 . -16 -28 . -29 . -17 -29 . -17 -23 .'), drum: 'b..o#.o.#..o#.oo#..o#.o.#..o#o#o', hot: { bpm: 178, drum: 'b.o##.o##.o##.o##.o##.o##.o##o#k' } },
     /* 朱羅: four arms, four hammers */
-    shura: { bpm: 176, root: 233.1, lead: S('0 0 1 0 . . 5 . 0 0 1 0 . . 7 . 0 0 1 0 8 . 7 . 5 . 1 . 0 . . . 12 12 13 12 . . 8 . 12 12 13 12 . . 7 . 8 7 5 7 8 . 12 . 13 . 12 . . . . .'),
-      bass: S('-24 -24 -24 -12 -24 -24 -24 -12 -23 -23 -23 -11 -24 -24 -19 -17'), drum: '#o#o#ok.#o#o#okk', hot: { bpm: 194, drum: '#k#o#k#o#k#o#k#k' } },
+    shura: { bpm: 188, root: 233.1, lead: S('0 0 1 0 . . 5 . 0 0 1 0 . . 7 . 0 0 1 0 8 . 7 . 5 . 1 . 0 . . . 12 12 13 12 . . 8 . 12 12 13 12 . . 7 . 8 7 5 7 8 . 12 . 13 . 12 . . . . .'),
+      bass: S('-24 -24 -24 -12 -24 -24 -24 -12 -23 -23 -23 -11 -24 -24 -19 -17'), drum: '#o#o#ok.#o#o#okk', hot: { bpm: 208, drum: '#k#o#k#o#k#o#k#k' } },
     /* 円海: a sutra. One note, a wooden fish, a bell */
-    enkai: { bpm: 126, root: 146.8, v: 'square', vol: .1, short: 1, lead: S('12 12 12 . 12 12 12 . 12 12 13 . 12 . . . 12 12 12 . 12 12 12 . 12 12 8 . 7 . . . 12 12 12 . 13 13 13 . 15 . 13 . 12 . . . 12 12 12 . 8 8 8 . 7 . 8 . 12 . . .'),
-      bass: S('-12 . . . . . . . -12 . . . . . . . -12 . . . . . . . -16 . . . -17 . . .'), drum: 'm.m.m.m.m.m.m.mmb.m.m.m.m.m.m.mm', hot: { bpm: 146, drum: '#.m.#.m.#.m.#.mmb.m.#.m.#.m.#.##' } },
+    enkai: { bpm: 156, root: 146.8, v: 'square', vol: .1, short: 1, lead: S('12 12 12 . 12 12 12 . 12 12 13 . 12 . . . 12 12 12 . 12 12 12 . 12 12 8 . 7 . . . 12 12 12 . 13 13 13 . 15 . 13 . 12 . . . 12 12 12 . 8 8 8 . 7 . 8 . 12 . . .'),
+      bass: S('-12 . -12 . . -12 . . -12 . -12 . . -12 -11 . -12 . -12 . . -12 . . -16 . -16 . -17 . -11 .'), drum: '#.m.m.m.#.m.m.mmb.m.m.m.#.m.#.mm', hot: { bpm: 176, drum: '#.m.#.m.#.m.#.mmb.m.#.m.#.m.#.##' } },
     /* 宗十: a stage. Clappers, sudden stops, then another face with another tune */
-    soju: { bpm: 144, root: 261.6, lead: S('12 . . 10 7 . . . 5 . 7 . 10 . . . 12 . . 10 7 . 5 . 3 . . . . . . . 0 . 3 . 5 . 7 . . . 10 . 7 . . . 5 . 3 . 0 . . . . . . . . . . .'),
-      bass: S('-24 . . . -24 . -17 . -19 . . . -19 . -17 .'), drum: '#...o...#..o..o.#...o...t.t.tttt', hot: { bpm: 166, v: 'square', vol: .08, lead: S('0 . 1 0 . . 6 . 5 . . . 1 . . . 0 . 1 0 . . 8 . 7 . . . . . . . 12 . 13 12 . . 8 . 7 . 6 . 5 . . . 1 . 5 . 1 . 0 . . . . . . . . .'), bass: S('-24 . -24 -12 . -24 . -23 -24 . -24 -12 . -19 . -18'), drum: '#.tk#.o.#.tk#ttt' } },
+    soju: { bpm: 164, root: 261.6, lead: S('12 . . 10 7 . . . 5 . 7 . 10 . . . 12 . . 10 7 . 5 . 3 . . . . . . . 0 . 3 . 5 . 7 . . . 10 . 7 . . . 5 . 3 . 0 . . . . . . . . . . .'),
+      bass: S('-24 . -24 . -24 . -17 . -19 . -19 . -19 . -17 .'), drum: '#...o...#..o..o.#...o...t.t.tttt', hot: { bpm: 184, v: 'square', vol: .08, lead: S('0 . 1 0 . . 6 . 5 . . . 1 . . . 0 . 1 0 . . 8 . 7 . . . . . . . 12 . 13 12 . . 8 . 7 . 6 . 5 . . . 1 . 5 . 1 . 0 . . . . . . . . .'), bass: S('-24 . -24 -12 . -24 . -23 -24 . -24 -12 . -19 . -18'), drum: '#.tk#.o.#.tk#ttt' } },
     /* 影: the hero's own battle tune, an octave down and answered by itself; in earnest, the tune of the title, which both learned from the same master */
-    kage: { bpm: 132, root: 146.8, v: 'square', vol: .1, lag: 6, lead: S('12 . . 13 12 . . . . . . . 8 . 7 . 24 . . 20 19 . . . 17 . 19 . 20 . . . 19 17 13 . 12 . . . . . . . . . 12 13 17 . 13 . 12 . . . . . . . . . . .'),
-      bass: S('-12 . -12 . . -12 . -11 -12 . -12 . . -7 . -11'), drum: '#..o....#..o..o.', hot: { bpm: 150, root: 293.7, v: 'pulse', vol: .11, lag: 4, lead: null, bass: S('-24 . -24 . . -24 . -23 -24 . -24 . -17 . -16 .'), drum: '#..o#.o.#..o#ooo' } },
+    kage: { bpm: 156, root: 146.8, v: 'square', vol: .1, lag: 6, lead: S('12 . . 13 12 . . . . . . . 8 . 7 . 24 . . 20 19 . . . 17 . 19 . 20 . . . 19 17 13 . 12 . . . . . . . . . 12 13 17 . 13 . 12 . . . . . . . . . . .'),
+      bass: S('-12 . -12 . . -12 . -11 -12 . -12 . . -7 . -11'), drum: '#..o#.o.#..o..oo', hot: { bpm: 172, root: 293.7, v: 'pulse', vol: .11, lag: 4, lead: null, bass: S('-24 . -24 . . -24 . -23 -24 . -24 . -17 . -16 .'), drum: '#..o#.o.#..o#ooo' } },
     /* 黒鋼: the night itself, on the biggest drums there are */
-    kurogane: { bpm: 112, root: 196, v: 'square', vol: .09, lead: S('0 . . . . . 1 . 0 . . . 6 . . . 5 . . . . . 1 . 0 . . . . . . . 12 . . . . . 13 . 12 . . . 8 . 7 . 6 . . . 5 . 1 . 0 . . . . . . .'),
-      alt: S('. . . . . . . . . . . . . . 7 6 . . . . . . . . . . . . 1 . 0 .'), bass: S('-24 . . -24 -24 . . . -24 . . -24 -23 . -18 .'), drum: '#..##...#..##.k.', hot: { bpm: 160, drum: '#.o##.ok#.o##k#k' } },
+    kurogane: { bpm: 166, root: 196, v: 'square', vol: .09, lead: S('0 . . . . . 1 . 0 . . . 6 . . . 5 . . . . . 1 . 0 . . . . . . . 12 . . . . . 13 . 12 . . . 8 . 7 . 6 . . . 5 . 1 . 0 . . . . . . .'),
+      alt: S('. . . . . . . . . . . . . . 7 6 . . . . . . . . . . . . 1 . 0 .'), bass: S('-24 -24 . -24 -24 -24 . -24 -24 -24 . -24 -23 -23 -18 -18'), drum: '#.o##.o.#.o##.k#', hot: { bpm: 192, drum: '##o##ok###o##k#k' } },
   });
   SONGS.kage.hot.lead = SONGS.title.lead;
   /* drums other than taiko and noise. All sit high enough for a phone's speaker */
