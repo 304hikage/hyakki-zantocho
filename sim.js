@@ -204,16 +204,22 @@ const FOES = [
   { id: 'ryukyu',  name: '琉球の武人', kana: 'りゅうきゅうのぶじん', P: arm('sai', { wf: 1.45, dv: 3.6 }),            ai: { pd: .12, ag: -.05 } },
   { id: 'kusari',  name: '鎖鎌の野伏', kana: 'くさりがまののぶせり', dW: 9, dR: 20, P: arm('kusari', { wf: 1.05 }),    ai: { ag: .05, hop: .3 } },
   { id: 'kage',    name: '影',     kana: 'かげ', P: { wf: 1.4, wb: 1.2, dv: 3.6 },                                  ai: { pf: .1, hop: .2 } },
+  { id: 'rokuro',  name: 'ろくろ首', kana: 'ろくろくび', dW: 4, dR: 9, P: { reach: 66, grow: 5, act: 7, lunge: 1, way: 1, wf: .95, wb: 1.3 }, ai: { ag: .05, pg: -.06, hop: .2 } },
+  { id: 'karakasa', name: '唐傘',  kana: 'からかさ', dR: 3, P: { leap: 1, reach: 44, wf: 1.6, wb: 1.9, dv: 4 },      ai: { leap: .3, hop: .6, pf: .15, pg: -.1 } },
+  { id: 'tsuchi',  name: '土蜘蛛', kana: 'つちぐも', dW: 1, P: arm('nito', { reach: 46, wf: 1.5, dv: 3.8 }),          ai: { pf: .15, ag: .06 } },
+  { id: 'rikishi', name: '力士',   kana: 'りきし', dR: 4, P: { reach: 42, wf: 1.15, dv: 4.2, gs: 5, sk: 40 },         ai: { bash: .9, pg: .1, ag: .04 } },
+  { id: 'umibozu', name: '海坊主', kana: 'うみぼうず', dW: 7, dR: 6, P: { heavy: 1, reach: 60, wf: .8, wb: .7, sk: 40 }, ai: { delay: 12, pg: -.08, ag: .1 } },
+  { id: 'maihime', name: '舞姫',   kana: 'まいひめ', P: arm('sai', { reach: 42, wf: 1.5, wb: 1.7, dv: 4, way: 0 }),    ai: { pd: .12, hop: .5, pf: .12, ag: -.04 } },
 ];
 const RANK = ['はぐれ', '手練の', '荒ぶる', '闇夜の', '首狩り', '血染めの', '狂える', '名高き', '冥府の', '百鬼の'];
 /* who stands at battle n (1..100). New faces join over the first three volumes; every tenth is a boss */
 const BOSS = [5, 11, 2, 4, 9, 5, 12, 11, 17, 5];
-const FIRST = [[0, 1, 6, 0, 2, 3, 4, 1, 6], [7, 14, 8, 12, 1, 6, 14, 3, 12], [13, 9, 16, 10, 15, 7, 13, 2, 16]], ALL = [6, 13, 1, 14, 8, 2, 12, 7, 16, 3, 15, 9, 4, 10, 0];
+const FIRST = [[0, 1, 6, 0, 2, 3, 4, 1, 6], [7, 14, 8, 12, 19, 6, 21, 3, 1], [13, 9, 16, 10, 15, 18, 23, 2, 7]], ALL = [6, 13, 20, 14, 8, 22, 12, 7, 16, 19, 3, 15, 9, 21, 4, 10, 18, 0, 1, 23, 2];
 /* volumes seven to ten have line-ups of their own; the tenth gathers the strongest */
-const LATE = { 6: [8, 10, 6, 3, 13, 1, 16, 4, 2], 7: [7, 15, 3, 12, 9, 14, 4, 13, 10], 8: [2, 9, 1, 16, 8, 10, 0, 3, 15], 9: [13, 16, 2, 15, 4, 9, 12, 11, 7] };
+const LATE = { 6: [18, 10, 6, 19, 13, 20, 16, 4, 22], 7: [7, 23, 3, 12, 21, 14, 4, 13, 10], 8: [2, 9, 20, 16, 8, 22, 18, 3, 15], 9: [13, 16, 20, 15, 22, 9, 12, 11, 7] };
 function foeAt(n) {
   const k = (n - 1) % 10, v = Math.floor((n - 1) / 10);
-  const type = k === 9 ? BOSS[v] : FIRST[v] ? FIRST[v][k] : LATE[v] ? LATE[v][k] : ALL[(k + (v - 3) * 9) % 15];
+  const type = k === 9 ? BOSS[v] : FIRST[v] ? FIRST[v][k] : LATE[v] ? LATE[v][k] : ALL[(k + (v - 3) * 9) % ALL.length];
   return { type, rank: Math.min(9, v), lv: Math.min(1, (n - 1) / 99 + (k === 9 && type !== 5 && type !== 11 ? .12 : 0)) };
 }
 const mix = (a, b, t) => a + (b - a) * t;

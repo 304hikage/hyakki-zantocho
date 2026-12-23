@@ -26,7 +26,7 @@ class Duel {
       if (f.st === 'wind' && this.gls[i] !== f.sid && f.w - f.fr <= Math.min(f.P.gl, f.w - 2)) { this.gls[i] = f.sid; if (i !== this.me) SND.play(f.P.heavy ? 'glintR' : 'glint') }
       const id = f.sid + f.st; if (this.seen[i] === id) return; this.seen[i] = id;
       if (f.st === 'wind') SND.play(i === this.me ? 'raise' : 'raiseFoe'); else if (f.st === 'act') { if (f.tw) SND.play('throw'); else if (f.P.pull) SND.play('chain'); else { SND.play('swing'); this.arcs.push({ i, t: 0 }) } } else if (f.st === 'def') SND.play('miss');
-      else if (f.st === 'feint') { SND.play('feint'); this.say('寸止め', f.x, 86, W_, 26) } else if (f.st === 'dash') { SND.play('step'); this.dust(f.x - f.dir * 12, 6, -f.dir) } else if (f.st === 'hop') { SND.play('step'); this.dust(f.x + f.dir * 10, 6, f.dir) }
+      else if (f.st === 'feint') { SND.play('feint'); this.say('寸止め', f.x, 50, W_, 26) } else if (f.st === 'dash') { SND.play('step'); this.dust(f.x - f.dir * 12, 6, -f.dir) } else if (f.st === 'hop') { SND.play('step'); this.dust(f.x + f.dir * 10, 6, f.dir) }
     });
     if (!this.rb && !this.set && !this.endless && S.phase === 'end' && Math.max(...S.w) >= S.need) { this.set = true; this.onSet && this.onSet(S) }      // decided: keep the result now, whatever happens to the page next
     if (S.phase === 'end' && S.lose >= 0 && this.certain) this.killing(S);
@@ -60,7 +60,7 @@ class Duel {
     if (e.k === 'flick') { SND.play('deflect', 1); this.star = { x: e.x, y: 110, t: 0, r: 11 }; this.spray(e.x, 110, 8, [W_, L_], 2.6, .8); this.shake = 2 }
     if (e.k === 'hook') { SND.play('clash'); this.star = { x: mid, y: 110, t: 0, r: 16 }; this.spray(mid, 110, 12, [W_, R_], 2.6, .4); this.shake = 5; this.say('からめた', S.f[e.i].x, 78, W_, 40) }
     if (e.k === 'pull') { SND.play('chain'); SND.play('bash'); this.spray(S.f[1 - e.i].x, 112, 12, [W_, L_], 2.4, .3); this.dust(S.f[1 - e.i].x, 8, S.f[1 - e.i].dir); this.shake = 6; this.say('引き寄せ', S.f[1 - e.i].x, 78, W_, 40) }
-    if (e.k === 'bash') { const f = S.f[1 - e.i]; SND.play('bash'); this.spray(mid, 118, 12, [W_, L_], 2.4, .4); this.dust(f.x, 8, -f.dir); this.shake = 6; this.say('崩し', f.x, 80, W_, 40) }
+    if (e.k === 'bash') { const f = S.f[1 - e.i]; SND.play('bash'); this.spray(mid, 118, 12, [W_, L_], 2.4, .4); this.dust(f.x, 8, -f.dir); this.shake = 6; this.say('崩し', f.x, 50, W_, 40) }
     if (e.k === 'smash') { const f = S.f[1 - e.i]; SND.play('smash'); this.star = { x: mid, y: 108, t: 0, r: 22 }; this.spray(mid, 108, 22, [R_, W_], 3.4, .5); this.shake = 10; this.say('砕けた', f.x, 78, W_, 44) }
     if (e.k === 'draw') { SND.play('no'); this.say('引き分け', 160, 58, W_, 90, 2) }
   }
@@ -70,7 +70,7 @@ class Duel {
     once(1, 46, () => { SND.play('blood'); this.shake = 5; for (let i = 0; i < 90; i++) this.bits.push({ x: f.x - f.dir * 2, y: 112 + Math.random() * 6, vx: -f.dir * (Math.random() * 2.6) + (Math.random() - .5) * .8, vy: -Math.random() * 3.6, g: .13, n: 200, c: R_, s: Math.random() < .5 ? 2 : 1, stay: GROUND + 1 + Math.random() * 6 }) });
     if (S.pt > 46 && S.pt < 72 && this.t % 2) this.bits.push({ x: f.x - f.dir * 2, y: 116, vx: -f.dir * Math.random() * 1.6, vy: -1.4 - Math.random(), g: .13, n: 200, c: R_, s: 2, stay: GROUND + 2 + Math.random() * 5 });
     once(2, 74, () => { SND.play('fall'); this.dust(f.x + 16, 7, 1); this.dust(f.x - 16, 7, -1); this.onCut && this.onCut(S) });
-    if (!['ronin', 'nobushi', 'ashigaru', 'tsuji', 'musha', 'sohei', 'shinobi', 'okappiki', 'ryukyu', 'kusari'].includes(this.looks[S.lose]) && S.pt > 100) { this.fade = Math.min(1, (S.pt - 100) / 36); if (S.pt < 130) for (let i = 0; i < 3; i++) this.bits.push({ x: f.x + (Math.random() - .3) * 44 * f.dir, y: 142 + Math.random() * 8, vx: (Math.random() - .5) * .5, vy: -.5 - Math.random() * .9, g: 0, n: 26, c: [K, D_, W_][i], s: 2 }) } else this.fade = 0;
+    if (!['ronin', 'nobushi', 'ashigaru', 'tsuji', 'musha', 'sohei', 'shinobi', 'okappiki', 'ryukyu', 'kusari', 'rikishi', 'maihime'].includes(this.looks[S.lose]) && S.pt > 100) { this.fade = Math.min(1, (S.pt - 100) / 36); if (S.pt < 130) for (let i = 0; i < 3; i++) this.bits.push({ x: f.x + (Math.random() - .3) * 44 * f.dir, y: 142 + Math.random() * 8, vx: (Math.random() - .5) * .5, vy: -.5 - Math.random() * .9, g: 0, n: 26, c: [K, D_, W_][i], s: 2 }) } else this.fade = 0;
   }
   /* 偽の影: a second enemy that swings at nothing. It makes no sound and its blade never flashes */
   ghost(S) {

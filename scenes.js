@@ -106,7 +106,7 @@ const SCENES = {
     rect(g, K, 0, 112, VW, 2);
   },
 };
-const SCENE_OF = { nobushi: 'waste', kappa: 'river', gasha: 'grave', tengu: 'bamboo', kitsune: 'torii', oni: 'castle', ashigaru: 'camp', tsuji: 'town', neko: 'town', yuki: 'snow', nyudo: 'grave', musha: 'camp', sohei: 'torii', shinobi: 'castle', okappiki: 'town', ryukyu: 'river', kusari: 'waste', kage: 'grave', ronin: 'waste' };
+const SCENE_OF = { nobushi: 'waste', kappa: 'river', gasha: 'grave', tengu: 'bamboo', kitsune: 'torii', oni: 'castle', ashigaru: 'camp', tsuji: 'town', neko: 'town', yuki: 'snow', nyudo: 'grave', musha: 'camp', sohei: 'torii', shinobi: 'castle', okappiki: 'town', ryukyu: 'river', kusari: 'waste', kage: 'grave', rokuro: 'town', karakasa: 'bamboo', tsuchi: 'bamboo', rikishi: 'town', umibozu: 'river', maihime: 'snow', ronin: 'waste' };
 const bgs = {};
 function scene(n) { if (!bgs[n]) { const c = mk(VW, VH); SCENES[n](c.getContext('2d')); bgs[n] = c } return bgs[n] }
 

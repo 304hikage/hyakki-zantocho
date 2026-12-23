@@ -81,3 +81,26 @@ Object.assign(BODY_OF, {
 /* 影: the ronin's own shape without its colours; carries whatever the player carries */
 HEAD.kage = { n: HEAD.ronin.n, eye: [[10, 8], [14, 8]], r: HEAD.ronin.r.map((r, i) => i < 6 ? r.replace(/[WL]/g, 'D') : r.replace(/[WL]/g, 'K')) };
 BODY_OF.kage = { top: [D_, K], leg: ['hak', K, K], arm: [D_, K], skin: L_, sash: R_ };
+
+/* ---------- six more, each with a shape nobody else has: ろくろ首, 唐傘, 土蜘蛛, 力士, 海坊主, 舞姫 ---------- */
+Object.assign(HEAD, {
+  rokuro: { n: [7, 13], eye: [[7, 7], [11, 7]], r: [
+    '....DDDDD.......', '..DDDDDDDDD.....', 'DDDDDDDDDDDDD...', 'DDRRDDDDDDDDDD..', '.DDDDDDDDDDDDD..', '..DDDWWWWWWWDD..', '..DDWWWWWWWWWD..', '..DDWWKKWWKKW...', '..DDWWWWWWWWW...', '..DDLWWWWWWWWW..', '...DLWWWWRRRW...', '...DLLWWWRRWW...', '....LLWWWWWW....', '.....LWWWW......'] },
+  karakasa: { n: [2, 3], r: ['.KK.', '.KK.', '.KK.'] },
+  tsuchi: { n: [7, 13], eye: [[7, 7], [11, 7]], r: [
+    '...DDDDDDDD.....', '..DDDDDDDDDDD...', '.DDDDDDDDDDDDD..', 'DDDDDDDDDDDDDD..', 'DDDDLWRWWRWDDD..', 'DDDLWWWWWWWWDD..', 'DDDLWWWWWWWWD...', 'DDDLWKKWWKKWW...', 'DDDLWWWWWWWWW...', 'DDDLLWWWWWWWW...', 'DDDLLWKKKKKW....', 'DDDDLLWRRRW.....', 'DDDD.LLWWW......', 'DDD....LW.......'] },
+  rikishi: { n: [8, 16], eye: [[7, 10], [11, 10]], r: [
+    '.....DDDDD......', '....DDDDDD......', '......DDD.......',
+    '....DDDDDD......', '..DDDDDDDDD.....', '.DDDDDKKDDDD....', 'DDDDDDDDDDDDD...', '.DDDDDDDDDDDD...', '..DDWWWWWWWWW...', '.DDWWWWWWWWWWW..', '.DLWWKKWWKKWWW..', '.LLWWWWWWWWWWW..', '.LLLWWWWWWWWWWW.', '.LLLWWWKKKKWWW..', '..LLLWWWWWWWWW..', '..LLLLWWWWWWW...', '....LLLLWWW.....'] },
+  umibozu: { n: [2, 3], r: ['....', '....', '....'] },
+  maihime: { n: [9, 16], eye: [[9, 10], [13, 10]], r: [
+    '.....DDDDDD.......', '....DDDDDDDD......', '.WW..DDDDDD...WW..', '...WRDDDDDDRW.....', '...WDDDDDDDDDDWW..', '..DDDDDDDDDDDDD...', '.RDDDDDDDDDDDDDR..', '.DDDDDDDDDDDDDDD..', '..DDDDWWWWWWWDD...', '...DDWWWWWWWWWD...', '...DDWWWKKWWKKW...', '...DDWWWWWWWWWW...', '...DDLWWWWWWWWWW..', '....DLWWWWWRRW....', '.....LLWWWWWW.....', '......LLWWWW......', '.......LWWW.......'] },
+});
+Object.assign(BODY_OF, {
+  rokuro:   { top: [R_, D_], leg: ['hak', R_, D_], arm: [R_, D_], skin: W_, sash: W_, longneck: 1 },
+  karakasa: { top: [L_, D_], leg: ['bare', W_, L_, 3], arm: [W_, L_, 2.6], skin: W_, umb: 1, one: 1, ft: { c: R_, geta: 1 } },
+  tsuchi:   { top: [D_, K], leg: ['hak', D_, D_], arm: [R_, D_], skin: W_, sash: R_, spider: 1, wp: 'nito' },
+  rikishi:  { top: [W_, L_], leg: ['bare', W_, L_, 5.4], arm: [W_, L_, 4.6], skin: W_, fat: 1, k: 1.12, blade: 30, wide: 4 },
+  umibozu:  { top: [L_, D_], leg: ['bare', L_, D_, 3], arm: [L_, D_, 4.2], skin: L_, dome: 1, k: 1.16, blade: 38, wp: 'ikari' },
+  maihime:  { top: [W_, L_], leg: ['hak', R_, D_], arm: [R_, D_, 4], skin: W_, sash: K, skirt: 1, wp: 'fan' },
+});
