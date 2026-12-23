@@ -103,9 +103,10 @@ const SND = (() => {
     x: t => { tone(mus, t, 1450, .035, .1, 'square', 1200); noise(mus, t, .03, .3, 3200, 2200, 4) }, m: t => tone(mus, t, 620, .09, .22, 'triangle', 480), k: t => { tone(mus, t, 1130, .22, .05, 'square', 1115); tone(mus, t, 1690, .15, .035, 'square'); noise(mus, t, .05, .2, 4200, 2500) },
     b: t => { tone(mus, t, 233, 2.6, .16, 'triangle', 230); tone(mus, t, 551, 1.9, .07, 'triangle', 548); tone(mus, t, 940, .9, .035, 'triangle') }, t: t => { tone(mus, t, 1900, .05, .1, 'square', 1700); noise(mus, t, .04, .35, 2600, 1800, 3) },
   };
+  const tune = () => hot && SONGS[song].hot ? { ...SONGS[song], ...SONGS[song].hot } : SONGS[song];
   function pump() {
     if (ac.state === 'running' && !document.hidden) { stuck = ac.currentTime === seenT ? stuck + 1 : 0; seenT = ac.currentTime }
-    if (!song || ac.state !== 'running') return; const s = hot && SONGS[song].hot ? { ...SONGS[song], ...SONGS[song].hot } : SONGS[song], st = 30 / s.bpm; if (next < ac.currentTime - .3) next = ac.currentTime + .05;
+    if (!song || ac.state !== 'running') return; const s = tune(), st = 30 / s.bpm; if (next < ac.currentTime - .3) next = ac.currentTime + .05;
     while (next < ac.currentTime + .15) {
       const l = s.lead[pos % s.lead.length], b = s.bass[pos % s.bass.length], d = s.drum[pos % s.drum.length], f = n => s.root * 2 ** (n / 12);
       if (l !== null) { let h = 1; while (h < 6 && s.lead[(pos + h) % s.lead.length] === null) h++; const v = s.v || 'pulse', g = s.vol || .11, n = s.short ? st * .7 : st * h * .95; tone(mus, next, f(l), n, g, v); if (!s.short) tone(mus, next + st * .5, f(l), st * h * .6, g * .27, v); if (s.lag) tone(mus, next + st * s.lag, f(l), n * .9, g * .5, v); if (hot && !s.lag) tone(mus, next, f(l + 12), n * .7, g * .3, 'pulse') }
@@ -118,5 +119,7 @@ const SND = (() => {
   return { init, sleep() { if (ac && ac.state === 'running') ac.suspend().catch(() => {}) }, wake() { if (ac) ac.resume().catch(() => {}) }, get ready() { return !!ac && ac.state === 'running' && ac.currentTime > 0 && stuck < 25 }, play(n, a) { if (ac && ac.state === 'running' && FX[n]) FX[n](ac.currentTime + .005, a) }, music(n) { if (n === song && !hot) return; song = n; hot = false; pos = 0; if (ac) next = ac.currentTime + .08 },
     /* 本気: the same theme, faster and harder, from its first bar */
     fury() { if (!song || hot) return; hot = true; pos = 0; if (ac) next = Math.max(next, ac.currentTime + .08) },
+    /* the tune now playing and how far along it is, for drawing it */
+    roll() { if (!song) return null; const s = tune(); return { lead: s.lead, at: ac && ac.state === 'running' ? ((pos - Math.max(0, next - ac.currentTime) / (30 / s.bpm)) % s.lead.length + s.lead.length) % s.lead.length : -1 } },
     set(m, s) { on = { m, s }; if (ac) { mus.gain.value = m ? .75 : 0; sfx.gain.value = s ? .9 : 0 } } };
 })();
