@@ -16,7 +16,7 @@ const KSPD = 4.8, KWAIT = 160;                       // クナイ: speed in the 
 const fighter = (x, dir, P) => ({ x, dir, P: { ...BASE, ...P }, st: 'idle', fr: 0, sid: 1, prev: 0, ba: 0, bd: 0, dc: 0, q: 0,
   w: 0, win: 0, hit: 0, lp: 0, cb: 0, tried: 0, ext: 0, mv: 0, ts: 0, tt: 0, dd: 0, db: 0,
   tw: 0, kv: 0, kx: 0, kc: 0, kn: 0, tx: 0, bx: 0 });       // bx: extra time a smashed guard stays open; tw: this swing is a throw; kv/kx: the クナイ in the air; kc: wait; kn: throws so far; tx: where the chain drags to
-const create = (pa, pb, o = {}) => ({ t: 0, phase: 'intro', pt: 0, tm: 0, fz: 0, ch: 0, round: 1, w: [0, 0], lose: -1, dr: 0, sq: 0, skip: !!o.skip, need: o.need || 2,
+const create = (pa, pb, o = {}) => ({ t: 0, phase: 'intro', pt: 0, tm: 0, fz: 0, ch: 0, round: 1, w: [0, 0], lose: -1, dr: 0, sq: 0, skip: !!o.skip, fi: o.fire ? 1 : 0, need: o.need || 2,
   endless: !!o.endless, endT: o.end || END, timed: o.timed !== false, in1: o.intro || INTRO, n: [0, 0, 0, 0, 0, 0], log: [], pa, pb, ev: [], f: [fighter(92, 1, pa), fighter(228, -1, pb)] });
 /* n: deflects tried, deflects made, blocks (per side); log: how each round ended. n and log are replaced, never changed in place, so clone() may share them */
 const count = (S, k) => { S.n = S.n.map((v, i) => i === k ? v + 1 : v) };
@@ -147,7 +147,8 @@ function run(S, i0, i1) {
     if (S.pt >= S.endT) { if (!S.endless && (Math.max(...S.w) >= S.need || S.dr > 1)) { S.phase = 'over'; S.pt = 0 } else { S.round++; resetRound(S) } }
     return S }
   /* 日没: the light goes, the ground closes in and nobody can guard any more; a second round without a cut ends the match */
-  const late = S.timed && S.tm >= TIME; if (late) { i0 &= ~G; i1 &= ~G; S.sq = Math.min(100, (S.tm - TIME) / 5) }
+  if (S.fi) S.sq = Math.min(70, S.tm / 7);      // the burning castle: fire closes in from the first second, but never past where the two begin
+  const late = S.timed && S.tm >= TIME; if (late) { i0 &= ~G; i1 &= ~G; S.sq = Math.max(S.sq, Math.min(100, (S.tm - TIME) / 5)) }
   if (S.fz > 0) {         // hit-stop: remember presses made during it
     S.fz--;
     for (const [f, inp] of [[a, i0], [b, i1]]) { const p = inp & ~f.prev; f.prev = inp; if (p & A) f.ba = 7; if (p & D) f.bd = 7 }
@@ -217,9 +218,12 @@ const mix = (a, b, t) => a + (b - a) * t;
 function foeParams(type, lv) { const F = FOES[type]; return { ...F.P, W: Math.round(mix(42, 20, Math.pow(lv, .8))) + (F.id === 'oni' ? 3 : F.dW || 0), rec: Math.round(mix(34, 24, lv)) + (F.dR || 0), gl: Math.round(mix(21, 14, lv)) } }      // gl: the blade flashes this long before it lands
 
 const free0 = st => st === 'idle' || st === 'guard';
-function makeAI(type, lv, rnd = Math.random) {
+/* 三つの構え: the same opponent fighting in three tempers */
+const STANCE = [{ ag: .3, pf: -.1, pg: -.08, jumpy: .05 }, { ag: -.28, pd: .16, pg: .12 }, { pf: .3, pd: .04 }];
+function makeAI(type, lv, rnd = Math.random, mood = null) {
   if (FOES[type].id === 'oni') lv *= .82;
-  const s = FOES[type].ai, { L, R, A, G, D } = SIM;
+  const s = { ...FOES[type].ai }, { L, R, A, G, D } = SIM;
+  if (mood) for (const k in mood) s[k] = (s[k] || 0) + mood[k];
   const c = { r: mix(21, 10, lv), pd: mix(.2, .74, lv) + (s.pd || 0), pg: mix(.16, .12, lv) + (s.pg || 0), pb: .14, jumpy: Math.max(.06, mix(.6, .14, lv) + (s.jumpy || 0)),
     pc: mix(.25, .85, lv), ag: mix(.2, .62, lv) + (s.ag || 0), pf: mix(0, .22, lv) + (s.pf || 0) * mix(.35, 1, lv), pun: mix(.35, .95, lv), err: mix(7, 1.6, lv) };
   let hab = 0, run = 0, wSid = -1, q = [], seen = -1, at = -1, atSid = -1, kSeen = -1, kAct = 0, guard = 0, back = 0, aSid = -1, pr = 0, idleT = 0;
