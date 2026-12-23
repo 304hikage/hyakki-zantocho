@@ -98,6 +98,36 @@ const SND = (() => {
       alt: S('. . . . . . . . . . . . . . 7 6 . . . . . . . . . . . . 1 . 0 .'), bass: S('-24 -24 . -24 -24 -24 . -24 -24 -24 . -24 -23 -23 -18 -18'), drum: '#.o##.o.#.o##.k#', hot: { bpm: 192, drum: '##o##ok###o##k#k' } },
   });
   SONGS.kage.hot.lead = SONGS.title.lead;
+  /* the road, one tune for each volume ('fight' is the first). Always slower than the chief waiting at its end */
+  Object.assign(SONGS, {
+    /* 水音: water running over itself */
+    road2: { bpm: 140, root: 293.7, lag: 2, lead: S('0 5 7 12 . 7 5 . 1 5 8 13 . 8 5 . 0 5 7 12 . 13 12 . 8 . 7 . 5 . . . 12 . 13 12 8 . 7 . 5 7 8 . 7 . 5 . 1 . 5 . 7 8 7 5 1 . 0 . . . . .'),
+      bass: S('-24 . . -12 . . -24 . -23 . . -11 . . -19 .'), drum: '#..o..o.#..o.oo.' },
+    /* 古戦場: a march of torn flags */
+    road3: { bpm: 142, root: 246.9, v: 'square', vol: .085, lead: S('0 . . 0 3 . 5 . 7 . . . 5 . 3 . 0 . . 0 3 . 5 . 3 . . . . . . . 7 . . 7 10 . 12 . 10 . . . 7 . 5 . 3 . 5 . 7 . 3 . 0 . . . . . . .'),
+      bass: S('-24 . -24 -24 -24 . -17 . -21 . -21 -21 -19 . -17 .'), drum: '#.oo#.o.#.oo#ooo' },
+    /* 竹の闇: hollow knocks, and a tune that hides between them */
+    road4: { bpm: 146, root: 329.6, lead: S('. . 12 . . 8 . . 7 . . 5 . . . . . . 7 . . 8 . . 12 . . 13 . 12 . . . . 17 . . 13 . . 12 . . 8 . 7 . . 5 . . 7 . . 5 . 1 . 0 . . . . .'),
+      bass: S('-24 . . -24 . . -23 . -24 . . -24 . -19 . .'), drum: '#.m.m.#.m.m.#.mm' },
+    /* 鳥居道: snow, and a bell at every gate */
+    road5: { bpm: 142, root: 349.2, lead: S('12 . . 8 . . 7 . 8 . . . . . . . 12 . . 13 . . 17 . 13 . 12 . . . . . 8 . . 7 . . 5 . 7 . 8 . 12 . 8 . 7 . . 5 . . 1 . 0 . . . . . . .'),
+      bass: S('-24 . . -24 . . -12 . -28 . . -28 . . -16 . -29 . . -29 . . -17 . -23 . . -23 . . -11 .'), drum: 'b..o#..o#..o#.oo#..o#..o#..o#.oo' },
+    /* 血の月: the devil's interval, and both blades quicker */
+    road6: { bpm: 152, root: 261.6, lead: S('0 . 1 0 . . 6 . 5 . 1 . 0 . . . 0 . 1 0 . . 8 . 7 . 6 . 5 . . . 12 . 13 12 . . 8 . 7 . 8 . 6 . 5 . 1 . 5 . 6 . 5 1 0 . . . . . . .'),
+      bass: S('-24 -24 . -24 -24 . -18 . -23 -23 . -23 -24 . -18 -19'), drum: '#.o.#.ok#.o.#ook' },
+    /* 面の下: one voice asks, another answers from under the mask */
+    road7: { bpm: 144, root: 277.2, lag: 4, lead: S('7 . . . 8 7 . . 5 . . . . . . . 1 . . . 5 1 . . 0 . . . . . . . 12 . . . 13 12 . . 8 . 7 . . . . . 5 . 7 . 5 . 1 . 0 . . . . . . .'),
+      bass: S('-24 . -24 . . -24 . -23 -19 . -19 . . -23 . -24'), drum: '#..t#.o.#..t#.tt' },
+    /* 変わり身: running feet on a roof */
+    road8: { bpm: 154, root: 293.7, short: 1, lead: S('0 0 . 3 . 5 . 3 0 . . . 10 . 12 . 0 0 . 3 . 5 . 7 10 . 7 . . . . . 12 12 . 10 . 7 . 5 7 . 10 . 12 . . . 15 . 12 . 10 . 7 . 5 . 3 . 0 . . .'),
+      bass: S('-24 . -12 -24 . -12 -24 . -21 . -9 -21 -19 . -17 .'), drum: '#.xo#x.o#.xo#xoo' },
+    /* 冥府口: something heavy keeps pace below */
+    road9: { bpm: 148, root: 196, v: 'square', vol: .095, lead: S('0 . . 1 . . 0 . 6 . . 5 . . . . 0 . . 1 . . 5 . 1 . . 0 . . . . 12 . . 13 . . 12 . 8 . . 6 . . . . 5 . 6 . 5 . 1 . 0 . . . . . . .'),
+      bass: S('-24 . -24 -24 . -24 -24 . -18 . -18 -19 . -23 -23 .'), drum: '#..##..k#..##.ok' },
+    /* 夜明け前: the tune of the title, no longer waiting */
+    road10: { bpm: 158, root: 293.7, lead: S('0 1 5 . 7 . 8 . 12 . . . 13 . 12 . 8 . 7 . 5 . 7 . 8 . . . 7 . . . 12 . 13 . 17 . . . 19 . 17 . 13 . 12 . 8 7 5 . 1 . 5 . 0 . . . . . . .'),
+      bass: S('-24 -24 -12 -24 -24 -24 -12 -24 -28 -28 -16 -28 -23 -23 -19 -17'), drum: '#.oo#.o.#.oo#oko' },
+  });
   /* drums other than taiko and noise. All sit high enough for a phone's speaker */
   const HIT = {
     x: t => { tone(mus, t, 1450, .035, .1, 'square', 1200); noise(mus, t, .03, .3, 3200, 2200, 4) }, m: t => tone(mus, t, 620, .09, .22, 'triangle', 480), k: t => { tone(mus, t, 1130, .22, .05, 'square', 1115); tone(mus, t, 1690, .15, .035, 'square'); noise(mus, t, .05, .2, 4200, 2500) },

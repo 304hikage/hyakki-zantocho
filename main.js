@@ -87,10 +87,31 @@ const NOTE = {
 /* every tenth opponent has a name of their own */
 const CHIEF = ['門守りの岩鉄', '二つ月の玄斎', '百年の白蔵', '惑い火の小夜', '細雪のお澄', '血吸いの朱羅', '経読みの円海', '面隠しの宗十', '名無しの影', '夜喰いの黒鋼'];
 /* what to do about the way you just lost. Anything not listed is answered with the opponent's own weak point */
-/* songs to listen to: [song, foe or null, title, a word about it] */
-const TUNES = [['title', null, '斬刀帖', '題名の曲。師に習った　節回し。'], ['fight', null, '辻の風', '道中の曲。刀の音が　よく響く。'], ['boss', null, '八人目', '百人斬りの曲。息をつく間もない。'],
-  ['gantetsu', 24, '閂', '門が動く。鉄の足音が　迫る。'], ['gensai', 25, '二つ月', '同じ節が　遅れて追ってくる。'], ['hakuzo', 26, '骨の行軍', '百年たっても　足並みはそろう。'], ['sayo', 27, '狐の足', '六つ数えて　踊りだす。'], ['osumi', 28, '吹雪', '冷たい鐘と　吹きつける雪。'],
-  ['shura', 29, '四つ槌', '四本の腕で　打ち鳴らす。'], ['enkai', 30, '木魚', '経を読む声は　途切れない。'], ['soju', 31, '面替え', '拍子木が鳴れば　顔が変わる。'], ['kage', 17, '同門', 'どこかで　聞いた節がする。'], ['kurogane', 32, '夜喰い', '夜そのものが　駆けてくる。'], ['dawn', -1, '夜明け', '百の名が　帖に戻った朝。']];
+/* songs to listen to: [song, foe (null: none, -1: after the hundredth), title, a word about it, volume that has to be reached] */
+const TUNES = [
+  ['title', null, '斬刀帖', '題名の曲。師に習った　節回し。'],
+  ['boss', null, '八人目', '百人斬りの曲。息をつく間もない。'],
+  ['fight', null, '辻の風', '一の巻の道中。刀の音が響く。'],
+  ['gantetsu', 24, '閂', '門が動く。鉄の足音が　迫る。'],
+  ['road2', null, '川音', '流れの下から　足音がする。', 1],
+  ['gensai', 25, '二つ月', '同じ節が　遅れて追ってくる。'],
+  ['road3', null, '破れ旗', '負けを知らぬ者の　行進。', 2],
+  ['hakuzo', 26, '骨の行軍', '百年たっても　足並みはそろう。'],
+  ['road4', null, '竹の闇', 'うつろな竹が　暗がりで鳴る。', 3],
+  ['sayo', 27, '狐の足', '六つ数えて　踊りだす。'],
+  ['road5', null, '雪の鳥居', 'くぐるたび　鐘がひとつ。', 4],
+  ['osumi', 28, '吹雪', '冷たい鐘と　吹きつける雪。'],
+  ['road6', null, '血の月', '月が赤い夜は　刀が急ぐ。', 5],
+  ['shura', 29, '四つ槌', '四本の腕で　打ち鳴らす。'],
+  ['road7', null, '面の下', '問う声に　別の声が答える。', 6],
+  ['enkai', 30, '木魚', '経を読む声は　途切れない。'],
+  ['road8', null, '早変わり', '屋根の上を　足音が走る。', 7],
+  ['soju', 31, '面替え', '拍子木が鳴れば　顔が変わる。'],
+  ['road9', null, '冥府口', '重い何かが　後をついてくる。', 8],
+  ['kage', 17, '同門', 'どこかで　聞いた節がする。'],
+  ['road10', null, '夜明け前', '題名の節が　走りだす。', 9],
+  ['kurogane', 32, '夜喰い', '夜そのものが　駆けてくる。'],
+  ['dawn', -1, '夜明け', '百の名が　帖に戻った朝。']];
 const ADVICE = { def: '光って　ひと呼吸おいて弾け。', wind: '先に振るな。隙を待って斬れ。', rec: '届く所まで　寄ってから振れ。', stag: '弾き返されたら　また弾け。', brk: '守り続けず　弾きも使え。', feint: '寸止めは　離れて見せよ。', air: '投げる構えを見たら　守れ。', late: '光ったら　迷わず弾け。' };
 /* what each tenth opponent says before the fight */
 const BOAST = [['その帖の匂い　覚えておるぞ。', '守れるものなら　守ってみよ。'], ['二刀の前に　立つか。', '一本目で死ねるなら　幸せよ。'], ['帖の中で　百年。', 'いくさは　まだ終わらぬ。'], ['この光は　まことか　嘘か。', '見抜けたら　通してあげる。'], ['急がなくて　よいのです。', 'わたしは　逃げませぬゆえ。'], ['帖が　重くなったろう。', 'おれの罪も　背負ってみろ。'], ['斬った数だけ　経を読もう。', 'おぬしの分も　用意がある。'], ['この面の下が　見たいか。', '見た者は　みな斬った。'], ['お前の手は　すべて知っている。', '同じ師に　学んだ手だ。'], ['よくぞ　九十九を集めた。', 'その帖ごと　喰ろうてやる。']];
@@ -246,21 +267,21 @@ function Foe(t) {
     if (met) { text(g, N[3], 10, 134, W_); text(g, '策', 10, 156, R_); text(g, N[4], 34, 156, W_) } else text(g, 'まだ　出会っていない。', 10, 134, L_);
   } };
 }
-/* 曲を聴く: the chiefs' songs open once each chief is cut down, the song of the dawn after the hundredth */
+/* 曲を聴く: the road's songs open as each volume is reached, the chiefs' once each is cut down, the song of the dawn after the hundredth */
 function Tunes() {
-  const free = q => q[1] === null || (q[1] < 0 ? SAVE.cleared : SAVE.beat.includes(q[1])); let i = 0, hot = false; TUNES.forEach((q, k) => { if (q[1] > 0 && free(q)) i = k });
+  const free = q => q[1] === null ? !q[4] || SAVE.cleared || SAVE.n > q[4] * 10 : (q[1] < 0 ? SAVE.cleared : SAVE.beat.includes(q[1])); let i = 0, hot = false; TUNES.forEach((q, k) => { if (q[1] > 0 && free(q)) i = k });
   const play = () => { const q = TUNES[i]; SND.music(free(q) ? q[0] : null); if (hot && free(q)) SND.fury() }, turn = d => { i = (i + d + TUNES.length) % TUNES.length; hot = false; play() }, heat = h => { const q = TUNES[i]; if (!(q[1] > 0 && free(q)) || h === hot) return; hot = h; play() }, quit = () => { SND.play('no'); SND.music('title'); go(Book()) };
   return { enter: play, key(k) { if (k === 'left') turn(-1); else if (k === 'right') turn(1); else if (k === 'ok' || k === 'up' || k === 'down') heat(!hot); else if (k === 'back') quit() }, draw(g) {
     const q = TUNES[i], ok = free(q), F = q[1] > 0 ? FOES[q[1]] : null, ps = q[1] < 0 ? ['win1'] : q[0] === 'title' ? ['idle0', 'idle1'] : ['idle0', 'walk1', 'idle1', 'wind1', 'wind2', 'act1', 'rec1', 'guard0'];
-    rect(g, K, 0, 0, VW, VH); g.save(); g.beginPath(); g.rect(0, 28, 118, 100); g.clip(); g.drawImage(scene(F ? SCENE_OF[F.id] : 'waste'), -100, -28);
+    rect(g, K, 0, 0, VW, VH); g.save(); g.beginPath(); g.rect(0, 28, 118, 100); g.clip(); g.drawImage(scene(F ? SCENE_OF[F.id] : VPLACE[q[4] || 0]), -100, -28); if (q[4] === 5 && ok) { discB(g, K, 84, 56, 22); discB(g, R_, 84, 56, 20) }
     const s = sprite(F ? hot && F.rage.look || F.id : 'ronin', ok ? ps[Math.floor(T / 34) % ps.length] : 'idle0', Math.floor(T / 9) % 4, 1, 0, 0, ok ? 0 : 1); g.drawImage(s.c, 44 - s.ox, 124 - s.oy); g.restore(); rect(g, W_, 118, 28, 1, 100); rect(g, W_, 0, 128, VW, 1);
     text(g, '曲を聴く　' + (i + 1) + '/' + TUNES.length, 12, 6, W_); rect(g, R_, 0, 26, VW, 2); backMark(g, quit);
     text(g, ok ? q[2] : '？？？', 219, 32, W_, { a: .5 }); text(g, '◀', 124, 32, R_); text(g, '▶', 314, 32, R_, { a: 1 }); hit(118, 28, 80, 30, () => turn(-1)); hit(240, 28, 80, 30, () => turn(1));
     /* the tune itself, one mark a note, with the place being played in red */
     const r = ok && SND.roll(); if (r) { const v = r.lead.filter(n => n !== null), lo = Math.min(...v), hi = Math.max(...v), w = 192 / r.lead.length; r.lead.forEach((n, k) => { if (n === null) return; let h = 1; while (h < 6 && k + h < r.lead.length && r.lead[k + h] === null) h++; const on = r.at >= k && r.at < k + h; rect(g, on ? R_ : L_, 123 + Math.round(k * w), 92 - Math.round((n - lo) / (hi - lo) * 34), Math.max(2, Math.round(h * w) - 1), on ? 4 : 2) }); if (r.at >= 0) rect(g, R_, 123 + Math.round(r.at * w), 98, 2, 3) }
     if (ok && F) [['ふつう', false], ['本気', true]].forEach(([n, h], k) => { const x = 124 + k * 97; rect(g, hot === h ? R_ : D_, x, 104, 93, 20); text(g, n, x + 46, 105, W_, { a: .5 }); hit(x, 100, 95, 27, () => heat(h)) });
-    text(g, ok ? q[3] : q[1] < 0 ? '百番まで　勝ち抜くと　聴ける。' : '倒すと　聴けるようになる。', 10, 134, ok ? W_ : L_);
-    if (!OPT.music) text(g, '設定で　音楽が　切れています。', 10, 156, R_); else text(g, F ? (ok ? F.name + 'の曲' : '') : '', 10, 156, L_); if (!TOUCH) text(g, '←→選ぶ' + (ok && F ? '　決定で切替' : ''), 312, 156, L_, { a: 1 });
+    text(g, ok ? q[3] : q[1] === null ? kan(q[4] + 1) + 'の巻まで　進むと　聴ける。' : q[1] < 0 ? '百番まで　勝ち抜くと　聴ける。' : '倒すと　聴けるようになる。', 10, 134, ok ? W_ : L_);
+    if (!OPT.music) text(g, '設定で　音楽が　切れています。', 10, 156, R_); else text(g, ok ? F ? F.name + 'の曲' : q[4] ? kan(q[4] + 1) + 'の巻' : '' : '', 10, 156, L_); if (!TOUCH) text(g, '←→選ぶ' + (ok && F ? '　決定で切替' : ''), 312, 156, L_, { a: 1 });
   } };
 }
 /* one cell per opponent, stamped red once cut down */
@@ -366,7 +387,7 @@ function storyDuel(n, re) {
     else { const pay = Math.ceil(payLose(S.w[0]) / half); SAVE.mon += pay; save(); const why = S.w[1] > S.w[0] && d.why; res = () => Lost(n, why, pay, re) } };
   const d = new Duel(rageOf(f.type, f.lv, bend({ looks: ['ronin', F.id], ranks: [0, f.rank], names: ['浪人', om && om[0] === 'sil' ? '？？？' : fullName(n).length > 6 ? F.name : fullName(n)], place: SCENE_OF[F.id], pa: kind(gearP(SAVE.eq, 24), n), pb: foeP(f.type, f.lv), gear: foeGear(f.type), skip: true, brain: makeAI(f.type, f.lv),
     onSet: settle, onOver: S => { settle(S); go(res()) } }, om, f.type, f.lv)));
-  const s = duelScreen(d, n % 10 === 0 ? F.id : 'fight'); s.retry = () => storyDuel(n, re); s.leave = () => go(res ? res() : Home()); go(s);
+  const s = duelScreen(d, n % 10 === 0 ? F.id : n > 10 ? 'road' + Math.ceil(n / 10) : 'fight'); s.retry = () => storyDuel(n, re); s.leave = () => go(res ? res() : Home()); go(s);
 }
 function Stamp(n, pay = 0, got = null, again = false) {
   const v = Math.floor((n - 1) / 10) * 10; let left = false;
