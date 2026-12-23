@@ -20,7 +20,7 @@ class Duel {
     if (this.rb) { const ev = this.rb.tick(bits); this.S = this.rb.S; if (ev) for (const e of ev) this.fx(e) }
     else { SIM.step(this.S, bits, this.brain ? this.brain(this.S, 1) : 0); for (const e of this.S.ev) this.fx(e) }
     const S = this.S; if (this.omen === 'double') this.ghost(S);
-    if (S.round !== this.round) { this.round = S.round; this.stage = 0; this.bits = this.bits.filter(b => !b.stay); SND.play('taiko'); SND.back(); if (this.last) SND.music(null) }
+    if (S.round !== this.round) { this.round = S.round; this.stage = 0; this.bits = this.bits.filter(b => !b.stay); SND.play('taiko'); if (this.last) SND.music(null) }
     if (S.phase === 'intro' && Math.floor(this.introT(S)) === 42) SND.play('taiko');
     S.f.forEach((f, i) => {           // little sounds and dust that follow from what each fighter is doing
       if (f.st === 'wind' && this.gls[i] !== f.sid && f.w - f.fr <= Math.min(f.P.gl, f.w - 2)) { this.gls[i] = f.sid; if (i !== this.me) SND.play(f.P.heavy ? 'glintR' : 'glint') }
@@ -66,7 +66,7 @@ class Duel {
   }
   killing(S) {
     const f = S.f[S.lose], once = (n, at, fn) => { if (this.stage === n && S.pt >= at) { this.stage = n + 1; fn() } };
-    once(0, 0, () => { this.fade = 0; SND.hush(); SND.play('kill'); this.words = []; this.arcs = []; this.star = null });
+    once(0, 0, () => { this.fade = 0; SND.play('kill'); this.words = []; this.arcs = []; this.star = null });
     once(1, 46, () => { SND.play('blood'); this.shake = 5; for (let i = 0; i < 90; i++) this.bits.push({ x: f.x - f.dir * 2, y: 112 + Math.random() * 6, vx: -f.dir * (Math.random() * 2.6) + (Math.random() - .5) * .8, vy: -Math.random() * 3.6, g: .13, n: 200, c: R_, s: Math.random() < .5 ? 2 : 1, stay: GROUND + 1 + Math.random() * 6 }) });
     if (S.pt > 46 && S.pt < 72 && this.t % 2) this.bits.push({ x: f.x - f.dir * 2, y: 116, vx: -f.dir * Math.random() * 1.6, vy: -1.4 - Math.random(), g: .13, n: 200, c: R_, s: 2, stay: GROUND + 2 + Math.random() * 5 });
     once(2, 74, () => { SND.play('fall'); this.dust(f.x + 16, 7, 1); this.dust(f.x - 16, 7, -1); this.onCut && this.onCut(S) });

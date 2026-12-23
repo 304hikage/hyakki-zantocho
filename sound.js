@@ -1,7 +1,7 @@
 'use strict';
 /* Chip sound: pulse, triangle and noise channels only, all made in code. */
 const SND = (() => {
-  let ac, mus, sfx, duck, quiet = false, pulse, nbuf, timer, song = null, pos = 0, next = 0, on = { m: true, s: true };
+  let ac, mus, sfx, pulse, nbuf, timer, song = null, pos = 0, next = 0, on = { m: true, s: true };
   /* Phones only allow sound at the end of a touch (or a click or key), and a context can also get stuck after a call,
      a lock screen or a change of headphones. So every such moment comes through here: build, wake, or rebuild. */
   let tries = 0, stuck = 0, seenT = -1;
@@ -16,7 +16,7 @@ const SND = (() => {
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback' } catch (e) {}     // iPhone: do not follow the silent switch
     try { ac = new AC() } catch (e) { ac = null; return }
     { const b = ac.createBufferSource(); b.buffer = ac.createBuffer(1, 1, 22050); b.connect(ac.destination); b.start(0) } ac.resume().catch(() => {});
-    mus = ac.createGain(); sfx = ac.createGain(); mus.gain.value = on.m ? .75 : 0; sfx.gain.value = on.s ? .9 : 0; duck = ac.createGain(); duck.gain.value = quiet ? 0 : 1; mus.connect(duck); duck.connect(ac.destination); sfx.connect(ac.destination);
+    mus = ac.createGain(); sfx = ac.createGain(); mus.gain.value = on.m ? .75 : 0; sfx.gain.value = on.s ? .9 : 0; mus.connect(ac.destination); sfx.connect(ac.destination);
     const n = 24, re = new Float32Array(n), im = new Float32Array(n); for (let i = 1; i < n; i++) { re[i] = Math.sin(Math.PI * i * .5) / (i * Math.PI) * 2; im[i] = (1 - Math.cos(Math.PI * i * .5)) / (i * Math.PI) * 2 } pulse = ac.createPeriodicWave(re, im);
     nbuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = nbuf.getChannelData(0); let v = 0; for (let i = 0; i < d.length; i++) { if (i % 3 === 0) v = Math.random() * 2 - 1; d[i] = v }
     timer = setInterval(pump, 40);
@@ -32,8 +32,6 @@ const SND = (() => {
   }
   /* a phone's speaker drops everything low: a short knock higher up carries the weight there */
   const knock = (t, v = .2) => tone(sfx, t, 600, .07, v, 'square', 200);
-  /* the music steps aside for a cut and picks up the same phrase at the next drum */
-  function level(v, d) { const p = duck.gain, t = ac.currentTime; p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(v, t + d) }
   const FX = {
     move: t => tone(sfx, t, 660, .05, .12, 'square'), ok: t => { tone(sfx, t, 660, .06, .14, 'square'); tone(sfx, t + .06, 990, .12, .14, 'square') }, no: t => tone(sfx, t, 220, .14, .14, 'square', 150),
     step: t => noise(sfx, t, .06, .22, 500, 200), swing: t => noise(sfx, t, .16, .5, 1200, 5200, 1.4), raise: t => tone(sfx, t, 240, .07, .06, 'square', 420), raiseFoe: t => tone(sfx, t, 520, .09, .13, 'square', 880),
@@ -66,7 +64,7 @@ const SND = (() => {
   };
   function pump() {
     if (ac.state === 'running' && !document.hidden) { stuck = ac.currentTime === seenT ? stuck + 1 : 0; seenT = ac.currentTime }
-    if (!song || quiet || ac.state !== 'running') return; const s = SONGS[song], st = 30 / s.bpm; if (next < ac.currentTime - .3) next = ac.currentTime + .05;
+    if (!song || ac.state !== 'running') return; const s = SONGS[song], st = 30 / s.bpm; if (next < ac.currentTime - .3) next = ac.currentTime + .05;
     while (next < ac.currentTime + .15) {
       const l = s.lead[pos % s.lead.length], b = s.bass[pos % s.bass.length], d = s.drum[pos % s.drum.length], f = n => s.root * 2 ** (n / 12);
       if (l !== null) { let h = 1; while (h < 6 && s.lead[(pos + h) % s.lead.length] === null) h++; tone(mus, next, f(l), st * h * .95, .11, 'pulse'); tone(mus, next + st * .5, f(l), st * h * .6, .03, 'pulse') }
@@ -75,7 +73,6 @@ const SND = (() => {
       next += st; pos++;
     }
   }
-  return { init, sleep() { if (ac && ac.state === 'running') ac.suspend().catch(() => {}) }, wake() { if (ac) ac.resume().catch(() => {}) }, get ready() { return !!ac && ac.state === 'running' && ac.currentTime > 0 && stuck < 25 }, play(n, a) { if (ac && ac.state === 'running' && FX[n]) FX[n](ac.currentTime + .005, a) }, hush() { if (quiet) return; quiet = true; if (ac) level(0, .03) }, back() { if (!quiet) return; quiet = false; if (ac) { next = ac.currentTime + .05; level(1, .3) } },
-    music(n) { if (n === song) return; if (quiet) { quiet = false; if (ac) level(1, .05) } song = n; pos = 0; if (ac) next = ac.currentTime + .08 },
+  return { init, sleep() { if (ac && ac.state === 'running') ac.suspend().catch(() => {}) }, wake() { if (ac) ac.resume().catch(() => {}) }, get ready() { return !!ac && ac.state === 'running' && ac.currentTime > 0 && stuck < 25 }, play(n, a) { if (ac && ac.state === 'running' && FX[n]) FX[n](ac.currentTime + .005, a) }, music(n) { if (n === song) return; song = n; pos = 0; if (ac) next = ac.currentTime + .08 },
     set(m, s) { on = { m, s }; if (ac) { mus.gain.value = m ? .75 : 0; sfx.gain.value = s ? .9 : 0 } } };
 })();
