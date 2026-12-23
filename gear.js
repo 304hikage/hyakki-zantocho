@@ -103,7 +103,7 @@ const GEAR = [
     { name: '薙刀', cost: 300, foe: 12, kind: 'nagi', up: '退く相手も逃さぬ', down: '振り上げが遅い', p: ARM.nagi },
     { name: 'サイ', cost: 300, foe: 15, kind: 'sai', up: '弾ける時間が長い', down: '間合いが短い', p: ARM.sai },
     { name: 'クナイ', cost: 350, foe: 13, kind: 'kunai', up: '遠くへ投げられる', down: '斬る間合いが短い', p: ARM.kunai },
-    { name: '鎖鎌', cost: 400, foe: 16, kind: 'kusari', up: '守る相手を引き寄す', down: '弾かれると隙だらけ', p: ARM.kusari },
+    { name: '鎖鎌', cost: 400, foe: 16, kind: 'kusari', up: '守る敵を引き寄せる', down: '弾かれると隙だらけ', p: ARM.kusari },
     { name: '二刀流', cost: 450, foe: 11, kind: 'nito', up: '二本続けて斬る', down: '間合いが短い', p: ARM.nito } ] },
   wear('頭', '頭', [['編笠', 0], ['鉢金', 60], ['狐面', 120], ['角兜', 180], ['黒笠', 40], ['素浪人', 30], ['猫耳', 150], ['鬼の面', 160], ['烏帽子', 80], ['黒頭巾', 90], ['天蓋', 100], ['髑髏兜', 200]]),
   wear('衣', '着物', [['白衣', 0], ['墨染', 40], ['緋色', 60], ['鼠色', 30], ['市松', 90], ['縦縞', 80], ['赤鱗', 120], ['紅玉', 110], ['紅白段', 100], ['赤市松', 130], ['雪玉', 100], ['肩当て緋', 140]]),
@@ -118,5 +118,7 @@ const okGear = g => GEAR.map((s, i) => Array.isArray(g) && Number.isInteger(g[i]
 function gearP(g, W) { const { W: d = 0, ...p } = GEAR[0].items[okGear(g)[0]].p; return { ...p, W: W + d } }
 /* 文: what each win pays */
 const payStory = (n, clean) => 20 + Math.floor((n - 1) / 10) * 4 + (n % 10 ? 0 : 40) + (clean ? 10 : 0);
+/* a lost battle still pays a little: more for every round taken */
+const payLose = w => 5 + w * 5;
 const payStreak = k => { let s = 0; for (let i = 0; i < k; i++) s += 6 + Math.floor(i / 5) * 2; return s };
-if (typeof module !== 'undefined') module.exports = { GEAR, okGear, gearP, payStory, payStreak };
+if (typeof module !== 'undefined') module.exports = { GEAR, okGear, gearP, payStory, payLose, payStreak };

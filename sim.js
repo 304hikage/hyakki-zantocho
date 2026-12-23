@@ -208,10 +208,12 @@ const FOES = [
 const RANK = ['はぐれ', '手練の', '荒ぶる', '闇夜の', '首狩り', '血染めの', '狂える', '名高き', '冥府の', '百鬼の'];
 /* who stands at battle n (1..100). New faces join over the first three volumes; every tenth is a boss */
 const BOSS = [5, 11, 2, 4, 9, 5, 12, 11, 17, 5];
-const FIRST = [[0, 0, 6, 1, 2, 3, 4, 0, 6], [7, 14, 8, 12, 1, 6, 14, 3, 12], [13, 9, 16, 10, 15, 7, 13, 2, 16]], ALL = [6, 13, 1, 14, 8, 2, 12, 7, 16, 3, 15, 9, 4, 10, 0];
+const FIRST = [[0, 1, 6, 0, 2, 3, 4, 1, 6], [7, 14, 8, 12, 1, 6, 14, 3, 12], [13, 9, 16, 10, 15, 7, 13, 2, 16]], ALL = [6, 13, 1, 14, 8, 2, 12, 7, 16, 3, 15, 9, 4, 10, 0];
+/* volumes seven to ten have line-ups of their own; the tenth gathers the strongest */
+const LATE = { 6: [8, 10, 6, 3, 13, 1, 16, 4, 2], 7: [7, 15, 3, 12, 9, 14, 4, 13, 10], 8: [2, 9, 1, 16, 8, 10, 0, 3, 15], 9: [13, 16, 2, 15, 4, 9, 12, 11, 17] };
 function foeAt(n) {
   const k = (n - 1) % 10, v = Math.floor((n - 1) / 10);
-  const type = k === 9 ? BOSS[v] : FIRST[v] ? FIRST[v][k] : ALL[(k + (v - 3) * 9) % 15];
+  const type = k === 9 ? BOSS[v] : FIRST[v] ? FIRST[v][k] : LATE[v] ? LATE[v][k] : ALL[(k + (v - 3) * 9) % 15];
   return { type, rank: Math.min(9, v), lv: Math.min(1, (n - 1) / 99 + (k === 9 && type !== 5 && type !== 11 ? .12 : 0)) };
 }
 const mix = (a, b, t) => a + (b - a) * t;
@@ -226,12 +228,17 @@ function makeAI(type, lv, rnd = Math.random, mood = null) {
   if (mood) for (const k in mood) s[k] = (s[k] || 0) + mood[k];
   const c = { r: mix(21, 10, lv), pd: mix(.2, .74, lv) + (s.pd || 0), pg: mix(.16, .12, lv) + (s.pg || 0), pb: .14, jumpy: Math.max(.06, mix(.6, .14, lv) + (s.jumpy || 0)),
     pc: mix(.25, .85, lv), ag: mix(.2, .62, lv) + (s.ag || 0), pf: mix(0, .22, lv) + (s.pf || 0) * mix(.35, 1, lv), pun: mix(.35, .95, lv), err: mix(7, 1.6, lv) };
-  let hab = 0, run = 0, wSid = -1, q = [], seen = -1, at = -1, atSid = -1, kSeen = -1, kAct = 0, guard = 0, back = 0, aSid = -1, pr = 0, idleT = 0;
+  let hab = 0, run = 0, wSid = -1, q = [], seen = -1, at = -1, atSid = -1, kSeen = -1, kAct = 0, guard = 0, back = 0, aSid = -1, pr = 0, idleT = 0, wt = 0, still = 0, mSid = -1;
   const tap = b => q.push([b, 2], [0, 2]);
   const quick = (b, n = 2) => q.push([b, 2], [0, 2], [b, n]);
+  /* wt: how often this opponent has knocked my sword away; still: how long they have just been standing there.
+     Someone who only waits for the flash gets more 寸止め, held until they have already answered the flash */
+  const lure = () => Math.min(.7, wt * .3 + (still > 80 ? .2 : 0)) * Math.min(1, .25 + lv * 3);
+  let sly = 0, trap = 0;
   const slash = (f, feint) => {
+    sly = !feint && !f.P.pull && rnd() < lure() ? 5 + Math.floor(rnd() * 3) : 0;
     if (s.delay) f.ext = Math.floor(rnd() * rnd() * s.delay * mix(.5, 1, lv));
-    if (s.combo) f.cb = !feint && rnd() < mix(.15, .75, lv) ? (lv > .6 && rnd() < .5 ? 2 : 1) : 0;
+    if (s.combo) f.cb = !feint && !sly && rnd() < mix(.15, .75, lv) ? (lv > .6 && rnd() < .5 ? 2 : 1) : 0;
     q = []; tap(A);
     if (feint) { q.push([0, Math.floor(f.P.W * mix(.3, .55, rnd()))], [G, 3]); if (rnd() < .7) { q.push([0, 4]); tap(A) } }
   };
@@ -239,6 +246,9 @@ function makeAI(type, lv, rnd = Math.random, mood = null) {
     const f = S.f[i], o = S.f[1 - i], d = Math.abs(f.x - o.x), F = f.dir > 0 ? R : L, B = f.dir > 0 ? L : R;
     if (S.phase !== 'fight') { q = []; at = kSeen = -1; guard = back = 0; run = 0; idleT = 20 + rnd() * 40 * (1 - lv); return 0 }
     if (S.fz) return 0;
+    if (f.st === 'stag' && f.sid !== mSid) { mSid = f.sid; wt = Math.min(3, wt + 1) } if (o.st === 'idle' && o.mv <= 0) still++; else if (o.st === 'wind' || o.st === 'dash') { if (o.fr === 1 && f.st !== 'stag' && f.st !== 'def' && f.st !== 'rec') wt *= .6; still = 0 }
+    if (sly && f.st === 'wind' && !f.tw && f.w - f.fr <= sly) { sly = 0; trap = 26; q = []; return G }
+    if (trap > 0 && f.st !== 'feint' && f.st !== 'wind') { trap--; if (o.st === 'def' && f.st === 'idle' && d <= f.P.reach + f.P.lunge * 3) { trap = 0; aSid = o.sid; if (rnd() < mix(.7, 1, lv)) { slash(f, 0); sly = 0 } } }
     const me = f.P, late = o.P.grow ? Math.min(o.P.grow, d / o.P.reach * o.P.grow) : 0;
     // habits: does this opponent keep walking straight in and cutting?
     const out = o.P.reach - me.reach > 3;
@@ -252,7 +262,7 @@ function makeAI(type, lv, rnd = Math.random, mood = null) {
       seen = o.sid;
       if (!o.tw && (d <= o.P.reach + o.P.lunge * 4 + 10 || o.lp)) {
         const n = (rnd() + rnd() - 1) * c.err, on = o.w - 1 - rnd() * 7 + n + late;
-        if (f.st === 'stag' || f.st === 'bind') { if (rnd() < c.pc * Math.pow(.93, S.ch)) { at = on; atSid = o.sid } }
+        if (f.st === 'stag' || f.st === 'bind') { if (rnd() < Math.min(.9, c.pc + wt * .08) * Math.pow(.93, S.ch)) { at = on; atSid = o.sid } }
         else {
           const x = rnd() - Math.min(.35, hab * .1 + (out ? .1 : 0)) * lv;      // the same walk-in over and over is read more and more
           if (x < c.pd) { at = rnd() < c.jumpy ? o.fr + 1 : on; atSid = o.sid; q = [] }
@@ -281,7 +291,7 @@ function makeAI(type, lv, rnd = Math.random, mood = null) {
     if (idleT > 0) { idleT--; return 0 }
     const range = f.P.reach + f.P.lunge * 3, x = rnd();
     if (o.st === 'guard' && me.pull && d < me.reach && x < .5) { slash(f, 0); return 0 }
-    if (o.st === 'guard' && d < 62 && x < .1 + (s.bash || .3)) { q.push([0, 2]); quick(F, d < 40 ? 6 : 14); return 0 }
+    if (o.st === 'guard' && d < 62 && x < .1 + (s.bash || .3) + lure() * .6) { q.push([0, 2]); quick(F, d < 40 ? 6 : 14); return 0 }
     if (d > range + 6) {
       if (me.thr && !f.kc && d > 66 && x < .35) { slash(f, rnd() < c.pf * .4); return 0 }
       if (s.leap && d > 66 && d < 128 && x < s.leap * c.ag * .5) { slash(f, 0); return 0 }

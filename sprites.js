@@ -277,6 +277,8 @@ function drawFighter(id, pn, wv, rank, alt, G) {
   const me = id === 'ronin', cos = me && COSTUME[G[6]], sc = cos ? cos.cape && { c: [R_, R_], len: .9, two: 1 } : me && SCARF[G[4]], ft = cos ? cos.ft || FEET[0] : me ? FEET[G[5]] : FEET[0];
   const B = cos ? { ...cos, scarf: sc ? R_ : 0 } : me ? { ...BODY_OF.ronin, top: ROBE[G[2]], arm: ROBE[G[2]], leg: ['hak', HAKAMA[G[3]], HAKAMA[G[3]]], scarf: sc ? sc.c[0] : 0 } : BODY_OF[id], H = cos ? cos.head : me && HEAD['g' + G[1]] || HEAD[id], wp = own || me ? GEAR[0].items[G[0]].kind || 'blade' : B.wp || (B.club ? 'club' : B.staff ? 'staff' : 'blade'), q = MOVES[wp] && MOVES[wp][pn] ? { ...POSE[pn], ...MOVES[wp][pn] } : POSE[pn], b = new Pix(216, 134, OX, OY), k = B.k || 1;
   const s = p => [p[0] * k, p[1] * k], hip = s(q.hip), nk = s(q.nk), h = s(q.h), lie = q.lie;
+  /* the point of a landed swing is drawn where it really reaches */
+  if (/^(act|xa|rec0)/.test(pn) && !q.chain && !lie) { const L = { yari: 49, nagi: 48, jitte: 20, sai: 17, kunai: 15, nito: 29 * k }[wp] || (own && !B.staff && wp !== 'club' ? [34, 27, 45, 35, 41][G[0]] || 34 : (B.blade || [34, 27, 45, 35, 41][G[0]]) + (wp === 'staff' ? 11 : 0)), far = ((own ? GEAR[0].items[G[0]].p : (FOES.find(F => F.id === id) || { P: {} }).P).reach || 46) + (pn === 'rec0' ? -2 : 4); h[0] += Math.max(-13, Math.min(pn === 'rec0' ? 0 : 7, far - h[0] - Math.cos(q.a * Math.PI / 180) * L)) }
   b.px = Math.round(hip[0]); b.py = Math.round(hip[1]);
   let top = B.top, leg = B.leg, arm = B.arm;
   if (alt) { top = [D_, D_]; arm = [D_, D_, arm[2]]; leg = [leg[0], L_, D_, leg[3]] }      // second player wearing the same skin
@@ -376,7 +378,7 @@ function drawFighter(id, pn, wv, rank, alt, G) {
   else if (wp === 'kunai') {
     b.part(t => { t.line(...pt(-5), ...pt(2), 9); t.disc(...pt(-7), 1.4, 9) }, L_); b.part(t => t.poly([pt(2, -1), pt(5, -3), pt(15), pt(5, 3), pt(2, 1)], 9), W_);
   } else if (wp === 'kusari') {
-    if (q.chain) { const dr = pn === 'cr0', wh = q.a % 90 === 0 && h[1] < nk[1] - 8, e = wh ? [h[0] + ca * 19, h[1] - 5 + sa * 5] : pt(q.chain); if (dr) { e[0] = h[0] + 30; e[1] = -5 } links(h[0], h[1], e[0], e[1], dr ? 6 : 0); sickle(e, dr ? 10 : wh ? (ca < -.5 ? 160 : 20) : q.a) }
+    if (q.chain) { const dr = pn === 'cr0', wh = q.a % 90 === 0 && h[1] < nk[1] - 8, e = wh ? [h[0] + ca * 19, h[1] - 5 + sa * 5] : pt(q.chain); if (dr) { e[0] = h[0] + 30; e[1] = -5 } links(h[0], h[1], e[0], e[1], dr ? 6 : 0); sickle(e, dr ? 10 : wh ? (ca < -.5 ? 160 : 20) : q.a); b.tip = e }
     else { if (!lie) links(...pt(-7), ...grip, 9); sickle(h, q.a) }
   } else if (B.staff && wp === 'staff') {   // 錫杖: ringed staff
     b.part(t => t.line(...pt(-26), ...pt(len), 9, 1), L_); b.part(t => { t.disc(...pt(len + 5), 6, 9) }, W_); for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) if (i * i + j * j < 10) { const e = pt(len + 5); b.set(e[0] + i, e[1] + j, K) } b.part(t => t.disc(...pt(len + 1), 1.6, 9), R_);
@@ -386,6 +388,7 @@ function drawFighter(id, pn, wv, rank, alt, G) {
   } else blade(h, q.a, wp === 'nito' ? 29 * k : own ? [34, 27, 45, 35, 41][G[0]] || 34 : len, G[0] === 4 ? 4 : 2, G[0] === 3 ? R_ : W_, bow);
   if (wp === 'club' || wp === 'staff') b.part(t => t.line(...pt(1, -2.4), ...pt(1, 2.4), 9, .6), L_);
   if (!lie && !raised) front(); else if (raised) b.part(t => t.disc(h[0] - ca, h[1] - sa, 1.8, 9), B.skin);
+  if (!b.tip) b.tip = pt({ yari: 46, nagi: 45, jitte: 19, sai: 16, kunai: 13, nito: 27 * k, club: len, staff: len + 5 }[wp] || (own ? [34, 27, 45, 35, 41][G[0]] || 34 : len) - 2);      // where the blade flashes
   return b;
 }
 const spr = new Map();
@@ -396,8 +399,9 @@ let MYGEAR = PLAIN;
 function sprite(id, pn, wv, dir, rank, alt, mode = 0, G) {
   G = G || (id === 'ronin' ? MYGEAR : null);
   const key = id + pn + wv + dir + (rank >= 3 ? 'r' : '') + (alt ? 'a' : '') + mode + (G ? G.join() : ''); let s = spr.get(key); if (s) return s;
-  const c = drawFighter(id, pn, wv, rank, alt, G).canvas(mode ? Array(10).fill([0, K, R_, W_][mode]) : null);
+  const b = drawFighter(id, pn, wv, rank, alt, G), c = b.canvas(mode ? Array(10).fill([0, K, R_, W_][mode]) : null);
   if (dir < 0) { const m = mk(c.width, c.height), g = m.getContext('2d'); g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(c, 0, 0); s = { c: m, ox: c.width - OX - 1, oy: OY } } else s = { c, ox: OX, oy: OY };
+  s.tip = [Math.round(b.tip[0]) * (dir < 0 ? -1 : 1), Math.round(b.tip[1])];
   if (spr.size > 900) spr.clear();
   spr.set(key, s); return s;
 }
