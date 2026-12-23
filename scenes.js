@@ -87,7 +87,7 @@ const SCENES = {
   },
   camp(g) {
     shade(g, 0, 0, VW, GROUND, (x, y) => .04 + Math.pow(y / GROUND, 1.8) * .4); ridge(g, D_, 92, 12, 51); ridge(g, K, 106, 6, 8);
-    for (let x = 0; x < VW; x++) { const y = 104 + Math.sin(x / 13) * 2; rect(g, x % 64 < 1 ? K : W_, x, y, 1, 42); if (Math.floor(x / 32) % 2) rect(g, R_, x, y + 12, 1, 18); rect(g, K, x, y, 1, 1) }
+    for (let x = 0; x < VW; x++) { const y = 104 + Math.sin(x / 13) * 2; rect(g, x % 64 < 1 ? K : D_, x, y, 1, 42); if (x % 64 > 42 && x % 64 < 53) rect(g, R_, x, y + 2, 1, 40); rect(g, K, x, y, 1, 1); if (x % 64) rect(g, L_, x, y + 1, 1, 1) }      // kept dark: blades and their flash have to stand out against it
     for (let x = 8; x < VW; x += 64) { rect(g, K, x, 60, 3, 88); const c = (x / 64 | 0) % 2 ? R_ : W_; for (let k = 0; k < 34; k++) rect(g, c, x + 3, 62 + k, 13 + Math.sin(k / 5 + x) * 2, 1); discB(g, c === R_ ? W_ : R_, x + 10, 78, 4) }
     floor(g, .1, .36);
   },

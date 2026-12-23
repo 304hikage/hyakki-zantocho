@@ -20,12 +20,12 @@ class Duel {
     if (this.rb) { const ev = this.rb.tick(bits); this.S = this.rb.S; if (ev) for (const e of ev) this.fx(e) }
     else { SIM.step(this.S, bits, this.brain ? this.brain(this.S, 1) : 0); for (const e of this.S.ev) this.fx(e) }
     const S = this.S; if (this.omen === 'double') this.ghost(S);
-    if (S.round !== this.round) { this.round = S.round; this.stage = 0; this.bits = this.bits.filter(b => !b.stay); SND.play('taiko'); if (this.last) SND.music(null) }
+    if (S.round !== this.round) { this.round = S.round; this.stage = 0; this.bits = this.bits.filter(b => !b.stay); SND.play('taiko'); SND.back(); if (this.last) SND.music(null) }
     if (S.phase === 'intro' && Math.floor(this.introT(S)) === 42) SND.play('taiko');
     S.f.forEach((f, i) => {           // little sounds and dust that follow from what each fighter is doing
-      if (f.st === 'wind' && this.gls[i] !== f.sid && f.w - f.fr <= Math.min(f.P.gl, f.w - 2)) { this.gls[i] = f.sid; if (i !== this.me) SND.play('glint') }
+      if (f.st === 'wind' && this.gls[i] !== f.sid && f.w - f.fr <= Math.min(f.P.gl, f.w - 2)) { this.gls[i] = f.sid; if (i !== this.me) SND.play(f.P.heavy ? 'glintR' : 'glint') }
       const id = f.sid + f.st; if (this.seen[i] === id) return; this.seen[i] = id;
-      if (f.st === 'wind') SND.play('raise'); else if (f.st === 'act') { if (f.tw) SND.play('throw'); else if (f.P.pull) SND.play('chain'); else { SND.play('swing'); this.arcs.push({ i, t: 0 }) } } else if (f.st === 'def') SND.play('miss');
+      if (f.st === 'wind') SND.play(i === this.me ? 'raise' : 'raiseFoe'); else if (f.st === 'act') { if (f.tw) SND.play('throw'); else if (f.P.pull) SND.play('chain'); else { SND.play('swing'); this.arcs.push({ i, t: 0 }) } } else if (f.st === 'def') SND.play('miss');
       else if (f.st === 'feint') { SND.play('feint'); this.say('寸止め', f.x, 86, W_, 26) } else if (f.st === 'dash') { SND.play('step'); this.dust(f.x - f.dir * 12, 6, -f.dir) } else if (f.st === 'hop') { SND.play('step'); this.dust(f.x + f.dir * 10, 6, f.dir) }
     });
     if (!this.rb && !this.set && !this.endless && S.phase === 'end' && Math.max(...S.w) >= S.need) { this.set = true; this.onSet && this.onSet(S) }      // decided: keep the result now, whatever happens to the page next
@@ -53,7 +53,7 @@ class Duel {
     if (e.k === 'kill') { if (e.i === this.me) { if (this.t - this.dfT < 110) this.rip++ } else { this.hurt++; this.why = e } }
     if (e.k === 'deflect') {
       SND.play('deflect', e.n); this.star = { x: mid, y: 106, t: 0, r: 14 + Math.min(e.n, 6) * 4 }; this.spray(mid, 106, 12 + e.n * 4, [W_, W_, R_, L_], 3.4, .6, .1); this.shake = 4 + Math.min(e.n, 5);
-      this.say(e.n > 1 ? kan(e.n) + '合' : '弾', mid, 66, W_, 32, 2);
+      this.say(e.n > 1 ? kan(e.n) + '合' : '弾', mid, this.mood || this.tip && TOUCH ? 46 : 28, W_, 20, 2);
     }
     if (e.k === 'clash') { SND.play('clash'); this.star = { x: mid, y: 108, t: 0, r: 26 }; this.spray(mid, 108, 26, [W_, L_, R_], 3.8, .6); this.shake = 8; this.say('相打ち', 160, 66, W_, 36, 2) }
     if (e.k === 'block') { SND.play('block'); this.star = { x: mid, y: 112, t: 0, r: 9 }; this.spray(mid, 112, 7, [L_, W_], 2, .3); this.shake = 2 }
@@ -66,7 +66,7 @@ class Duel {
   }
   killing(S) {
     const f = S.f[S.lose], once = (n, at, fn) => { if (this.stage === n && S.pt >= at) { this.stage = n + 1; fn() } };
-    once(0, 0, () => { this.fade = 0; SND.play('kill'); this.words = []; this.arcs = []; this.star = null });
+    once(0, 0, () => { this.fade = 0; SND.hush(); SND.play('kill'); this.words = []; this.arcs = []; this.star = null });
     once(1, 46, () => { SND.play('blood'); this.shake = 5; for (let i = 0; i < 90; i++) this.bits.push({ x: f.x - f.dir * 2, y: 112 + Math.random() * 6, vx: -f.dir * (Math.random() * 2.6) + (Math.random() - .5) * .8, vy: -Math.random() * 3.6, g: .13, n: 200, c: R_, s: Math.random() < .5 ? 2 : 1, stay: GROUND + 1 + Math.random() * 6 }) });
     if (S.pt > 46 && S.pt < 72 && this.t % 2) this.bits.push({ x: f.x - f.dir * 2, y: 116, vx: -f.dir * Math.random() * 1.6, vy: -1.4 - Math.random(), g: .13, n: 200, c: R_, s: 2, stay: GROUND + 2 + Math.random() * 5 });
     once(2, 74, () => { SND.play('fall'); this.dust(f.x + 16, 7, 1); this.dust(f.x - 16, 7, -1); this.onCut && this.onCut(S) });
@@ -116,7 +116,7 @@ class Duel {
   }
   draw(g) {
     const S = this.S, kill = S.phase === 'end' && S.lose >= 0, pt = this.certain ? S.pt : 0, still = kill && pt < 74;
-    g.save(); if (this.shake && !OPT.calm) g.translate(((this.shake * 7) % 5) - 2, ((this.shake * 5) % 3) - 1);
+    const jx = this.shake && !OPT.calm ? this.shake * 7 % 5 - 2 : 0, jy = this.shake && !OPT.calm ? this.shake * 5 % 3 - 1 : 0; g.save(); g.translate(jx, jy);
     if (kill && pt < 15) {              // the cut: everything drops to two tones, one red line
       const w = S.f[1 - S.lose], l = S.f[S.lose], inv = !OPT.calm; rect(g, inv ? W_ : K, -4, -4, VW + 8, VH + 8); rect(g, inv ? K : W_, -4, GROUND + 1, VW + 8, 1);
       this.drawFighter(g, 0, inv ? 1 : 3); this.drawFighter(g, 1, inv ? 1 : 3);
@@ -132,7 +132,6 @@ class Duel {
     for (const b of this.bits) if (b.rest) rect(g, b.c, b.x, b.y, b.s + 1, 1);
     const first = S.lose === 0 || S.f[1].st === 'act' ? 0 : 1; let twin = null; if (this.gh && (S.phase === 'fight' || S.phase === 'intro')) { const f = S.f[1], h = this.gh; twin = () => this.drawFighter(g, 1, 0, { ...f, st: h.st, fr: h.fr, w: h.w, lp: 0, kv: 0, x: Math.min(306, f.x + h.off) }); if (h.off >= 0) twin() }
     this.gleam = []; this.drawFighter(g, first); this.drawFighter(g, 1 - first); if (twin && this.gh.off < 0) twin();
-    for (const [x, y, r, c] of this.gleam) { rect(g, K, x - r - 2, y - 2, r * 2 + 5, 5); rect(g, K, x - 2, y - r - 2, 5, r * 2 + 5); rect(g, c, x - r, y, r * 2 + 1, 1); rect(g, c, x, y - r, 1, r * 2 + 1); rect(g, W_, x - 1, y - 1, 3, 3) }      // in front of everyone, with a black edge: the cue must never be lost
     for (const a of this.arcs) if (!still) this.arc(g, a);
     if (S.phase === 'fight') for (const f of S.f) if (f.kv) { const x = Math.round(f.kx), y = 110, v = f.kv; rect(g, K, x - 9, y - 2, 18, 5); rect(g, L_, x - v * 6 - 2, y, 5, 1); rect(g, W_, x - 2, y - 1, 5, 3); rect(g, W_, x + (v > 0 ? 3 : -7), y, 5, 1); rect(g, R_, x - v * 8 - 1, y - 1, 2, 3); for (let i = 1; i < 4; i++) rect(g, L_, x - v * (12 + i * 5), y, 3, 1) }
     if (this.star) { const s = this.star, r = s.r * (1 - s.t / 11); { for (let i = -r; i <= r; i++) { const w = Math.max(1, (1 - Math.abs(i) / r) * 4); rect(g, W_, s.x + i, s.y - w / 2, 1, w); rect(g, W_, s.x - w / 2, s.y + i, w, 1) } for (let i = 0; i < 20; i++) rect(g, R_, s.x + Math.cos(i / 3.18) * (s.r - r + 6), s.y + Math.sin(i / 3.18) * (s.r - r + 6), 2, 2) } }
@@ -141,6 +140,7 @@ class Duel {
     g.restore();
     for (const w of this.words) { const y = w.y - Math.min(6, w.t) * .8; text(g, w.s, Math.max(24 * w.z, Math.min(320 - 24 * w.z, w.x)), y, w.c, { a: .5, z: w.z, e: K }) }
     if (still) { rect(g, K, 0, 0, VW, 20); return }
+    for (const [a, b, r, c] of this.gleam) { const x = a + jx, y = b + jy; rect(g, K, x - r - 2, y - 2, r * 2 + 5, 5); rect(g, K, x - 2, y - r - 2, 5, r * 2 + 5); rect(g, c, x - r, y, r * 2 + 1, 1); rect(g, c, x, y - r, 1, r * 2 + 1); rect(g, W_, x - 1, y - 1, 3, 3) }      // in front of everyone and every word, with a black edge: the cue must never be lost
     this.hud(g, S);
     if (S.phase === 'intro' && this.introT(S) < 0) this.card(g); else if (S.phase === 'intro') { if (this.introT(S) < 40) text(g, this.endless || this.plain ? 'いざ' : this.last ? '最後の一太刀' : kan(S.round) + '本目', 160, 54, this.last ? R_ : W_, { a: .5, z: 2, e: K }); else text(g, '構え', 160, 54, W_, { a: .5, z: 2, e: K }) }
     if (this.mood && (S.phase === 'intro' || S.phase === 'fight')) { const m = this.mood(S.round), w = (S.phase === 'intro' ? m.join('　') : m[0]).length * 16 + 12; rect(g, K, 160 - w / 2, 22, w, 20); if (S.phase === 'intro') text(g, m[0] + '　' + m[1], 160, 23, W_, { a: .5, e: K }); else text(g, m[0], 160, 23, W_, { a: .5, e: K }) }
