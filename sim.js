@@ -182,6 +182,11 @@ const ARM = {
   kunai:  { W: -3, thr: 1, reach: 36, rec: 26 },                                         // クナイ: thrown from afar, a quick cut up close
   jitte:  { hook: 1, reach: 42, rec: 24 },                                               // 十手: a guard that catches the blade
   sai:    { dw: 14, rip: .45, reach: 40, way: 1 },                                       // サイ: long deflect, very fast answer
+  gunbai: { gs: 4, dv: 4.2, reach: 42, rec: 27 },                                        // 鉄軍配: a blocked blow hardly slows it, and it charges
+  fan:    { W: -1, dw: 12, wf: 1.6, wb: 1.6, dv: 3.8, reach: 39, rec: 26 },              // 舞扇: light feet
+  kasa:   { leap: 1, reach: 43, rec: 30 },                                               // 仕込み傘: jumps in from afar
+  jabara: { W: 8, reach: 62, grow: 4, act: 7, lunge: 0, rec: 40, sk: 52, way: 3 },               // 蛇腹剣: the blade comes apart and flies out like a whip
+  ikari:  { W: 12, heavy: 1, reach: 56, rec: 40 },                                       // 大錨: breaks a guard from far away, slowest of all
 };
 const arm = (k, o = {}) => { const { W, rec, ...p } = ARM[k]; return { ...p, ...o } };
 /* ---------- enemies ---------- */
@@ -210,17 +215,30 @@ const FOES = [
   { id: 'rikishi', name: '力士',   kana: 'りきし', dR: 4, P: { reach: 42, wf: 1.15, dv: 4.2, gs: 5, sk: 40 },         ai: { bash: .9, pg: .1, ag: .04 } },
   { id: 'umibozu', name: '海坊主', kana: 'うみぼうず', dW: 7, dR: 6, P: { heavy: 1, reach: 60, wf: .8, wb: .7, sk: 40 }, ai: { delay: 12, pg: -.08, ag: .1 } },
   { id: 'maihime', name: '舞姫',   kana: 'まいひめ', P: arm('sai', { reach: 42, wf: 1.5, wb: 1.7, dv: 4, way: 0 }),    ai: { pd: .12, hop: .5, pf: .12, ag: -.04 } },
+  /* the chiefs of the ten volumes (影, number 90, stands above). base: whose family they belong to; rage: what changes once a round has been taken from them */
+  { id: 'gantetsu', boss: 1, base: 5, name: '岩鉄', P: { heavy: 1, reach: 58, wf: 1, lunge: 3.6 }, dW: 3, ai: { combo: 1, pg: -.1, ag: .08 }, rage: { P: { sm: 8, wf: 1.25 }, ai: { ag: .06 }, say: 'ここは　通さぬ' } },
+  { id: 'gensai',  boss: 1, base: 11, name: '玄斎', dR: 6, P: arm('nito', { reach: 47, gs: 6, wf: 1.05, dw: 11 }), ai: { pg: .2, bash: .3, ag: .05 }, rage: { P: { leap: 1, wf: 1.25 }, ai: { leap: .5, ag: .04 }, say: '月が　落ちる' } },
+  { id: 'hakuzo',  boss: 1, base: 2, name: '白蔵', dW: 4, dR: 10, P: arm('jabara', { reach: 62, wf: 1, wb: .9 }), ai: { delay: 14, pg: .06, ag: -.08 }, rage: { P: { pull: 1, wf: 1.2 }, ai: { ag: .06 }, say: 'いくさは　続く' } },
+  { id: 'sayo',    boss: 1, base: 4, name: '小夜', P: { thr: 1, wf: 1.4, wb: 1.5, dv: 4.4, df: 9 }, ai: { pf: .3, jumpy: -.2, hop: .3 }, rage: { P: { dv: 5, wb: 1.8 }, ai: { hop: .3, pf: .08 }, say: 'どれが　まこと？' } },
+  { id: 'osumi',   boss: 1, base: 9, name: 'お澄', P: { reach: 49, dw: 14, rip: .5, wf: .95, wb: 1.3 }, ai: { ag: -.3, pd: .1, pg: .06 }, rage: { P: { dW: -2 }, ai: { ag: .3, pd: -.08 }, say: 'もう　よいのです' } },
+  { id: 'shura',   boss: 1, base: 5, name: '朱羅', dW: 3, P: { heavy: 1, reach: 56, wf: 1.15, lunge: 3.6 }, ai: { combo: 1, pg: -.12, ag: .1 }, rage: { P: { dW: -2, wf: 1.4 }, ai: { ag: .14 }, say: '血が　たぎる' } },
+  { id: 'enkai',   boss: 1, base: 12, name: '円海', dW: 5, dR: 6, P: arm('nagi', { reach: 60, wf: 1 }), ai: { ag: .08 }, rage: { P: { heavy: 1, reach: 58 }, ai: { ag: .04 }, say: '経は　終いだ' } },
+  { id: 'soju',    boss: 1, base: 11, name: '宗十', dR: 6, P: arm('nito', { reach: 47, gs: 6, wf: 1.2, dw: 11 }), ai: { pg: .12, pf: .1, ag: .05 }, rage: { look: 'soju2', P: { ...arm('kusari', { reach: 60 }), twin: 0, dW: 9, dR: 12 }, ai: { hop: .3 }, say: '面が　変わる' } },
+  { id: 'kurogane', boss: 1, base: 5, name: '黒鋼', dW: 3, P: { heavy: 1, reach: 60, wf: 1.1, lunge: 3.6, gs: 8 }, ai: { combo: 1, pg: -.08, ag: .1 }, rage: { look: 'kurogane2', P: { leap: 1, wf: 1.3, dW: -1 }, ai: { leap: .4, ag: .08 }, say: '夜ごと　喰らう' } },
 ];
+Object.assign(FOES[17], { rage: { look: 'kage2', P: { wf: 1.6, dv: 4.2, rip: .5 }, ai: { ag: .1, pf: .1 }, say: '影が　はがれる' } });
+/* family: 鬼 and 鎧武者 share rules with the chiefs that descend from them */
+const family = t => FOES[t].base === undefined ? t : FOES[t].base;
 const RANK = ['はぐれ', '手練の', '荒ぶる', '闇夜の', '首狩り', '血染めの', '狂える', '名高き', '冥府の', '百鬼の'];
 /* who stands at battle n (1..100). New faces join over the first three volumes; every tenth is a boss */
-const BOSS = [5, 11, 2, 4, 9, 5, 12, 11, 17, 5];
-const FIRST = [[0, 1, 6, 0, 2, 3, 4, 1, 6], [7, 14, 8, 12, 19, 6, 21, 3, 1], [13, 9, 16, 10, 15, 18, 23, 2, 7]], ALL = [6, 13, 20, 14, 8, 22, 12, 7, 16, 19, 3, 15, 9, 21, 4, 10, 18, 0, 1, 23, 2];
+const BOSS = [24, 25, 26, 27, 28, 29, 30, 31, 17, 32];
+const FIRST = [[0, 1, 6, 0, 2, 3, 4, 1, 6], [7, 14, 8, 12, 19, 6, 21, 3, 1], [13, 9, 16, 10, 15, 18, 23, 5, 7]], ALL = [6, 13, 20, 14, 8, 22, 12, 7, 16, 19, 3, 15, 9, 21, 4, 10, 18, 0, 1, 23, 2];
 /* volumes seven to ten have line-ups of their own; the tenth gathers the strongest */
-const LATE = { 6: [18, 10, 6, 19, 13, 20, 16, 4, 22], 7: [7, 23, 3, 12, 21, 14, 4, 13, 10], 8: [2, 9, 20, 16, 8, 22, 18, 3, 15], 9: [13, 16, 20, 15, 22, 9, 12, 11, 7] };
+const LATE = { 6: [18, 10, 6, 19, 13, 20, 16, 4, 5], 7: [7, 23, 3, 12, 21, 14, 4, 13, 10], 8: [2, 9, 20, 16, 8, 22, 18, 3, 15], 9: [5, 16, 20, 15, 22, 9, 12, 11, 7] };
 function foeAt(n) {
   const k = (n - 1) % 10, v = Math.floor((n - 1) / 10);
   const type = k === 9 ? BOSS[v] : FIRST[v] ? FIRST[v][k] : LATE[v] ? LATE[v][k] : ALL[(k + (v - 3) * 9) % ALL.length];
-  return { type, rank: Math.min(9, v), lv: Math.min(1, (n - 1) / 99 + (k === 9 && type !== 5 && type !== 11 ? .12 : 0)) };
+  return { type, rank: Math.min(9, v), lv: Math.min(1, (n - 1) / 99 + (k === 9 && family(type) !== 5 && family(type) !== 11 ? .12 : 0)) };
 }
 const mix = (a, b, t) => a + (b - a) * t;
 function foeParams(type, lv) { const F = FOES[type]; return { ...F.P, W: Math.round(mix(42, 20, Math.pow(lv, .8))) + (F.id === 'oni' ? 3 : F.dW || 0), rec: Math.round(mix(34, 24, lv)) + (F.dR || 0), gl: Math.round(mix(21, 14, lv)) } }      // gl: the blade flashes this long before it lands
@@ -229,7 +247,7 @@ const free0 = st => st === 'idle' || st === 'guard';
 /* 三つの構え: the same opponent fighting in three tempers */
 const STANCE = [{ ag: .3, pf: -.1, pg: -.08, jumpy: .05 }, { ag: -.28, pd: .16, pg: .12 }, { pf: .3, pd: .04 }];
 function makeAI(type, lv, rnd = Math.random, mood = null) {
-  if (FOES[type].id === 'oni') lv *= .82;
+  if (family(type) === 5) lv *= .82;
   const s = { ...FOES[type].ai }, { L, R, A, G, D } = SIM;
   if (mood) for (const k in mood) s[k] = (s[k] || 0) + mood[k];
   const c = { r: mix(21, 10, lv), pd: mix(.2, .74, lv) + (s.pd || 0), pg: mix(.16, .12, lv) + (s.pg || 0), pb: .14, jumpy: Math.max(.06, mix(.6, .14, lv) + (s.jumpy || 0)),
@@ -310,4 +328,4 @@ function makeAI(type, lv, rnd = Math.random, mood = null) {
     return 0;
   };
 }
-if (typeof module !== 'undefined') module.exports = { ARM, SIM, FOES, RANK, foeAt, foeParams, makeAI };
+if (typeof module !== 'undefined') module.exports = { ARM, SIM, FOES, BOSS, family, RANK, foeAt, foeParams, makeAI };

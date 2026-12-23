@@ -50,7 +50,7 @@ Object.assign(BODY_OF, {
 const md = (a, n) => ((Math.floor(a) % n) + n) % n;
 const CHECK = (a, b) => (x, y) => md(x / 3, 2) === md(y / 3, 2) ? a : b, STRIPE = (a, b, n = 4) => x => md(x, n) < n / 2 ? a : b, BAND = (a, b, n = 6) => (x, y) => md(y, n) < n / 2 ? a : b;
 const SCALE = (a, b) => (x, y) => md(x + (md(y / 4, 2) ? 2 : 0), 5) <= md(y, 4) ? a : b, DOTS = (a, b) => (x, y) => md(x + (md(y / 4, 2) ? 3 : 0), 6) < 2 && md(y, 4) < 2 ? a : b;
-const ROBE = [[W_, L_], [D_, D_], [R_, R_], [L_, D_], [CHECK(W_, D_), 0], [STRIPE(W_, D_), 0], [SCALE(R_, W_), 0], [DOTS(R_, W_), 0], [BAND(R_, W_), 0], [CHECK(R_, D_), 0], [DOTS(W_, D_), 0], [(x, y) => y < -9 ? R_ : W_, 0]];
+const ROBE = [[W_, L_], [D_, D_], [R_, R_], [L_, D_], [CHECK(W_, D_), 0], [STRIPE(W_, D_), 0], [SCALE(R_, W_), 0], [DOTS(R_, W_), 0], [BAND(R_, W_), 0], [CHECK(R_, D_), 0], [DOTS(W_, D_), 0], [(x, y) => y < -9 ? R_ : W_, 0], [(x, y) => { const a = Math.abs(x + 1), c = Math.abs(y + 9); return md(a + c, 6) === 0 || a === 0 || c === 0 || a === c ? W_ : D_ }, 0]];
 const HAKAMA = [D_, W_, R_, L_, STRIPE(D_, L_), CHECK(D_, L_), STRIPE(R_, W_), (x, y) => y > 10 ? R_ : D_, (x, y) => y > 8 && md(x + y, 6) < 3 ? W_ : D_];
 const SCARF = [{ c: [R_, R_] }, { c: [W_, W_] }, { c: [D_, D_] }, { c: [R_, W_] }, { c: [W_, D_] }, { c: [R_, R_], len: .5 }, { c: [R_, R_], len: 1.35 }, { c: [R_, W_], two: 1 }, { c: [L_, L_] }, null, { c: [R_, W_, R_, D_], len: 1.35, two: 1 }];
 const FEET = [{ c: W_ }, { c: R_ }, { c: D_ }, { c: L_, geta: 1 }, { c: R_, geta: 1 }, { c: W_, band: W_ }, { c: W_, band: R_ }, { c: D_, band: L_ }];
@@ -100,7 +100,10 @@ Object.assign(BODY_OF, {
   rokuro:   { top: [R_, D_], leg: ['hak', R_, D_], arm: [R_, D_], skin: W_, sash: W_, longneck: 1 },
   karakasa: { top: [L_, D_], leg: ['bare', W_, L_, 3], arm: [W_, L_, 2.6], skin: W_, umb: 1, one: 1, ft: { c: R_, geta: 1 } },
   tsuchi:   { top: [D_, K], leg: ['hak', D_, D_], arm: [R_, D_], skin: W_, sash: R_, spider: 1, wp: 'nito' },
-  rikishi:  { top: [W_, L_], leg: ['bare', W_, L_, 5.4], arm: [W_, L_, 4.6], skin: W_, fat: 1, k: 1.12, blade: 30, wide: 4 },
+  rikishi:  { top: [W_, L_], leg: ['bare', W_, L_, 5.4], arm: [W_, L_, 4.6], skin: W_, fat: 1, k: 1.12, blade: 26, wp: 'gunbai' },
   umibozu:  { top: [L_, D_], leg: ['bare', L_, D_, 3], arm: [L_, D_, 4.2], skin: L_, dome: 1, k: 1.16, blade: 38, wp: 'ikari' },
   maihime:  { top: [W_, L_], leg: ['hak', R_, D_], arm: [R_, D_, 4], skin: W_, sash: K, skirt: 1, wp: 'fan' },
 });
+
+/* 大銀杏 and 花簪: worn by the ronin too */
+HEAD.g12 = { n: HEAD.rikishi.n, r: HEAD.rikishi.r }; HEAD.g13 = { n: HEAD.maihime.n, r: HEAD.maihime.r };

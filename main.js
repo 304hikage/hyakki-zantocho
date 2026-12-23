@@ -22,9 +22,11 @@ SAVE.dp = Math.max(0, Math.min(1099, SAVE.dp | 0)); SAVE.eq = okGear(SAVE.eq); M
 if (!Array.isArray(SAVE.met) || !SAVE.met.length) { SAVE.met = []; for (let i = 1; i < Math.min(SAVE.n, 101); i++) meet(foeAt(i).type) }
 /* who has been cut down opens that weapon in 装備. Older saves: count the battles won in the order they had then */
 if (!Array.isArray(SAVE.beat)) { SAVE.beat = []; const F1 = [[0, 0, 6, 1, 2, 3, 4, 0, 6], [7, 1, 8, 2, 6, 3, 7, 4, 8], [9, 0, 10, 7, 3, 8, 9, 2, 10]], A1 = [0, 6, 1, 8, 2, 7, 3, 9, 4, 10], won = SAVE.cleared ? 100 : Math.min(100, SAVE.n - 1); for (let n = 1; n <= won; n++) { const k = (n - 1) % 10, v = Math.floor((n - 1) / 10); beat(k === 9 ? (v % 2 && n < 100 ? 11 : 5) : F1[v] ? F1[v][k] : A1[(k + v * 3) % 10]) } save() }
+/* chiefs cut down before they had shapes of their own */
+for (let v = 0; v < 10; v++) if (v !== 8 && (SAVE.cleared || SAVE.n > v * 10 + 10)) { meet(BOSS[v]); if (!SAVE.beat.includes(BOSS[v])) SAVE.beat.push(BOSS[v]) }
 function beat(t) { if (SAVE.beat.includes(t)) return null; SAVE.beat.push(t); save(); const it = GEAR[0].items.find(q => q.foe === t); return it ? it.name : null }
 /* what 敵を知る remembers of each opponent: times cut, won without a scratch, won with a deflect */
-function tally(type, d) { const l = SAVE.log[type] || (SAVE.log[type] = [0, 0, 0]); l[0]++; if (!d.hurt) l[1] = 1; if (d.rip) l[2] = 1; save(); return beat(type) }
+function tally(type, d) { const l = SAVE.log[type] || (SAVE.log[type] = [0, 0, 0]); l[0]++; if (!d.hurt) l[1] = 1; if (d.rip) l[2] = 1; save(); const it = beat(type); return it || (FOES[type].boss ? beat(FOES[type].base) : null) }
 const WHY = { def: '弾くのが　早すぎた。', wind: '振り上げた所を　斬られた。', rec: '空振りの隙を　斬られた。', stag: '弾かれた隙を　斬られた。', brk: '守りを　崩された。', bind: '動きを　封じられた。', dash: '踏み込んだ所を　斬られた。', hop: '退く所を　斬られた。', feint: '寸止めの隙を　斬られた。' };
 const whyOf = e => !e ? '日が　暮れた。' : e.air ? 'クナイに　倒れた。' : WHY[e.why] || (e.mv > 0 ? '詰める所を　斬られた。' : e.mv < 0 ? '退いたが　届かれた。' : '弾きも守りも　遅れた。');
 /* the tenth name struck from the book brings the first なりきり: 鬼. Whoever bought it already gets the price */
@@ -51,7 +53,7 @@ const LAST = [[['「守り手を　斬ったのは', '俺ではない……。�
   [['「やっと　眠れます。', '誰も　殺めておりませぬ。」'], ['この女に　罪はなかった。', '刀を持つ手が　震えていた。']], [['「兄弟子を　探しておるのか。', 'もう人では　ないかもな。」']], [['「帖の中に　ひとり', 'よく喋る男が　おってな。」']], [['「あの男に　ささやいたのは', '黒鋼さまよ。」']],
   [['とりついた影が　はがれ', '兄弟子の顔が　残った。'], ['「帖の声に　負けた。', '師を斬ったのは　俺だ。」'], ['「強くなったな。', '黒鋼を　封じてくれ。」']], [['「錠のない帖は　また開く。', '百年でも　待つさ。」']]];
 /* what the dead did while they lived */
-const CRIME = { nobushi: '旅人を　斬り捨てた', kappa: '人を　水に沈めた', gasha: '仲間を　見捨てた', tengu: '子どもを　さらった', kitsune: '人をだまし　奪った', oni: '村を　焼き払った', ashigaru: '味方の米を盗んだ', tsuji: '夜道で人を斬った', neko: '主の命を　奪った', yuki: '旅人を凍えさせた', nyudo: '宿の客を　脅した', musha: '主君を　裏切った', sohei: '弔いの金を奪った', shinobi: '井戸に毒を入れた', okappiki: '無実の者を捕えた', ryukyu: '金で人を　斬った', kusari: '人を縛り　売った', kage: '姿を盗んで生きた', rokuro: '人の秘密を　売った', karakasa: '雨宿りの客を襲った', tsuchi: '借金で人を縛った', rikishi: '賭けで人を　潰した', umibozu: '船を沈めて奪った', maihime: '毒の酒を　注いだ' };
+const CRIME = { nobushi: '旅人を　斬り捨てた', kappa: '人を　水に沈めた', gasha: '仲間を　見捨てた', tengu: '子どもを　さらった', kitsune: '人をだまし　奪った', oni: '村を　焼き払った', ashigaru: '味方の米を盗んだ', tsuji: '夜道で人を斬った', neko: '主の命を　奪った', yuki: '旅人を凍えさせた', nyudo: '宿の客を　脅した', musha: '主君を　裏切った', sohei: '弔いの金を奪った', shinobi: '井戸に毒を入れた', okappiki: '無実の者を捕えた', ryukyu: '金で人を　斬った', kusari: '人を縛り　売った', kage: '姿を盗んで生きた', rokuro: '人の秘密を　売った', karakasa: '雨宿りの客を襲った', tsuchi: '借金で人を縛った', rikishi: '賭けで人を　潰した', umibozu: '船を沈めて奪った', maihime: '毒の酒を　注いだ', gantetsu: '門を閉ざし殺した', gensai: '主君と弟を斬った', hakuzo: '味方ごと　焼いた', sayo: '旅人を谷へ誘った', osumi: '主の一家を殺めた', shura: '生き血を　売った', enkai: '寺の宝を　奪った', soju: '人になりすました', kurogane: '数えきれぬ' };
 /* 異変: from the sixth volume on, each one bends a rule. [key, name, what it does] */
 const OMEN = [['moon', '血の月', 'ふたりとも　振りが速い。'], ['sil', '影絵', '敵の姿が　影になる。'], ['stance', '三つの構え', '一本ごとに　戦い方が変わる。'], ['double', '偽の影', '光らぬ影は　斬ってこない。'], ['fire', '燃える城', '炎が迫り　退く場所が減る。']];
 const omenOf = n => OMEN[Math.floor((n - 1) / 10) - 5] || null;
@@ -65,7 +67,7 @@ function bend(o, om, type, lv) {
   return o;
 }
 const ENDING = [['百の名が　帖に戻った。'], ['だが　錠がなければ', '帖は　また開く。'], ['百一枚目に', '浪人は　筆をとり', '自らの名を　記した。'], ['それは', '次の　守り手の名。'], ['東の空が', '静かに　白んでゆく。'], ['師の赤い布が', '朝の風に　なびいた。'], ['刀は　鞘へ戻り', '帖は　静かに眠った。']];
-const TRAIT = { nobushi: 'まっすぐ斬ってくる。基本の相手', kappa: 'すばやく寄り　守りを崩しにくる', gasha: '刀が長く　斬る間をずらしてくる', tengu: '遠くから　跳んで斬りかかる', kitsune: '寸止めで誘う。早まって弾くな', oni: '金棒は　防げない。よく見て弾け', ashigaru: '槍は　体が触れるほど寄れば届かない', tsuji: '構えが短い。先に手を出すな', neko: '跳び回り　短い爪刀で襲う', yuki: 'すべるように退き　拍子を外す', nyudo: '弾いても　すぐ立て直す', musha: '二刀使い。二の太刀まで　気を抜くな', sohei: '薙刀が広い。退いても届く', shinobi: 'クナイを投げる。守りながら寄れ', okappiki: '十手が刀をからめ取る。崩せ', ryukyu: '弾きが得意。寸止めで誘え', kusari: '守ると鎖で引かれる。弾け', kage: '見覚えのある　構えをしている', rokuro: '首が伸びて　遠くから斬ってくる', karakasa: '一本足で　軽々と跳んで斬る', tsuchi: '二の太刀まで　すばやく続く', rikishi: '守れば　体ごとぶつかってくる', umibozu: '錨は　防げない。遅いが重い', maihime: '扇で弾き　舞うように斬り返す' };
+const TRAIT = { nobushi: 'まっすぐ斬ってくる。基本の相手', kappa: 'すばやく寄り　守りを崩しにくる', gasha: '刀が長く　斬る間をずらしてくる', tengu: '遠くから　跳んで斬りかかる', kitsune: '寸止めで誘う。早まって弾くな', oni: '金棒は　防げない。よく見て弾け', ashigaru: '槍は　体が触れるほど寄れば届かない', tsuji: '構えが短い。先に手を出すな', neko: '跳び回り　短い爪刀で襲う', yuki: 'すべるように退き　拍子を外す', nyudo: '弾いても　すぐ立て直す', musha: '二刀使い。二の太刀まで　気を抜くな', sohei: '薙刀が広い。退いても届く', shinobi: 'クナイを投げる。守りながら寄れ', okappiki: '十手が刀をからめ取る。崩せ', ryukyu: '弾きが得意。寸止めで誘え', kusari: '守ると鎖で引かれる。弾け', kage: '見覚えのある　構えをしている', rokuro: '首が伸びて　遠くから斬ってくる', karakasa: '一本足で　軽々と跳んで斬る', tsuchi: '二の太刀まで　すばやく続く', rikishi: '守れば　体ごとぶつかってくる', umibozu: '錨は　防げない。遅いが重い', maihime: '扇で弾き　舞うように斬り返す', gantetsu: '門の閂は　防げない。よく見て弾け', gensai: '二つの月が　続けて落ちてくる', hakuzo: '蛇腹剣が　鞭のように伸びてくる', sayo: '離れれば狐火　寄れば惑わす', osumi: 'おのれからは　ほとんど斬らない', shura: '四本の腕で　続けて砕きにくる', enkai: '七つ道具を背に　広く薙ぎ払う', soju: '一本取ると　面も武器も変わる', kurogane: '帖の主。守りごと　喰い破る' };
 /* 図鑑: 間合い, 足の速さ, 振りの速さ (1..5), how it fights, how to beat it */
 const NOTE = {
   nobushi: [3, 3, 3, '真正面から　斬ってくる。', '光ったら弾いて　斬り返せ。'], kappa: [2, 4, 3, '近い間合いで　体ごと崩しに来る。', '守らず　寄る所を斬れ。'],
@@ -78,14 +80,17 @@ const NOTE = {
   okappiki: [2, 4, 3, '守って刀をからめ　斬り返す。', '守っていたら　体で崩せ。'], ryukyu: [2, 4, 3, '弾いて　すばやく突き返す。', '寸止めで　弾きを誘え。'],
   kusari: [5, 3, 1, '鎖で　守る相手を引き寄せる。', '弾けば　逆に引き寄せられる。'], kage: [3, 4, 3, 'おのれと　同じ武器を使う。', 'いつもの自分を　裏切れ。'],
   rokuro: [5, 2, 2, '首を伸ばし　遠くから斬る。', '弾いてから　懐へ踏み込め。'], karakasa: [3, 5, 3, '一本足で跳び　間合いを乱す。', '跳んだら　光を待って弾け。'], tsuchi: [3, 4, 3, '二本の刀で　続けて斬る。', '二の太刀まで　弾き切れ。'],
-  rikishi: [2, 3, 3, '重い体で　守りを崩しに来る。', '守らず　寄る所を斬れ。'], umibozu: [4, 1, 1, '錨で　守りごと打ち砕く。', '守るな。遅い一撃を弾け。'], maihime: [2, 4, 3, '扇で弾き　すぐに返してくる。', '寸止めで　弾きを誘え。'] };
+  rikishi: [2, 3, 3, '重い体で　守りを崩しに来る。', '守らず　寄る所を斬れ。'], umibozu: [4, 1, 1, '錨で　守りごと打ち砕く。', '守るな。遅い一撃を弾け。'], maihime: [2, 4, 3, '扇で弾き　すぐに返してくる。', '寸止めで　弾きを誘え。'],
+  gantetsu: [4, 3, 2, '門の閂で　守りを砕く。', '守るな。一撃ずつ弾け。'], gensai: [3, 3, 3, '二刀で続けて斬り　本気で跳ぶ。', '二本とも　弾いて斬れ。'], hakuzo: [5, 2, 2, '蛇腹剣を　鞭のように伸ばす。', '伸びる刃を弾き　懐へ入れ。'],
+  sayo: [3, 4, 3, '離れると　狐火を放つ。', '狐火は弾き　寄って斬れ。'], osumi: [3, 2, 3, '待ち受けて　弾き返す。', '寸止めで　弾きを誘え。'], shura: [4, 3, 2, '四本の腕で　砕き続ける。', '守るな。最後まで弾け。'],
+  enkai: [5, 2, 2, '広く薙ぎ　本気で守りも砕く。', '退くな。光ったら弾け。'], soju: [3, 3, 3, '二刀から　鎖鎌に持ち替える。', '二本目からは　守るな。'], kurogane: [5, 3, 2, '守りを砕き　本気で跳び込む。', '光を待ち　一撃ずつ弾け。'] };
 /* every tenth opponent has a name of their own */
 const CHIEF = ['門守りの岩鉄', '二つ月の玄斎', '百年の白蔵', '惑い火の小夜', '細雪のお澄', '血吸いの朱羅', '経読みの円海', '面隠しの宗十', '名無しの影', '夜喰いの黒鋼'];
 /* what to do about the way you just lost. Anything not listed is answered with the opponent's own weak point */
 const ADVICE = { def: '光って　ひと呼吸おいて弾け。', wind: '先に振るな。隙を待って斬れ。', rec: '届く所まで　寄ってから振れ。', stag: '弾き返されたら　また弾け。', brk: '守り続けず　弾きも使え。', feint: '寸止めは　離れて見せよ。', air: '投げる構えを見たら　守れ。', late: '光ったら　迷わず弾け。' };
 /* what each tenth opponent says before the fight */
 const BOAST = [['その帖の匂い　覚えておるぞ。', '守れるものなら　守ってみよ。'], ['二刀の前に　立つか。', '一本目で死ねるなら　幸せよ。'], ['帖の中で　百年。', 'いくさは　まだ終わらぬ。'], ['この光は　まことか　嘘か。', '見抜けたら　通してあげる。'], ['急がなくて　よいのです。', 'わたしは　逃げませぬゆえ。'], ['帖が　重くなったろう。', 'おれの罪も　背負ってみろ。'], ['斬った数だけ　経を読もう。', 'おぬしの分も　用意がある。'], ['この面の下が　見たいか。', '見た者は　みな斬った。'], ['お前の手は　すべて知っている。', '同じ師に　学んだ手だ。'], ['よくぞ　九十九を集めた。', 'その帖ごと　喰ろうてやる。']];
-const MARK = ['野', '河', '骸', '天', '狐', '鬼', '足', '辻', '猫', '雪', '入', '鎧', '僧', '忍', '岡', '琉', '鎖', '影', '首', '傘', '蛛', '力', '海', '舞'];
+const MARK = ['野', '河', '骸', '天', '狐', '鬼', '足', '辻', '猫', '雪', '入', '鎧', '僧', '忍', '岡', '琉', '鎖', '影', '首', '傘', '蛛', '力', '海', '舞', '岩', '玄', '蔵', '夜', '澄', '朱', '円', '面', '鋼'];
 
 
 /* ---------- input ---------- */
@@ -223,7 +228,7 @@ const Book = () => { const done = SAVE.cleared ? 100 : SAVE.n - 1; let p = done 
     for (let i = p; i < Math.min(done, p + 50); i++) hit(10 + (i % 10) * 30, 33 + Math.floor((i - p) / 10) * 24, 30, 24, () => open(foeAt(i + 1).type));
   }, key(k) { if (k === 'right' || k === 'left') flip(); else if (k === 'down') lore(); else if (k === 'ok' || k === 'up') open(SAVE.met[0] || 0); else if (k === 'back') { SND.play('no'); go(Home()) } } } };
 /* one page per opponent; those not met yet stay a shadow */
-const PAGE = [0, 6, 1, 2, 3, 4, 7, 14, 8, 12, 13, 9, 16, 10, 15, 19, 21, 18, 23, 20, 22, 5, 11, 17];
+const PAGE = [0, 6, 1, 2, 3, 4, 7, 14, 8, 12, 13, 9, 16, 10, 15, 19, 21, 18, 23, 20, 22, 5, 11, ...BOSS];
 function Foe(t) {
   let i = Math.max(0, PAGE.indexOf(t)); const turn = d => { i = (i + d + PAGE.length) % PAGE.length; SND.play('move') }, quit = () => { SND.play('no'); go(Book()) };
   return { key(k) { if (k === 'left' || k === 'up') turn(-1); else if (k === 'right' || k === 'down' || k === 'ok') turn(1); else if (k === 'back') quit() }, draw(g) {
@@ -232,7 +237,7 @@ function Foe(t) {
     text(g, '敵' + (i + 1) + '/' + PAGE.length + '　記録', 12, 6, W_); rect(g, R_, 0, 26, VW, 2); backMark(g, quit);
     text(g, met ? F.name : '？？？', 219, 32, W_, { a: .5 }); if (met) { const l = SAVE.log[PAGE[i]] || [0, 0, 0]; text(g, '斬' + l[0], 146, 6, W_); [['無', l[1]], ['弾', l[2]]].forEach(([s, on], k) => { rect(g, on ? R_ : D_, 196 + k * 22, 5, 20, 18); text(g, s, 198 + k * 22, 5, on ? W_ : K) }) }
     text(g, '◀', 124, 32, R_); text(g, '▶', 314, 32, R_, { a: 1 }); hit(118, 28, 80, 30, () => turn(-1)); hit(240, 28, 80, 30, () => turn(1));
-    text(g, '罪', 128, 107, met ? R_ : D_); text(g, met ? CRIME[F.id] : '？？？', 152, 107, met ? W_ : D_);
+    text(g, '罪', 128, 107, met ? R_ : D_); text(g, met ? F.id === 'osumi' && SAVE.beat.includes(PAGE[i]) ? '濡れ衣であった' : CRIME[F.id] : '？？？', 152, 107, met ? W_ : D_);
     ['間合い', '足', '振り'].forEach((n, k) => { const y = 52 + k * 18; text(g, n, 128, y, L_); for (let j = 0; j < 5; j++) { rect(g, W_, 186 + j * 24, y + 3, 20, 11); rect(g, met && j < N[k] ? R_ : K, 187 + j * 24, y + 4, 18, 9) } });
     if (met) { text(g, N[3], 10, 134, W_); text(g, '策', 10, 156, R_); text(g, N[4], 34, 156, W_) } else text(g, 'まだ　出会っていない。', 10, 134, L_);
   } };
@@ -301,7 +306,7 @@ function newStory() { SAVE.n = 1; save(); SND.music(null); go(SAVE.cleared ? pag
 function battle(n) {
   const v = Math.floor((n - 1) / 10), V = VOLUMES[v];
   if ((n - 1) % 10 === 0 && battle.v !== n) { battle.v = n; SND.music(null); const om = omenOf(n); go(pages([[kan(v + 1) + 'の巻', V[0]], [V[1], V[2]], V[3], ...(om ? [['異変　' + om[1], om[2]]] : [])], () => battle(n), land(v))); return }
-  if (n % 10 === 0 && battle.b !== n) { battle.b = n; const f = foeAt(n), id = FOES[f.type].id; SND.music(null); const om = omenOf(n), dark = om && om[0] === 'sil'; go(pages([dark ? ['？？？'] : [FOES[f.type].name, fullName(n)], BOAST[v]], () => battle(n), (g, p) => { discB(g, R_, 160, 196, 74); const s = sprite(id, p ? 'guard0' : 'idle0', Math.floor(T / 9) % 4, -1, dark ? 0 : f.rank, 0, dark ? 1 : 0); g.drawImage(s.c, 160 - s.ox, 176 - s.oy) })); return }
+  if (n % 10 === 0 && battle.b !== n) { battle.b = n; const f = foeAt(n), id = FOES[f.type].id; SND.music(null); const om = omenOf(n), dark = om && om[0] === 'sil'; go(pages([dark ? ['？？？'] : [FOES[family(f.type)].name, fullName(n)], BOAST[v]], () => battle(n), (g, p) => { discB(g, R_, 160, 196, 74); const s = sprite(id, p ? 'guard0' : 'idle0', Math.floor(T / 9) % 4, -1, dark ? 0 : f.rank, 0, dark ? 1 : 0); g.drawImage(s.c, 160 - s.ox, 176 - s.oy) })); return }
   battle.v = battle.b = 0; go(Versus(n));
 }
 const fullName = (n, f = foeAt(n)) => n % 10 === 0 ? CHIEF[n / 10 - 1] : RANK[f.rank] + FOES[f.type].name;
@@ -309,9 +314,9 @@ function Versus(n, re) {
   const f = foeAt(n), F = FOES[f.type], om = omenOf(n), dark = om && om[0] === 'sil'; meet(f.type); const next = () => storyDuel(n, re); let left = false; const leave = () => { if (!left) { left = true; next() } };
   return { enter() { SND.music(null); SND.play('taiko') }, tick() { if (T === 40) SND.play('taiko'); if (T > 210) leave() }, key: k => k === 'back' ? go(Home()) : T > 14 && leave(), draw(g) {
     rect(g, K, 0, 0, VW, VH); polyB(g, R_, [[196, 26], [320, 26], [320, 126], [124, 126]]); const u = Math.min(1, T / 14), a = sprite('ronin', 'guard0', Math.floor(T / 9) % 4, 1, 0), b = sprite(F.id, 'guard0', Math.floor(T / 9) % 4, -1, dark ? 0 : f.rank, 0, dark ? 1 : 0);
-    const fy = 150 + ({ rokuro: 34, karakasa: 30, umibozu: 24 }[F.id] || 0);      // the tall ones stand lower, so their heads stay in the picture
+    const fy = 150 + ({ rokuro: 34, karakasa: 30, umibozu: 24, gantetsu: 8, gensai: 24, hakuzo: 12, shura: 14, enkai: 8, kurogane: 34 }[F.id] || 0);      // the tall ones stand lower, so their heads stay in the picture
     g.save(); g.beginPath(); g.rect(0, 26, VW, 100); g.clip(); g.drawImage(a.c, 70 - (1 - u) * 160 - a.ox * 2, 140 - a.oy * 2, a.c.width * 2, a.c.height * 2);
-    if (['oni', 'musha', 'neko', 'shinobi', 'kage', 'rokuro', 'karakasa', 'tsuchi', 'maihime'].includes(F.id)) { const w = sprite(F.id, 'guard0', Math.floor(T / 9) % 4, -1, 0, 0, 1); for (const [x, y] of [[-3, 0], [3, 0], [0, -3]]) g.drawImage(w.c, 250 + (1 - u) * 160 - b.ox * 2 + x, fy - b.oy * 2 + y, b.c.width * 2, b.c.height * 2) }
+    if (['oni', 'musha', 'neko', 'shinobi', 'kage', 'rokuro', 'karakasa', 'tsuchi', 'maihime', 'gensai', 'sayo', 'shura', 'enkai', 'soju', 'kurogane'].includes(F.id)) { const w = sprite(F.id, 'guard0', Math.floor(T / 9) % 4, -1, 0, 0, 1); for (const [x, y] of [[-3, 0], [3, 0], [0, -3]]) g.drawImage(w.c, 250 + (1 - u) * 160 - b.ox * 2 + x, fy - b.oy * 2 + y, b.c.width * 2, b.c.height * 2) }
     g.drawImage(b.c, 250 + (1 - u) * 160 - b.ox * 2, fy - b.oy * 2, b.c.width * 2, b.c.height * 2); g.restore();
     rect(g, W_, 0, 25, VW, 1); rect(g, W_, 0, 126, VW, 1); text(g, '第' + kan(n) + '番', 8, 4, W_); text(g, kan(Math.floor((n - 1) / 10) + 1) + 'の巻　' + VOLUMES[Math.floor((n - 1) / 10)][0], 312, 4, L_, { a: 1 });
     const nm = dark ? '？？？' : fullName(n); text(g, nm, 160, 126, W_, { a: .5, z: nm.length > 9 ? 1 : 2 });
@@ -327,6 +332,8 @@ function pause() {
 /* 影 carries the player's own weapon */
 const foeGear = t => FOES[t].id === 'kage' ? [SAVE.eq.slice(), SAVE.eq.slice()] : null;
 function foeP(t, lv) { const p = foeParams(t, lv); if (FOES[t].id !== 'kage') return p; const { W = 0, rec, ...q } = GEAR[0].items[SAVE.eq[0]].p; return { ...p, ...q, W: p.W + W, rec: p.rec + (rec ? rec - 25 : 0) } }
+/* 本気: how a chief fights after losing a round */
+const rageOf = (t, lv, o) => { const r = FOES[t].rage; if (!r) return o; const { dW = 0, dR = 0, ...P } = r.P; o.rage = { look: r.look, say: r.say, pb: { ...o.pb, ...P, W: o.pb.W + dW, rec: o.pb.rec + dR }, brain: o.omen === 'stance' ? null : makeAI(t, lv, Math.random, r.ai) }; return o };
 /* the first volumes forgive a little: 弾 stays open longer */
 const kind = (p, n) => ({ ...p, dw: (p.dw || 10) + (n <= 10 ? 4 : n <= 20 ? 2 : 0) });
 /* re: chosen from 再戦, so it never moves the story on */
@@ -336,8 +343,8 @@ function storyDuel(n, re) {
     if (res) return; const won = S.w[0] > S.w[1], half = again ? 2 : 1;
     if (won) { if (!again) { SAVE.n = n + 1; if (n === 100) { SAVE.cleared = true; pickN = 0 } } const pay = Math.ceil(payStory(n, S.w[1] === 0) / half); SAVE.mon += pay; const it = tally(f.type, d), got = n === 10 && !SAVE.gift ? gift() : it && it + 'が　装備に並んだ'; save(); res = () => Stamp(n, pay, got, again) }
     else { const pay = Math.ceil(payLose(S.w[0]) / half); SAVE.mon += pay; save(); const why = S.w[1] > S.w[0] && d.why; res = () => Lost(n, why, pay, re) } };
-  const d = new Duel(bend({ looks: ['ronin', F.id], ranks: [0, f.rank], names: ['浪人', om && om[0] === 'sil' ? '？？？' : fullName(n).length > 6 ? F.name : fullName(n)], place: SCENE_OF[F.id], pa: kind(gearP(SAVE.eq, 24), n), pb: foeP(f.type, f.lv), gear: foeGear(f.type), skip: true, brain: makeAI(f.type, f.lv),
-    onSet: settle, onOver: S => { settle(S); go(res()) } }, om, f.type, f.lv));
+  const d = new Duel(rageOf(f.type, f.lv, bend({ looks: ['ronin', F.id], ranks: [0, f.rank], names: ['浪人', om && om[0] === 'sil' ? '？？？' : fullName(n).length > 6 ? F.name : fullName(n)], place: SCENE_OF[F.id], pa: kind(gearP(SAVE.eq, 24), n), pb: foeP(f.type, f.lv), gear: foeGear(f.type), skip: true, brain: makeAI(f.type, f.lv),
+    onSet: settle, onOver: S => { settle(S); go(res()) } }, om, f.type, f.lv)));
   const s = duelScreen(d, n % 10 === 0 ? 'boss' : 'fight'); s.retry = () => storyDuel(n, re); s.leave = () => go(res ? res() : Home()); go(s);
 }
 function Stamp(n, pay = 0, got = null, again = false) {
@@ -351,17 +358,17 @@ function Stamp(n, pay = 0, got = null, again = false) {
 /* 策: first an answer to the way you fell, then the opponent's weak point, in turns; never two that contradict each other */
 const CLASH = { late: ['gasha', 'kitsune', 'nyudo'], def: ['oni', 'nobushi', 'sohei', 'umibozu'], wind: ['kappa', 'ashigaru', 'rikishi'], brk: [], air: [] };
 function tipOf(id, e) {
-  const own = NOTE[id][4], k = !e ? '' : e.air ? 'air' : ADVICE[e.why] ? e.why : e.why === 'idle' || e.why === 'guard' || e.why === 'gstun' ? e.mv ? '' : 'late' : '', a = !k || k === 'brk' && (id === 'oni' || id === 'umibozu') ? '' : ADVICE[k];
-  return !a ? own : (CLASH[k] || []).includes(id) || T % 320 < 160 ? a : own;
+  const own = NOTE[id][4], k = !e ? '' : e.air ? 'air' : ADVICE[e.why] ? e.why : e.why === 'idle' || e.why === 'guard' || e.why === 'gstun' ? e.mv ? '' : 'late' : '', F = FOES.find(q => q.id === id), a = !k || k === 'brk' && F.P.heavy ? '' : ADVICE[k], kin = F.boss ? FOES[F.base].id : id;
+  return !a ? own : (CLASH[k] || []).includes(kin) || T % 320 < 160 ? a : own;
 }
 function drawTip(g, tip, y) { text(g, '策', 160 - tip.length * 8 - 12, y, R_); text(g, tip, 160 - tip.length * 8 + 12, y, W_) }
-const Lost = (n, e, pay = 0, re) => { const id = FOES[foeAt(n).type].id, why = id === 'oni' || id === 'umibozu' ? whyOf(e).replace('斬られた', '打たれた') : whyOf(e); const s = menuScreen(null, [{ t: 'もう一度　挑む', go: () => storyDuel(n, re) }, { t: '帖を閉じる', go: () => go(Home()) }], () => go(Home()), g => { const q = sprite('ronin', 'down0', 0, 1, 0); rect(g, D_, 0, 80, VW, 1); g.drawImage(q.c, 160 - q.ox, 78 - q.oy); rect(g, R_, 150, 78, 52, 3); text(g, '無念', 160, 14, R_, { a: .5, z: 2 }); text(g, fullName(n) + '　に敗れた', 160, 84, L_, { a: .5 }); text(g, why, 160, 102, W_, { a: .5 }); drawTip(g, tipOf(id, e), 120); if (pay) text(g, '＋' + pay + '文', 8, 6, L_) }, { x: 102, y: 140, w: 128, dy: 19 }); s.enter = () => { SND.music(null); SND.play('lose') }; return s };
+const Lost = (n, e, pay = 0, re) => { const id = FOES[foeAt(n).type].id, why = BODY_OF[id].blunt ? whyOf(e).replace('斬られた', '打たれた') : id === 'sayo' && e && e.air ? '狐火に　倒れた。' : whyOf(e); const s = menuScreen(null, [{ t: 'もう一度　挑む', go: () => storyDuel(n, re) }, { t: '帖を閉じる', go: () => go(Home()) }], () => go(Home()), g => { const q = sprite('ronin', 'down0', 0, 1, 0); rect(g, D_, 0, 80, VW, 1); g.drawImage(q.c, 160 - q.ox, 78 - q.oy); rect(g, R_, 150, 78, 52, 3); text(g, '無念', 160, 14, R_, { a: .5, z: 2 }); text(g, fullName(n) + '　に敗れた', 160, 84, L_, { a: .5 }); text(g, why, 160, 102, W_, { a: .5 }); drawTip(g, tipOf(id, e), 120); if (pay) text(g, '＋' + pay + '文', 8, 6, L_) }, { x: 102, y: 140, w: 128, dy: 19 }); s.enter = () => { SND.music(null); SND.play('lose') }; return s };
 const Credits = { enter() { SND.music('dawn') }, draw(g) { rect(g, W_, 0, 0, VW, VH); discB(g, R_, 160, 96, 46); polyB(g, K, [[0, 150], [160, 138], [320, 150], [320, 180], [0, 180]]); const s = sprite('ronin', 'win1', Math.floor(T / 9) % 4, 1, 0); g.drawImage(s.c, 160 - s.ox, 140 - s.oy); text(g, '百鬼斬刀帖', 160, 8, K, { a: .5, z: 2 }); if (T > 90) text(g, '完', 160, 158, W_, { a: .5 }) }, key() { if (T > 60) go(Title) } };
 
 /* ---------- 百人斬り: one cut each, until you fall ---------- */
 function streak(k, prev = -1) {
   if (!k) { streak.got = []; streak.b0 = SAVE.best }
-  const roll = () => Math.floor(Math.random() * FOES.length); let type = roll(); while (type === prev || (type === 5 || type === 11 || type === 16 || type === 20 || type === 22) && k < 5) type = roll(); meet(type);
+  const roll = () => Math.floor(Math.random() * BOSS[0]); let type = roll(); while (type === prev || (type === 5 || type === 11 || type === 16 || type === 20 || type === 22) && k < 5) type = roll(); meet(type);
   const lv = Math.min(1, .05 + k / 45), F = FOES[type], rank = Math.min(9, Math.floor(k / 5));
   const d = new Duel({ looks: ['ronin', F.id], ranks: [0, rank], names: ['浪人', F.name], place: SCENE_OF[F.id], pa: gearP(SAVE.eq, 24), pb: foeP(type, lv), gear: foeGear(type), skip: true, intro: k ? 50 : undefined, brain: makeAI(type, lv), need: 1, end: 132, plain: true, label: () => (d.S.w[0] + k) + '人斬り', onSet: S => { if (!S.w[0]) return; SAVE.mon += payStreak(k + 1) - payStreak(k); if (k + 1 > SAVE.best) SAVE.best = k + 1; const it = tally(type, d); if (it) streak.got.push(it); save() },      // every single one is kept at once
     onOver: S => { if (S.w[0]) streak(k + 1, type); else go(StreakEnd(k, k > streak.b0)) } });
@@ -373,7 +380,7 @@ const StreakEnd = (k, rec) => { const got = streak.got || [], s = menuScreen(nul
 function today() {
   const n = new Date(), d = n.getFullYear() * 10000 + (n.getMonth() + 1) * 100 + n.getDate(); if (!SAVE.day || SAVE.day.d !== d) SAVE.day = { d, done: [0, 0, 0] };
   let h = d; const r = k => { h = h + 0x6D2B79F5 | 0; let t = Math.imul(h ^ h >>> 15, 1 | h); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) % k }, used = [], arms = [], W = GEAR[0].items.length;
-  const pool = FOES.map((f, i) => i).filter(i => i !== 17), list = [0, 1, 2].map(i => { let p = r(pool.length); while (used.includes(p)) p = (p + 1) % pool.length; used.push(p); const foe = pool[p]; let w = r(W); while (arms.includes(w)) w = (w + 1) % W; arms.push(w); return { foe, w, rule: i, lv: .12 + i * .16 } }); return { list, done: SAVE.day.done };
+  const pool = FOES.map((f, i) => i).filter(i => i !== 17 && !FOES[i].boss), list = [0, 1, 2].map(i => { let p = r(pool.length); while (used.includes(p)) p = (p + 1) % pool.length; used.push(p); const foe = pool[p]; let w = r(W); while (arms.includes(w)) w = (w + 1) % W; arms.push(w); return { foe, w, rule: i, lv: .12 + i * .16 } }); return { list, done: SAVE.day.done };
 }
 const RULE = ['勝てばよい', '一本も　取られずに', '弾いて　斬って勝つ'];
 const Daily = () => { const D = today(), s = menuScreen('今日の三番', D.list.map((q, i) => ({ t: () => GEAR[0].items[q.w].name + 'で　' + FOES[q.foe].name, go: () => dailyDuel(i) })), () => go(Home()), g => { D.list.forEach((q, i) => { const y = 38 + i * 40; rect(g, D.done[i] ? R_ : D_, 12, y, 26, 34); text(g, D.done[i] ? '済' : kan(i + 1), 17, y + 9, W_); text(g, RULE[q.rule], 52, y + 18, L_) }); text(g, '武器は借り物。一番ごとに四十文', 12, 160, L_); text(g, Math.min(7, SAVE.days) + '/7日', 312, 36, SAVE.days >= 7 ? R_ : W_, { a: 1 }) }, { x: 52, y: 36, w: 200, dy: 40 }); s.enter = () => SND.music('title'); return s };
@@ -413,7 +420,7 @@ function lesson(i) {
   }));
 }
 let free = { type: 0, lv: 0, om: 0 };
-const FreeSetup = () => { const seen = SAVE.cleared ? 5 : Math.max(0, Math.min(5, Math.floor((SAVE.n - 1) / 10) - 4)); free.om = Math.min(free.om, seen); const adj = (k, n) => d => { free[k] = (free[k] + d + n) % n }; const s = menuScreen('自由稽古', [{ t: () => '相手　◀ ' + wide(FOES[free.type].name, 5) + ' ▶', adj: adj('type', FOES.length), go: () => adj('type', FOES.length)(1) }, { t: () => '強さ　◀ ' + wide(['弱い', 'ふつう', '強い', '極み'][free.lv], 5) + ' ▶', adj: adj('lv', 4), go: () => adj('lv', 4)(1) }, ...(seen ? [{ t: () => '異変　◀ ' + wide(free.om ? OMEN[free.om - 1][1] : 'なし', 5) + ' ▶', adj: adj('om', seen + 1), go: () => adj('om', seen + 1)(1) }] : []), { t: 'はじめる', go: () => { const lv = [0, .35, .7, 1][free.lv], F = FOES[free.type]; meet(free.type); const d = new Duel(bend({ looks: ['ronin', F.id], ranks: [0, [0, 3, 6, 9][free.lv]], names: ['浪人', F.name], place: SCENE_OF[F.id], pa: gearP(SAVE.eq, 24), pb: foeP(free.type, lv), gear: foeGear(free.type), skip: true, brain: makeAI(free.type, lv), endless: true, timed: false, end: 120, label: () => d.S.w[0] + ' - ' + d.S.w[1] }, OMEN[free.om - 1], free.type, lv)), q = duelScreen(d, 'fight'); q.also = missNote(d); q.leave = () => go(Practice()); go(q) } }], () => go(Practice()), (g, m) => { const F = FOES[free.type], q = sprite(F.id, 'guard0', Math.floor(T / 9) % 4, -1, 0); g.drawImage(q.c, 262 - q.ox, 150 - q.oy); text(g, m.sel === 2 && free.om ? OMEN[free.om - 1][2] : TRAIT[F.id], 12, 158, L_) }, { x: 24, y: 40, w: 190, dy: 26 }); return s };
+const FreeSetup = () => { const seen = SAVE.cleared ? 5 : Math.max(0, Math.min(5, Math.floor((SAVE.n - 1) / 10) - 4)); free.om = Math.min(free.om, seen); const adj = (k, n) => d => { free[k] = (free[k] + d + n) % n }, who = d => { do adj('type', FOES.length)(d); while (FOES[free.type].boss && !SAVE.beat.includes(free.type)) }; const s = menuScreen('自由稽古', [{ t: () => '相手　◀ ' + wide(FOES[free.type].name, 5) + ' ▶', adj: who, go: () => who(1) }, { t: () => '強さ　◀ ' + wide(['弱い', 'ふつう', '強い', '極み'][free.lv], 5) + ' ▶', adj: adj('lv', 4), go: () => adj('lv', 4)(1) }, ...(seen ? [{ t: () => '異変　◀ ' + wide(free.om ? OMEN[free.om - 1][1] : 'なし', 5) + ' ▶', adj: adj('om', seen + 1), go: () => adj('om', seen + 1)(1) }] : []), { t: 'はじめる', go: () => { const lv = [0, .35, .7, 1][free.lv], F = FOES[free.type]; meet(free.type); const d = new Duel(rageOf(free.type, lv, bend({ looks: ['ronin', F.id], ranks: [0, [0, 3, 6, 9][free.lv]], names: ['浪人', F.name], place: SCENE_OF[F.id], pa: gearP(SAVE.eq, 24), pb: foeP(free.type, lv), gear: foeGear(free.type), skip: true, brain: makeAI(free.type, lv), endless: true, timed: false, end: 120, label: () => d.S.w[0] + ' - ' + d.S.w[1] }, OMEN[free.om - 1], free.type, lv))), q = duelScreen(d, 'fight'); q.also = missNote(d); q.leave = () => go(Practice()); go(q) } }], () => go(Practice()), (g, m) => { const F = FOES[free.type], q = sprite(F.id, 'guard0', Math.floor(T / 9) % 4, -1, 0); g.drawImage(q.c, 262 - q.ox, 150 - q.oy); text(g, m.sel === 2 && free.om ? OMEN[free.om - 1][2] : TRAIT[F.id], 12, 158, L_) }, { x: 24, y: 40, w: 190, dy: 26 }); return s };
 
 /* ---------- online ---------- */
 /* 段位: a hundred points a step. Beating someone higher is worth more; 入門 and 初段 never fall */
@@ -504,5 +511,5 @@ function paint() {
 let lastT = 0, acc = 0;
 function loop(now) { requestAnimationFrame(loop); acc += Math.min(200, now - lastT); lastT = now; let n = 0; while (acc >= 16.6 && n < 8) { tick(); acc -= 16.667; n++ } if (n >= 8) acc = 0; if (n) paint() }
 pad.querySelectorAll('.l .b').forEach((el, i) => { el.dataset.b = i ? 'right' : 'left' });
-if (document.fonts) { document.fonts.addEventListener('loadingdone', clearText); const all = JSON.stringify([GEAR, NOTE, MARK, PROLOGUE, VOLUMES, ENDING, TRAIT, FOES, RANK, LESSONS, BOAST, WHY, OMEN, MOOD, CHIEF, ADVICE, AGAIN, LAST, CRIME, DAN, HOW, LEARN]) + KNUM + '罪帖のいわれ封戻百鬼斬刀帖ひゃっきざんとうちょう勝負弾相打崩砕構本人（）？＋－…。、　０１２３４５６７８９'; document.fonts.load('16px DotGothic16', all).catch(() => {}); document.fonts.load('8px "Press Start 2P"', 'HIKAGE').catch(() => {}) }
+if (document.fonts) { document.fonts.addEventListener('loadingdone', clearText); const all = JSON.stringify([GEAR, NOTE, MARK, PROLOGUE, VOLUMES, ENDING, TRAIT, FOES, RANK, LESSONS, BOAST, WHY, OMEN, MOOD, CHIEF, ADVICE, AGAIN, LAST, CRIME, DAN, HOW, LEARN]) + KNUM + '濡衣であった狐火に倒罪帖のいわれ封戻百鬼斬刀帖ひゃっきざんとうちょう勝負弾相打崩砕構本人（）？＋－…。、　０１２３４５６７８９'; document.fonts.load('16px DotGothic16', all).catch(() => {}); document.fonts.load('8px "Press Start 2P"', 'HIKAGE').catch(() => {}) }
 applyOpt(); cur = Boot; layout(); Boot.enter(); requestAnimationFrame(t => { lastT = t; loop(t) }); cv.focus({ preventScroll: true });

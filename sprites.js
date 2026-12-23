@@ -279,7 +279,7 @@ function drawFighter(id, pn, wv, rank, alt, G) {
   const B = cos ? { ...cos, scarf: sc ? R_ : 0 } : me ? { ...BODY_OF.ronin, top: ROBE[G[2]], arm: ROBE[G[2]], leg: ['hak', HAKAMA[G[3]], HAKAMA[G[3]]], scarf: sc ? sc.c[0] : 0 } : BODY_OF[id], H = cos ? cos.head : me && HEAD['g' + G[1]] || HEAD[id], wp = own || me ? GEAR[0].items[G[0]].kind || 'blade' : B.wp || (B.club ? 'club' : B.staff ? 'staff' : 'blade'), q = MOVES[wp] && MOVES[wp][pn] ? { ...POSE[pn], ...MOVES[wp][pn] } : POSE[pn], b = new Pix(216, 134, OX, OY), k = B.k || 1;
   const s = p => [p[0] * k, p[1] * k], hip = s(q.hip), nk = s(q.nk), h = s(q.h), lie = q.lie;
   /* the point of a landed swing is drawn where it really reaches */
-  if (/^(act|xa|rec0)/.test(pn) && !q.chain && !lie && !B.longneck) { const L = { yari: 49, nagi: 48, jitte: 20, sai: 17, kunai: 15, fan: 17, nito: 29 * k }[wp] || (own && !B.staff && wp !== 'club' ? [34, 27, 45, 35, 41][G[0]] || 34 : (B.blade || [34, 27, 45, 35, 41][G[0]]) + (wp === 'staff' ? 11 : 0)), far = ((own ? GEAR[0].items[G[0]].p : (FOES.find(F => F.id === id) || { P: {} }).P).reach || 46) + (pn === 'rec0' ? -2 : 4); h[0] += Math.max(-13, Math.min(pn === 'rec0' ? 0 : 7, far - h[0] - Math.cos(q.a * Math.PI / 180) * L)) }
+  if (/^(act|xa|rec0)/.test(pn) && !q.chain && !lie && !B.longneck) { const L = { yari: 49, nagi: 48, jitte: 20, sai: 17, kunai: 15, fan: 17, gunbai: 27, kasa: 33, ikari: 38, nito: 29 * k }[wp] || wp === 'jabara' ? 99 : (own && !B.staff && wp !== 'club' ? [34, 27, 45, 35, 41][G[0]] || 34 : (B.blade || [34, 27, 45, 35, 41][G[0]]) + (wp === 'staff' ? 11 : 0)), far = ((own ? GEAR[0].items[G[0]].p : (FOES.find(F => F.id === id) || { P: {} }).P).reach || 46) + (pn === 'rec0' ? -2 : 4); h[0] += Math.max(-13, Math.min(pn === 'rec0' ? 0 : 7, far - h[0] - Math.cos(q.a * Math.PI / 180) * L)) }
   /* ろくろ首: the head travels on its own and holds the blade between its teeth */
   let hd = nk, qa = q.a, ww0 = 0;
   if (B.longneck && !lie) {
@@ -300,10 +300,15 @@ function drawFighter(id, pn, wv, rank, alt, G) {
     for (let i = 0; i < 4; i++) t.line(sh[0] - 5 - i * 3, sh[1] + 6 - i * 3, sh[0] - 14 - i * 5, sh[1] + 9 - i * 7 - f * .5, K);
   }, D_);
   const tl = B.tails && (B.tails.n ? B.tails : { c: W_, tip: R_, n: 3 });
-  if (tl) for (const [dx, dy, o] of [[-24, -20, 1], [-30, -8, 0], [-25, 5, -1]].slice(0, tl.n)) {
+  if (tl) for (const [dx, dy, o] of (tl.n > 3 ? [[6, -50, 1], [-6, -52, -1], [-18, -48, 1], [-28, -40, -1], [-35, -29, 1], [-39, -17, -1], [-38, -5, 1], [-33, 6, -1], [-25, 14, 1]] : [[-24, -20, 1], [-30, -8, 0], [-25, 5, -1]]).slice(0, tl.n)) {
     const e = [hip[0] + dx, hip[1] + dy + ww * 2 * (o || 1)], m = [hip[0] + dx * .55, hip[1] + dy * .3 + 3];
-    b.part(t => { const w = tl.n === 2 ? 2.4 : 5; t.cap(hip[0] - 3, hip[1], m[0], m[1], 2, w, 9); t.cap(m[0], m[1], e[0], e[1], w, 1.5, 9); t.disc(e[0] + 1, e[1] + 1, 2, tl.tip) }, tl.c);
+    b.part(t => { const w = tl.n === 2 ? 2.4 : tl.n > 3 ? 3.4 : 5; t.cap(hip[0] - 3, hip[1], m[0], m[1], 2, w, 9); t.cap(m[0], m[1], e[0], e[1], w, 1.5, 9); t.disc(e[0] + 1, e[1] + 1, 2, tl.tip) }, tl.c);
   }
+  if (B.neckup && !lie) hd = [nk[0] + 2, nk[1] - B.neckup];
+  /* what only the chiefs carry: a cloak, a war banner, a load of tools */
+  if (B.mantle && !lie) b.part(t => { const u = fast ? -9 : ww * 2, x = sh[0], y = sh[1]; t.poly([[x - 2, y - 5], [x + 5, y - 2], [hip[0] + 2, hip[1]], [hip[0] - 4, -3], [hip[0] - 10 + u * .4, -6], [hip[0] - 14 + u * .6, -2], [hip[0] - 20 + u, -7], [hip[0] - 25 + u, -3], [x - 15 + u * .4, y + 14], [x - 8, y - 2]], 9) }, B.mantle, B.mantle === R_ ? D_ : 0, .3);
+  if (B.flag && !lie) { const x = sh[0] - 9, y = sh[1] + 8, z = y - 58; b.part(t => t.line(x, y, x - 4, z, 9, .7), L_); b.part(t => t.poly([[x - 4, z + 1], [x - 22, z + 1 + ww], [x - 21, z + 32 + ww], [x - 15, z + 28], [x - 9, z + 33], [x - 2, z + 30]], 9), W_); b.part(t => t.disc(x - 12, z + 13, 5, 9), R_); b.disc(x - 12, z + 13, 2, W_) }
+  if (B.tools && !lie) for (const [dx, h0, z] of [[-26, 34, 0], [-14, 44, 1], [-1, 47, 2], [11, 42, 3]]) { const x0 = sh[0] - 5, y0 = sh[1] + 16, x1 = x0 + dx, y1 = y0 - h0 - 8; b.part(t => t.line(x0, y0, x1, y1, 9, .9), L_); b.part(t => { if (z === 0) t.poly([[x1 - 6, y1 - 3], [x1 + 5, y1 - 6], [x1 + 7, y1 + 1], [x1 - 4, y1 + 4]], 9); else if (z === 1) t.poly([[x1 - 1, y1 - 4], [x1 - 11, y1 - 6], [x1 - 12, y1 + 7], [x1 - 1, y1 + 3]], 9); else if (z === 2) { t.line(x1 - 5, y1 - 9, x1 - 5, y1 - 1, 9, .8); t.line(x1, y1 - 11, x1, y1, 9, .8); t.line(x1 + 5, y1 - 9, x1 + 5, y1 - 1, 9, .8); t.line(x1 - 5, y1, x1 + 5, y1, 9, .8) } else t.poly([[x1 - 2, y1], [x1 + 1, y1 - 12], [x1 + 4, y1]], 9) }, z === 1 ? R_ : W_) }
   /* 土蜘蛛: four long legs rising from the back */
   if (B.spider && !lie) for (const [kx, ky, fx, fy] of [[-15, -30, -27, -46], [-22, -16, -38, 3], [-26, -2, -36, 22], [12, -12, 24, -20]]) { const o = ww * (ky < -20 ? 2 : -1), a = [sh[0] - 2, sh[1] + 5], m = [a[0] + kx, a[1] + ky + o], e = [a[0] + fx + o, a[1] + fy + o]; b.part(t => { t.cap(a[0], a[1], m[0], m[1], 2.2, 1.8, 9); t.cap(m[0], m[1], e[0], e[1], 1.8, .8, 9); t.disc(e[0], e[1], 1.4, L_) }, D_) }
   if (B.pack) b.part(t => t.poly([[hip[0] - 13, hip[1] - 3], [hip[0] - 4, hip[1] - 3], [sh[0] - 4, sh[1] - 1], [sh[0] - 13, sh[1] - 1]], 9), L_);
@@ -339,6 +344,7 @@ function drawFighter(id, pn, wv, rank, alt, G) {
   const fan = (at, deg) => { const p = from(at, deg), A = [-42, -28, -14, 0, 14, 28, 42].map(z => z * Math.PI / 180); b.part(t => { t.poly([p(0), ...A.map(z => p(Math.cos(z) * 17, Math.sin(z) * 17))], W_); for (let i = 0; i < 6; i++) t.line(...p(Math.cos(A[i]) * 16, Math.sin(A[i]) * 16), ...p(Math.cos(A[i + 1]) * 16, Math.sin(A[i + 1]) * 16), R_, .7); for (const z of [A[1], A[3], A[5]]) t.line(...p(3), ...p(Math.cos(z) * 14, Math.sin(z) * 14), L_) }, W_) };
   const sickle = (at, deg) => { const p = from(at, deg); b.part(t => t.line(...p(-7), ...p(13), 9, .8), L_); b.part(t => t.poly([p(11, -2), p(16, 0), p(18, 6), p(14, 14), p(13, 7), p(11, 2)], 9), W_) };
   const links = (x0, y0, x1, y1, sag) => { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0)); for (let i = 0; i <= n; i++) { const u = i / n, x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u + Math.sin(u * Math.PI) * sag; b.set(x, y + 1, K); b.set(x, y - 1, K); b.set(x, y, i % 4 < 2 ? W_ : L_) } };
+  if (B.arms4 && !lie) for (const [dx, dy, deg] of [[-20, -14, 128], [-21, 9, 196], [13, -22, 74]]) { const o = ww * (dx > 0 ? 1 : -1), at = [sh[0] + dx, sh[1] + dy + o], m = [sh[0] + dx * .6, sh[1] + dy * .4 + 5]; blade(at, deg + o * 2, 28, 2, W_, deg > 90 ? 3 : -3); b.part(t => { t.cap(sh[0], sh[1] + 3, m[0], m[1], ar, ar - .4, 9); t.cap(m[0], m[1], at[0], at[1], ar - .4, 2.6, 9) }, D_); b.part(t => t.disc(at[0], at[1], 1.8, 9), B.skin) }
   oneLeg(q.bf, q.bfy, 1);
   oneArm([sh[0] - 2, sh[1] + 1], q.open ? [sh[0] + 14, sh[1] - 8] : B.longneck ? [sh[0] + 7, sh[1] + 15] : grip, 1);
   if (pair && !lie) { const a2 = q.a2 ?? q.a - 45, at = q.open ? [sh[0] + 14, sh[1] - 8] : grip; wp === 'sai' ? fork(at, a2) : wp === 'fan' ? fan(at, a2) : blade(at, a2, 27 * k, 2, W_, a2 > 90 ? 3 : -3) }
@@ -363,19 +369,27 @@ function drawFighter(id, pn, wv, rank, alt, G) {
     for (const i of [-6, -1, 4, 8]) b.line(hip[0] + i, hip[1] - 3, hip[0] + i + 1, hip[1] + 4, K);
   } else if (!B.shell && !B.round && !B.belly) { const m = T(.35), n = T(1.1); b.line(n[0] + 3, n[1], m[0] + 2, m[1], alt || top[0] === D_ ? L_ : K) }
   if (!B.dome && !B.tiger && !B.ribs && !B.plate && !B.round && !B.belly) { const c = B.sash || (B.tails ? R_ : 0); across(.08, -5, 5, c || K); across(.18, -5, 5, B.shell ? K : c || D_) }
+  if (B.rope) { for (const [u, v] of [[.95, .5], [.6, .2]]) { const m = T(u), n = T(v); b.part(t => t.line(m[0] - 6, m[1], n[0] + 6, n[1], 9, .8), R_) } b.part(t => { t.line(hip[0] - 4, hip[1] - 3, hip[0] - 9, hip[1] + 7 + ww, 9, .8); t.line(hip[0] - 4, hip[1] - 3, hip[0] - 5, hip[1] + 10 + ww, 9, .8) }, R_) }
+  if (B.masks) for (const [dx, dy, c] of [[-9, 4, R_], [-2, 8, W_], [6, 5, L_]]) { const x = hip[0] + dx, y = hip[1] + dy + (dx < 0 ? ww : -ww) * .5; b.part(t => t.cap(x, y - 1, x, y + 2, 3.2, 2.4, 9), c); b.set(x - 1, y - 1, K); b.set(x + 1, y - 1, K); b.set(x, y + 2, K) }
+  if (B.maw) {          // 夜喰い: a second mouth, closed until he means it
+    const m = T(.12), open = B.maw > 1 ? 10 : 2.6; b.part(t => { for (let i = -9; i <= 9; i++) { const v = open * Math.sqrt(1 - i * i / 90); t.line(m[0] + i, m[1] - v, m[0] + i, m[1] + v, 9) } }, R_); if (B.maw > 1) b.disc(m[0] + 1, m[1], 5.5, K);
+    for (let i = -7; i <= 7; i += 3) { const v = open * Math.sqrt(1 - i * i / 90); for (let j = 0; j < (B.maw > 1 ? 4 : 2); j++) { b.set(m[0] + i, m[1] - v + j, W_); if (j < 2) b.set(m[0] + i + 1, m[1] - v + j, W_); b.set(m[0] + i + 1, m[1] + v - j, W_); if (j < 2) b.set(m[0] + i, m[1] + v - j, W_) } }
+  }
+  if (B.slips && !lie) for (const [dx, l] of [[-11, 11], [-5, 14], [8, 12]]) { const x = sh[0] + dx, y = sh[1] + 1; b.part(t => t.poly([[x, y], [x + 3, y], [x + 3 - ww * .5, y + l], [x - ww * .5, y + l]], 9), W_); b.set(x + 1, y + 4, R_); b.set(x + 1, y + 6, R_); b.set(x + 1, y + 8, K) }
   if (B.lamp) { const m = T(.62); b.part(t => t.poly([[m[0], m[1] - 2], [m[0] + 5, m[1] - 2], [m[0] + 5, m[1] + 2], [m[0], m[1] + 2]], 9), R_) }
   if (B.beads) for (let i = 0; i < 6; i++) { const m = T(1 - i * .11); b.part(t => t.disc(m[0] + 1 + i * 1.1, m[1], 1.4, 9), i === 5 ? R_ : W_) }
   if (B.pom) for (const u of [.75, .45]) { const m = T(u); b.part(t => t.disc(m[0] + 3, m[1], 1.6, 9), R_) }
   if (B.scarf) { const c = alt ? L_ : B.scarf; b.part(t => t.cap(nk[0] - 5, nk[1] + 2, nk[0] + 5, nk[1] + 2, 2.4, 2.4, 9), c) }
   /* head; a raised sword arm goes behind it so the face stays visible */
   const raised = !lie && !B.longneck && h[1] < nk[1] - 8, front = () => oneArm(B.dome && !raised ? [sh[0] + 13, sh[1] + 14] : [sh[0] + 1, sh[1] + 2], B.longneck ? [sh[0] + 10, sh[1] + 13] : q.open ? h : [h[0] - ca, h[1] - sa], 0);
-  const a = qa * Math.PI / 180, ca = Math.cos(a), sa = -Math.sin(a), len = B.blade || [34, 27, 45, 35, 41][G[0]], bow = q.a > 90 ? 3 : -3;
+  const a = qa * Math.PI / 180, ca = Math.cos(a), sa = -Math.sin(a), len = B.blade || [34, 27, 45, 35, 41][G[0]] || { ikari: 38, gunbai: 26, kasa: 33 }[wp] || 34, bow = q.a > 90 ? 3 : -3;
   if (raised) front();
   if (B.dome) {          // 海坊主: a wave with eyes
     if (lie) b.part(t => t.poly([[-34, 0], [-22, -9], [0, -14], [20, -9], [32, 0]], 9), top[0], top[1]);
     else { b.part(t => { t.cap(hip[0], -6, nk[0], nk[1] - 2, 21, 15, 9) }, top[0], top[1], .4); for (let i = 0; i < 6; i++) b.part(t => t.disc(hip[0] - 25 + i * 10, -2 + (i + wv) % 2 * 2, 4.2, 9), W_); for (const x of [-3, 8]) { b.part(t => t.cap(nk[0] + x - 3, nk[1] - 5, nk[0] + x + 3, nk[1] - 4, 1.6, 1.6, 9), W_); b.disc(nk[0] + x + 1, nk[1] - 4, 1, rank >= 3 ? R_ : K) } }
     for (let y = 1; y < 12; y++) for (let x = -90; x < 90; x++) b.set(x, y, 0);
   }
+  if (B.neckup && !lie) b.part(t => t.cap(nk[0], nk[1], hd[0], hd[1], 2.8, 2.6, 9), W_);
   if (B.longneck && !lie) b.part(t => { const m = [(nk[0] + hd[0]) / 2 - (hd[0] > 25 ? 0 : 9), Math.min(nk[1], hd[1]) + (hd[0] > 25 ? -12 : 8)]; let o = nk; for (let i = 1; i <= 12; i++) { const u = i / 12, v = 1 - u, e = [v * v * nk[0] + 2 * u * v * m[0] + u * u * hd[0], v * v * nk[1] + 2 * u * v * m[1] + u * u * (hd[1] + 1)]; t.cap(o[0], o[1], e[0], e[1], 2.6, 2.6, 9); o = e } }, W_);
   if (lie) {
     const r = H.r, w = Math.max(...r.map(z => z.length)), rot = [];
@@ -391,7 +405,19 @@ function drawFighter(id, pn, wv, rank, alt, G) {
   /* sword: hilt, guard, slightly curved blade; then the front arm over the hilt */
   const pt = (u, o = 0) => [h[0] + ca * u - sa * o, h[1] + sa * u + ca * o];
   if (wp === 'club' || wp === 'staff') b.part(t => t.line(...pt(-8), ...pt(0), 9, 1), D_);
-  if (q.bare) {} else if (wp === 'yari') {          // 槍: a long level shaft, blade only at the far end
+  if (q.bare && wp === 'kunai') {} else if (wp === 'gunbai') {          // 軍配: an iron war fan shaped like a gourd
+    b.part(t => t.line(...pt(-7), ...pt(6), 9, 1.1), R_); b.part(t => { t.disc(...pt(11), 6.4, 9); t.disc(...pt(20), 7.6, 9) }, W_); b.disc(...pt(11), 4.6, D_); b.disc(...pt(20), 5.8, D_); b.disc(...pt(19.5), 3, R_); b.line(...pt(5), ...pt(27), L_);
+  } else if (wp === 'jabara') {          // 蛇腹剣: joints of steel on a wire; whole at rest, a whip in flight
+    const far = ((own ? GEAR[0].items[G[0]].p : FOES.find(F => F.id === id).P).reach || 60) + 4, out = pn === 'act0' ? .72 : pn === 'act1' ? 1 : pn === 'rec0' ? .8 : 0, n = 9, J = [];
+    for (let i = 0; i <= n; i++) { const u = i / n; J.push(out ? [h[0] + (far * out - h[0]) * u, h[1] + (-38 - h[1]) * u * (pn === 'rec0' ? .3 : 1) + Math.sin(u * (pn === 'rec0' ? 9 : 6.3)) * (pn === 'act1' ? 4 : 8) * (1 - u * .4)] : pt(3 + u * 40, Math.sin(u * Math.PI) * bow * .8)) }
+    b.part(t => t.line(...pt(-8), ...pt(0), 9, 1), D_); b.part(t => t.line(...pt(1, -3), ...pt(1, 3), 9, .7), R_); if (out) links(...pt(2), ...J[0], 0);
+    for (let i = 0; i < n; i++) { const [x0, y0] = J[i], [x1, y1] = J[i + 1], l = Math.hypot(x1 - x0, y1 - y0) || 1, ux = (x1 - x0) / l, uy = (y1 - y0) / l, z = Math.min(l - 1, out ? 6 : 4), w = 3.3 - i * .14; if (out) b.line(x0, y0, x1, y1, L_); b.part(t => t.poly([[x0 - uy * w, y0 + ux * w], [x0 + uy * w, y0 - ux * w], [x0 + ux * z + uy * .6, y0 + uy * z - ux * .6], [x0 + ux * z - uy * .6, y0 + uy * z + ux * .6]], 9), i % 2 ? L_ : W_) }
+    b.tip = J[n];
+  } else if (wp === 'kasa') {          // 仕込み傘: a folded umbrella with a blade for a tip
+    b.part(t => t.line(...pt(-9), ...pt(2), 9, .9), D_); b.part(t => t.poly([pt(1, -3.4), pt(3, -4), pt(24, -1), pt(24, 1), pt(3, 4), pt(1, 3.4)], 9), R_); b.line(...pt(2, -1.6), ...pt(23), W_); b.line(...pt(2, 2), ...pt(22, .6), W_); b.part(t => t.poly([pt(24, -1), pt(34), pt(24, 1)], 9), W_);
+  } else if (wp === 'beam') {          // 閂: the bar of a castle gate
+    b.part(t => t.poly([pt(-9, -2.6), pt(len + 3, -4.4), pt(len + 3, 4.4), pt(-9, 2.6)], 9), L_, 0); for (const u of [8, 22, 36]) b.part(t => t.line(...pt(u, -4), ...pt(u, 4), 9, 1.2), D_); b.line(...pt(11, 0), ...pt(20, 0), D_); b.line(...pt(25, 1), ...pt(34, 1), D_); b.part(t => t.line(...pt(len + 2, -4), ...pt(len + 2, 4), 9, 1.3), R_);
+  } else if (wp === 'yari') {          // 槍: a long level shaft, blade only at the far end
     b.part(t => t.line(...pt(-30), ...pt(33), 9, .6), L_);
     b.part(t => t.poly([pt(33, -2), pt(37, -3), pt(49), pt(37, 3), pt(33, 2)], 9), W_); b.part(t => t.disc(...pt(32), 1.6, 9), R_);
   } else if (wp === 'nagi') {
@@ -418,7 +444,7 @@ function drawFighter(id, pn, wv, rank, alt, G) {
   if (wp === 'club' || wp === 'staff') b.part(t => t.line(...pt(1, -2.4), ...pt(1, 2.4), 9, .6), L_);
   if (!lie && !raised) front(); else if (raised) b.part(t => t.disc(h[0] - ca, h[1] - sa, 1.8, 9), B.skin);
   if (B.umb && !lie) b.part(t => t.cap(nk[0] + 6, nk[1] + 5, nk[0] + 9 + ww, nk[1] + 20, 2.4, 1.8, 9), R_);
-  if (!b.tip) b.tip = pt({ yari: 46, nagi: 45, jitte: 19, sai: 16, kunai: 13, fan: 16, ikari: len, nito: 27 * k, club: len, staff: len + 5 }[wp] || (own ? [34, 27, 45, 35, 41][G[0]] || 34 : B.longneck ? 24 : len) - 2);      // where the blade flashes
+  if (!b.tip) b.tip = pt({ yari: 46, nagi: 45, jitte: 19, sai: 16, kunai: 13, fan: 16, gunbai: 24, kasa: 32, beam: len, ikari: len, nito: 27 * k, club: len, staff: len + 5 }[wp] || (own ? [34, 27, 45, 35, 41][G[0]] || 34 : B.longneck ? 24 : len) - 2);      // where the blade flashes
   return b;
 }
 const spr = new Map();
