@@ -651,13 +651,14 @@ function Toba() {
       const talking = c < full() * 2; den(g, 0, 28, T, talking, B && !B.side && !B.over && B.t < 22); rect(g, W_, 118, 28, 1, 98);
       if (B) {
         const L = B.casts[B.side], d = L[B.k], roll = !B.over && !B.wait && B.t < ROLL, seen = i => B.over || i < B.side || i === B.side && B.k === B.casts[i].length - 1 && !B.wait && !roll, u = B.t / ROLL;
-        bowl(g, 219, 89); if (!(B.wait && B.k === 0)) { const q = B.wait ? L[B.k - 1] : d; [[-30, 3], [1, -7], [30, 5]].map(([x, y], i) => roll ? [x * u + Math.cos(u * 9 + i * 2.1) * 34 * (1 - u), y * u + Math.sin(u * 9 + i * 2.1) * 13 * (1 - u) - Math.abs(Math.sin(u * 10 + i)) * 22 * (1 - u) ** 2, 1 + (Math.floor(B.t / 4) * 5 + i * 2) % 6] : [x, y, q[i]]).sort((p, q) => p[1] - q[1]).forEach(([x, y, f]) => die(g, 219 + x, 88 + y, f)) }
+        bowl(g, 219, 86); if (!(B.wait && B.k === 0)) { const q = B.wait ? L[B.k - 1] : d; [[-30, 3], [1, -7], [30, 5]].map(([x, y], i) => roll ? [x * u + Math.cos(u * 9 + i * 2.1) * 34 * (1 - u), y * u + Math.sin(u * 9 + i * 2.1) * 13 * (1 - u) - Math.abs(Math.sin(u * 10 + i)) * 22 * (1 - u) ** 2, 1 + (Math.floor(B.t / 4) * 5 + i * 2) % 6] : [x, y, q[i]]).sort((p, q) => p[1] - q[1]).forEach(([x, y, f]) => die(g, 219 + x, 85 + y, f)) }
         [['親', B.a, 0], ['子', B.b, 1]].forEach(([w, r, i]) => { const x = 122 + i * 99, now = B.side === i && !B.over, best = B.over && B.won === !!i; rect(g, best ? R_ : now ? D_ : K, x, 30, 97, 18); text(g, w, x + 3, 30, best ? W_ : R_); text(g, seen(i) ? r.name : now && !B.wait && !roll ? '目なし' : now ? ['一', '二', '三'][B.k] + '投目' : '－', x + 58, 30, W_, { a: .5 }) });
-        if (B.wait && T % 50 < 36) { const y = B.k ? 105 : 79; rect(g, K, 177, y - 1, 84, 22); rect(g, R_, 178, y, 82, 20); text(g, B.k ? 'もう一度' : '賽を振る', 219, y + 1, W_, { a: .5 }) }
-        if (B.over) { if (B.won && B.t < 14) { const w = Math.min(1, B.t / 5) * 190; for (let i = 0; i < w; i++) { const h = Math.sin(i / 190 * Math.PI) * 5 * (1 - B.t / 16); rect(g, R_, 124 + i, 112 - i * .24 - h / 2, 1, Math.max(1, h)) } } else if (B.t > 8) { rect(g, K, 169, 106, 101, 18); text(g, (B.pay > 0 ? '＋' : '－') + Math.abs(B.pay) + '文', 219, 107, B.won ? R_ : L_, { a: .5 }) } if (B.t > 24 && T % 40 < 26) text(g, '▼', 312, 107, R_, { a: 1 }) }
+        if (B.wait && T % 50 < 36) { const y = B.k ? 104 : 76; rect(g, K, 177, y - 1, 84, 22); rect(g, R_, 178, y, 82, 20); text(g, B.k ? 'もう一度' : '賽を振る', 219, y + 1, W_, { a: .5 }) }
+        if (B.over) { if (B.won && B.t < 14) { const w = Math.min(1, B.t / 5) * 190; for (let i = 0; i < w; i++) { const h = Math.sin(i / 190 * Math.PI) * 5 * (1 - B.t / 16); rect(g, R_, 124 + i, 112 - i * .24 - h / 2, 1, Math.max(1, h)) } } }
         hit(0, 27, VW, VH - 27, () => act('ok'));
       } else if (m) { m.draw(g); STAKES.forEach((v, i) => { if (mon < v || bank <= 0) { const on = m.sel === i; rect(g, on ? R_ : K, 130, 36 + i * 22, 100, 17); text(g, kan(v) + '文　賭ける', 130, 36 + i * 22, on ? L_ : D_) } }) }
       rect(g, K, 0, 126, VW, 54); rect(g, W_, 0, 126, VW, 1); frame(g, 2, 129, 316, 49); let left = Math.floor(c / 2); say.forEach((l, i) => { text(g, l.slice(0, Math.max(0, left)), 14, 134 + i * 19, W_); left -= l.length });
+      if (B && B.over) { if (B.t > 8) text(g, (B.pay > 0 ? '＋' : '－') + Math.abs(B.pay) + '文', 308, 134, B.won ? R_ : L_, { a: 1 }); if (B.t > 24 && T % 40 < 26) text(g, '▼', 308, 157, R_, { a: 1 }) }
     } };
   return s;
 }

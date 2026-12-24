@@ -229,7 +229,7 @@ function die(g, x, y, n) {
 }
 /* a white bowl from above */
 function bowl(g, x, y) {
-  if (!bowl.c) { const c = bowl.c = mk(170, 84), q = c.getContext('2d'), e = (c, rx, ry, dy) => { q.fillStyle = PAL[c]; for (let j = -ry; j <= ry; j++) { const w = Math.round(rx * Math.sqrt(1 - j * j / (ry * ry + 1))); q.fillRect(85 - w, 40 + dy + j, w * 2 + 1, 1) } }; e(K, 83, 38, 5); e(D_, 82, 37, 4); e(K, 84, 38, 0); e(W_, 82, 36, 0); e(K, 77, 32, 0); e(D_, 76, 31, 0); shade(q, 20, 44, 150, 71, (i, j) => { const u = Math.hypot((i - 85) / 66, (j - 42) / 27); return u < 1 ? .34 + (j - 44) / 27 * .3 * (1 - u) : .334 }); q.fillStyle = PAL[R_]; for (let i = 0; i < 40; i++) { const a = i / 40 * 6.283; q.fillRect(Math.round(85 + Math.cos(a) * 79.5), Math.round(40 + Math.sin(a) * 34), 2, 1) } }
+  if (!bowl.c) { const c = bowl.c = mk(170, 84), q = c.getContext('2d'), e = (c, rx, ry, dy) => { q.fillStyle = PAL[c]; for (let j = -ry; j <= ry; j++) { const w = Math.round(rx * Math.sqrt(1 - j * j / (ry * ry + 1))); q.fillRect(85 - w, 40 + dy + j, w * 2 + 1, 1) } }; e(K, 83, 34, 4); e(D_, 82, 33, 3); e(K, 84, 34, 0); e(W_, 82, 32, 0); e(K, 77, 28, 0); e(D_, 76, 27, 0); q.fillStyle = PAL[L_]; for (let j = 46; j < 66; j++) for (let i = 20; i < 150; i++) { const u = Math.hypot((i - 85) / 68, (j - 40) / 25); if (u < 1 && (j - 44) / 22 * .5 * (1 - u) + .06 > dith(i, j)) q.fillRect(i, j, 1, 1) } q.fillStyle = PAL[R_]; for (let i = 0; i < 40; i++) { const a = i / 40 * 6.283; q.fillRect(Math.round(85 + Math.cos(a) * 79.5), Math.round(40 + Math.sin(a) * 30), 2, 1) } }
   g.drawImage(bowl.c, x - 85, y - 40);
 }
 /* 町: the crossing where 六兵衛 sets his lantern down, and the house with the dice on its curtain */
