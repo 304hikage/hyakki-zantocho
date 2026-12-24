@@ -143,7 +143,7 @@ class Duel {
     for (const [a, b, r, c] of this.gleam) { const x = a + jx, y = b + jy; rect(g, K, x - r - 2, y - 2, r * 2 + 5, 5); rect(g, K, x - 2, y - r - 2, 5, r * 2 + 5); rect(g, c, x - r, y, r * 2 + 1, 1); rect(g, c, x, y - r, 1, r * 2 + 1); rect(g, W_, x - 1, y - 1, 3, 3) }      // in front of everyone and every word, with a black edge: the cue must never be lost
     this.hud(g, S);
     if (S.phase === 'intro' && this.introT(S) < 0) this.card(g); else if (S.phase === 'intro') { if (this.introT(S) < 40) text(g, this.endless || this.plain ? 'いざ' : this.last ? '最後の一太刀' : kan(S.round) + '本目', 160, 54, this.last ? R_ : W_, { a: .5, z: 2, e: K }); else text(g, '構え', 160, 54, W_, { a: .5, z: 2, e: K }) }
-    if (kill && pt >= 84 && pt < 166) { const last = Math.max(...S.w) >= S.need && !this.endless; text(g, this.plain ? (S.lose === this.me ? '無念' : '斬') : last ? '勝負あり' : '札破れ', 160, 46, W_, { a: .5, z: 3, e: K }) }
+    if (kill && pt >= 84 && pt < 166) { text(g, S.lose === this.me ? '無念' : '斬', 160, 46, W_, { a: .5, z: 3, e: K }) }
   }
   /* the burning castle: columns of fire at the very edge, where nobody can stand; they only come nearer at 日没 */
   flames(g, sq) {
