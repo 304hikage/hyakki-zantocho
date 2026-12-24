@@ -98,3 +98,7 @@ Object.assign(BODY_OF, {
   tsukumo: { top: [STRIPE(D_, L_), 0], leg: ['hak', L_, D_], arm: [STRIPE(D_, L_), D_], skin: L_, sash: R_, brush: [W_, D_, 3.6, 34], wp: 'soroban', blade: 38, blunt: 1 },
   senryo:  { top: [L_, D_], leg: ['bare', L_, D_, 2.6], arm: [L_, D_, 2.4], skin: W_, coffer: 1, wp: 'bite', blunt: 1 },
 });
+/* the three of them again, for the ronin to wear: a paper box with a lid for a hood, and two disguises */
+COSTUME.push(
+  suit({ n: [11, 14], r: ['....LDDLLLLLLLLLLLDDL....', '..LLLDDLLLLLLLLLLLDDLLL..', '.LLLLDDWWWWLLLWWWWDDLLLL.', 'LLLLLDDWWKKLLLWWKKDDLLLLL', 'LLLLLDDWWKKLLLWWKKDDLLLLL', 'LLLLLDDWWWWLLLWWWWDDLLLLL', 'DDDDDDDDDDDDDDDDDDDDDDDDD', '..LDKWWKKWWKKWWKKWWKKDL..', '..LDKKKKKKKKKKKKKKKKKDL..', '..LDKKKKWWWWWWWWWKKKKDL..', '..LDKKKKWWWKWWWKWKKKKDL..', '..LDKKKKWWWKWWWKWKKKKDL..', '..LDKKKKWWWWWWWWWKKKKDL..', '..LDKKKKKWWWWWWWKKKKKDL..', '..LDKKKKKKKKKKKKKKKKKDL..', '..LDDDDDDDDDDDDDDDDDDDL..'] }, L_, D_, { crate: 1, own: 1, arm: [W_, L_, 2.8], skin: W_, leg: ['bare', W_, L_, 3] }),
+  as('tsukumo', { abacus: 1 }), as('ofumi'));

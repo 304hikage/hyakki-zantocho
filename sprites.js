@@ -359,6 +359,7 @@ function drawFighter(id, pn, wv, rank, alt, G) {
   }
   /* the thick tail of a tanuki, the long one of a marten */
   if (B.brush) { const [c, tip, w, l] = B.brush, o = fast ? -6 : ww, P = lie ? [[hip[0] - 2, -5], [hip[0] - l * .5, -9], [hip[0] - l, -5]] : [[hip[0] - 3, hip[1] + 1], [hip[0] - l * .55, hip[1] + 9], [hip[0] - l * .95, hip[1] + 2 + o], [hip[0] - l * 1.05, hip[1] - 9 + o * 2]]; b.part(t => { for (let i = 0; i < P.length - 1; i++) t.cap(...P[i], ...P[i + 1], i ? w : w * .5, i === P.length - 2 ? w * .55 : w, 9) }, c, c === L_ ? D_ : L_, .3); const e = P[P.length - 1], m = P[P.length - 2]; b.part(t => t.cap(m[0] + (e[0] - m[0]) * .6, m[1] + (e[1] - m[1]) * .6, ...e, w * .75, w * .4, 9), tip) }
+  if (B.abacus) { const l = Math.hypot(sh[0] - hip[0], sh[1] - hip[1]) || 1, u = [(sh[0] - hip[0]) / l, (sh[1] - hip[1]) / l], c = [(sh[0] + hip[0]) / 2 - 7 * -u[1], (sh[1] + hip[1]) / 2 - 7 * u[0]], d = [u[0] * .8 + u[1] * .6, u[1] * .8 - u[0] * .6], at = (x, y) => [c[0] + d[0] * x - d[1] * y, c[1] + d[1] * x + d[0] * y]; b.part(t => t.poly([at(-15, -4), at(17, -4), at(17, 4), at(-15, 4)], 9), D_); b.line(...at(-15, -1), ...at(17, -1), L_); for (let x = -13; x < 17; x += 3) { b.set(...at(x, -3), R_); b.set(...at(x, 1 + (x & 1)), W_); b.set(...at(x + 1, 1 + (x & 1)), W_) } }
   if (B.neckup && !lie) hd = [nk[0] + 2, nk[1] - B.neckup];
   /* what only the chiefs carry: a cloak, a war banner, a load of tools */
   if (B.mantle && !lie) b.part(t => { const u = fast ? -9 : ww * 2, x = sh[0], y = sh[1]; t.poly([[x - 2, y - 5], [x + 5, y - 2], [hip[0] + 2, hip[1]], [hip[0] - 4, -3], [hip[0] - 10 + u * .4, -6], [hip[0] - 14 + u * .6, -2], [hip[0] - 20 + u, -7], [hip[0] - 25 + u, -3], [x - 15 + u * .4, y + 14], [x - 8, y - 2]], 9) }, B.mantle, B.mantle === R_ ? D_ : 0, .3);
@@ -624,10 +625,17 @@ function drawFighter(id, pn, wv, rank, alt, G) {
     if (lie) for (const [x, y] of [[26, -2], [31, -3], [37, -2], [43, -2], [-20, -2]]) b.part(t => t.disc(x, y, 2.4, 9), W_);
     b.tip = lid(W, 2);
   };
+  /* a paper money chest to walk about in: it leans as the body leans */
+  const crate = () => {
+    const l = Math.hypot(sh[0] - hip[0], sh[1] - hip[1]) || 1, u = [(sh[0] - hip[0]) / l, (sh[1] - hip[1]) / l], at = (x, y) => [hip[0] + 1 + u[0] * y - u[1] * x, hip[1] + u[1] * y + u[0] * x], top = l + 1;
+    for (const x of [-7, -2, 3, 8]) b.part(t => t.disc(...at(x, top), 2.4, 9), W_);
+    b.part(t => t.poly([at(-13, -5), at(13, -5), at(13, top), at(-13, top)], 9), L_, D_, .22); for (const x of [-9, 9]) b.part(t => t.poly([at(x - 1.5, -5), at(x + 1.5, -5), at(x + 1.5, top), at(x - 1.5, top)], 9), D_); for (const y of [1, top - 4]) b.line(...at(-6, y), ...at(6, y), D_);
+    const c = at(0, (top - 5) / 2); b.part(t => t.disc(...c, 3.4, 9), R_); b.line(c[0], c[1] - 1, c[0], c[1] + 1, K);
+  };
   /* torso */
   const tw = 6.5 * k, bw = 5.5 * k;
   if (B.doll && !lie) gown();
-  if (B.cloth) strip(); else if (B.coffer) coffer(); else if (B.toad) toad(); else if (B.mirror) glass(); else if (B.stone) block(); else if (B.asura) deva(); else if (B.hollow) shell(); else if (B.husk) husk(); else if (B.rock) crag(); else if (B.moon) moonlit(); else if (B.giant) giant(); else if (B.sutra) monk(); else if (B.noh) robe(); else b.part(t => t.poly([[hip[0] + nx * bw, hip[1] + ny * bw], [sh[0] + nx * tw, sh[1] + ny * tw], [sh[0] + nx * 3, sh[1] - 4 * k + ny * 3], [sh[0] - nx * 4, sh[1] - 4 * k - ny * 3], [sh[0] - nx * tw, sh[1] - ny * tw], [hip[0] - nx * bw, hip[1] - ny * bw]], 9), top[0], top[1] !== top[0] ? top[1] : 0, .34);
+  if (B.cloth) strip(); else if (B.coffer) coffer(); else if (B.crate) crate(); else if (B.toad) toad(); else if (B.mirror) glass(); else if (B.stone) block(); else if (B.asura) deva(); else if (B.hollow) shell(); else if (B.husk) husk(); else if (B.rock) crag(); else if (B.moon) moonlit(); else if (B.giant) giant(); else if (B.sutra) monk(); else if (B.noh) robe(); else b.part(t => t.poly([[hip[0] + nx * bw, hip[1] + ny * bw], [sh[0] + nx * tw, sh[1] + ny * tw], [sh[0] + nx * 3, sh[1] - 4 * k + ny * 3], [sh[0] - nx * 4, sh[1] - 4 * k - ny * 3], [sh[0] - nx * tw, sh[1] - ny * tw], [hip[0] - nx * bw, hip[1] - ny * bw]], 9), top[0], top[1] !== top[0] ? top[1] : 0, .34);
   if (B.round) {          // 達磨 and friends: a ball for a body
     const m = [(hip[0] + sh[0]) / 2 + 1, (hip[1] + sh[1]) / 2 + 2]; b.part(t => t.disc(m[0], m[1], 12.5, 9), B.round[0]);
     if (B.round[1] === K) for (const d of [-6, 0, 6]) b.part(t => t.disc(m[0] + 5, m[1] + d, 1, 9), K); else b.part(t => t.disc(m[0] + 4, m[1] + 1, 4, 9), B.round[1]);
