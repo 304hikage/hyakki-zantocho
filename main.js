@@ -5,7 +5,7 @@ const cv = $('c'), g = cv.getContext('2d'), stage = $('stage'), pad = $('pad'), 
 g.imageSmoothingEnabled = false;
 
 /* ---------- saved data ---------- */
-const SAVE = { n: 1, best: 0, cleared: false, taught: 0, music: true, sfx: true, crt: true, calm: false, flip: false, skin: 0, mon: -1, own: [[0]], eq: [0], met: [], beat: null, log: {}, day: null, days: 0, dp: 0, shop: null, tale: 0, staff: {}, held: [] };
+const SAVE = { n: 1, best: 0, cleared: false, taught: 0, music: true, sfx: true, crt: true, calm: false, flip: false, skin: 0, mon: -1, own: [[0]], eq: [0], met: [], beat: null, log: {}, day: null, days: 0, dp: 0, shop: null, tale: 0, pal: 0, staff: {}, held: [] };
 try { Object.assign(SAVE, JSON.parse(localStorage.getItem('hyakki1') || '{}')) } catch (e) {}
 const OPT = SAVE;
 const save = () => { try { localStorage.setItem('hyakki1', JSON.stringify(SAVE)) } catch (e) {} };
@@ -18,7 +18,7 @@ if (SAVE.own.length === 3) {
 }
 SAVE.own = GEAR.map((s, i) => [...new Set([0, ...(Array.isArray(SAVE.own[i]) ? SAVE.own[i] : [])])]);
 GEAR[4].items.forEach((it, i) => { if (!it.cost && !it.days && !it.tale && !SAVE.own[4].includes(i)) SAVE.own[4].push(i) });
-if (!SAVE.staff || typeof SAVE.staff !== 'object') SAVE.staff = {}; if (!Array.isArray(SAVE.held)) SAVE.held = []; SAVE.held = SAVE.held.filter(q => Array.isArray(q) && GEAR[q[0]] && GEAR[q[0]].items[q[1]]).slice(-2); SAVE.tale = Math.max(0, Math.min(99, SAVE.tale | 0)); SAVE.dp = Math.max(0, Math.min(1099, SAVE.dp | 0)); SAVE.eq = okGear(SAVE.eq); MYGEAR = SAVE.eq;
+if (!SAVE.staff || typeof SAVE.staff !== 'object') SAVE.staff = {}; if (!Array.isArray(SAVE.held)) SAVE.held = []; SAVE.held = SAVE.held.filter(q => Array.isArray(q) && GEAR[q[0]] && GEAR[q[0]].items[q[1]]).slice(-2); SAVE.pal = Math.max(0, SAVE.pal | 0); SAVE.tale = Math.max(0, Math.min(99, SAVE.tale | 0)); SAVE.dp = Math.max(0, Math.min(1099, SAVE.dp | 0)); SAVE.eq = okGear(SAVE.eq); MYGEAR = SAVE.eq;
 if (!Array.isArray(SAVE.met) || !SAVE.met.length) { SAVE.met = []; for (let i = 1; i < Math.min(SAVE.n, 101); i++) meet(foeAt(i).type) }
 /* who has been cut down opens that weapon in 装備. Older saves: count the battles won in the order they had then */
 if (!Array.isArray(SAVE.beat)) { SAVE.beat = []; const F1 = [[0, 0, 6, 1, 2, 3, 4, 0, 6], [7, 1, 8, 2, 6, 3, 7, 4, 8], [9, 0, 10, 7, 3, 8, 9, 2, 10]], A1 = [0, 6, 1, 8, 2, 7, 3, 9, 4, 10], won = SAVE.cleared ? 100 : Math.min(100, SAVE.n - 1); for (let n = 1; n <= won; n++) { const k = (n - 1) % 10, v = Math.floor((n - 1) / 10); beat(k === 9 ? (v % 2 && n < 100 ? 11 : 5) : F1[v] ? F1[v][k] : A1[(k + v * 3) % 10]) } save() }
@@ -475,6 +475,15 @@ const YARN = [
   [['昔な　夜道で　悪いのに　襲われて', '荷物　置いて　震えとった。'], ['助けてくれたんは　赤い布を', '巻いた　お侍さんやった。'], ['その布　今は　あんたが　持っとる。', 'せやから　他人の気が　せえへん。']],
 ];
 /* what a good listener is given: the number of talks, the place, the piece, and his words */
+/* his two hands, キューちゃん (九十九) and センちゃん (千両): one of these after every third talk of his own */
+const PALS = [
+  [['うちの　番頭　九十九　いうねん。', 'わしは　キューちゃん　呼んどる。'], ['本人は　いやがっとるけどな。', '返事は　してくれるで。']],
+  [['焼けた　蔵の　跡で　千両箱を', '拾うてん。大金持ちや　思うたら'], ['おはようさん　言うて　しゃべった。', 'それが　センちゃんや。']],
+  [['狐七化け　狸八化け　貂九化け。', 'キューちゃんは　貂やねん。'], ['わしより　一つ　多い　言うて', '酒が　入ると　自慢しよる。']],
+  [['センちゃんに　中身　なんぼや', '聞いたら　ふた　閉めよってな。'], ['三日も　開けてくれへん。', 'わしの　弁当　入っとったのに。']],
+  [['キューちゃんは　ふりが　うまい。', 'つられて　弾いたら　ぱちんや。'], ['値切りの　時も　いっしょでな。', '黙って　待つのが　いちばんや。']],
+  [['荷が　重い　夜は　キューちゃんが', '後ろから　押してくれるんや。'], ['センちゃんは　自分で　歩く。', '屋根は　ないけど　ええ店やろ。']],
+];
 const KEEPSAKE = [[8, 4, 14, ['ほんま　よう　聞いてくれるなあ。', '約束の　前掛けや。持ってって。']], [24, 1, 19, ['わしの　話は　これで　ぜんぶや。', 'この葉っぱ　あんたが　持っとき。']]];
 const TALKS = 3, MOOD = .2;      // talks for each load of goods; the chance that one of them brings a discount
 /* how much further he goes when it does: usually one tenth, seldom three. Never more than three tenths in all */
@@ -529,13 +538,13 @@ function Shop(back = () => go(Home()), from = null) {
   /* a talk: any key or tap turns the page, もどる breaks it off */
   const chat = () => {
     if ((SAVE.shop.told | 0) >= TALKS) return speak(...gossip());
-    const k = SAVE.tale < YARN.length ? SAVE.tale : Math.floor(Math.random() * YARN.length), pages = [...YARN[k]], list = m; let p = 0, done = false; keep = m.sel; telling = true; speak(...pages[0]);
+    const pal = SAVE.pal < PALS.length && SAVE.tale >= 3 * (SAVE.pal + 1), all = [...YARN, ...PALS], k = SAVE.tale < YARN.length ? SAVE.tale : Math.floor(Math.random() * all.length), src = pal ? PALS[SAVE.pal] : all[k], pages = [...src], list = m; let p = 0, done = false; keep = m.sel; telling = true; speak(...pages[0]);
     const finish = () => {
-      done = true; stock(); const S = SAVE.shop, was = S.off | 0, off = S.off = Math.min(3, was + mood()); S.told = (S.told | 0) + 1; SAVE.tale = Math.min(YARN.length, Math.max(SAVE.tale, k + 1));
+      done = true; stock(); const S = SAVE.shop, was = S.off | 0, off = S.off = Math.min(3, was + mood()); S.told = (S.told | 0) + 1; if (pal) SAVE.pal++; else SAVE.tale = Math.min(YARN.length, Math.max(SAVE.tale, k + 1));
       for (const [need, slot, n, words] of KEEPSAKE) if (SAVE.tale >= need && !SAVE.own[slot].includes(n)) { SAVE.own[slot].push(n); pages.push(words, [GEAR[slot].items[n].name + 'を　もらった！', '装備の所で　身につけられる。']) }
-      pages.push(off > was ? CUT[off - 1] : pickOne(ENDTALK, n0++)); if (off > was || pages.length > YARN[k].length + 1) SND.play('coin'); save();
+      pages.push(off > was ? CUT[off - 1] : pickOne(ENDTALK, n0++)); if (off > was || pages.length > src.length + 1) SND.play('coin'); save();
     };
-    const next = () => { if (c < full() * 2) { c = full() * 2; return } if (performance.now() - t0 < 200) return; if (p === YARN[k].length - 1 && !done) finish(); p++; if (p < pages.length) speak(...pages[p]); if (done && p >= pages.length - 1) { keep = SAVE.shop.list.length; shelf() } else SND.play('move') };
+    const next = () => { if (c < full() * 2) { c = full() * 2; return } if (performance.now() - t0 < 200) return; if (p === src.length - 1 && !done) finish(); p++; if (p < pages.length) speak(...pages[p]); if (done && p >= pages.length - 1) { keep = SAVE.shop.list.length; shelf() } else SND.play('move') };
     m = { sel: list.sel, key(q) { if (q === 'back' && !done) { shelf(); speak('なんや　もう　行くんか。', 'つづきは　また今度な。') } else if (q === 'ok' || q === 'right' || q === 'down' || q === 'back') next() }, draw(g) { list.draw(g); hit(0, 27, VW, VH - 27, next) } };
   };
   const ask = q => { look = q; keep = m.sel; const it = GEAR[q[0]].items[q[1]], r = n0++; speak(...(r % 2 ? pickOne(TEASE[q[0] === 0 ? 1 : q[0] === 6 ? 3 : 2], r >> 1) : pickOne(TEASE[0], r >> 1))); const deal = SAVE.mon < priceOf(q) && !SAVE.shop.tried && !SAVE.held.some(h => h[0] === q[0] && h[1] === q[1]), at = place(q); foe = null;
@@ -835,5 +844,5 @@ function paint() {
 let lastT = 0, acc = 0;
 function loop(now) { requestAnimationFrame(loop); acc += Math.min(200, now - lastT); lastT = now; let n = 0; while (acc >= 16.6 && n < 8) { tick(); acc -= 16.667; n++ } if (n >= 8) acc = 0; if (n) paint() }
 pad.querySelectorAll('.l .b').forEach((el, i) => { el.dataset.b = i ? 'right' : 'left' });
-if (document.fonts) { document.fonts.addEventListener('loadingdone', clearText); const all = JSON.stringify([CREW, String(haggle), YARN, KEEPSAKE, CUT, ENDTALK, TEASE, SHRUG, String(Shop), String(gossip), GEAR, NOTE, MARK, PROLOGUE, TALE, GUIDE, VOLUMES, ENDING, TRAIT, FOES, RANK, LESSONS, BOAST, WHY, CHIEF, TUNES, ADVICE, AGAIN, LAST, CRIME, DAN, HOW, LEARN]) + KNUM + '指南書前次へ対刀とりえ素早く斬合「」濡衣であった狐火に倒罪帖のいわれ封戻百鬼斬刀帖ひゃっきざんとうちょう勝負弾相打崩砕構本人（）？＋－…。、　０１２３４５６７８９'; document.fonts.load('16px DotGothic16', all).catch(() => {}); document.fonts.load('8px "Press Start 2P"', 'HIKAGE').catch(() => {}) }
+if (document.fonts) { document.fonts.addEventListener('loadingdone', clearText); const all = JSON.stringify([PALS, CREW, String(haggle), YARN, KEEPSAKE, CUT, ENDTALK, TEASE, SHRUG, String(Shop), String(gossip), GEAR, NOTE, MARK, PROLOGUE, TALE, GUIDE, VOLUMES, ENDING, TRAIT, FOES, RANK, LESSONS, BOAST, WHY, CHIEF, TUNES, ADVICE, AGAIN, LAST, CRIME, DAN, HOW, LEARN]) + KNUM + '指南書前次へ対刀とりえ素早く斬合「」濡衣であった狐火に倒罪帖のいわれ封戻百鬼斬刀帖ひゃっきざんとうちょう勝負弾相打崩砕構本人（）？＋－…。、　０１２３４５６７８９'; document.fonts.load('16px DotGothic16', all).catch(() => {}); document.fonts.load('8px "Press Start 2P"', 'HIKAGE').catch(() => {}) }
 applyOpt(); cur = Boot; layout(); Boot.enter(); requestAnimationFrame(t => { lastT = t; loop(t) }); cv.focus({ preventScroll: true });
