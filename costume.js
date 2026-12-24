@@ -48,7 +48,7 @@ Object.assign(BODY_OF, {
 
 /* ---------- the chiefs: ten names, ten shapes ---------- */
 const tint = (r, m) => r.map(l => l.replace(/[KDLWR]/g, c => m[c] || c));
-/* 岩鉄: the gate itself, so there is no head */
+/* 岩鉄: boulders that got up; his head is one of them (see crag in sprites.js) */
 HEAD.gantetsu = HEAD.gantetsu2 = { n: [2, 3], r: ['....', '....', '....'] };
 HEAD.gensai = { n: [9, 21], eye: [[7, 15], [12, 15]], r: ['W...............W', 'W...............W', 'WW.............WW', 'WW.............WW', 'WWW...........WWW', ...tint(HEAD.musha.r.slice(0), { R: 'L' })] };
 HEAD.hakuzo = { n: HEAD.gasha.n, eye: HEAD.gasha.eye, r: [...tint(HEAD.gasha.r, { D: 'L' }).map((l, i) => i > 6 ? l.replace(/^LL/, 'WW') : i < 3 ? l.replace(/W/g, 'R') : l), 'WWL.............', 'WWL.............', '.WWL............', '.WWL............', '..WL............'] };
@@ -66,7 +66,7 @@ HEAD.kage2 = { n: HEAD.ronin.n, eye: HEAD.kage.eye, r: HEAD.kage.r.map((l, y) =>
 HEAD.kurogane = { n: [2, 3], r: ['....', '....', '....'] };
 HEAD.kurogane2 = HEAD.kurogane;
 Object.assign(BODY_OF, {
-  gantetsu: { top: [D_, K], leg: ['bare', L_, D_, 4.4], arm: [L_, D_, 4], skin: L_, gate: 1, k: 1.3, blade: 43, wp: 'beam', blunt: 1 },
+  gantetsu: { top: [D_, K], leg: ['bare', L_, D_, 4.4], arm: [L_, D_, 4], skin: L_, rock: 1, k: 1.4, blade: 43, wp: 'beam', blunt: 1 },
   gensai:   { top: [W_, L_], leg: ['hak', L_, D_], arm: [W_, L_], skin: W_, plate: 1, k: 1.14, wp: 'nito', mantle: R_ },
   hakuzo:   { top: [L_, D_], leg: ['bone', W_, L_, 1.5], arm: [W_, L_, 1.5], skin: W_, ribs: 1, k: 1.12, wp: 'jabara', flag: 1, mantle: D_ },
   sayo:     { top: [D_, K], leg: ['hak', R_, D_], arm: [D_, K], skin: D_, tails: { c: W_, tip: R_, n: 9 }, sash: R_, fire: 1 },
@@ -79,6 +79,6 @@ Object.assign(BODY_OF, {
   kurogane: { top: [D_, K], leg: ['bare', D_, K, 4.6], arm: [D_, K, 4.4], skin: D_, hollow: 1, k: 1.42, blade: 40, wide: 6, rim: 1 },
 });
 BODY_OF.kurogane2 = { ...BODY_OF.kurogane, hollow: 2 };
-BODY_OF.gantetsu2 = { ...BODY_OF.gantetsu, gate: 2 };
+BODY_OF.gantetsu2 = { ...BODY_OF.gantetsu, rock: 2 };
 BODY_OF.shura2 = { ...BODY_OF.shura, top: [R_, R_], leg: ['bare', R_, R_, 2.8], arm: [R_, R_, 2.7], skin: R_, asura: 2 };
 BODY_OF.kage.rim = 1; for (const k of ['oni', 'umibozu', 'rikishi']) BODY_OF[k].blunt = 1;
