@@ -39,6 +39,7 @@ const SND = (() => {
     deflect: (t, n) => { const f = 1500 * Math.pow(1.09, Math.min(n || 1, 8)); tone(sfx, t, f, .42, .2, 'square', f * .985); tone(sfx, t, f * 1.503, .3, .14, 'pulse'); tone(sfx, t, f * 2.76, .12, .1, 'square'); noise(sfx, t, .1, .7, 6000, 3000) },
     block: t => { noise(sfx, t, .12, .6, 900, 300); tone(sfx, t, 330, .1, .2, 'square', 180) }, smash: t => { noise(sfx, t, .3, .9, 700, 120); tone(sfx, t, 160, .3, .35, 'square', 50) },
     clash: t => { tone(sfx, t, 1100, .35, .18, 'square', 1060); tone(sfx, t, 1370, .3, .14, 'pulse'); noise(sfx, t, .2, .7, 4000, 1500) }, bash: t => { knock(t); noise(sfx, t, .16, .8, 420, 120); tone(sfx, t, 130, .16, .35, 'triangle', 60) },
+    pori: t => { noise(sfx, t, .03, .8, 3200, 1400, 2); noise(sfx, t + .045, .05, .7, 2300, 900, 2); tone(sfx, t, 420, .04, .14, 'square', 160) },
     rip: t => { noise(sfx, t, .07, .6, 6000, 3200, .8); noise(sfx, t + .07, .16, .55, 4600, 1500, .8) },
     kill: t => { noise(sfx, t, .3, 1, 7000, 600, 1); tone(sfx, t, 1800, .1, .2, 'square', 200) }, blood: t => { noise(sfx, t, .8, .5, 2400, 500, .6); tone(sfx, t, 90, .5, .3, 'triangle', 40) }, fall: t => { knock(t); noise(sfx, t, .2, .7, 240, 80); tone(sfx, t, 80, .2, .4, 'triangle', 40) },
     stamp: t => { knock(t); noise(sfx, t, .1, .9, 300, 100); tone(sfx, t, 120, .14, .4, 'triangle', 50) }, taiko: t => { knock(t); tone(sfx, t, 150, .3, .6, 'triangle', 48); noise(sfx, t, .06, .4, 500, 200) },

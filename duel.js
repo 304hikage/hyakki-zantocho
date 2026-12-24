@@ -53,6 +53,7 @@ class Duel {
     if (e.k === 'start') { SND.play('start'); this.say('勝負', 160, 58, W_, 34, 2) }
     if (e.k === 'dusk') { SND.play('taiko'); this.say('日没', 160, 58, R_, 80, 1) }
     if (e.k === 'deflect' && e.i === this.me) this.dfT = this.t;
+    if (/^(deflect|block|clash)$/.test(e.k) && (this.kind(0) === 'kyuri' || this.kind(1) === 'kyuri')) { SND.play('pori'); this.spray(mid, 106, 8, [L_, W_, D_], 2.2, 1.2, .14) }
     if (e.k === 'kill') { if (e.i === this.me) { if (this.t - this.dfT < 110) this.rip++ } else { this.hurt++; this.why = e } }
     if (e.k === 'deflect') {
       SND.play('deflect', e.n); this.star = { x: mid, y: 106, t: 0, r: 14 + Math.min(e.n, 6) * 4 }; this.spray(mid, 106, 12 + e.n * 4, [W_, W_, R_, L_], 3.4, .6, .1); this.shake = 4 + Math.min(e.n, 5);
@@ -89,7 +90,7 @@ class Duel {
     if (BODY_OF[id].hover && !mode && !/^(down|kneel)/.test(pn)) for (const [w, d] of [[17, 0], [12, 1], [12, -1]]) rect(g, d ? D_ : K, x - w, GROUND + 1 + d, w * 2, 1);      // its shadow shows where it really stands
     const s = sprite(id, pn, wv, f.dir, this.ranks[i], this.alt[i], mode, this.gear && this.gear[i]);
     if (!mode && this.ranks[i] >= 6 && S.phase !== 'end' && Math.floor(this.t / 4) % 2) { const r = sprite(id, pn, wv, f.dir, 0, 0, 2, this.gear && this.gear[i]); for (const [ax, ay] of [[-2, 0], [2, 0], [0, -2]]) g.drawImage(r.c, x - r.ox + ax, y - r.oy + ay) }
-    if (BODY_OF[id].rim && !mode && S.phase !== 'end') { const r = sprite(id, pn, wv, f.dir, 0, 0, 3, this.gear && this.gear[i]); for (const [ax, ay] of [[-1, 0], [1, 0], [0, -1]]) g.drawImage(r.c, x - r.ox + ax, y - r.oy + ay) }      // a pale rim, or nobody could see it at night
+    if ((BODY_OF[id].rim || id === 'ronin' && (COSTUME[(this.gear && this.gear[i] || MYGEAR)[6]] || {}).rim) && !mode && S.phase !== 'end') { const r = sprite(id, pn, wv, f.dir, 0, 0, 3, this.gear && this.gear[i]); for (const [ax, ay] of [[-1, 0], [1, 0], [0, -1]]) g.drawImage(r.c, x - r.ox + ax, y - r.oy + ay) }      // a pale rim, or nobody could see it at night
     g.drawImage(s.c, x - s.ox, y - s.oy);
     if (mode === 0 && S.phase === 'end' && S.lose === i && this.fade) g.restore();
     /* the blade flashes shortly before it falls (P.gl frames, shorter in later battles): seeing it is the cue to deflect. Red = cannot be guarded. */

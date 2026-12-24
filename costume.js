@@ -84,3 +84,6 @@ BODY_OF.gantetsu2 = { ...BODY_OF.gantetsu, rock: 2 };
 BODY_OF.gensai2 = { ...BODY_OF.gensai, moon: 2 }; BODY_OF.hakuzo2 = { ...BODY_OF.hakuzo, giant: 2 }; BODY_OF.enkai2 = { ...BODY_OF.enkai, sutra: 2 };
 BODY_OF.shura2 = { ...BODY_OF.shura, top: [R_, R_], leg: ['bare', R_, R_, 2.8], arm: [R_, R_, 2.7], skin: R_, asura: 2 };
 BODY_OF.kage.rim = 1; for (const k of ['oni', 'umibozu', 'rikishi']) BODY_OF[k].blunt = 1;
+/* 朱羅 and 黒鋼, at a man's size (the second pulls his head in: see husk in sprites.js) */
+COSTUME.push(as('shura', { wide: 0, straight: 0 }),
+  { head: { n: [2, 3], r: ['....', '....', '....'] }, top: [D_, K], leg: ['hak', D_, K], arm: [D_, K, 3.2], skin: D_, own: 1, husk: 1, rim: 1 });
