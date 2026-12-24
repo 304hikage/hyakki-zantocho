@@ -216,7 +216,7 @@ const FOES = [
   { id: 'maihime', name: '舞姫',   kana: 'まいひめ', P: arm('sai', { reach: 42, wf: 1.5, wb: 1.7, dv: 4, way: 0 }),    ai: { pd: .12, hop: .5, pf: .12, ag: -.04 } },
   /* the chiefs of the ten volumes (影, number 90, stands above). base: whose family they belong to; rage: what changes once a round has been taken from them */
   { id: 'gantetsu', boss: 1, base: 5, kin: '岩の化身', name: '岩鉄', P: { heavy: 1, reach: 58, wf: 1, lunge: 3.6 }, dW: 3, ai: { combo: 1, pg: -.1, ag: .08 }, rage: { look: 'gantetsu2', P: { sm: 8, wf: 1.25 }, ai: { ag: .06 }, say: 'ここは　通さぬ' } },
-  { id: 'gensai',  boss: 1, base: 11, name: '玄斎', dR: 6, P: arm('nito', { reach: 47, gs: 6, wf: 1.05, dw: 11 }), ai: { pg: .2, bash: .3, ag: .05 }, rage: { P: { leap: 1, wf: 1.25 }, ai: { leap: .5, ag: .04 }, say: '月が　落ちる' } },
+  { id: 'gensai',  boss: 1, base: 11, kin: '月憑き', name: '玄斎', dR: 6, P: arm('nito', { reach: 47, gs: 6, wf: 1.05, dw: 11 }), ai: { pg: .2, bash: .3, ag: .05 }, rage: { look: 'gensai2', P: { leap: 1, wf: 1.25 }, ai: { leap: .5, ag: .04 }, say: '月が　落ちる' } },
   { id: 'hakuzo',  boss: 1, base: 2, kin: 'がしゃどくろ', name: '白蔵', dW: 4, dR: 10, P: arm('jabara', { reach: 62, wf: 1, wb: .9 }), ai: { delay: 14, pg: .06, ag: -.08 }, rage: { look: 'hakuzo2', P: { pull: 1, wf: 1.2 }, ai: { ag: .06 }, say: 'いくさは　続く' } },
   { id: 'sayo',    boss: 1, base: 4, name: '小夜', P: { thr: 1, wf: 1.4, wb: 1.5, dv: 4.4, df: 9 }, ai: { pf: .3, jumpy: -.2, hop: .3 }, rage: { P: { dv: 5, wb: 1.8 }, ai: { hop: .3, pf: .08 }, say: 'どれが　まこと？' } },
   { id: 'osumi',   boss: 1, base: 9, name: 'お澄', P: { reach: 49, dw: 14, rip: .5, wf: .95, wb: 1.3 }, ai: { ag: -.3, pd: .1, pg: .06 }, rage: { P: { dW: -2 }, ai: { ag: .3, pd: -.08 }, say: 'もう　よいのです' } },

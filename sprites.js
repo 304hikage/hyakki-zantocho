@@ -403,6 +403,8 @@ function drawFighter(id, pn, wv, rank, alt, G) {
     orbit(false); const u = fast ? -11 : ww * 1.5;      // white hair down to the heels
     b.part(t => { for (const [a, c, e] of [[-5, -13, -22], [-1, -8, -14], [-7, -17, -30]]) { t.cap(nk[0] + a, nk[1] - 7, sh[0] + c + u * .5, sh[1] + 14, 4, 4, 9); t.cap(sh[0] + c + u * .5, sh[1] + 14, hip[0] + e + u, -8, 4, 1, 9) } }, W_, L_, .4);
   }
+  /* 玄斎: the crescent he carries */
+  if (B.moon && !lie) { const c = [sh[0] - 9, sh[1] - 4 + ww * .5]; b.part(t => { for (let j = -28; j <= 28; j++) for (let i = -28; i <= 28; i++) if (i * i + j * j <= 720 && (i - 9) * (i - 9) + (j + 9) * (j + 9) > 520) t.set(c[0] + i, c[1] + j, 9) }, B.moon > 1 ? R_ : W_, B.moon > 1 ? D_ : L_, .25) }
   /* 黒鋼: the far shoulder board, behind everything */
   const board = (x, y, o) => { b.part(t => t.poly([[x - 9, y - 7], [x + 8, y - 9], [x + 12 + o, y + 17], [x - 12 + o, y + 19]], 9), D_, K, .2); for (let i = 0; i < 4; i++) { const v = y - 2 + i * 5; b.line(x - 9 - i * .6 + o * i * .25, v, x + 9 + i * .7 + o * i * .25, v - 1, i % 2 ? R_ : L_) } };
   if (B.hollow && !lie) board(sh[0] + 21, sh[1] + 1, 3);
@@ -450,7 +452,20 @@ function drawFighter(id, pn, wv, rank, alt, G) {
     rock(sh[0] + 19, sh[1] + 1, 10, 9, 2);
     if (raging) for (const [x, y, w] of [[-34, -8, 3.4], [-26, -22, 2.4], [-9, -30, 2.8], [27, -20, 2.6], [36, 2, 3], [-32, 14, 2.2]]) rock(sh[0] + x, sh[1] + y + [0, 1, 2, 1][(wv + Math.round(w * 5)) % 4], w, w, 1);
   };
+  /* 玄斎: the moon has him. A full moon for a face and a crescent on his back; the face breaks to a half */
   const eyeRed = rank >= 3;
+  const moonlit = () => {
+    const half = B.moon > 1, face = (x, y) => {
+      b.part(t => t.disc(x, y, 10, 9), half ? K : W_, half ? 0 : L_, .2);
+      if (half) { b.part(t => { for (let j = -10; j <= 10; j++) for (let i = -10; i <= 0; i++) if (i * i + j * j <= 101 && i < (j % 4 ? 0 : 1) - (j > 4 ? 1 : 0)) t.set(x + i, y + j, 9) }, W_, L_, .3); b.part(t => t.disc(x + 5, y - 1, 1.6, 9), R_) } else { b.line(x + 2, y - 1, x + 6, y - 1, eyeRed ? R_ : K); b.set(x + 6, y - 2, K) }
+      b.line(x - 5, y - 1, x - 2, y - 1, eyeRed || half ? R_ : K); for (const [i, j, z] of [[-5, -6, 1.6], [-4, 5, 1.2], ...(half ? [] : [[4, -6, 1], [5, 5, 1.8]])]) b.disc(x + i, y + j, z, L_); if (!half) b.line(x, y + 5, x + 2, y + 5, K);
+    };
+    if (lie) { b.part(t => t.poly([[nk[0], -13], [hip[0], -13], [hip[0] - 24, -8], [hip[0] - 28, -1], [nk[0], -1]], 9), D_, K, .3); b.line(hip[0], -7, nk[0], -8, R_); face(nk[0] + 8, -10); return }
+    const u = fast ? -9 : ww * 1.5;
+    b.part(t => t.poly([[sh[0] - 10, sh[1]], [sh[0] - 3, sh[1] - 5], [sh[0] + 4, sh[1] - 5], [sh[0] + 9, sh[1]], [hip[0] + 7, hip[1]], [hip[0] + 13, -9], [hip[0] + 5, -10], [hip[0] + 1, hip[1] + 5], [hip[0] - 4, -5], [hip[0] - 12 + u, -2], [hip[0] - 20 + u, -6], [hip[0] - 7, hip[1]]], 9), D_, K, .3);
+    b.part(t => t.poly([[sh[0] - 1, sh[1] - 5], [sh[0] + 5, sh[1] - 5], [hip[0] + 4, hip[1] - 5]], 9), W_); b.part(t => t.cap(hip[0] - 6, hip[1] - 3, hip[0] + 7, hip[1] - 3, 1.8, 1.8, 9), R_); b.line(hip[0] + 7, hip[1] + 1, hip[0] + 13, -10, L_); b.line(hip[0] - 12 + u, -3, hip[0] - 19 + u, -7, L_);
+    b.part(t => { t.cap(nk[0] - 5, nk[1] - 10, nk[0] - 13 + u * .5, nk[1] + 2, 3.4, 3, 9); t.cap(nk[0] - 13 + u * .5, nk[1] + 2, nk[0] - 17 + u, nk[1] + 19, 3, .8, 9) }, K); face(nk[0] + 3, nk[1] - 7);
+  };
   /* 白蔵: a がしゃどくろ, half out of the ground of the old battlefield */
   const giant = () => {
     const lit = B.giant > 1, skull = (x, y) => {
@@ -541,7 +556,7 @@ function drawFighter(id, pn, wv, rank, alt, G) {
   /* torso */
   const tw = 6.5 * k, bw = 5.5 * k;
   if (B.doll && !lie) gown();
-  if (B.cloth) strip(); else if (B.toad) toad(); else if (B.mirror) glass(); else if (B.stone) block(); else if (B.asura) deva(); else if (B.hollow) shell(); else if (B.rock) crag(); else if (B.giant) giant(); else if (B.sutra) monk(); else if (B.noh) robe(); else b.part(t => t.poly([[hip[0] + nx * bw, hip[1] + ny * bw], [sh[0] + nx * tw, sh[1] + ny * tw], [sh[0] + nx * 3, sh[1] - 4 * k + ny * 3], [sh[0] - nx * 4, sh[1] - 4 * k - ny * 3], [sh[0] - nx * tw, sh[1] - ny * tw], [hip[0] - nx * bw, hip[1] - ny * bw]], 9), top[0], top[1] !== top[0] ? top[1] : 0, .34);
+  if (B.cloth) strip(); else if (B.toad) toad(); else if (B.mirror) glass(); else if (B.stone) block(); else if (B.asura) deva(); else if (B.hollow) shell(); else if (B.rock) crag(); else if (B.moon) moonlit(); else if (B.giant) giant(); else if (B.sutra) monk(); else if (B.noh) robe(); else b.part(t => t.poly([[hip[0] + nx * bw, hip[1] + ny * bw], [sh[0] + nx * tw, sh[1] + ny * tw], [sh[0] + nx * 3, sh[1] - 4 * k + ny * 3], [sh[0] - nx * 4, sh[1] - 4 * k - ny * 3], [sh[0] - nx * tw, sh[1] - ny * tw], [hip[0] - nx * bw, hip[1] - ny * bw]], 9), top[0], top[1] !== top[0] ? top[1] : 0, .34);
   if (B.round) {          // 達磨 and friends: a ball for a body
     const m = [(hip[0] + sh[0]) / 2 + 1, (hip[1] + sh[1]) / 2 + 2]; b.part(t => t.disc(m[0], m[1], 12.5, 9), B.round[0]);
     if (B.round[1] === K) for (const d of [-6, 0, 6]) b.part(t => t.disc(m[0] + 5, m[1] + d, 1, 9), K); else b.part(t => t.disc(m[0] + 4, m[1] + 1, 4, 9), B.round[1]);

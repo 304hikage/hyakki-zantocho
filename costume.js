@@ -50,9 +50,8 @@ Object.assign(BODY_OF, {
 const tint = (r, m) => r.map(l => l.replace(/[KDLWR]/g, c => m[c] || c));
 /* 岩鉄: boulders that got up; his head is one of them (see crag in sprites.js) */
 HEAD.gantetsu = HEAD.gantetsu2 = { n: [2, 3], r: ['....', '....', '....'] };
-HEAD.gensai = { n: [9, 21], eye: [[7, 15], [12, 15]], r: ['W...............W', 'W...............W', 'WW.............WW', 'WW.............WW', 'WWW...........WWW', ...tint(HEAD.musha.r.slice(0), { R: 'L' })] };
-/* 白蔵, 円海: their heads are drawn with their bodies (giant and monk in sprites.js) */
-for (const id of ['hakuzo', 'enkai']) HEAD[id] = HEAD[id + 2] = { n: [2, 3], r: ['....', '....', '....'] };
+/* 玄斎, 白蔵, 円海: their heads are drawn with their bodies (moonlit, giant and monk in sprites.js) */
+for (const id of ['gensai', 'hakuzo', 'enkai']) HEAD[id] = HEAD[id + 2] = { n: [2, 3], r: ['....', '....', '....'] };
 HEAD.sayo = { n: HEAD.kitsune.n, eye: HEAD.kitsune.eye, r: tint(HEAD.kitsune.r, { W: 'D', L: 'K', K: 'W' }) };
 HEAD.osumi = { n: HEAD.yuki.n, eye: HEAD.yuki.eye, r: [...HEAD.yuki.r.slice(0, 16), ...Array.from({ length: 18 }, (_, i) => i < 12 ? 'DLDDD...........' : i < 16 ? 'DLDD............' : '.DD.............')] };
 /* 朱羅: an 阿修羅. Three faces under one knot of hair */
@@ -67,7 +66,7 @@ HEAD.kurogane = { n: [2, 3], r: ['....', '....', '....'] };
 HEAD.kurogane2 = HEAD.kurogane;
 Object.assign(BODY_OF, {
   gantetsu: { top: [D_, K], leg: ['bare', L_, D_, 4.4], arm: [L_, D_, 4], skin: L_, rock: 1, k: 1.4, blade: 43, wp: 'beam', blunt: 1 },
-  gensai:   { top: [W_, L_], leg: ['hak', L_, D_], arm: [W_, L_], skin: W_, plate: 1, k: 1.14, wp: 'nito', mantle: R_ },
+  gensai:   { top: [D_, K], leg: ['hak', L_, D_], arm: [D_, K, 3.2], skin: W_, own: 1, moon: 1, k: 1.2, wp: 'nito' },
   hakuzo:   { top: [W_, L_], leg: ['bone', W_, L_, 1.5], arm: [W_, L_, 2], skin: W_, own: 1, giant: 1, k: 1.28, wp: 'jabara', flag: 1 },
   sayo:     { top: [D_, K], leg: ['hak', R_, D_], arm: [D_, K], skin: D_, tails: { c: W_, tip: R_, n: 9 }, sash: R_, fire: 1 },
   osumi:    { top: [W_, L_], leg: ['hak', W_, L_], arm: [W_, L_], skin: W_, float: 1, sash: W_, rope: 1, blade: 28 },
@@ -80,6 +79,6 @@ Object.assign(BODY_OF, {
 });
 BODY_OF.kurogane2 = { ...BODY_OF.kurogane, hollow: 2 };
 BODY_OF.gantetsu2 = { ...BODY_OF.gantetsu, rock: 2 };
-BODY_OF.hakuzo2 = { ...BODY_OF.hakuzo, giant: 2 }; BODY_OF.enkai2 = { ...BODY_OF.enkai, sutra: 2 };
+BODY_OF.gensai2 = { ...BODY_OF.gensai, moon: 2 }; BODY_OF.hakuzo2 = { ...BODY_OF.hakuzo, giant: 2 }; BODY_OF.enkai2 = { ...BODY_OF.enkai, sutra: 2 };
 BODY_OF.shura2 = { ...BODY_OF.shura, top: [R_, R_], leg: ['bare', R_, R_, 2.8], arm: [R_, R_, 2.7], skin: R_, asura: 2 };
 BODY_OF.kage.rim = 1; for (const k of ['oni', 'umibozu', 'rikishi']) BODY_OF[k].blunt = 1;
