@@ -496,7 +496,7 @@ function Versus(n, re) {
   const f = foeAt(n), F = FOES[f.type]; meet(f.type); const next = () => storyDuel(n, re); let left = false; const leave = () => { if (!left) { left = true; next() } };
   return { enter() { SND.music(null); SND.play('taiko') }, tick() { if (T === 40) SND.play('taiko'); if (T > 210) leave() }, key: k => k === 'back' ? go(Home()) : T > 14 && leave(), draw(g) {
     rect(g, K, 0, 0, VW, VH); polyB(g, R_, [[196, 26], [320, 26], [320, 126], [124, 126]]); const u = Math.min(1, T / 14), a = sprite('ronin', 'guard0', Math.floor(T / 9) % 4, 1, 0), b = sprite(F.id, 'guard0', Math.floor(T / 9) % 4, -1, f.rank);
-    const fy = 150 + ({ rokuro: 34, karakasa: 30, umibozu: 24, gantetsu: 8, gensai: 24, hakuzo: 12, shura: 22, enkai: 8, kurogane: 34, ittan: 42 }[F.id] || 0);      // the tall ones stand lower, so their heads stay in the picture
+    const fy = 150 + ({ rokuro: 34, karakasa: 30, umibozu: 24, gantetsu: 26, soju: 14, gensai: 24, hakuzo: 12, shura: 22, enkai: 8, kurogane: 34, ittan: 42 }[F.id] || 0);      // the tall ones stand lower, so their heads stay in the picture
     g.save(); g.beginPath(); g.rect(0, 26, VW, 100); g.clip(); g.drawImage(a.c, 70 - (1 - u) * 160 - a.ox * 2, 140 - a.oy * 2, a.c.width * 2, a.c.height * 2);
     if (['oni', 'musha', 'neko', 'shinobi', 'kage', 'rokuro', 'karakasa', 'tsuchi', 'maihime', 'gensai', 'sayo', 'shura', 'enkai', 'soju', 'kurogane'].includes(F.id)) { const w = sprite(F.id, 'guard0', Math.floor(T / 9) % 4, -1, 0, 0, 1); for (const [x, y] of [[-3, 0], [3, 0], [0, -3]]) g.drawImage(w.c, 250 + (1 - u) * 160 - b.ox * 2 + x, fy - b.oy * 2 + y, b.c.width * 2, b.c.height * 2) }
     g.drawImage(b.c, 250 + (1 - u) * 160 - b.ox * 2, fy - b.oy * 2, b.c.width * 2, b.c.height * 2); g.restore();

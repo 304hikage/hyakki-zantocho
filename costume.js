@@ -48,7 +48,8 @@ Object.assign(BODY_OF, {
 
 /* ---------- the chiefs: ten names, ten shapes ---------- */
 const tint = (r, m) => r.map(l => l.replace(/[KDLWR]/g, c => m[c] || c));
-HEAD.gantetsu = { n: HEAD.oni.n, eye: HEAD.oni.eye, r: tint(HEAD.oni.r, { R: 'L' }).map((l, i) => i < 2 ? '....' + (i ? 'WW' : 'W.') + l.slice(6).replace(/W/g, '.') : i === 2 ? l.slice(0, 14) + 'W...' : l) };
+/* 岩鉄: the gate itself, so there is no head */
+HEAD.gantetsu = HEAD.gantetsu2 = { n: [2, 3], r: ['....', '....', '....'] };
 HEAD.gensai = { n: [9, 21], eye: [[7, 15], [12, 15]], r: ['W...............W', 'W...............W', 'WW.............WW', 'WW.............WW', 'WWW...........WWW', ...tint(HEAD.musha.r.slice(0), { R: 'L' })] };
 HEAD.hakuzo = { n: HEAD.gasha.n, eye: HEAD.gasha.eye, r: [...tint(HEAD.gasha.r, { D: 'L' }).map((l, i) => i > 6 ? l.replace(/^LL/, 'WW') : i < 3 ? l.replace(/W/g, 'R') : l), 'WWL.............', 'WWL.............', '.WWL............', '.WWL............', '..WL............'] };
 HEAD.sayo = { n: HEAD.kitsune.n, eye: HEAD.kitsune.eye, r: tint(HEAD.kitsune.r, { W: 'D', L: 'K', K: 'W' }) };
@@ -57,25 +58,27 @@ HEAD.osumi = { n: HEAD.yuki.n, eye: HEAD.yuki.eye, r: [...HEAD.yuki.r.slice(0, 1
 HEAD.shura = { n: [10, 17], eye: [[7, 11], [12, 11]], r: ['.........DDD.........', '........DDDDD........', '........DDDDD........', '.........RRR.........', '.......DDDDDDD.......', '......DDDDDDDDD......', '..DDDDDDDDDDDDDDDDD..', '.DDDDDRRRRWRRRRDDDDD.', '.LLDDDWWWWWWWWWDDDLL.', '.LLLLDWDDWWWDDWDLLLL.', '.KLLLDWWWWWWWWWDLLLK.', 'LLLLLDWKKWWWKKWDLLLLL', '.LLLLDWWWWWWWWWDLLLL.', '.KKLLDWWWWLWWWWDLLKK.', '.LLLLDWWWWWWWWWDLLLL.', '..LLLDLWWRRRWWLDLLL..', '.......LWWWWWL.......', '........LWWWL........'] };
 HEAD.shura2 = { ...HEAD.shura, r: tint(HEAD.shura.r, { W: 'R', L: 'R', R: 'W' }) };
 HEAD.enkai = { n: HEAD.sohei.n, eye: HEAD.sohei.eye, r: HEAD.sohei.r.map((l, y) => [...l].map((c, x) => y < 5 || x < 3 || x > 12 || y > 11 ? { W: 'D', L: 'K' }[c] || c : c).join('')) };
-HEAD.soju = { n: [7, 13], eye: [[4, 7], [9, 7]], r: ['....DDDDDDD.....', '..DDDDDDDDDD....', '.DDDDDDDDDDDD...', '.DDDWWWWWWWDD...', 'DDDWWWWWWWWWD...', 'DDWWDDWWWDDWW...', 'DDWWWWWWWWWWW...', 'DDWWKKWWWKKWW...', 'DDWWWWWWWWWWW...', 'RDWWWWWWWWWWW...', 'RDLWWWWRRWWWW...', 'RDDLWWKKKKWW....', 'R.DDLWWWWWW.....', 'R..DDLLWWW......'] };
-HEAD.soju2 = { n: [7, 16], eye: [[4, 10], [9, 10]], r: ['..W.........W...', '..WW.......WW...', '...WW.....WW....', '....WWDDDWW.....', '..DDDDDDDDDD....', '.DDDDDDDDDDDD...', '.DDDRRRRRRRDD...', 'DDDRRRRRRRRRD...', 'DDRKKRRRRRKKR...', 'DDRRKKRRRKKRR...', 'DDRRWWRRRWWRR...', 'DDRRRRRRRRRRR...', 'RDRKKKKKKKKKR...', 'RDRWKWKWKWKWR...', 'RDDRKKKKKKKR....', 'R.DDRRRRRRR.....', 'R..DDRRRRR......'] };
+/* 宗十: a 面霊気, old masks that have learned to walk. Behind the last one there is nobody */
+HEAD.soju = { n: [8, 23], eye: [[5, 15], [10, 15]], r: ['.....KDDD........', '.....KDDDD.......', '.....KDDDD.......', '.....KDDDDD......', '.....KDDDDD......', '......KDDDD......', '......KDDDDD.....', '......KDDDDD.....', '....DDDDDDDDD....', '...RRRRRRRRRRR...', '..DDWWWWWWWWWDD..', '..DWWWWWWWWWWWD..', '..DWDDDWWWDDDWD..', '..DWWWWWWWWWWWD..', '..DWWWWWWWWWWWD..', '..DWKKKWWWKKKWD..', '..DWWWWWWWWWWWD..', '..DWWWWWWWWWWWD..', '..DDWWWWLWWWWDD..', '...DWWWRRRWWWD...', '...DDWWWRWWWDD...', '....RWWWWWWWR....', '....RRLWWWLRR....', '....R.RRRRR.R....'] };
+HEAD.soju2 = { n: [8, 17], r: ['....LWWWWWWL.....', '..LWWWWWWWWWWL...', '.LWWWWWWWWWWWWL..', '.WWWWWKKKKKWWWW..', 'LWWWKKKKKKKKKWWL.', 'LWWKKKKKKKKKKKWL.', 'LWWKKKKKKKKKKKWW.', 'WWWKKKKKKKKKKKWW.', 'WWWKKKKKKKKKKKWW.', 'WWWKKKKKKKKKKKWW.', 'WLWKKKKKKKKKKKWW.', 'WLWKKKKKKKKKKWWL.', 'WLWWKKKKKKKKKWW..', 'WLWWWKKKKKKKWWW..', 'WL.WWWKKKKKWWLW..', 'WL..WWWWWWWW.LW..', '.L...LWWWWL...L..', '.L............L..'] };
 HEAD.kage2 = { n: HEAD.ronin.n, eye: HEAD.kage.eye, r: HEAD.kage.r.map((l, y) => [...l].map((c, x) => x > 10 + (y % 3) ? HEAD.ronin.r[y][x] : c).join('')) };
 /* 黒鋼: nobody is inside. The breastplate is the face */
 HEAD.kurogane = { n: [2, 3], r: ['....', '....', '....'] };
 HEAD.kurogane2 = HEAD.kurogane;
 Object.assign(BODY_OF, {
-  gantetsu: { top: [L_, D_], leg: ['bare', L_, D_, 4.4], arm: [L_, D_, 4.4], skin: L_, tiger: 1, k: 1.24, blade: 43, wp: 'beam', blunt: 1 },
+  gantetsu: { top: [D_, K], leg: ['bare', L_, D_, 4.4], arm: [L_, D_, 4], skin: L_, gate: 1, k: 1.3, blade: 43, wp: 'beam', blunt: 1 },
   gensai:   { top: [W_, L_], leg: ['hak', L_, D_], arm: [W_, L_], skin: W_, plate: 1, k: 1.14, wp: 'nito', mantle: R_ },
   hakuzo:   { top: [L_, D_], leg: ['bone', W_, L_, 1.5], arm: [W_, L_, 1.5], skin: W_, ribs: 1, k: 1.12, wp: 'jabara', flag: 1, mantle: D_ },
   sayo:     { top: [D_, K], leg: ['hak', R_, D_], arm: [D_, K], skin: D_, tails: { c: W_, tip: R_, n: 9 }, sash: R_, fire: 1 },
   osumi:    { top: [W_, L_], leg: ['hak', W_, L_], arm: [W_, L_], skin: W_, float: 1, sash: W_, rope: 1, blade: 28 },
   shura:    { top: [W_, L_], leg: ['bare', W_, L_, 2.8], arm: [W_, L_, 2.7], skin: W_, asura: 1, k: 1.16, blade: 40, wide: 3, straight: 1 },
   enkai:    { top: [W_, L_], leg: ['hak', R_, D_], arm: [D_, D_, 4], skin: W_, beads: 1, sash: L_, wp: 'nagi', k: 1.14, tools: 1 },
-  soju:     { top: [CHECK(R_, W_), 0], leg: ['hak', D_, D_], arm: [CHECK(R_, W_), D_, 3.8], skin: W_, sash: K, wp: 'nito', k: 1.06, masks: 1 },
-  soju2:    { top: [CHECK(D_, R_), 0], leg: ['hak', D_, D_], arm: [CHECK(D_, R_), D_, 3.8], skin: W_, sash: K, wp: 'kusari', k: 1.06, masks: 1 },
+  soju:     { top: [D_, K], leg: ['hak', D_, D_], arm: [D_, D_, 3], skin: W_, wp: 'nito', k: 1.26, noh: 1 },
+  soju2:    { top: [D_, K], leg: ['hak', D_, K], arm: [D_, K, 2.8], skin: W_, wp: 'kusari', k: 1.26, noh: 2, rim: 1 },
   kage2:    { top: [L_, K], leg: ['hak', D_, K], arm: [W_, K], skin: W_, sash: R_, rim: 1 },
   kurogane: { top: [D_, K], leg: ['bare', D_, K, 4.6], arm: [D_, K, 4.4], skin: D_, hollow: 1, k: 1.42, blade: 40, wide: 6, rim: 1 },
 });
 BODY_OF.kurogane2 = { ...BODY_OF.kurogane, hollow: 2 };
+BODY_OF.gantetsu2 = { ...BODY_OF.gantetsu, gate: 2 };
 BODY_OF.shura2 = { ...BODY_OF.shura, top: [R_, R_], leg: ['bare', R_, R_, 2.8], arm: [R_, R_, 2.7], skin: R_, asura: 2 };
 BODY_OF.kage.rim = 1; for (const k of ['oni', 'umibozu', 'rikishi']) BODY_OF[k].blunt = 1;

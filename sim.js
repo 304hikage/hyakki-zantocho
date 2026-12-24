@@ -215,14 +215,14 @@ const FOES = [
   { id: 'umibozu', name: '海坊主', kana: 'うみぼうず', dW: 7, dR: 6, P: { heavy: 1, reach: 60, wf: .8, wb: .7, sk: 40 }, ai: { delay: 12, pg: -.08, ag: .1 } },
   { id: 'maihime', name: '舞姫',   kana: 'まいひめ', P: arm('sai', { reach: 42, wf: 1.5, wb: 1.7, dv: 4, way: 0 }),    ai: { pd: .12, hop: .5, pf: .12, ag: -.04 } },
   /* the chiefs of the ten volumes (影, number 90, stands above). base: whose family they belong to; rage: what changes once a round has been taken from them */
-  { id: 'gantetsu', boss: 1, base: 5, name: '岩鉄', P: { heavy: 1, reach: 58, wf: 1, lunge: 3.6 }, dW: 3, ai: { combo: 1, pg: -.1, ag: .08 }, rage: { P: { sm: 8, wf: 1.25 }, ai: { ag: .06 }, say: 'ここは　通さぬ' } },
+  { id: 'gantetsu', boss: 1, base: 5, kin: '古門の化身', name: '岩鉄', P: { heavy: 1, reach: 58, wf: 1, lunge: 3.6 }, dW: 3, ai: { combo: 1, pg: -.1, ag: .08 }, rage: { look: 'gantetsu2', P: { sm: 8, wf: 1.25 }, ai: { ag: .06 }, say: 'ここは　通さぬ' } },
   { id: 'gensai',  boss: 1, base: 11, name: '玄斎', dR: 6, P: arm('nito', { reach: 47, gs: 6, wf: 1.05, dw: 11 }), ai: { pg: .2, bash: .3, ag: .05 }, rage: { P: { leap: 1, wf: 1.25 }, ai: { leap: .5, ag: .04 }, say: '月が　落ちる' } },
   { id: 'hakuzo',  boss: 1, base: 2, name: '白蔵', dW: 4, dR: 10, P: arm('jabara', { reach: 62, wf: 1, wb: .9 }), ai: { delay: 14, pg: .06, ag: -.08 }, rage: { P: { pull: 1, wf: 1.2 }, ai: { ag: .06 }, say: 'いくさは　続く' } },
   { id: 'sayo',    boss: 1, base: 4, name: '小夜', P: { thr: 1, wf: 1.4, wb: 1.5, dv: 4.4, df: 9 }, ai: { pf: .3, jumpy: -.2, hop: .3 }, rage: { P: { dv: 5, wb: 1.8 }, ai: { hop: .3, pf: .08 }, say: 'どれが　まこと？' } },
   { id: 'osumi',   boss: 1, base: 9, name: 'お澄', P: { reach: 49, dw: 14, rip: .5, wf: .95, wb: 1.3 }, ai: { ag: -.3, pd: .1, pg: .06 }, rage: { P: { dW: -2 }, ai: { ag: .3, pd: -.08 }, say: 'もう　よいのです' } },
   { id: 'shura',   boss: 1, base: 5, kin: '阿修羅', name: '朱羅', dW: 3, P: { heavy: 1, reach: 56, wf: 1.15, lunge: 3.6 }, ai: { combo: 1, pg: -.12, ag: .1 }, rage: { look: 'shura2', P: { dW: -2, wf: 1.4 }, ai: { ag: .14 }, say: '血が　たぎる' } },
   { id: 'enkai',   boss: 1, base: 12, name: '円海', dW: 5, dR: 6, P: arm('nagi', { reach: 60, wf: 1 }), ai: { ag: .08 }, rage: { P: { heavy: 1, reach: 58 }, ai: { ag: .04 }, say: '経は　終いだ' } },
-  { id: 'soju',    boss: 1, base: 11, name: '宗十', dR: 6, P: arm('nito', { reach: 47, gs: 6, wf: 1.2, dw: 11 }), ai: { pg: .12, pf: .1, ag: .05 }, rage: { look: 'soju2', P: { ...arm('kusari', { reach: 60 }), twin: 0, dW: 9, dR: 12 }, ai: { hop: .3 }, say: '面が　変わる' } },
+  { id: 'soju',    boss: 1, base: 11, kin: '面霊気', name: '宗十', dR: 6, P: arm('nito', { reach: 47, gs: 6, wf: 1.2, dw: 11 }), ai: { pg: .12, pf: .1, ag: .05 }, rage: { look: 'soju2', P: { ...arm('kusari', { reach: 60 }), twin: 0, dW: 9, dR: 12 }, ai: { hop: .3 }, say: '面の下は　空だ' } },
   { id: 'kurogane', boss: 1, base: 5, kin: '首なし鎧', name: '黒鋼', dW: 3, P: { heavy: 1, reach: 60, wf: 1.1, lunge: 3.6, gs: 8 }, ai: { combo: 1, pg: -.08, ag: -.08 }, rage: { look: 'kurogane2', P: { leap: 1, wf: 1.3, dW: -1 }, ai: { leap: .4, ag: .08 }, say: '夜ごと　喰らう' } },
   /* added after the chiefs, so that every number already saved stays right */
   { id: 'ittan',   name: '一反木綿', kana: 'いったんもめん', dW: 2, dR: 2, P: { leap: 1, reach: 50, wf: 1.45, wb: 1.8, dv: 3.6 }, ai: { leap: .3, hop: .5, delay: 18, pg: -.06 } },
