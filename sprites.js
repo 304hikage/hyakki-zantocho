@@ -632,6 +632,11 @@ function drawFighter(id, pn, wv, rank, alt, G) {
   /* what hangs round the neck in place of a scarf: 円海's beads, 岩鉄's rope with its paper. The near half goes over the arm */
   const collar = near => {
     if (neck === 'beads') for (let i = 0; i < 12; i++) { const an = (i + .5) / 12 * 6.283, d = Math.cos(an); if (near && d > .3) continue; const m = lie ? [nk[0] - 4 + d * 8, -8 + Math.sin(an) * 6] : [nk[0] + 1 + Math.sin(an) * 8, nk[1] + 11 - d * 9 + ww * .3]; b.part(t => t.disc(m[0], m[1], 2.3, 9), i === 5 ? R_ : W_, i === 5 ? 0 : L_, .35) }
+    if (neck === 'bib') {          // 六兵衛's bib: tied behind, a rounded point in front, one white coin
+      const o = lie ? [nk[0] - 3, -11] : [nk[0] + 1, nk[1] + 1], p = (lie ? [[0, -3], [0, 6], [-7, 6], [-11, 1], [-7, -3]] : [[-5, 0], [6, 0], [8 + ww * .2, 6], [4 + ww * .3, 12], [-3, 8]]).map(([x, y]) => [o[0] + x, o[1] + y]), m = lie ? [o[0] - 5, o[1] + 1] : [o[0] + 3, o[1] + 6];
+      if (!near) { if (!lie) b.part(t => { t.cap(o[0] - 6, o[1] + 1, o[0] - 11, o[1] + 4 + ww * .3, 1.6, 1, 9); t.cap(o[0] - 6, o[1] + 1, o[0] - 10, o[1] - 1 + ww * .3, 1.6, 1, 9) }, R_); return }
+      b.part(t => t.poly(p, 9), R_); b.disc(m[0], m[1], 2, W_); b.set(Math.round(m[0]), Math.round(m[1]), K);
+    }
     if (neck === 'rope') {
       const p = lie ? [[nk[0] - 3, -14], [nk[0] - 5, -8], [nk[0] - 3, -2]] : [[nk[0] - 9, nk[1] + 2], [nk[0] + 1, nk[1] + 7], [nk[0] + 10, nk[1] + 3]], w = ww * .5; if (!near) return;
       if (!lie) for (const [x, y] of [[p[0][0] + 3, p[0][1] + 5], [p[1][0], p[1][1] + 3], [p[2][0] - 2, p[2][1] + 4]]) b.part(t => { t.poly([[x - 2, y], [x + 2, y], [x + 1 + w, y + 5], [x - 3 + w, y + 5]], 9); t.poly([[x - 1 + w, y + 5], [x + 3 + w, y + 5], [x + 2 + w * 2, y + 10], [x - 2 + w * 2, y + 10]], 9) }, W_);
