@@ -47,7 +47,7 @@ const TALE = [['江戸の初め　ある僧が　命と引き換えに', '百の
 /* 指南書: everything a player may wonder about, kept out of the fights and the story. The master wrote it.
    [title, four lines, picture]. {cut} and the like become the key or button of the machine in hand */
 const GUIDE = [
-  ['四つの手', ['一太刀で　勝負が決まる。', '相手の次の手を　読め。']],
+  ['四つの手', ['一太刀　浴びれば　倒れる。', '相手の次の手を　読め。']],
   ['動きと操作', ['{fwd}詰める　{back}退く。', '同じ向きを　二度押すと　素早く動く。', '{cut}斬る　{parry}弾く　{guard}守る。', '守りは　押している間　続く。'], 'move'],
   ['刀の光', ['振り下ろす直前に　刀が光る。', '白い光は　弾くか　守れ。', '赤い光は　守りを砕く。弾くか　退け。', '光る前に弾くと　隙をさらす。'], 'light'],
   ['間合い', ['相手の武器が　届かぬ所で待て。', '空振りは　大きな隙になる。', '弾いた後と　守った後が　斬り時。', '守る相手には　体ごと　ぶつかれ。'], 'gap'],
@@ -327,7 +327,7 @@ const Title = {
   },
   key(k) { if ((k === 'ok' || k === 'tap') && T > 36) { this.t0 = 0; SND.play('start'); go(SAVE.taught ? Home() : FirstTime()) } },
 };
-const FirstTime = () => { const seen = f => () => { SAVE.taught = 1; save(); f() }, m = new Menu([{ t: 'すぐに斬り合う', go: seen(story) }, { t: '稽古で覚える', go: seen(() => lesson(0)) }, { t: '指南書を読む', go: () => go(Guide(FirstTime)) }], { x: 100, y: 58, dy: 26, w: 132, back: () => go(Title) }); return { menu: m, enter() { SND.music('title') }, draw(g) { titleArt(g, T, 0); frame(g, 82, 44, 156, 90); m.draw(g) } } };
+const FirstTime = () => { const seen = f => () => { SAVE.taught = 1; save(); f() }, m = new Menu([{ t: '稽古で覚える', go: seen(() => lesson(0)) }, { t: 'すぐに斬り合う', go: seen(story) }, { t: '指南書を読む', go: () => go(Guide(FirstTime)) }], { x: 100, y: 58, dy: 26, w: 132, back: () => go(Title) }); return { menu: m, enter() { SND.music('title') }, draw(g) { titleArt(g, T, 0); frame(g, 82, 44, 156, 90); m.draw(g); if (!TOUCH) text(g, keyed('{fwd}詰める　{cut}斬る　{parry}弾く　{guard}守る'), 160, 158, W_, { a: .5, e: K }) } } };
 /* who beats whom, on one picture */
 function triangle(g, y0) {
   const r = [['斬', '詰める相手に勝つ', 1], ['詰', '守る相手を崩す', 0], ['弾', '斬る相手の刀をはね上げる', 0], ['守', '斬られても耐える', 0]];
@@ -500,7 +500,7 @@ function Versus(n, re) {
     g.drawImage(b.c, 250 + (1 - u) * 160 - b.ox * 2, fy - b.oy * 2, b.c.width * 2, b.c.height * 2); g.restore();
     rect(g, W_, 0, 25, VW, 1); rect(g, W_, 0, 126, VW, 1); text(g, '第' + kan(n) + '番', 8, 4, W_); text(g, kan(Math.floor((n - 1) / 10) + 1) + 'の巻　' + VOLUMES[Math.floor((n - 1) / 10)][0], 312, 4, L_, { a: 1 });
     const nm = fullName(n); text(g, nm, 160, 126, W_, { a: .5, z: nm.length > 9 ? 1 : 2 });
-    const sin = CRIME[F.id]; text(g, '罪', 160 - sin.length * 8 - 12, 161, R_); text(g, sin, 160 - sin.length * 8 + 12, 161, L_);
+    const sin = F.id === 'osumi' && SAVE.beat.includes(f.type) ? '濡れ衣であった' : CRIME[F.id]; text(g, '罪', 160 - sin.length * 8 - 12, 161, R_); text(g, sin, 160 - sin.length * 8 + 12, 161, L_);
   } };
 }
 function duelScreen(d, music) { return { duel: d, menu: null, enter() { SND.music(music); arrows(d) }, hold: 0, tick() { if (this.menu && !d.rb) return; if (this.hold > 0) { this.hold--; return } d.tick(this.menu ? 0 : held); if (this.also) this.also() }, draw(g) { d.draw(g); if (this.hold > 0 && !this.menu) text(g, kan(Math.ceil(this.hold / 24)), 160, 50, W_, { a: .5, z: 3, e: K }); if (this.menu) { frame(g, 84, 44, 152, 24 + this.menu.items.length * this.menu.dy); this.menu.draw(g) } } } }
