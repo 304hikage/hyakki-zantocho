@@ -67,7 +67,7 @@ HEAD.kurogane2 = HEAD.kurogane;
 Object.assign(BODY_OF, {
   gantetsu: { top: [D_, K], leg: ['bare', L_, D_, 4.4], arm: [L_, D_, 4], skin: L_, rock: 1, k: 1.4, blade: 43, wp: 'beam', blunt: 1 },
   gensai:   { top: [D_, K], leg: ['hak', L_, D_], arm: [D_, K, 3.2], skin: W_, own: 1, moon: 1, k: 1.2, wp: 'nito' },
-  hakuzo:   { top: [W_, L_], leg: ['bone', W_, L_, 1.5], arm: [W_, L_, 2], skin: W_, own: 1, giant: 1, k: 1.28, wp: 'jabara', flag: 1 },
+  hakuzo:   { top: [W_, L_], leg: ['bone', W_, L_, 1.5], arm: [W_, L_, 2], skin: W_, own: 1, giant: 1, k: 1.28, wp: 'bone', flag: 1 },
   sayo:     { top: [D_, K], leg: ['hak', R_, D_], arm: [D_, K], skin: D_, tails: { c: W_, tip: R_, n: 9 }, sash: R_, fire: 1 },
   osumi:    { top: [W_, L_], leg: ['hak', W_, L_], arm: [W_, L_], skin: W_, float: 1, sash: W_, rope: 1, blade: 28 },
   shura:    { top: [W_, L_], leg: ['bare', W_, L_, 2.8], arm: [W_, L_, 2.7], skin: W_, asura: 1, k: 1.16, blade: 40, wide: 3, straight: 1 },

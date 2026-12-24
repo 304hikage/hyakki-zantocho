@@ -28,7 +28,7 @@ class Duel {
     S.f.forEach((f, i) => {           // little sounds and dust that follow from what each fighter is doing
       if (f.st === 'wind' && this.gls[i] !== f.sid && f.w - f.fr <= Math.min(f.P.gl, f.w - 2)) { this.gls[i] = f.sid; if (i !== this.me) SND.play(f.P.heavy ? 'glintR' : 'glint') }
       const id = f.sid + f.st; if (this.seen[i] === id) return; this.seen[i] = id;
-      if (f.st === 'wind') SND.play(i === this.me ? 'raise' : 'raiseFoe'); else if (f.st === 'act') { if (f.tw) SND.play('throw'); else if (BODY_OF[this.looks[i]].toad) { SND.play('swing'); this.arcs.push({ i, t: 0 }) } else if (f.P.way === 4) { SND.play('whip'); this.arcs.push({ i, t: 0 }) } else if (f.P.pull || f.P.way === 3) SND.play('chain'); else { SND.play('swing'); this.arcs.push({ i, t: 0 }) } } else if (f.st === 'def') SND.play('miss');
+      if (f.st === 'wind') SND.play(i === this.me ? 'raise' : 'raiseFoe'); else if (f.st === 'act') { if (f.tw) SND.play('throw'); else if (BODY_OF[this.looks[i]].toad) { SND.play('swing'); this.arcs.push({ i, t: 0 }) } else if (f.P.way === 4) { SND.play(BODY_OF[this.looks[i]].giant ? 'bone' : 'whip'); this.arcs.push({ i, t: 0 }) } else if (f.P.pull || f.P.way === 3) SND.play('chain'); else { SND.play('swing'); this.arcs.push({ i, t: 0 }) } } else if (f.st === 'def') SND.play('miss');
       else if (f.st === 'feint') { SND.play('feint'); this.say('寸止め', f.x, 50, W_, 26) } else if (f.st === 'dash') { SND.play('step'); this.dust(f.x - f.dir * 12, 6, -f.dir) } else if (f.st === 'hop') { SND.play('step'); this.dust(f.x + f.dir * 10, 6, f.dir) }
     });
     if (!this.rb && !this.set && !this.endless && S.phase === 'end' && Math.max(...S.w) >= S.need) { this.set = true; this.onSet && this.onSet(S) }      // decided: keep the result now, whatever happens to the page next
@@ -62,7 +62,7 @@ class Duel {
     if (e.k === 'block') { SND.play('block'); this.star = { x: mid, y: 112, t: 0, r: 9 }; this.spray(mid, 112, 7, [L_, W_], 2, .3); this.shake = 2 }
     if (e.k === 'flick') { SND.play('deflect', 1); this.star = { x: e.x, y: 110, t: 0, r: 11 }; this.spray(e.x, 110, 8, [W_, L_], 2.6, .8); this.shake = 2 }
     if (e.k === 'hook') { SND.play('clash'); this.star = { x: mid, y: 110, t: 0, r: 16 }; this.spray(mid, 110, 12, [W_, R_], 2.6, .4); this.shake = 5; this.say('からめた', S.f[e.i].x, 78, W_, 40) }
-    if (e.k === 'pull') { SND.play(BODY_OF[this.looks[e.i]].toad ? 'swing' : S.f[e.i].P.way === 4 ? 'whip' : 'chain'); SND.play('bash'); this.spray(S.f[1 - e.i].x, 112, 12, [W_, L_], 2.4, .3); this.dust(S.f[1 - e.i].x, 8, S.f[1 - e.i].dir); this.shake = 6; this.say('引き寄せ', S.f[1 - e.i].x, 78, W_, 40) }
+    if (e.k === 'pull') { SND.play(BODY_OF[this.looks[e.i]].toad ? 'swing' : BODY_OF[this.looks[e.i]].giant ? 'bone' : S.f[e.i].P.way === 4 ? 'whip' : 'chain'); SND.play('bash'); this.spray(S.f[1 - e.i].x, 112, 12, [W_, L_], 2.4, .3); this.dust(S.f[1 - e.i].x, 8, S.f[1 - e.i].dir); this.shake = 6; this.say('引き寄せ', S.f[1 - e.i].x, 78, W_, 40) }
     if (e.k === 'bash') { const f = S.f[1 - e.i]; SND.play('bash'); this.spray(mid, 118, 12, [W_, L_], 2.4, .4); this.dust(f.x, 8, -f.dir); this.shake = 6; this.say('崩し', f.x, 50, W_, 40) }
     if (e.k === 'smash') { const f = S.f[1 - e.i]; SND.play('smash'); this.star = { x: mid, y: 108, t: 0, r: 22 }; this.spray(mid, 108, 22, [R_, W_], 3.4, .5); this.shake = 10; this.say('砕けた', f.x, 78, W_, 44) }
     if (e.k === 'draw') { SND.play('no'); this.say('引き分け', 160, 58, W_, 90, 2) }
@@ -101,7 +101,7 @@ class Duel {
   }
   arc(g, a) {
     const F = this.S.f[a.i];
-    if (F.P.way === 1) {        // a thrust leaves straight lines
+    if (F.P.way === 1 || BODY_OF[this.looks[a.i]].giant) {        // a thrust leaves straight lines
       const n = F.P.reach + 8, y = GROUND - 33, u0 = a.t / 9; for (let k = 0; k <= n; k++) { const u = k / n; if (u < u0) continue; const w = Math.max(1, 5 * u * (1 - a.t / 10)); rect(g, k % 9 < 7 ? W_ : L_, F.x + F.dir * k, y - w / 2, 1, w) } for (const [o, s] of [[-7, .5], [6, .4]]) for (let k = n * Math.max(s, u0); k < n * .9; k++) rect(g, L_, F.x + F.dir * k, y + o, 1, 1); return }
     if (F.P.way === 4) {        // 蛇腹剣: the path of the point, over the top, and the crack at the end of it
       const x = F.P.reach + 4, u1 = Math.min(1, (a.t + 1) / 4), u0 = Math.max(0, (a.t - 3) / 6); for (let k = 0; k <= 80; k++) { const u = k / 80; if (u < u0 || u > u1) continue; const v = 1 - u, px = v * v * -8 + 2 * u * v * x * .8 + u * u * x, py = v * v * 92 + 2 * u * v * 104 + u * u * 32; rect(g, u > .6 ? W_ : L_, F.x + F.dir * px, GROUND - py, 1.6, 1 + u * 2 * (1 - a.t / 10)) }

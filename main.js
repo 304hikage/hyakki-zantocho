@@ -24,9 +24,12 @@ if (!Array.isArray(SAVE.met) || !SAVE.met.length) { SAVE.met = []; for (let i = 
 if (!Array.isArray(SAVE.beat)) { SAVE.beat = []; const F1 = [[0, 0, 6, 1, 2, 3, 4, 0, 6], [7, 1, 8, 2, 6, 3, 7, 4, 8], [9, 0, 10, 7, 3, 8, 9, 2, 10]], A1 = [0, 6, 1, 8, 2, 7, 3, 9, 4, 10], won = SAVE.cleared ? 100 : Math.min(100, SAVE.n - 1); for (let n = 1; n <= won; n++) { const k = (n - 1) % 10, v = Math.floor((n - 1) / 10); beat(k === 9 ? (v % 2 && n < 100 ? 11 : 5) : F1[v] ? F1[v][k] : A1[(k + v * 3) % 10]) } save() }
 /* chiefs cut down before they had shapes of their own */
 for (let v = 0; v < 10; v++) if (v !== 8 && (SAVE.cleared || SAVE.n > v * 10 + 10)) { meet(BOSS[v]); if (!SAVE.beat.includes(BOSS[v])) SAVE.beat.push(BOSS[v]) }
-function beat(t) { if (SAVE.beat.includes(t)) return null; SAVE.beat.push(t); save(); const it = GEAR[0].items.find(q => q.foe === t); return it ? it.name : null }
+function beat(t) { if (SAVE.beat.includes(t)) return null; SAVE.beat.push(t); save(); const n = GEAR[0].items.findIndex(q => q.foe === t), it = GEAR[0].items[n]; if (it && it.drop && !SAVE.own[0].includes(n)) { SAVE.own[0].push(n); save() } return it ? it.name : null }
+const gotLine = s => s + (GEAR[0].items.find(q => q.name === s).drop ? 'を　手に入れた' : 'が　装備に並んだ');
+/* 蛇腹剣 used to be sold: whoever bought it gets the price back, whoever had already cut 白蔵 down is given it */
+if (!SAVE.jabara) { SAVE.jabara = 1; if (SAVE.own[0].includes(16)) SAVE.mon += 500; else if (SAVE.beat.includes(26)) SAVE.own[0].push(16); save() }
 /* what 敵を知る remembers of each opponent: times cut, won without a scratch, won with a deflect */
-function tally(type, d) { const l = SAVE.log[type] || (SAVE.log[type] = [0, 0, 0]); l[0]++; if (!d.hurt) l[1] = 1; if (d.rip) l[2] = 1; save(); const it = beat(type); return it || (FOES[type].boss ? beat(FOES[type].base) : null) }
+function tally(type, d) { const l = SAVE.log[type] || (SAVE.log[type] = [0, 0, 0]); l[0]++; if (!d.hurt) l[1] = 1; if (d.rip) l[2] = 1; save(); const it = beat(type), kin = FOES[type].boss ? beat(FOES[type].base) : null; return it || kin }
 const WHY = { def: '弾くのが　早すぎた。', wind: '振り上げた所を　斬られた。', rec: '空振りの隙を　斬られた。', stag: '弾かれた隙を　斬られた。', brk: '守りを　崩された。', bind: '動きを　封じられた。', dash: '踏み込んだ所を　斬られた。', hop: '退く所を　斬られた。', feint: '寸止めの隙を　斬られた。' };
 const whyOf = e => !e ? '日が　暮れた。' : e.air ? 'クナイに　倒れた。' : WHY[e.why] || (e.mv > 0 ? '詰める所を　斬られた。' : e.mv < 0 ? '退いたが　届かれた。' : '弾きも守りも　遅れた。');
 /* the tenth name struck from the book brings the first なりきり: 鬼. Whoever bought it already gets the price */
@@ -75,7 +78,7 @@ const LAST = [[['「守り手を　斬ったのは', '俺ではない……。�
 /* what the dead did while they lived */
 const CRIME = { nobushi: '旅人を　斬り捨てた', kappa: '人を　水に沈めた', gasha: '仲間を　見捨てた', tengu: '子どもを　さらった', kitsune: '人をだまし　奪った', oni: '村を　焼き払った', ashigaru: '味方の米を盗んだ', tsuji: '夜道で人を斬った', neko: '主の命を　奪った', yuki: '旅人を凍えさせた', nyudo: '宿の客を　脅した', musha: '主君を　裏切った', sohei: '弔いの金を奪った', shinobi: '井戸に毒を入れた', okappiki: '無実の者を捕えた', ryukyu: '金で人を　斬った', kusari: '人を縛り　売った', kage: '姿を盗んで生きた', rokuro: '人の秘密を　売った', karakasa: '雨宿りの客を襲った', tsuchi: '借金で人を縛った', rikishi: '賭けで人を　潰した', umibozu: '船を沈めて奪った', maihime: '毒の酒を　注いだ', gantetsu: '門を閉ざし殺した', gensai: '主君と弟を斬った', hakuzo: '味方ごと　焼いた', sayo: '旅人を谷へ誘った', osumi: '主の一家を殺めた', shura: '生き血を　売った', enkai: '寺の宝を　奪った', soju: '人になりすました', kurogane: '数えきれぬ', ittan: '夜道で首を絞めた', jizo: '供え物を　盗んだ', gama: '人を　丸のみにした', karakuri: '客を刻んで見せた', ungai: '人の顔を　奪った' };
 const ENDING = [['百の名が　帖に戻った。'], ['だが　錠がなければ', '帖は　また開く。'], ['百一枚目に', '浪人は　筆をとり', '自らの名を　記した。'], ['それは', '次の　守り手の名。'], ['東の空が', '静かに　白んでゆく。'], ['師の赤い布が', '朝の風に　なびいた。'], ['刀は　鞘へ戻り', '帖は　静かに眠った。']];
-const TRAIT = { nobushi: 'まっすぐ斬ってくる。基本の相手', kappa: 'すばやく寄り　守りを崩しにくる', gasha: '刀が長く　斬る間をずらしてくる', tengu: '遠くから　跳んで斬りかかる', kitsune: '寸止めで誘う。早まって弾くな', oni: '金棒は　防げない。よく見て弾け', ashigaru: '槍は　体が触れるほど寄れば届かない', tsuji: '構えが短い。先に手を出すな', neko: '跳び回り　短い爪刀で襲う', yuki: 'すべるように退き　拍子を外す', nyudo: '弾いても　すぐ立て直す', musha: '二刀使い。二の太刀まで　気を抜くな', sohei: '薙刀が広い。退いても届く', shinobi: 'クナイを投げる。守りながら寄れ', okappiki: '十手が刀をからめ取る。崩せ', ryukyu: '弾きが得意。寸止めで誘え', kusari: '守ると鎖で引かれる。弾け', kage: '見覚えのある　構えをしている', rokuro: '首が伸びて　遠くから斬ってくる', karakasa: '一本足で　軽々と跳んで斬る', tsuchi: '二の太刀まで　すばやく続く', rikishi: '守れば　体ごとぶつかってくる', umibozu: '錨は　防げない。遅いが重い', maihime: '扇で弾き　舞うように斬り返す', gantetsu: '門の閂は　防げない。よく見て弾け', gensai: '二つの月が　続けて落ちてくる', hakuzo: '蛇腹剣が　鞭のように伸びてくる', sayo: '離れれば狐火　寄れば惑わす', osumi: 'おのれからは　ほとんど斬らない', shura: '四本の腕で　続けて砕きにくる', enkai: '経を身にまとい　広く薙ぎ払う', soju: '一本取ると　面も武器も変わる', kurogane: '帖の主。守りごと　喰い破る', ittan: '宙を漂い　ふわりと寄って斬る', jizo: '石のように　守りが固い。崩せ', gama: '守ると　舌で引かれる。弾け', karakuri: '拍子が　読めない。光を待て', ungai: '弾いて返す。寸止めで　誘え' };
+const TRAIT = { nobushi: 'まっすぐ斬ってくる。基本の相手', kappa: 'すばやく寄り　守りを崩しにくる', gasha: '刀が長く　斬る間をずらしてくる', tengu: '遠くから　跳んで斬りかかる', kitsune: '寸止めで誘う。早まって弾くな', oni: '金棒は　防げない。よく見て弾け', ashigaru: '槍は　体が触れるほど寄れば届かない', tsuji: '構えが短い。先に手を出すな', neko: '跳び回り　短い爪刀で襲う', yuki: 'すべるように退き　拍子を外す', nyudo: '弾いても　すぐ立て直す', musha: '二刀使い。二の太刀まで　気を抜くな', sohei: '薙刀が広い。退いても届く', shinobi: 'クナイを投げる。守りながら寄れ', okappiki: '十手が刀をからめ取る。崩せ', ryukyu: '弾きが得意。寸止めで誘え', kusari: '守ると鎖で引かれる。弾け', kage: '見覚えのある　構えをしている', rokuro: '首が伸びて　遠くから斬ってくる', karakasa: '一本足で　軽々と跳んで斬る', tsuchi: '二の太刀まで　すばやく続く', rikishi: '守れば　体ごとぶつかってくる', umibozu: '錨は　防げない。遅いが重い', maihime: '扇で弾き　舞うように斬り返す', gantetsu: '門の閂は　防げない。よく見て弾け', gensai: '二つの月が　続けて落ちてくる', hakuzo: '骨の腕が　遠くまで伸びてくる', sayo: '離れれば狐火　寄れば惑わす', osumi: 'おのれからは　ほとんど斬らない', shura: '四本の腕で　続けて砕きにくる', enkai: '経を身にまとい　広く薙ぎ払う', soju: '一本取ると　面も武器も変わる', kurogane: '帖の主。守りごと　喰い破る', ittan: '宙を漂い　ふわりと寄って斬る', jizo: '石のように　守りが固い。崩せ', gama: '守ると　舌で引かれる。弾け', karakuri: '拍子が　読めない。光を待て', ungai: '弾いて返す。寸止めで　誘え' };
 /* 図鑑: 間合い, 足の速さ, 振りの速さ (1..5), how it fights, how to beat it */
 const NOTE = {
   nobushi: [3, 3, 3, '真正面から　斬ってくる。', '光ったら弾いて　斬り返せ。'], kappa: [2, 4, 3, '近い間合いで　体ごと崩しに来る。', '守らず　寄る所を斬れ。'],
@@ -89,7 +92,7 @@ const NOTE = {
   kusari: [5, 3, 1, '鎖で　守る相手を引き寄せる。', '弾けば　逆に引き寄せられる。'], kage: [3, 4, 3, 'おのれと　同じ武器を使う。', 'いつもの自分を　裏切れ。'],
   rokuro: [5, 2, 2, '首を伸ばし　遠くから斬る。', '弾いてから　懐へ踏み込め。'], karakasa: [3, 5, 3, '一本足で跳び　間合いを乱す。', '跳んだら　光を待って弾け。'], tsuchi: [3, 4, 3, '二本の刀で　続けて斬る。', '二の太刀まで　弾き切れ。'],
   rikishi: [2, 3, 3, '重い体で　守りを崩しに来る。', '守らず　寄る所を斬れ。'], umibozu: [4, 1, 1, '錨で　守りごと打ち砕く。', '守るな。遅い一撃を弾け。'], maihime: [2, 4, 3, '扇で弾き　すぐに返してくる。', '寸止めで　弾きを誘え。'],
-  gantetsu: [4, 3, 2, '門の閂で　守りを砕く。', '守るな。一撃ずつ弾け。'], gensai: [3, 3, 3, '二刀で続けて斬り　本気で跳ぶ。', '二本とも　弾いて斬れ。'], hakuzo: [5, 2, 2, '蛇腹剣を　鞭のように伸ばす。', '伸びる刃を弾き　懐へ入れ。'],
+  gantetsu: [4, 3, 2, '門の閂で　守りを砕く。', '守るな。一撃ずつ弾け。'], gensai: [3, 3, 3, '二刀で続けて斬り　本気で跳ぶ。', '二本とも　弾いて斬れ。'], hakuzo: [5, 2, 2, '折りたたんだ腕を　長く伸ばす。', '伸びた腕を弾き　懐へ入れ。'],
   sayo: [3, 4, 3, '離れると　狐火を放つ。', '狐火は弾き　寄って斬れ。'], osumi: [3, 2, 3, '待ち受けて　弾き返す。', '寸止めで　弾きを誘え。'], shura: [4, 3, 2, '六本の腕で　砕き続ける。', '守るな。最後まで弾け。'],
   enkai: [5, 2, 2, '広く薙ぎ　本気で守りも砕く。', '退くな。光ったら弾け。'], soju: [3, 3, 3, '二刀から　鎖鎌に持ち替える。', '二本目からは　守るな。'], kurogane: [5, 3, 2, '守りを砕き　本気で跳び込む。', '光を待ち　一撃ずつ弾け。'], ittan: [3, 4, 3, '宙を漂い　拍子を外して斬る。', '布に惑うな。光ったら弾け。'],
   jizo: [4, 1, 2, '石の体で　守りを固める。', '体で崩せ。起きるのは遅い。'], gama: [5, 2, 1, '刀を握った舌で　引き寄せる。', '守るな。舌を弾いて　寄れ。'],
@@ -447,7 +450,7 @@ function Outfit(back = () => go(Home())) {
     text(g, '◀', 122, 66, W_); text(g, it.name, 217, 66, W_, { a: .5 }); text(g, '▶', 312, 66, W_, { a: 1 }); hit(116, 58, 74, 40, () => turn(-1)); hit(244, 58, 76, 40, () => turn(1));
     const w = Math.min(12, Math.floor(180 / G.items.length)); G.items.forEach((q, i) => rect(g, i === n ? R_ : SAVE.own[slot].includes(i) ? W_ : D_, 217 - G.items.length * w / 2 + i * w, 90, w - 3, 4));
     if (it.up) { text(g, '長所　' + it.up, 124, 102, W_); text(g, '短所　' + it.down, 124, 121, L_) } else { text(g, it.say[0], 122, 102, W_); text(g, it.say[1], 122, 121, L_) }
-    rect(g, W_, 118, 146, 198, 26); rect(g, worn || lock ? K : has ? D_ : SAVE.mon >= it.cost ? R_ : K, 119, 147, 196, 24); text(g, lock ? it.days ? '今日の三番を七日' : FOES[it.foe].name + 'を斬ると買える' : note || (worn ? '装備中' : has ? '身につける' : it.cost + '文で　買う'), 217, 150, worn || !has && SAVE.mon < it.cost ? L_ : W_, { a: .5 }); hit(118, 146, 198, 28, ok);
+    rect(g, W_, 118, 146, 198, 26); rect(g, worn || lock ? K : has ? D_ : SAVE.mon >= it.cost ? R_ : K, 119, 147, 196, 24); text(g, lock ? it.days ? '今日の三番を七日' : FOES[it.foe].name + (it.drop ? 'を斬ると手に入る' : 'を斬ると買える') : note || (worn ? '装備中' : has ? '身につける' : it.cost + '文で　買う'), 217, 150, worn || !has && SAVE.mon < it.cost ? L_ : W_, { a: .5 }); hit(118, 146, 198, 28, ok);
   } };
 }
 
@@ -523,7 +526,7 @@ function storyDuel(n, re) {
   const f = foeAt(n), F = FOES[f.type], again = re || n < SAVE.n; let res = null;
   const settle = S => {      // kept the moment the last cut lands; the screens come later
     if (res) return; const won = S.w[0] > S.w[1], half = again ? 2 : 1;
-    if (won) { if (!again) { SAVE.n = n + 1; if (n === 100) { SAVE.cleared = true; pickN = 0 } } const pay = Math.ceil(payStory(n, S.w[1] === 0) / half); SAVE.mon += pay; const it = tally(f.type, d), got = n === 10 && !SAVE.gift ? gift() : it && it + 'が　装備に並んだ'; save(); res = () => Stamp(n, pay, got, again) }
+    if (won) { if (!again) { SAVE.n = n + 1; if (n === 100) { SAVE.cleared = true; pickN = 0 } } const pay = Math.ceil(payStory(n, S.w[1] === 0) / half); SAVE.mon += pay; const it = tally(f.type, d), got = n === 10 && !SAVE.gift ? gift() : it && gotLine(it); save(); res = () => Stamp(n, pay, got, again) }
     else { const pay = Math.ceil(payLose(S.w[0]) / half); SAVE.mon += pay; save(); const why = S.w[1] > S.w[0] && d.why; res = () => Lost(n, why, pay, re) } };
   const d = new Duel(rageOf(f.type, f.lv, { looks: ['ronin', F.id], ranks: [0, f.rank], names: ['浪人', fullName(n).length > 6 ? F.name : fullName(n)], place: SCENE_OF[F.id], ...viewOf(n), pa: kind(gearP(SAVE.eq, 24), n), pb: foeP(f.type, f.lv), gear: foeGear(f.type), skip: true, brain: makeAI(f.type, f.lv, Math.random, moodAt(n)),
     onSet: settle, onOver: S => { settle(S); go(res()) } }));
@@ -573,7 +576,7 @@ function dailyDuel(i) {
   let res = null; const settle = S => { if (res) return;
     const won = S.w[0] > S.w[1], ok = won && (q.rule === 0 || q.rule === 1 && !d.hurt || q.rule === 2 && d.rip > 0); let pay = 0, gift = false; const got = won ? tally(q.foe, d) : null;
     if (ok && !SAVE.day.done[i]) { SAVE.day.done[i] = 1; pay = 40; SAVE.mon += 40; if (SAVE.day.done.every(Boolean)) { SAVE.days++; if (SAVE.days === 7) { SAVE.own[4].push(10); gift = true } } save() }
-    const s = menuScreen(null, [{ t: ok ? '次をえらぶ' : 'もう一度', go: () => ok ? go(Daily()) : dailyDuel(i) }, { t: 'やめる', go: () => go(Home()) }], () => go(Daily()), g => { text(g, ok ? '達成' : won ? '惜しい' : '無念', 160, 18, ok ? R_ : W_, { a: .5, z: 3 }); text(g, ok ? pay ? '＋四十文' : '今日の分は　達成ずみ' : won ? RULE[q.rule] + '　とはいかず' : whyOf(d.why), 160, 76, W_, { a: .5 }); if (gift) text(g, '七夜の首巻を　授かった', 160, 98, R_, { a: .5 }); else if (got) text(g, got + 'が　装備に並んだ', 160, 98, R_, { a: .5 }); else if (!won) drawTip(g, tipOf(F.id, d.why), 98) }, { x: 110, y: 126, w: 104, dy: 24 });
+    const s = menuScreen(null, [{ t: ok ? '次をえらぶ' : 'もう一度', go: () => ok ? go(Daily()) : dailyDuel(i) }, { t: 'やめる', go: () => go(Home()) }], () => go(Daily()), g => { text(g, ok ? '達成' : won ? '惜しい' : '無念', 160, 18, ok ? R_ : W_, { a: .5, z: 3 }); text(g, ok ? pay ? '＋四十文' : '今日の分は　達成ずみ' : won ? RULE[q.rule] + '　とはいかず' : whyOf(d.why), 160, 76, W_, { a: .5 }); if (gift) text(g, '七夜の首巻を　授かった', 160, 98, R_, { a: .5 }); else if (got) text(g, gotLine(got), 160, 98, R_, { a: .5 }); else if (!won) drawTip(g, tipOf(F.id, d.why), 98) }, { x: 110, y: 126, w: 104, dy: 24 });
     s.enter = () => { SND.music(null); SND.play(ok ? 'win' : 'lose') }; res = s };
   const s = duelScreen(d, 'fight'); s.retry = () => dailyDuel(i); s.leave = () => go(res || Daily()); go(s);
 }

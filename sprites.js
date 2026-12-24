@@ -289,6 +289,24 @@ MOVES.jabara = {
   reel0: { hip: [-2, -20], nk: [-4, -37], h: [9, -30], a: 0, j: () => [[20, -32], [29, -39], [36, -31], [30, -25]] },
   stag0: { j: () => [[-24, -66], [-38, -60], [-42, -44], [-52, -36]] },
 };
+/* 白蔵: no weapon but his own arm. It folds up like a carpenter's rule, joint on joint, and shoots out straight; then it falls and is dragged home.
+   j: the joints after the shoulder, the last one the hand. fist: the fingers have closed */
+MOVES.bone = {
+  ...every(STAND + ' road0 road1 road2 road3', { j: () => [[21, -21], [27, -34]] }), ...every('win0 win1', { j: () => [[24, -44], [22, -62]] }), guard0: { j: () => [[22, -25], [25, -45]], fist: 1 }, gstun0: { j: () => [[20, -26], [22, -44]], fist: 1 },
+  wind0: { hip: [-2, -22], nk: [1, -39], j: () => [[23, -26], [17, -18]], fist: 1 },
+  wind1: { hip: [-3, -21], nk: [0, -38], j: () => [[26, -38], [17, -46], [26, -53]], fist: 1 },
+  wind2: { hip: [-4, -22], nk: [-2, -39], j: () => [[27, -40], [15, -48], [27, -56], [17, -65]] },
+  wind3: { hip: [-5, -21], nk: [-4, -39], j: () => [[27, -40], [13, -48], [27, -56], [13, -64], [23, -74]] },
+  act0: { hip: [-1, -21], nk: [-2, -38], j: f => [[f * .36, -47], [f * .5, -54], [f * .62, -47], [f * .74, -50], [f * .86, -44]] },
+  act1: { hip: [-1, -21], nk: [-3, -36], j: f => [[f * .3, -35], [f * .44, -33], [f * .58, -35], [f * .72, -32], [f * .85, -34], [f - 4, -33]] },
+  act2: { hip: [-1, -21], nk: [-3, -36], j: f => [[f * .3, -31], [f * .44, -35], [f * .58, -31], [f * .72, -35], [f * .85, -31], [f - 3, -32]], fist: 1 },
+  rec0: { hip: [-1, -21], nk: [-2, -37], j: f => [[f * .33, -20], [f * .46, -7], [f * .6, -11], [f * .73, -4], [f * .85, -8], [f - 5, -4]] },
+  rec2: { hip: [0, -21], nk: [0, -38], j: () => [[21, -20], [27, -8], [33, -13], [41, -4]] },
+  rec1: { j: () => [[23, -18], [31, -20]] },
+  reel0: { hip: [-2, -20], nk: [-3, -37], j: () => [[23, -24], [30, -34], [24, -40], [34, -36]], fist: 1 },
+  stag0: { j: () => [[18, -52], [6, -66], [-8, -66], [-20, -76]] }, brk0: { j: () => [[14, -18], [22, -6]] }, bash0: { j: () => [[24, -24], [33, -30]], fist: 1 }, hit0: { j: () => [[22, -20], [31, -14]] },
+  ...every('parry0 def0 def1 def2', { j: () => [[27, -30], [29, -52]] }), feint0: { j: () => [[26, -38], [18, -46], [27, -52]], fist: 1 }, dash0: { j: () => [[24, -20], [33, -27]] }, hop0: { j: () => [[25, -28], [25, -46]] }, kneel0: { j: () => [[24, -14], [31, -4]] },
+};
 MOVES.fan = { ...MOVES.sai, wind0: { h: [10, -46], a: 80, h2: [13, -26], a2: 8 }, wind1: { h: [7, -55], a: 110, h2: [13, -26], a2: 8 }, wind2: { h: [3, -60], a: 135, h2: [13, -26], a2: 8 } };
 const foeOf = id => FOES.find(F => F.id === id || F.rage && F.rage.look === id);      // an angry chief has a second look, but it is still the same foe
 const OX = 104, OY = 122;
@@ -299,6 +317,7 @@ function drawFighter(id, pn, wv, rank, alt, G) {
   const s = p => [p[0] * k, p[1] * k], hip = s(q.hip), nk = s(q.nk), h = s(q.h), lie = q.lie;
   /* the point of a landed swing is drawn where it really reaches */
   if (/^(act|xa|rec0)/.test(pn) && !q.chain && !q.j && !lie && !B.longneck) { const L = { yari: 49, nagi: 48, jitte: 20, sai: 17, kunai: 15, fan: 17, gunbai: 27, kasa: 33, ikari: 38, nito: 29 * k }[wp] || (own && !B.staff && wp !== 'club' ? [34, 27, 45, 35, 41][G[0]] || 34 : (B.blade || [34, 27, 45, 35, 41][G[0]]) + (wp === 'staff' ? 11 : 0)), far = ((own ? GEAR[0].items[G[0]].p : (foeOf(id) || { P: {} }).P).reach || 46) + (pn === 'rec0' ? -2 : 4); h[0] += Math.max(-13, Math.min(pn === 'rec0' ? 0 : 7, far - h[0] - Math.cos(q.a * Math.PI / 180) * L)) }
+  if (wp === 'bone' && q.j) { const e = s(q.j((foeOf(id).P.reach + 4) / k).at(-1)); h[0] = e[0]; h[1] = e[1] }
   /* ろくろ首: the head travels on its own and holds the blade between its teeth */
   let hd = nk, qa = q.a, ww0 = 0;
   if (B.longneck && !lie) {
@@ -367,7 +386,13 @@ function drawFighter(id, pn, wv, rank, alt, G) {
   /* arms: both hands on the hilt */
   const gd = pole ? 14 : 5, solo = wp === 'jitte' || wp === 'kunai' || q.chain || q.j, grip = !lie && (q.h2 || pair) ? s(q.h2 || [q.h[0] - 7, q.h[1] + 9]) : solo && !lie ? [sh[0] + 9 * k, sh[1] + 15 * k] : [h[0] - Math.cos(q.a * Math.PI / 180) * gd, h[1] + Math.sin(q.a * Math.PI / 180) * gd], ar = arm[2] || 3.6;
   const oneArm = (from, to, back) => {
-    if (B.giant && !lie) {      // the far hand holds the ground; the near one the sword
+    if (B.giant && !lie && !back) {      // the near arm: bone after bone, and a hand to seize with
+      const J = [from, ...(q.j ? q.j((foeOf(id).P.reach + 4) / k).map(s) : [[(from[0] + to[0]) / 2 + 6, Math.max(from[1], to[1]) + 8], to])], n = J.length - 1, p = J[n - 1], z = J[n], t0 = q.j && n > 2 ? /^wind/.test(pn) ? .1 : Math.atan2(z[1] - p[1], z[0] - p[0]) : -.35;
+      for (let i = 0; i < n; i++) b.part(t => { t.cap(...J[i], ...J[i + 1], 1.9, 1.6, 9); t.disc(...J[i], 2.9, 9) }, W_, L_, .3);
+      const at = (u, o) => [z[0] + Math.cos(t0) * u - Math.sin(t0) * o, z[1] + Math.sin(t0) * u + Math.cos(t0) * o];
+      b.part(t => t.disc(...z, 3.6, 9), W_, L_, .3); for (const o of [-1.25, -.45, .35, 1.2]) { const m = at(q.fist ? 6 : 5.5, o * (q.fist ? 3 : 5)), e = q.fist ? at(3, o * 3 + 3) : at(11, o * 5.4 + 1.5); b.part(t => { t.cap(...at(2, o * 2.4), ...m, 1.1, 1, 9); t.cap(...m, ...e, 1, .5, 9) }, W_) }
+      return }
+    if (B.giant && !lie) {      // the far hand holds the ground
       const e = back ? [sh[0] - 30, sh[1] + 20] : [(from[0] + to[0]) / 2 + 4, Math.max(from[1], to[1]) + 5], a = back ? [sh[0] - 15, sh[1] + 2] : from, z = back ? [sh[0] - 27, -4] : to; if (!back && to[1] < from[1] - 14) { e[0] = from[0] + 8; e[1] = (from[1] + to[1]) / 2 }
       b.part(t => { t.cap(...a, ...e, 1.9, 1.7, 9); t.cap(...e, ...z, 1.8, 1.7, 9); t.disc(...e, 3, 9); t.disc(...z, 2.6, 9); if (back) for (const i of [-6, -1, 4]) t.cap(z[0], z[1], z[0] + i, -1, 1.2, .9, 9) }, back ? L_ : W_, back ? D_ : L_, .3); return }
     if (B.rock && !lie) { const c = back ? D_ : L_; const up = !back && to[1] < from[1] - 14; for (const u of up ? [.3, .65] : [.45]) rock(from[0] + (to[0] - from[0]) * u + (up ? 5 : 0), from[1] + (to[1] - from[1]) * u + (up ? 0 : 2), 6, up ? 7 : 6, 2, c); rock(to[0] - 1, to[1], 7, 6.5, 5, c); return }
@@ -607,6 +632,7 @@ function drawFighter(id, pn, wv, rank, alt, G) {
   if (wp === 'club' || wp === 'staff') b.part(t => t.line(...pt(-8), ...pt(0), 9, 1), D_);
   if (q.bare && wp === 'kunai') {} else if (wp === 'gunbai') {          // 軍配: an iron war fan shaped like a gourd
     b.part(t => t.line(...pt(-7), ...pt(6), 9, 1.1), R_); b.part(t => { t.disc(...pt(11), 6.4, 9); t.disc(...pt(20), 7.6, 9) }, W_); b.disc(...pt(11), 4.6, D_); b.disc(...pt(20), 5.8, D_); b.disc(...pt(19.5), 3, R_); b.line(...pt(5), ...pt(27), L_);
+  } else if (wp === 'bone') { b.tip = [h[0] + 7, h[1]];          // the arm is the weapon (see oneArm)
   } else if (wp === 'jabara') {          // 蛇腹剣: joints of steel on a wire (see MOVES.jabara)
     const n = 10, J = [], far = (((own ? GEAR[0].items[G[0]].p : foeOf(id).P).reach || 60) + 4) / k;
     if (q.j) {

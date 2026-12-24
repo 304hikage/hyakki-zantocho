@@ -111,7 +111,7 @@ const GEAR = [
     { name: '大太刀', cost: 200, up: '間合いが長い', down: '振りが遅い', p: { W: 6, reach: 52, rec: 31 } },
     { name: '妖刀　紅', cost: 350, up: '弾いた後が速い', down: '空振りに弱い', p: { rip: .5, rec: 37 } },
     { name: '斬馬刀', cost: 400, up: '守りを砕く', down: 'とても遅い', p: { W: 7, heavy: 1, reach: 48, rec: 32, sm: 22 } },
-    /* foe: whoever has to be cut down before the weapon can be bought; kind: how it is drawn */
+    /* foe: whoever has to be cut down before the weapon can be bought (drop: 1 = it is taken from them, not bought); kind: how it is drawn */
     { name: '槍', cost: 250, foe: 6, kind: 'yari', up: '遠くまで突ける', down: '懐に入られると弱い', p: ARM.yari },
     { name: '十手', cost: 250, foe: 14, kind: 'jitte', up: '守りから反撃できる', down: '間合いが短い', p: ARM.jitte },
     { name: '薙刀', cost: 300, foe: 12, kind: 'nagi', up: '退く相手も逃さぬ', down: '振り上げが遅い', p: ARM.nagi },
@@ -123,7 +123,7 @@ const GEAR = [
     { name: '鉄軍配', cost: 300, foe: 21, kind: 'gunbai', up: '守りが固く寄れる', down: '間合いが短い', p: ARM.gunbai },
     { name: '舞扇', cost: 350, foe: 23, kind: 'fan', up: '足が軽くなる', down: '間合いがとても短い', p: ARM.fan },
     { name: '大錨', cost: 450, foe: 22, kind: 'ikari', up: '遠くから守りを砕く', down: 'どの武器より遅い', p: ARM.ikari },
-    { name: '蛇腹剣', cost: 500, foe: 26, kind: 'jabara', up: '鞭のように伸びる', down: '空振りの隙が大きい', p: ARM.jabara } ] },
+    { name: '蛇腹剣', cost: 0, foe: 26, drop: 1, kind: 'jabara', up: '鞭のように伸びる', down: '空振りの隙が大きい', p: ARM.jabara } ] },
   wear('頭', '頭', [['編笠', 0], ['鉢金', 60], ['狐面', 120], ['角兜', 180], ['黒笠', 40], ['素浪人', 30], ['猫耳', 150], ['鬼の面', 160], ['烏帽子', 80], ['黒頭巾', 90], ['天蓋', 100], ['髑髏兜', 200], ['大銀杏', 120], ['花簪', 140], ['雪の編笠', 120], ['鏡の面', 160]]),
   wear('衣', '着物', [['白衣', 0], ['墨染', 40], ['緋色', 60], ['鼠色', 30], ['市松', 90], ['縦縞', 80], ['赤鱗', 120], ['紅玉', 110], ['紅白段', 100], ['赤市松', 130], ['雪玉', 100], ['肩当て緋', 140], ['蜘蛛の巣', 150]]),
   wear('袴', '袴', [['墨袴', 0], ['白袴', 40], ['緋袴', 60], ['鼠袴', 30], ['縞袴', 80], ['市松袴', 90], ['紅白袴', 110], ['裾緋', 100], ['波裾', 120]]),
