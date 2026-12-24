@@ -101,4 +101,6 @@ Object.assign(BODY_OF, {
 /* the three of them again, for the ronin to wear: a paper box with a lid for a hood, and two disguises */
 COSTUME.push(
   suit({ n: [11, 14], r: ['....LDDLLLLLLLLLLLDDL....', '..LLLDDLLLLLLLLLLLDDLLL..', '.LLLLDDWWWWLLLWWWWDDLLLL.', 'LLLLLDDWWKKLLLWWKKDDLLLLL', 'LLLLLDDWWKKLLLWWKKDDLLLLL', 'LLLLLDDWWWWLLLWWWWDDLLLLL', 'DDDDDDDDDDDDDDDDDDDDDDDDD', '..LDKWWKKWWKKWWKKWWKKDL..', '..LDKKKKKKKKKKKKKKKKKDL..', '..LDKKKKWWWWWWWWWKKKKDL..', '..LDKKKKWWWKWWWKWKKKKDL..', '..LDKKKKWWWKWWWKWKKKKDL..', '..LDKKKKWWWWWWWWWKKKKDL..', '..LDKKKKKWWWWWWWKKKKKDL..', '..LDKKKKKKKKKKKKKKKKKDL..', '..LDDDDDDDDDDDDDDDDDDDL..'] }, L_, D_, { crate: 1, own: 1, arm: [W_, L_, 2.8], skin: W_, leg: ['bare', W_, L_, 3] }),
-  as('tsukumo', { abacus: 1 }), as('ofumi'));
+  as('tsukumo', { abacus: 1 }), as('ofumi'),
+  /* 目吉 of the 賭場: his robe thrown open over bleached cloth */
+  suit({ n: [7, 16], r: ['....LWWWWWWW....', '..LWWWWWWWWWWW..', '.LWWWWWWWWWWWWW.', 'RRWRRRWRRRWRRRW.', 'RRRRWRRRWRRRWRR.', 'R.LWWWKKKKKWWWW.', 'RRLWWKWWRWWKWWW.', 'R.LWWKWRRRWKWWW.', '..LWWKWWRWWKWWW.', '.LLWWWKKKKKWWWW.', 'LLLWWWWWWWWWWWW.', 'LLLWKKKWWWKKKWW.', '.LLWWWKWWWKWWWW.', '.LLWWWWWWWWWWWW.', '..LLWWWWKKKKWW..', '...LLWWWWWWWW...', '.....LLWWW......'] }, D_, K, { top: [(x, y) => x > 1 ? md(y, 3) ? W_ : L_ : DICE(x, y), 0], arm: [W_, L_, 3.2], skin: W_, leg: ['hak', D_, D_], sash: R_ }));
