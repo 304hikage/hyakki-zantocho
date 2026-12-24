@@ -77,6 +77,8 @@ Object.assign(BODY_OF, {
   kage2:    { top: [L_, K], leg: ['hak', D_, K], arm: [W_, K], skin: W_, sash: R_, rim: 1 },
   kurogane: { top: [D_, K], leg: ['hak', D_, K], arm: [D_, K, 3.4], skin: D_, own: 1, hollow: 1, k: 1.5, blade: 50, rim: 1 },
 });
+HEAD.sayo2 = HEAD.sayo; HEAD.osumi2 = HEAD.osumi;
+BODY_OF.sayo2 = { ...BODY_OF.sayo, k: 1.08, blaze: 1 }; BODY_OF.osumi2 = { ...BODY_OF.osumi, k: 1.15, camellia: 1 };
 BODY_OF.kurogane2 = { ...BODY_OF.kurogane, hollow: 2 };
 BODY_OF.gantetsu2 = { ...BODY_OF.gantetsu, rock: 2 };
 BODY_OF.gensai2 = { ...BODY_OF.gensai, moon: 2 }; BODY_OF.hakuzo2 = { ...BODY_OF.hakuzo, giant: 2 }; BODY_OF.enkai2 = { ...BODY_OF.enkai, sutra: 2 };

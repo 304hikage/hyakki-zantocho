@@ -344,10 +344,15 @@ function drawFighter(id, pn, wv, rank, alt, G) {
     t.poly([[sh[0], sh[1]], [sh[0] - 14, sh[1] - 18 - f], [sh[0] - 32, sh[1] - 16 - f], [sh[0] - 27, sh[1] - 6 - f * .5], [sh[0] - 31, sh[1] + 1], [sh[0] - 22, sh[1] + 5], [sh[0] - 20, sh[1] + 12], [sh[0] - 6, sh[1] + 12]], D_);
     for (let i = 0; i < 4; i++) t.line(sh[0] - 5 - i * 3, sh[1] + 6 - i * 3, sh[0] - 14 - i * 5, sh[1] + 9 - i * 7 - f * .5, K);
   }, D_);
+  /* 小夜, angry: every tail burns at the end */
+  const flame = (x, y, w, l) => { const s = [0, 1.6, 0, -1.6][(wv + Math.abs(Math.round(x))) % 4] + (fast ? -4 : 0), P = (f, c) => b.part(t => { t.disc(x, y - w * .3 * f, w * f, 9); t.poly([[x - w * f, y - w * .4 * f], [x - w * .75 * f, y - l * .45 * f], [x - w * .1 + s * f, y - l * f], [x + w * .45 * f, y - l * .5 * f], [x + w * .85 * f + s * .4, y - l * .62 * f], [x + w * f, y - w * .3 * f]], 9) }, c); P(1, R_); const v = w * .5; b.disc(x, y - w * .2, v, W_); b.poly([[x - v, y - w * .3], [x + s * .5, y - l * .5], [x + v, y - w * .3]], W_) };
+  /* お澄, angry: her white train turns to the red of fallen camellias */
+  if (B.camellia && !lie) { const u = fast ? -10 : ww * 1.5, x = hip[0], y = hip[1]; b.part(t => t.poly([[x - 7, y - 3], [x + 7, y - 3], [x + 13, -3], [x + 4, -1], [x - 8, -4], [x - 18 + u, -1], [x - 28 + u, -5], [x - 42 + u, -2], [x - 24 + u * .5, -13]], 9), W_, L_, .3); b.part(t => t.poly([[x - 22 + u * .5, -13], [x - 14, -10], [x - 6, -13], [x + 3, -14], [x + 11, -9], [x + 13, -3], [x + 4, -1], [x - 8, -4], [x - 18 + u, -1], [x - 28 + u, -5], [x - 42 + u, -2], [x - 26 + u * .6, -11]], 9), R_, D_, .15); for (const [i, j] of [[-12, -17], [-16, -21], [-9, -24]]) b.disc(x + i, j, 1.2, R_) }
   const tl = B.tails && (B.tails.n ? B.tails : { c: W_, tip: R_, n: 3 });
   if (tl) for (const [dx, dy, o] of (tl.n > 3 ? [[6, -50, 1], [-6, -52, -1], [-18, -48, 1], [-28, -40, -1], [-35, -29, 1], [-39, -17, -1], [-38, -5, 1], [-33, 6, -1], [-25, 14, 1]] : [[-24, -20, 1], [-30, -8, 0], [-25, 5, -1]]).slice(0, tl.n)) {
     const e = [hip[0] + dx, hip[1] + dy + ww * 2 * (o || 1)], m = [hip[0] + dx * .55, hip[1] + dy * .3 + 3];
     b.part(t => { const w = tl.n === 2 ? 2.4 : tl.n > 3 ? 3.4 : 5; t.cap(hip[0] - 3, hip[1], m[0], m[1], 2, w, 9); t.cap(m[0], m[1], e[0], e[1], w, 1.5, 9); t.disc(e[0] + 1, e[1] + 1, 2, tl.tip) }, tl.c);
+    if (B.blaze && !lie) flame(e[0], e[1] + 2, 4.2, 15 + (wv + dy + 60) % 3 * 2);
   }
   if (B.neckup && !lie) hd = [nk[0] + 2, nk[1] - B.neckup];
   /* what only the chiefs carry: a cloak, a war banner, a load of tools */
@@ -636,6 +641,13 @@ function drawFighter(id, pn, wv, rank, alt, G) {
   if (B.stone && !lie) b.part(t => t.poly([[sh[0] - 5, sh[1] - 2], [sh[0] + 9, sh[1] - 2], [sh[0] + 11, sh[1] + 8], [sh[0] + 4, sh[1] + 13], [sh[0] - 4, sh[1] + 9]], 9), R_);
   if (rank >= 3 && H.eye && !lie) for (const [x, y] of H.eye) { const X = Math.round(hd[0]) - H.n[0] + x, Y = Math.round(hd[1]) - H.n[1] + 1 + y, c = B.skin === R_ ? W_ : R_; b.set(X, Y, c); b.set(X + 1, Y, c) }
   if (B.asura && !lie) pray();
+  if (B.camellia) {
+    const bloom = (x, y, z) => { for (let i = 0; i < 5; i++) b.part(t => t.disc(x + Math.cos(i * 1.257) * z, y + Math.sin(i * 1.257) * z, z * .8, 9), R_); b.disc(x, y, z * .45, W_) }, petal = (x, y) => b.part(t => t.cap(x, y, x + 3, y + 1, 1.5, .8, 9), R_);
+    if (lie) { bloom(nk[0] + 14, -3, 2.8); for (const [x, y] of [[-30, -1], [-14, -17], [4, -16], [-42, -1]]) petal(x, y) }
+    else {
+      const x = hip[0], fx = x + q.ff * k; b.part(t => t.poly([[fx - 9, -8], [fx - 5, -13], [fx - 1, -8], [fx + 3, -11], [fx + 5, -2], [fx - 8, -2]], 9), R_); for (const [i, j] of [[-4, -17], [0, -20]]) b.disc(fx + i, j, 1.1, R_);
+      bloom(nk[0] - 4, nk[1] - 8, 2.8); for (const [px, py] of [[-40, -62], [-54, -34], [24, -58], [30, -28], [-30, -84], [-44, -16]]) petal(px + ww * 2, py + wv * 2) }
+  }
   /* sword: hilt, guard, slightly curved blade; then the front arm over the hilt */
   const pt = (u, o = 0) => [h[0] + ca * u - sa * o, h[1] + sa * u + ca * o];
   if (wp === 'club' || wp === 'staff') b.part(t => t.line(...pt(-8), ...pt(0), 9, 1), D_);
