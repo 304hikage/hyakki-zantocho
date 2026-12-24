@@ -52,6 +52,7 @@ const SND = (() => {
     chain: t => { for (let i = 0; i < 6; i++) { tone(sfx, t + i * .035, 2100 + (i % 3) * 420, .16, .04, 'square'); noise(sfx, t + i * .035, .03, .25, 6000, 4000) } },
     cut: t => { noise(sfx, t, .13, .9, 900, 7500, 1.6); noise(sfx, t + .09, .3, 1, 8000, 700, 1); tone(sfx, t + .1, 2350, .7, .13, 'square', 2290); tone(sfx, t + .1, 3530, .5, .08, 'pulse'); tone(sfx, t + .1, 110, .3, .4, 'triangle', 40) },
     coin: t => { tone(sfx, t, 988, .07, .16, 'square'); tone(sfx, t + .07, 1319, .3, .16, 'square') },
+    dice: t => { for (const d of [0, .07, .12, .2, .26, .35, .47]) { tone(sfx, t + d, 2300 + (d * 1e4 % 7) * 190, .035, .1 * (1 - d), 'square', 1700); noise(sfx, t + d, .02, .4 * (1 - d), 5200, 3000, 2) } },
     logo: t => { tone(sfx, t, 73, 1.6, .5, 'triangle', 36); [[0, 587], [.14, 622], [.28, 880], [.42, 1175]].forEach(([d, f]) => { tone(sfx, t + d, f, .9, .13, 'pulse'); tone(sfx, t + d + .12, f, .7, .05, 'pulse') }); noise(sfx, t, .5, .25, 5000, 900) },
     door: t => { noise(sfx, t, .35, .3, 200, 500) },
   };
@@ -68,6 +69,8 @@ const SND = (() => {
     tale: { bpm: 76, root: 293.7, lead: S('. . . . 12 . 13 . 12 . . . . . 8 . 7 . . . . . . . 5 . 7 . 1 . . . 0 . . . . . . . . . 7 . 8 . 7 . 5 . 1 . . . . . 0 . . . . . . .'), bass: S('-24 . . . . . . . . . . . -23 . . . -24 . . . . . . . -28 . . . . . . .'), drum: 'b...............' },
     dawn: { bpm: 72, root: 293.7, lead: S('0 . 5 . 7 . 12 . . . 8 . 7 . . . 5 . 7 . 12 . 17 . . . 13 . 12 . . . 17 . 13 . 12 . 8 . 7 . . . 5 . 1 . 0 . . . . . . . . . . . . . . .'), bass: S('-24 . . . . . . . -19 . . . . . . . -16 . . . . . . . -17 . . . . . . .'), drum: '................' },
   };
+  /* 賭場: clappers, a walking bass, and a tune that keeps looking over its shoulder */
+  SONGS.toba = { bpm: 126, root: 261.6, v: 'square', vol: .065, short: 1, lead: S('0 . . 1 0 . 7 . . 8 7 . 5 . . . 0 . . 1 0 . 5 . 7 . 5 1 0 . . . 12 . . 13 12 . 8 . . 7 8 . 7 . . . 5 . 7 . 8 7 5 . 1 . 5 1 0 . . .'), bass: S('-12 . -5 . -12 . -5 -4 -12 . -5 . -11 . -7 .'), drum: '#.t.m.t.#.t.mmt.' };
   /* 六文屋: a fat drum, a wooden fish, and a tune that never hurries */
   SONGS.mise = { bpm: 112, root: 293.7, v: 'square', vol: .07, short: 1, lead: S('0 . 5 . 7 . . 5 8 . 7 . 5 . . . 7 . 12 . 8 . . 7 5 . 1 . 0 . . . 0 . 5 . 7 . . 8 12 . 13 . 12 . . . 8 . 7 5 1 . . 5 0 . . . . . . .'), bass: S('-12 . . -5 . . -12 . -7 . . -5 . . -11 .'), drum: '#..m..m.#.m..mm.' };
   /* one theme for each chief, every one faster than the road's own battle tune (132). v: voice of the lead, vol: how loud it is, alt: a second line, lag: the lead comes back that many steps later,

@@ -784,6 +784,12 @@ function sprite(id, pn, wv, dir, rank, alt, mode = 0, G) {
   if (spr.size > 900) spr.clear();
   spr.set(key, s); return s;
 }
+/* how far a drawing reaches from the point it stands on: [left, right, top, bottom]. Kept with the drawing */
+function boxOf(s) {
+  if (s.box) return s.box; const { width: w, height: h } = s.c, d = s.c.getContext('2d').getImageData(0, 0, w, h).data; let l = w, r = 0, t = h, b = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3]) { if (x < l) l = x; if (x > r) r = x; if (y < t) t = y; if (y > b) b = y }
+  return s.box = [l - s.ox, r - s.ox, t - s.oy, b - s.oy];
+}
 /* which drawing belongs to which moment */
 function poseOf(f, t, phase) {
   const r = f.fr;

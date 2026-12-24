@@ -218,7 +218,7 @@ const FOES = [
   /* the chiefs of the ten volumes (影, number 90, stands above). base: whose family they belong to; rage: what changes once a round has been taken from them */
   { id: 'gantetsu', boss: 1, base: 5, kin: '岩の化身', name: '岩鉄', P: { heavy: 1, reach: 58, wf: 1, lunge: 3.6 }, dW: 3, ai: { combo: 1, pg: -.1, ag: .08 }, rage: { look: 'gantetsu2', P: { sm: 8, wf: 1.25 }, ai: { ag: .06 }, say: 'ここは　通さぬ' } },
   { id: 'gensai',  boss: 1, base: 11, kin: '月憑き', name: '玄斎', dR: 6, P: arm('nito', { reach: 47, gs: 6, wf: 1.05, dw: 11 }), ai: { pg: .2, bash: .3, ag: .05 }, rage: { look: 'gensai2', P: { leap: 1, wf: 1.25 }, ai: { leap: .5, ag: .04 }, say: '月が　落ちる' } },
-  { id: 'hakuzo',  boss: 1, base: 2, kin: 'がしゃどくろ', name: '白蔵', dW: 4, dR: 10, P: arm('jabara', { reach: 62, wf: 1, wb: .9 }), ai: { delay: 14, pg: .06, ag: -.08 }, rage: { look: 'hakuzo2', P: { pull: 1, wf: 1.2 }, ai: { ag: .06 }, say: 'いくさは　続く' } },
+  { id: 'hakuzo',  boss: 1, base: 2, kin: 'がしゃどくろ', name: '白蔵', dW: 4, dR: 8, P: arm('jabara', { reach: 62, wf: 1, wb: .9 }), ai: { delay: 14, pg: .06, ag: -.08 }, rage: { look: 'hakuzo2', P: { pull: 1, wf: 1.2 }, ai: { ag: .06 }, say: 'いくさは　続く' } },
   { id: 'sayo',    boss: 1, base: 4, name: '小夜', P: { thr: 1, wf: 1.4, wb: 1.5, dv: 4.4, df: 9 }, ai: { pf: .3, jumpy: -.2, hop: .3 }, rage: { look: 'sayo2', P: { dv: 5, wb: 1.8 }, ai: { hop: .3, pf: .08 }, say: 'どれが　まこと？' } },
   { id: 'osumi',   boss: 1, base: 9, name: 'お澄', P: { reach: 49, dw: 14, rip: .5, wf: .95, wb: 1.3 }, ai: { ag: -.3, pd: .1, pg: .06 }, rage: { look: 'osumi2', P: { dW: -2 }, ai: { ag: .3, pd: -.08 }, say: 'もう　よいのです' } },
   { id: 'shura',   boss: 1, base: 5, kin: '阿修羅', name: '朱羅', dW: 3, P: { heavy: 1, reach: 56, wf: 1.15, lunge: 3.6 }, ai: { combo: 1, pg: -.12, ag: .1 }, rage: { look: 'shura2', P: { dW: -2, wf: 1.4 }, ai: { ag: .14 }, say: '血が　たぎる' } },
@@ -267,9 +267,12 @@ function makeAI(type, lv, rnd = Math.random, mood = null) {
   if (family(type) === 5) lv *= .82;
   const s = { ...FOES[type].ai }, { L, R, A, G, D } = SIM;
   if (mood) for (const k in mood) s[k] = (s[k] || 0) + mood[k];
-  const LURE = .28, c = { r: mix(21, 10, lv), pd: mix(.2, .74, lv) + (s.pd || 0), pg: mix(.16, .12, lv) + (s.pg || 0), pb: .14, jumpy: Math.max(.06, mix(.6, .14, lv) + (s.jumpy || 0)),
-    pc: mix(.25, .85, lv), ag: mix(.2, .62, lv) + (s.ag || 0), pf: mix(0, .22, lv) + (s.pf || 0) * mix(.35, 1, lv), pun: mix(.35, .95, lv), err: mix(7, 1.6, lv) };
+  const LURE = .28, c = { r: mix(21, 10, lv), pd: mix(.2, .66, lv) + (s.pd || 0), pg: mix(.16, .12, lv) + (s.pg || 0), pb: .14, jumpy: Math.max(.06, mix(.6, .14, lv) + (s.jumpy || 0)),
+    pc: mix(.25, .78, lv), ag: mix(.2, .62, lv) + (s.ag || 0), pf: mix(0, .22, lv) + (s.pf || 0) * mix(.35, 1, lv), pun: mix(.35, .95, lv), err: mix(7, 1.6, lv) };
   const chief = !!FOES[type].rage; let hab = 0, mono = 0, mono1 = -1, run = 0, wSid = -1, q = [], seen = -1, at = -1, atSid = -1, kSeen = -1, kAct = 0, guard = 0, back = 0, aSid = -1, pr = 0, idleT = 0, wt = 0, still = 0, mSid = -1;
+  /* 突進: someone who dashes in and cuts without looking. From the middle volumes on a dash is met standing still, sword ready; more so each time it is repeated.
+     A foe who is set for the cut swings at nothing when it is stopped short (寸止め), but seldom twice */
+  let dSid = -1, since = 99, brace = 0, rush = 0, set = 0, fooled = 0, flee = 0, hSid = -1; const wary = Math.max(0, Math.min(.85, (lv - .12) * 1.5)), heed = () => wary * Math.min(1, .6 + rush * .2);
   const tap = b => q.push([b, 2], [0, 2]);
   const quick = (b, n = 2) => q.push([b, 2], [0, 2], [b, n]);
   /* wt: how often this opponent has knocked my sword away; still: how long they have just been standing there.
@@ -286,7 +289,8 @@ function makeAI(type, lv, rnd = Math.random, mood = null) {
   };
   return (S, i) => {
     const f = S.f[i], o = S.f[1 - i], d = Math.abs(f.x - o.x), F = f.dir > 0 ? R : L, B = f.dir > 0 ? L : R;
-    if (S.phase !== 'fight') { q = []; at = kSeen = -1; guard = back = 0; run = 0; idleT = 20 + rnd() * 40 * (1 - lv); return 0 }
+    if (S.phase !== 'fight') { q = []; at = atSid = kSeen = seen = wSid = aSid = mSid = mono1 = dSid = hSid = -1; brace = 0; since = 99;      // the counts start again with every round: forget them, or the same opening twice is not seen at all
+      guard = back = 0; run = 0; idleT = 20 + rnd() * 40 * (1 - lv); return 0 }
     if (S.fz) return 0;
     if (f.st === 'stag' && f.sid !== mSid) { mSid = f.sid; wt = Math.min(3, wt + 1) } if (o.st === 'idle' && o.mv <= 0) still++; else if (o.st === 'wind' || o.st === 'dash') { if (o.fr === 1 && f.st !== 'stag' && f.st !== 'def' && f.st !== 'rec') wt *= .6; still = 0 }
     if (sly && f.st === 'wind' && !f.tw && f.w - f.fr <= sly) { sly = 0; trap = 26; q = []; return G }
@@ -298,31 +302,37 @@ function makeAI(type, lv, rnd = Math.random, mood = null) {
     // or do they only ever cut, never deflecting, guarding or stopping short? Each cut in a row is read a little better
     if (o.st === 'def' || o.st === 'guard' || o.st === 'feint') mono = 0; else if (o.st === 'wind' && o.sid !== mono1) { mono1 = o.sid; if (o.w >= o.P.W - 2) mono++ }
     const read = Math.min(chief ? 1 : .45, Math.max(0, mono - (chief ? 1 : 2)) * (chief ? .5 : .09)) * Math.min(1, .15 + lv * 1.6);
+    if (o.st === 'dash') { since = 0; if (o.sid !== dSid) { dSid = o.sid; if (d < 150 && f.st === 'idle' && rnd() < heed()) { brace = 36; q = [] } } } else since++;
+    if (o.st === 'def' || o.st === 'guard' || o.st === 'feint') { if (o.fr === 1) rush *= .5 }
+    const charged = since < 26;
+    // or do they step back from every raised sword and cut the miss? Stop the sword short and let them come
+    if (o.st === 'hop' && o.sid !== hSid) { hSid = o.sid; if (f.st === 'wind' && !f.tw) { flee = Math.min(4, flee + 1); if (f.fr < f.w - 5 && rnd() < (chief ? Math.min(.9, .3 + lv) : wary) * Math.min(1, flee * .5)) { q = [[0, f.P.ft + 1]]; quick(F, d < me.reach + 24 ? 4 : 10); q.push([0, 3]); tap(A); sly = 0; brace = 0; return G } } } else if ((o.st === 'def' || o.st === 'guard') && o.fr === 1) flee *= .6;
     // a クナイ on its way
     if (o.kv && o.kn !== kSeen) { kSeen = o.kn; const x = rnd(); kAct = x < c.pd ? D : x < mix(.82, .97, lv) ? G : 0; if (kAct) q = [] }
     if (o.kv && kAct && free0(f.st)) { const eta = (Math.abs(f.x - o.kx) - 10) / SIM.KSPD; if (kAct === G ? eta < 10 : eta < 6) { if (kAct === G) guard = 14; const b = kAct; kAct = 0; q = []; return b } }
     if (o.kv && kAct && f.st === 'idle' && at < 0 && !guard) return 0;      // stand and watch it come
     // the other side raised the sword: notice it after a reaction delay, answer once
     if (o.st === 'wind' && o.sid !== seen && o.fr >= Math.min(c.r, o.w - 7)) {
-      seen = o.sid;
+      seen = o.sid; brace = brace ? Math.max(0, o.w - o.fr) + 4 : 0; const wise = charged ? heed() : 0; set = wise > 0; if (charged) rush = Math.min(3, rush + 1);
       if (!o.tw && (d <= o.P.reach + o.P.lunge * 4 + 10 || o.lp)) {
-        const n = (rnd() + rnd() - 1) * c.err * (1 - read), on = o.w - 1 - rnd() * 7 + n + late;
+        const n = (rnd() + rnd() - 1) * c.err * (1 - read), on = o.w - 1 - mix(rnd() * 7, 3 + rnd() * 3, wise) + n * (1 - wise * .5) + late;
         if (f.st === 'stag' || f.st === 'bind') { if (rnd() < Math.min(.95, c.pc + wt * .08 + read * .5) * Math.pow(.93, S.ch)) { at = on; atSid = o.sid } }
         // both swords are up and the other one falls first: hold back and meet it instead
-        else if (f.st === 'wind' && f.fr < f.w - 5 && o.w - o.fr <= f.w - f.fr) { if (rnd() < lv * .5 + read) { q = []; at = Math.max(on, o.fr + 6); atSid = o.sid; return G } }
+        else if (f.st === 'wind' && f.fr < f.w - 5 && o.w - o.fr <= f.w - f.fr) { if (rnd() < lv * .5 + read + wise * .45) { q = []; at = Math.max(on, o.fr + 6); atSid = o.sid; return G } }
         else {
-          const x = rnd() - Math.min(.35, hab * .1 + (out ? .1 : 0)) * lv - read;      // the same walk-in over and over is read more and more
-          if (x < c.pd) { at = rnd() < c.jumpy * (1 - read * 1.8) ? o.fr + 1 : on; atSid = o.sid; q = [] }
+          const x = rnd() - Math.min(.35, hab * .1 + (out ? .1 : 0)) * lv - read - wise * .3;      // the same walk-in over and over is read more and more
+          if (x < c.pd) { at = rnd() < c.jumpy * (1 - read * 1.8) * (1 - wise * .5) ? o.fr + 1 : on; atSid = o.sid; q = [] }
           else if (x < c.pd + c.pg + (me.hook ? .16 : 0)) { guard = o.w - o.fr + 12; q = [] }
           else if (x < c.pd + c.pg + c.pb) { back = 24; q = [] }
-          else if (rnd() < .35) slash(f, 0);
+          else if (rnd() < .35 * (1 - wise)) slash(f, 0);
         }
       }
     }
-    if (at >= 0) { if (o.sid !== atSid) { at = -1 } else if (o.fr >= at) { at = -1; return D } }
+    if (at >= 0) { if (o.sid !== atSid) { at = -1; if (set && o.st === 'feint' && rnd() < .4 * Math.pow(.3, fooled)) { fooled++; return D } } else if (o.fr >= at) { at = -1; return D } }
     if (S.tm >= SIM.TIME) guard = 0;
     if (guard > 0) { guard--; return G }
     if (back > 0) { back--; return back > 21 || back < 20 ? B : 0 }
+    if (brace > 0) { brace--; if (f.st === 'idle' && (free0(o.st) || o.st === 'dash' || o.st === 'wind')) return 0 }
     if (f.P.near && f.st === 'idle' && d < f.P.near + 5 && !q.length && rnd() < .2) { q.push([B, 12]) }
     // openings: after a deflect, a missed deflect, a missed swing, a broken guard
     const open = o.st === 'stag' || o.st === 'brk' || o.st === 'bind' || o.st === 'rec' && o.fr < 12 || o.st === 'def' && o.fr > o.win + c.r * .5;
