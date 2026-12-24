@@ -233,7 +233,7 @@ function bowl(g, x, y) {
   g.drawImage(bowl.c, x - 85, y - 40);
 }
 /* 町: the crossing where 六兵衛 sets his lantern down, and the house with the dice on its curtain */
-function street(g, t, at) {
+function street(g, t, at, cam = 0) {
   if (!street.c) { const c = street.c = mk(VW, 134), q = c.getContext('2d');
     shade(q, 0, 0, VW, 112, (x, y) => .03 + y / 112 * .2 + Math.max(0, .26 - Math.hypot(x - 98, y - 20) / 200)); discB(q, W_, 98, 22, 12); discB(q, L_, 94, 19, 2); discB(q, L_, 102, 26, 3);
     const house = (x, y, w, h, r) => { rect(q, K, x, y, w, h); for (let k = 0; k < r; k++) rect(q, k % 3 === 2 ? K : D_, x - 7 + k * .8, y - k, w + 14 - k * 1.6, 1); rect(q, L_, x - 7, y, w + 14, 1) };
@@ -249,10 +249,95 @@ function street(g, t, at) {
     P(f => f.poly([[2, 54], [76, 54], [70, 48], [8, 48]], 9), L_); P(f => f.poly([[8, 22], [26, 22], [26, 50], [8, 50]], 9), D_, K); for (const y of [30, 38]) b.line(9, y, 25, y, L_); b.part(f => f.line(12, 22, 6, 4, 9, 1), W_); b.part(f => f.line(20, 22, 22, 2, 9, 1), W_);
     P(f => { f.cap(28, 46, 22, 42, 3, 4, 9) }, L_, D_); P(f => f.disc(39, 41, 9.6, 9), L_, D_); b.disc(41, 42, 6, W_); b.part(f => f.poly([[34, 33], [45, 33], [46, 39], [33, 39]], 9), R_); b.part(f => { f.disc(33, 17, 2.6, 9); f.disc(46, 17, 2.6, 9) }, D_); P(f => { f.disc(39, 24, 8.4, 9) }, L_, D_); for (const x of [36, 43]) { b.disc(x, 24, 2.6, D_); b.set(x, 24, W_) } b.disc(40, 28, 2.4, W_); b.set(40, 27, K); b.part(f => f.poly([[38, 15], [36, 10], [42, 8], [43, 14]], 9), R_);
     b.part(f => f.cap(56, 48, 56, 50, 3, 4, 9), W_); b.part(f => f.line(62, 49, 72, 47, 9, 1.4), D_); q.drawImage(b.canvas(), 48, 62) }
-  g.drawImage(street.c, 0, 27);
-  /* the two lanterns; the one ahead of you burns */
-  const s = OPT.calm ? 0 : Math.round(Math.sin(t / 50)); [[122, 56, '六'], [205, 62, '賽']].forEach(([x, y, c], i) => { const on = at === i; if (!i) { rect(g, K, x + 9, y - 9, 2, 92); rect(g, K, x + 2, y - 9, 16, 2) } rect(g, K, x + s, y, 19, 27); rect(g, on ? R_ : D_, x + 1 + s, y + 1, 17, 3); rect(g, on ? W_ : L_, x + 1 + s, y + 4, 17, 19); rect(g, on ? R_ : D_, x + 1 + s, y + 23, 17, 3); text(g, c, x + 2 + s, y + 5, on ? R_ : K) });
+  if (!street.d) street.d = eastSide();
+  g.drawImage(street.c, -cam, 27); g.drawImage(street.d, VW - cam, 27);
+  /* a lantern for every house; the one ahead of you burns */
+  const s = OPT.calm ? 0 : Math.round(Math.sin(t / 50)); [[122, 56, '六'], [205, 62, '賽'], [347, 60, '鉄'], [482, 60, '茶'], [617, 60, '絹']].forEach(([X, y, c], i) => { const on = at === i, x = X - cam; if (x < -20 || x > VW) return; if (!i) { rect(g, K, x + 9, y - 9, 2, 92); rect(g, K, x + 2, y - 9, 16, 2) } rect(g, K, x + s, y, 19, 27); rect(g, on ? R_ : D_, x + 1 + s, y + 1, 17, 3); rect(g, on ? W_ : L_, x + 1 + s, y + 4, 17, 19); rect(g, on ? R_ : D_, x + 1 + s, y + 23, 17, 3); text(g, c, x + 2 + s, y + 5, on ? R_ : K) });
+  /* sparks from the forge */
+  if (!OPT.calm) for (let i = 0; i < 5; i++) { const u = (t * .7 + i * 17) % 60, x = 420 - cam + Math.sin(i * 9 + t / 20) * 6 + i * 3; if (u < 40) rect(g, i % 2 ? R_ : L_, x, 78 - u, 1, 1) }
 }
+/* the road goes on: a forge with its fire, a tea house with a red bench, a tailor with cloth hung out to dry */
+function eastSide() {
+  const w = 420, c = mk(w, 134), q = c.getContext('2d'); shade(q, 0, 0, w, 112, (x, y) => .03 + y / 112 * .2);
+  const r = seeded(11); for (let i = 0; i < 26; i++) rect(q, i % 5 ? D_ : L_, r() * w, r() * 40, 1, 1);
+  const far = new Pix(w, 134); far.poly([[0, 112], [18, 84], [62, 56], [92, 62], [150, 38], [214, 56], [280, 42], [340, 57], [420, 40], [420, 112], [0, 112]], D_); q.drawImage(far.canvas(), 0, 0); { q.fillStyle = PAL[K]; for (let y = 30; y < 112; y++) for (let x = 0; x < w; x++) if (dith(x, y) > .34) q.fillRect(x, y, 1, 1) }
+  const house = (x, y, w, h, r) => { rect(q, K, x, y, w, h); for (let k = 0; k < r; k++) rect(q, k % 3 === 2 ? K : D_, x - 7 + k * .8, y - k, w + 14 - k * 1.6, 1); rect(q, L_, x - 7, y, w + 14, 1) };
+  /* 鍛冶屋: a stone chimney, a wide open front, the fire inside, an anvil */
+  rect(q, K, 97, 26, 17, 30); rect(q, D_, 98, 27, 15, 29); for (let y = 31; y < 54; y += 6) { rect(q, K, 98, y, 15, 1); rect(q, K, 102 + y % 4 * 2, y, 1, 6) } rect(q, L_, 95, 25, 21, 3);
+  house(20, 56, 108, 56, 16); shade(q, 50, 64, 122, 112, (x, y) => .9 - Math.hypot(x - 98, y - 100) / 62); rect(q, K, 82, 74, 34, 38); shade(q, 85, 78, 113, 110, (x, y) => .2); const f = new Pix(w, 134); f.poly([[86, 110], [87, 96], [92, 100], [96, 82], [101, 95], [106, 86], [109, 99], [112, 95], [113, 110]], R_); f.poly([[93, 110], [95, 100], [99, 103], [102, 97], [105, 110]], W_); q.drawImage(f.canvas(), 0, 0);
+  const b = new Pix(w, 134); b.part(t => t.poly([[54, 100], [78, 100], [74, 104], [69, 105], [70, 111], [60, 111], [61, 105], [50, 102]], 9), L_, D_, .3); b.line(60, 98, 78, 98, R_, 1);
+  for (const [x, h] of [[24, 26], [31, 32], [38, 22]]) { b.line(x, 110 - h, x, 108, W_); b.line(x + 1, 110 - h + 3, x + 1, 108, L_); b.line(x - 2, 102, x + 3, 102, R_) }
+  q.drawImage(b.canvas(), 0, 0); rect(q, K, 46, 64, 76, 4); for (let i = 0; i < 4; i++) { rect(q, K, 47 + i * 18.5, 62, 18, 12); rect(q, D_, 48 + i * 18.5, 62, 16.5, 10) }
+  /* 茶屋: an open front, a big paper umbrella over a bench with a red cloth, steam from the kettle */
+  house(158, 60, 104, 52, 14); shade(q, 190, 68, 256, 112, (x, y) => .8 - Math.hypot(x - 226, y - 92) / 74); for (let i = 0; i < 4; i++) { rect(q, K, 188 + i * 17, 60, 17, 17); rect(q, i % 2 ? W_ : R_, 189 + i * 17, 61, 15.5, 15) }
+  const v = new Pix(w, 134); v.part(t => t.poly([[162, 62], [186, 44], [212, 62]], 9), R_); for (const x of [174, 186, 199]) v.line(186, 45, x, 61, W_); v.line(186, 40, 186, 110, K, 1); v.line(186, 63, 186, 110, L_); v.part(t => t.poly([[166, 100], [222, 100], [222, 106], [166, 106]], 9), R_); for (const x of [170, 217]) v.line(x, 107, x, 111, L_, .6);
+  for (const x of [206, 211, 216]) v.part(t => t.disc(x, 96, 2.2, 9), x === 211 ? R_ : W_); v.line(202, 97, 221, 97, L_); v.part(t => { t.disc(240, 88, 5, 9); t.line(245, 87, 249, 84, 9, .7) }, L_, D_, .3); v.line(236, 83, 244, 83, K); q.drawImage(v.canvas(), 0, 0); rect(q, D_, 230, 94, 24, 18); rect(q, K, 230, 98, 24, 1);
+  /* 仕立屋: lattice, a curtain with a spider's web, cloths on a pole */
+  house(296, 58, 116, 54, 15); shade(q, 326, 66, 384, 112, (x, y) => .75 - Math.hypot(x - 355, y - 92) / 74); for (let x = 390; x < 410; x += 4) rect(q, D_, x, 70, 2, 34);
+  const z = new Pix(w, 134); for (let i = 0; i < 3; i++) z.part(t => t.poly([[326 + i * 20, 62], [344 + i * 20, 62], [344 + i * 20, 86], [326 + i * 20, 86]], 9), D_); for (let a = 0; a < 7; a++) z.line(355, 62, 355 + Math.cos(a * .52) * 27, 62 + Math.sin(a * .52) * 23, L_); for (const d of [8, 15, 22]) for (let a = 0; a < 6; a++) z.line(355 + Math.cos(a * .52) * d, 62 + Math.sin(a * .52) * d, 355 + Math.cos(a * .52 + .52) * d, 62 + Math.sin(a * .52 + .52) * d, L_);
+  z.line(268, 66, 324, 66, K, 1); z.line(268, 66, 324, 66, L_); [[272, CHECK(R_, W_)], [286, STRIPE(W_, D_)], [300, SCALE(R_, W_)]].forEach(([x, p], i) => z.part(t => t.poly([[x, 67], [x + 11, 67], [x + 11, 96 - i * 4], [x, 96 - i * 4]], 9), p)); q.drawImage(z.canvas(), 0, 0);
+  shade(q, 0, 110, w, 134, (x, y) => .42 - (y - 110) / 24 * .28); rect(q, W_, 0, 110, w, 1); return c;
+}
+/* ---------- the three keepers further down the road ---------- */
+const kept = new Map(), drawn = (key, f) => { let c = kept.get(key); if (!c) { const b = new Pix(118, 98); f(b, (fn, c, z, a) => b.part(fn, c, z || 0, a || .3)); kept.set(key, c = b.canvas()) } return c };
+const room = (key, f) => { let c = kept.get(key); if (!c) { kept.set(key, c = mk(118, 98)); f(c.getContext('2d')) } return c };
+/* 一徹 of the 鍛冶屋, a 一本だたら: one eye like a plate, one leg like a post. hit: the hammer is down */
+const ittetsu = (mouth, blink, hit) => drawn('i' + mouth + blink + hit, (b, P) => {
+  P(t => t.poly([[36, 74], [58, 74], [57, 95], [38, 95]], 9), L_, D_); for (const y of [80, 85, 90]) b.line(38, y, 57, y - 1, D_); P(t => { t.cap(40, 95, 62, 95, 3, 2.6, 9) }, W_, L_);      // the one leg
+  P(t => { t.cap(33, 52, 24, 64, 7, 6, 9); t.cap(24, 64, 40, 72, 5.4, 4.4, 9) }, L_, D_);      // holding the tongs
+  P(t => t.poly([[28, 46], [66, 46], [68, 62], [62, 78], [34, 78], [28, 62]], 9), L_, D_, .26); P(t => t.poly([[37, 52], [60, 52], [64, 80], [33, 80]], 9), D_, K, .2); b.line(37, 52, 33, 46, D_, 1); b.line(60, 52, 63, 46, D_, 1); b.part(t => t.poly([[31, 72], [66, 72], [66, 76], [31, 76]], 9), R_);
+  P(t => { t.cap(47, 22, 49, 22, 17, 17, 9); t.cap(47, 32, 50, 32, 14, 14, 9) }, L_, D_, .2); b.part(t => t.disc(30, 28, 4, 9), L_);
+  b.part(t => { t.poly([[31, 14], [47, 3], [66, 14], [66, 19], [31, 19]], 9); t.poly([[31, 14], [20, 10], [22, 17]], 9); t.poly([[31, 17], [19, 21], [27, 23]], 9) }, W_); for (const x of [38, 46, 54, 62]) b.disc(x, 13, 1.4, R_);
+  b.disc(51, 29, 9, K); b.disc(51, 29, 7.8, W_); if (blink) { b.disc(51, 29, 7.8, L_); b.line(44, 30, 58, 30, K, 1) } else { b.disc(53, 30, 4, R_); b.disc(53, 30, 1.8, K); b.set(55, 28, W_) } b.line(41, 19, 60, 21, K, 1.2);
+  P(t => t.poly([[35, 40], [44, 42], [58, 42], [65, 38], [63, 50], [55, 62], [49, 66], [43, 60], [37, 50]], 9), W_, L_, .3); for (const x of [44, 50, 56]) b.line(x, 48, x - 1, 57, L_); if (mouth) b.poly([[46, 43], [57, 43], [55, 48], [48, 48]], K); else b.line(46, 44, 57, 44, K);
+  P(t => t.poly([[72, 78], [112, 78], [104, 84], [96, 85], [97, 97], [78, 97], [80, 86], [66, 82]], 9), D_, K, .3); b.line(73, 78, 111, 78, L_); b.line(42, 73, 74, 75, D_, 1); b.line(42, 73, 74, 75, L_); b.part(t => t.poly([[72, 73], [104, 72], [110, 74], [104, 76], [72, 77]], 9), R_); b.line(84, 74, 103, 73, W_);
+  if (hit) { P(t => { t.cap(64, 52, 80, 56, 7, 5.6, 9); t.cap(80, 56, 86, 62, 5.4, 4, 9) }, L_, D_); b.line(80, 64, 96, 62, K, 2); b.line(80, 64, 96, 62, W_, .6); P(t => t.poly([[88, 56], [99, 55], [100, 71], [89, 72]], 9), D_, K, .3); for (const [x, y] of [[84, 66], [104, 64], [110, 58], [107, 69], [114, 67], [80, 60]]) { b.set(x, y, W_); b.set(x + 1, y, R_) } }
+  else { P(t => { t.cap(64, 52, 80, 44, 7, 5.6, 9); t.cap(80, 44, 84, 28, 5.4, 4, 9) }, L_, D_); b.line(78, 24, 96, 18, K, 2); b.line(78, 24, 96, 18, W_, .6); P(t => t.poly([[91, 9], [101, 7], [105, 25], [95, 27]], 9), D_, K, .3) }
+});
+/* お福 of the 茶屋, a 二口女: a polite mouth in front, a greedy one at the back of her head, fed by her own hair */
+const ofuku = (mouth, blink, wv) => drawn('f' + mouth + blink + wv, (b, P) => {
+  const s = Math.sin(wv * Math.PI / 2) * 2;
+  P(t => t.poly([[46, 97], [44, 72], [54, 58], [84, 58], [98, 72], [102, 97]], 9), W_, L_, .28); for (const [x, y] of [[54, 72], [60, 88], [92, 74], [96, 90]]) { b.disc(x, y, 1.6, R_) } P(t => t.poly([[60, 74], [90, 74], [94, 97], [58, 97]], 9), R_, 0); b.line(60, 78, 90, 78, W_); P(t => t.poly([[62, 56], [70, 68], [80, 56]], 9), R_);
+  b.part(t => t.cap(70, 48, 70, 58, 5, 5.6, 9), L_); P(t => { t.cap(72, 32, 72, 40, 14, 11, 9) }, W_, L_, .1);
+  P(t => t.poly([[84, 38], [87, 27], [80, 19], [66, 15], [48, 14], [36, 22], [32, 34], [36, 48], [48, 54], [58, 52], [61, 40], [64, 27], [74, 25]], 9), D_, 0); b.part(t => { t.disc(62, 9, 8, 9) }, D_); b.part(t => t.line(50, 6, 76, 12, 9, .8), R_); b.disc(77, 12, 2, W_);
+  for (const [x, y, u, v] of [[52, 18, 40, 24], [62, 19, 74, 21], [54, 22, 46, 26]]) b.line(x, y, u, v, L_);
+  /* the mouth behind */
+  if (mouth === 2) { b.part(t => t.cap(42, 34, 46, 40, 8, 7, 9), R_); b.disc(44, 37, 5, K); for (const [x, y] of [[38, 30], [43, 29], [48, 32], [39, 43], [44, 45], [49, 42]]) b.part(t => t.disc(x, y, 1.6, 9), W_); b.part(t => t.cap(43, 39, 36, 44, 2.4, 1.8, 9), R_) }
+  else { b.part(t => t.poly([[34, 34], [43, 31], [53, 38], [45, 42], [37, 40]], 9), R_); b.line(36, 36, 51, 38, K); for (const x of [39, 43, 47]) b.set(x, 35 + (x - 39) / 4, W_) }
+  /* two locks of hair that serve as hands, with a skewer */
+  b.part(t => { t.cap(38, 48, 24, 58 + s, 3.4, 2.6, 9); t.cap(24, 58 + s, 14, 44 + s, 2.6, 1.6, 9) }, D_); b.part(t => { t.cap(34, 24, 20, 16 - s, 3, 2.2, 9); t.cap(20, 16 - s, 10, 24 - s, 2.2, 1.2, 9) }, D_);
+  b.line(6, 48 + s, 30, 30 + s, K, 1); b.line(6, 48 + s, 30, 30 + s, L_); for (const [i, c] of [[0, W_], [1, R_], [2, W_]]) P(t => t.disc(15 + i * 6, 41 - i * 4.5 + s, 4, 9), c, c === W_ ? L_ : 0);
+  for (const x of [68, 78]) if (blink) b.line(x, 36, x + 4, 36, K); else { b.line(x, 34, x + 4, 34, K); b.poly([[x + 1, 35], [x + 3, 35], [x + 3, 38], [x + 1, 38]], K) } b.set(67, 41, R_); b.set(68, 41, R_); b.set(81, 41, R_); b.set(82, 41, R_);
+  if (mouth === 1) b.part(t => t.disc(75, 45, 1.6, 9), R_); else b.line(73, 45, 77, 45, R_);
+  /* the tray */
+  P(t => { t.cap(52, 68, 56, 82, 6, 5, 9); t.cap(56, 82, 70, 86, 5, 3.6, 9) }, W_, L_); P(t => { t.cap(94, 68, 98, 80, 6, 5, 9); t.cap(98, 80, 92, 86, 5, 3.6, 9) }, W_, L_); b.part(t => t.poly([[64, 86], [106, 86], [103, 91], [67, 91]], 9), D_); b.part(t => t.poly([[72, 77], [82, 77], [80, 85], [74, 85]], 9), W_); b.line(73, 79, 81, 79, L_); for (const x of [90, 96, 102]) b.part(t => t.disc(x, 82, 2.6, 9), x === 96 ? R_ : W_);
+});
+/* お絹 of the 仕立屋, a 絡新婦: six legs that sew while her hands rest */
+const okinu = (mouth, blink, wv) => drawn('k' + mouth + blink + wv, (b, P) => {
+  [[[44, 62], [18, 34], [8, 62]], [[44, 68], [14, 56], [10, 88]], [[46, 74], [24, 78], [22, 97]], [[74, 62], [100, 34], [110, 60]], [[74, 68], [104, 56], [108, 86]], [[72, 74], [94, 78], [96, 97]]].forEach(([p, q, r], i) => { const s = Math.sin((wv + i) * Math.PI / 2) * 2; b.part(t => { t.cap(...p, q[0], q[1] + s, 3, 2.4, 9); t.cap(q[0], q[1] + s, r[0], r[1] + (i % 3 < 2 ? s : 0), 2.4, .8, 9) }, D_); b.disc(q[0], q[1] + s, 2, R_) });
+  b.part(t => { t.cap(47, 24, 42, 62, 8, 5, 9); t.cap(71, 24, 76, 62, 8, 5, 9) }, D_); b.line(43, 30, 39, 60, K); b.line(75, 30, 79, 60, K);      // hair, with a sheen so it reads as hair
+  P(t => t.poly([[36, 97], [40, 70], [48, 57], [70, 57], [78, 70], [83, 97]], 9), (x, y) => (x + y) % 9 < 1 || (x - y + 900) % 9 < 1 ? L_ : K, 0); b.part(t => t.poly([[38, 80], [80, 80], [81, 88], [37, 88]], 9), R_); for (let x = 42; x < 80; x += 6) b.line(x, 82, x + 2, 86, W_);
+  b.part(t => t.poly([[50, 57], [59, 72], [68, 57], [64, 55], [54, 55]], 9), W_); b.line(54, 56, 59, 66, R_); b.line(64, 56, 59, 66, R_); b.part(t => t.cap(59, 46, 59, 57, 4.6, 5, 9), L_);
+  P(t => { t.cap(59, 30, 59, 38, 13, 10, 9) }, W_, L_, .08); b.part(t => t.poly([[45, 34], [46, 18], [59, 9], [72, 18], [73, 34], [69, 26], [59, 20], [49, 26]], 9), D_); for (const [x, y] of [[50, 18], [59, 13], [67, 17]]) b.line(x - 2, y, x + 3, y - 1, L_); b.part(t => t.disc(59, 8, 6, 9), D_); b.part(t => t.line(47, 5, 71, 9, 9, .7), R_); b.part(t => { t.disc(46, 5, 2, 9); t.disc(72, 9, 2, 9) }, W_);
+  for (const [x, y] of [[55, 26], [63, 26], [59, 23]]) { b.set(x, y, R_); b.set(x + 1, y, R_) } for (const x of [53, 65]) { b.line(x - 3, 34, x + 3, 34, K); if (!blink) { b.poly([[x - 1, 35], [x + 1, 35], [x + 1, 37], [x - 1, 37]], R_); b.set(x, 36, K) } b.set(x + (x < 59 ? -4 : 4), 33, K) }
+  b.line(59, 37, 59, 40, L_); if (mouth) b.part(t => t.disc(59, 44, 1.8, 9), R_); else { b.line(57, 44, 61, 44, R_); b.set(59, 45, R_) }
+  /* a needle, and the red thread that runs from it */
+  const n = Math.sin(wv * Math.PI / 2) * 2; P(t => { t.cap(46, 66, 42, 80, 5, 4.4, 9); t.cap(42, 80, 54, 78, 4, 3, 9) }, K, 0); P(t => { t.cap(72, 66, 78, 78, 5, 4.4, 9); t.cap(78, 78, 70, 72 - n, 4, 3, 9) }, K, 0); b.part(t => { t.disc(56, 77, 2.6, 9); t.disc(69, 71 - n, 2.6, 9) }, W_); b.line(56, 76, 69, 70 - n, R_); b.line(69, 70 - n, 78, 60 - n, W_);
+});
+/* each at work: the picture on the left of the shop screen, 118 by 98 */
+const FORGEROOM = (g, x, y, t, talk) => {
+  g.drawImage(room('forge', q => { shade(q, 0, 0, 118, 98, (i, j) => .75 - Math.hypot(i - 104, j - 70) / 92); rect(q, K, 82, 30, 36, 50); const f = new Pix(118, 98); f.poly([[84, 78], [86, 54], [93, 62], [98, 38], [105, 58], [111, 46], [117, 60], [117, 78]], R_); f.poly([[94, 78], [97, 62], [102, 68], [106, 60], [111, 78]], W_); q.drawImage(f.canvas(), 0, 0); rect(q, L_, 0, 90, 118, 1) }), x, y);
+  const u = t % 90; g.drawImage(ittetsu(talk && t % 12 < 6 ? 1 : 0, t % 210 < 7 ? 1 : 0, !talk && u < 12 ? 1 : 0), x, y);
+};
+const TEAROOM = (g, x, y, t, talk, back) => {
+  g.drawImage(room('tea', q => { shade(q, 0, 0, 118, 98, (i, j) => .06 + Math.max(0, .5 - Math.hypot(i - 100, j - 18) / 90)); discB(q, W_, 104, 16, 9); rect(q, K, 0, 0, 118, 5); for (let i = 0; i < 6; i++) { rect(q, K, i * 20, 0, 20, 14); rect(q, i % 2 ? W_ : R_, i * 20 + 1, 0, 18, 12) } }), x, y);
+  g.drawImage(ofuku(talk && t % 12 < 6 ? back ? 2 : 1 : 0, t % 180 < 7 ? 1 : 0, Math.floor(t / 16) % 4), x, y);
+};
+const SEWROOM = (g, x, y, t, talk) => {
+  g.drawImage(room('sew', q => { shade(q, 0, 0, 118, 98, (i, j) => .05 + Math.max(0, .42 - Math.hypot(i - 59, j - 30) / 100)); const w = new Pix(118, 98); for (let a = 0; a < 10; a++) w.line(59, 30, 59 + Math.cos(a * .628) * 90, 30 + Math.sin(a * .628) * 90, D_); for (const d of [24, 38, 52, 68]) for (let a = 0; a < 10; a++) w.line(59 + Math.cos(a * .628) * d, 30 + Math.sin(a * .628) * d, 59 + Math.cos(a * .628 + .628) * d, 30 + Math.sin(a * .628 + .628) * d, D_);
+    [[1, SCALE(R_, W_)], [101, CHECK(W_, D_)]].forEach(([x, p]) => w.part(t => t.poly([[x, -1], [x + 15, -1], [x + 15, 30], [x, 30]], 9), p)); q.drawImage(w.canvas(), 0, 0) }), x, y);
+  g.drawImage(okinu(talk && t % 12 < 6 ? 1 : 0, t % 200 < 7 ? 1 : 0, Math.floor(t / 14) % 4), x, y);
+};
 /* the corner of a dark road where he has set his lantern down */
 function stall(g, x, y, t, talk) {
   if (!peddler.bg) { const c = peddler.bg = mk(118, 98), q = c.getContext('2d'); shade(q, 0, 0, 118, 98, (i, j) => { const d = Math.hypot(i - 100, (j - 26) * 1.1); return Math.max(j > 86 ? .2 : .03, .52 - d / 110) + (j > 86 ? .1 : 0) }); rect(q, L_, 0, 87, 118, 1); q.fillStyle = PAL[K]; for (const [a, w] of [[4, 3], [14, 2], [112, 4]]) q.fillRect(a, 0, w, 87) }

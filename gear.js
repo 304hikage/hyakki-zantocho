@@ -162,4 +162,10 @@ const payStory = (n, clean) => 20 + Math.floor((n - 1) / 10) * 4 + (n % 10 ? 0 :
 /* a lost battle still pays a little: more for every round taken */
 const payLose = w => 5 + w * 5;
 const payStreak = k => { let s = 0; for (let i = 0; i < k; i++) s += 6 + Math.floor(i / 5) * 2; return s };
+/* 鍛冶屋: [part, names, prices]. Looks only. Bought once, then free to change. Packed two bits each into place 7 of the gear list */
+const FORGE = [['刃', ['白銀', '紅', '黒', '鋼'], [0, 120, 150, 80]], ['刃文', ['なし', '直刃', '乱れ刃', '炎'], [0, 80, 100, 140]], ['鍔', ['並', '大鍔', '赤鍔', '菊鍔'], [0, 60, 90, 120]], ['房', ['なし', '赤房', '白房', '鈴'], [0, 50, 50, 90]]];
+/* a name for every sword he has touched: steel, edge, guard */
+const nameOf = n => ['白', '紅', '黒', '鋼'][n & 3] + ['露', '風', '波', '焔'][n >> 2 & 3] + ['丸', '王', '姫', '菊'][n >> 4 & 3];
+/* 仕立屋: weave, ground, pattern colour; three bits and two and two, places 8 and 9 */
+const CLOTH = [['無地', '市松', '縦縞', '段縞', '鱗', '水玉', '格子', '斜縞'], ['白', '黒', '赤', '灰']], SEWING = 90;
 if (typeof module !== 'undefined') module.exports = { GEAR, okGear, gearP, payStory, payLose, payStreak };
