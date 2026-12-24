@@ -24,10 +24,7 @@ if (!Array.isArray(SAVE.met) || !SAVE.met.length) { SAVE.met = []; for (let i = 
 if (!Array.isArray(SAVE.beat)) { SAVE.beat = []; const F1 = [[0, 0, 6, 1, 2, 3, 4, 0, 6], [7, 1, 8, 2, 6, 3, 7, 4, 8], [9, 0, 10, 7, 3, 8, 9, 2, 10]], A1 = [0, 6, 1, 8, 2, 7, 3, 9, 4, 10], won = SAVE.cleared ? 100 : Math.min(100, SAVE.n - 1); for (let n = 1; n <= won; n++) { const k = (n - 1) % 10, v = Math.floor((n - 1) / 10); beat(k === 9 ? (v % 2 && n < 100 ? 11 : 5) : F1[v] ? F1[v][k] : A1[(k + v * 3) % 10]) } save() }
 /* chiefs cut down before they had shapes of their own */
 for (let v = 0; v < 10; v++) if (v !== 8 && (SAVE.cleared || SAVE.n > v * 10 + 10)) { meet(BOSS[v]); if (!SAVE.beat.includes(BOSS[v])) SAVE.beat.push(BOSS[v]) }
-function beat(t) { if (SAVE.beat.includes(t)) return null; SAVE.beat.push(t); save(); const n = GEAR[0].items.findIndex(q => q.foe === t), it = GEAR[0].items[n]; if (it && it.drop && !SAVE.own[0].includes(n)) { SAVE.own[0].push(n); save() } return it ? it.name : null }
-const gotLine = s => s + (GEAR[0].items.find(q => q.name === s).drop ? 'を　手に入れた' : 'が　装備に並んだ');
-/* 蛇腹剣 used to be sold: whoever bought it gets the price back, whoever had already cut 白蔵 down is given it */
-if (!SAVE.jabara) { SAVE.jabara = 1; if (SAVE.own[0].includes(16)) SAVE.mon += 500; else if (SAVE.beat.includes(26)) SAVE.own[0].push(16); save() }
+function beat(t) { if (SAVE.beat.includes(t)) return null; SAVE.beat.push(t); save(); const it = GEAR[0].items.find(q => q.foe === t); return it ? it.name : null }
 /* what 敵を知る remembers of each opponent: times cut, won without a scratch, won with a deflect */
 function tally(type, d) { const l = SAVE.log[type] || (SAVE.log[type] = [0, 0, 0]); l[0]++; if (!d.hurt) l[1] = 1; if (d.rip) l[2] = 1; save(); const it = beat(type), kin = FOES[type].boss ? beat(FOES[type].base) : null; return it || kin }
 const WHY = { def: '弾くのが　早すぎた。', wind: '振り上げた所を　斬られた。', rec: '空振りの隙を　斬られた。', stag: '弾かれた隙を　斬られた。', brk: '守りを　崩された。', bind: '動きを　封じられた。', dash: '踏み込んだ所を　斬られた。', hop: '退く所を　斬られた。', feint: '寸止めの隙を　斬られた。' };
@@ -450,7 +447,7 @@ function Outfit(back = () => go(Home())) {
     text(g, '◀', 122, 66, W_); text(g, it.name, 217, 66, W_, { a: .5 }); text(g, '▶', 312, 66, W_, { a: 1 }); hit(116, 58, 74, 40, () => turn(-1)); hit(244, 58, 76, 40, () => turn(1));
     const w = Math.min(12, Math.floor(180 / G.items.length)); G.items.forEach((q, i) => rect(g, i === n ? R_ : SAVE.own[slot].includes(i) ? W_ : D_, 217 - G.items.length * w / 2 + i * w, 90, w - 3, 4));
     if (it.up) { text(g, '長所　' + it.up, 124, 102, W_); text(g, '短所　' + it.down, 124, 121, L_) } else { text(g, it.say[0], 122, 102, W_); text(g, it.say[1], 122, 121, L_) }
-    rect(g, W_, 118, 146, 198, 26); rect(g, worn || lock ? K : has ? D_ : SAVE.mon >= it.cost ? R_ : K, 119, 147, 196, 24); text(g, lock ? it.days ? '今日の三番を七日' : FOES[it.foe].name + (it.drop ? 'を斬ると手に入る' : 'を斬ると買える') : note || (worn ? '装備中' : has ? '身につける' : it.cost + '文で　買う'), 217, 150, worn || !has && SAVE.mon < it.cost ? L_ : W_, { a: .5 }); hit(118, 146, 198, 28, ok);
+    rect(g, W_, 118, 146, 198, 26); rect(g, worn || lock ? K : has ? D_ : SAVE.mon >= it.cost ? R_ : K, 119, 147, 196, 24); text(g, lock ? it.days ? '今日の三番を七日' : FOES[it.foe].name + 'を斬ると買える' : note || (worn ? '装備中' : has ? '身につける' : it.cost + '文で　買う'), 217, 150, worn || !has && SAVE.mon < it.cost ? L_ : W_, { a: .5 }); hit(118, 146, 198, 28, ok);
   } };
 }
 
@@ -526,7 +523,7 @@ function storyDuel(n, re) {
   const f = foeAt(n), F = FOES[f.type], again = re || n < SAVE.n; let res = null;
   const settle = S => {      // kept the moment the last cut lands; the screens come later
     if (res) return; const won = S.w[0] > S.w[1], half = again ? 2 : 1;
-    if (won) { if (!again) { SAVE.n = n + 1; if (n === 100) { SAVE.cleared = true; pickN = 0 } } const pay = Math.ceil(payStory(n, S.w[1] === 0) / half); SAVE.mon += pay; const it = tally(f.type, d), got = n === 10 && !SAVE.gift ? gift() : it && gotLine(it); save(); res = () => Stamp(n, pay, got, again) }
+    if (won) { if (!again) { SAVE.n = n + 1; if (n === 100) { SAVE.cleared = true; pickN = 0 } } const pay = Math.ceil(payStory(n, S.w[1] === 0) / half); SAVE.mon += pay; const it = tally(f.type, d), got = n === 10 && !SAVE.gift ? gift() : it && it + 'が　装備に並んだ'; save(); res = () => Stamp(n, pay, got, again) }
     else { const pay = Math.ceil(payLose(S.w[0]) / half); SAVE.mon += pay; save(); const why = S.w[1] > S.w[0] && d.why; res = () => Lost(n, why, pay, re) } };
   const d = new Duel(rageOf(f.type, f.lv, { looks: ['ronin', F.id], ranks: [0, f.rank], names: ['浪人', fullName(n).length > 6 ? F.name : fullName(n)], place: SCENE_OF[F.id], ...viewOf(n), pa: kind(gearP(SAVE.eq, 24), n), pb: foeP(f.type, f.lv), gear: foeGear(f.type), skip: true, brain: makeAI(f.type, f.lv, Math.random, moodAt(n)),
     onSet: settle, onOver: S => { settle(S); go(res()) } }));
@@ -576,7 +573,7 @@ function dailyDuel(i) {
   let res = null; const settle = S => { if (res) return;
     const won = S.w[0] > S.w[1], ok = won && (q.rule === 0 || q.rule === 1 && !d.hurt || q.rule === 2 && d.rip > 0); let pay = 0, gift = false; const got = won ? tally(q.foe, d) : null;
     if (ok && !SAVE.day.done[i]) { SAVE.day.done[i] = 1; pay = 40; SAVE.mon += 40; if (SAVE.day.done.every(Boolean)) { SAVE.days++; if (SAVE.days === 7) { SAVE.own[4].push(10); gift = true } } save() }
-    const s = menuScreen(null, [{ t: ok ? '次をえらぶ' : 'もう一度', go: () => ok ? go(Daily()) : dailyDuel(i) }, { t: 'やめる', go: () => go(Home()) }], () => go(Daily()), g => { text(g, ok ? '達成' : won ? '惜しい' : '無念', 160, 18, ok ? R_ : W_, { a: .5, z: 3 }); text(g, ok ? pay ? '＋四十文' : '今日の分は　達成ずみ' : won ? RULE[q.rule] + '　とはいかず' : whyOf(d.why), 160, 76, W_, { a: .5 }); if (gift) text(g, '七夜の首巻を　授かった', 160, 98, R_, { a: .5 }); else if (got) text(g, gotLine(got), 160, 98, R_, { a: .5 }); else if (!won) drawTip(g, tipOf(F.id, d.why), 98) }, { x: 110, y: 126, w: 104, dy: 24 });
+    const s = menuScreen(null, [{ t: ok ? '次をえらぶ' : 'もう一度', go: () => ok ? go(Daily()) : dailyDuel(i) }, { t: 'やめる', go: () => go(Home()) }], () => go(Daily()), g => { text(g, ok ? '達成' : won ? '惜しい' : '無念', 160, 18, ok ? R_ : W_, { a: .5, z: 3 }); text(g, ok ? pay ? '＋四十文' : '今日の分は　達成ずみ' : won ? RULE[q.rule] + '　とはいかず' : whyOf(d.why), 160, 76, W_, { a: .5 }); if (gift) text(g, '七夜の首巻を　授かった', 160, 98, R_, { a: .5 }); else if (got) text(g, got + 'が　装備に並んだ', 160, 98, R_, { a: .5 }); else if (!won) drawTip(g, tipOf(F.id, d.why), 98) }, { x: 110, y: 126, w: 104, dy: 24 });
     s.enter = () => { SND.music(null); SND.play(ok ? 'win' : 'lose') }; res = s };
   const s = duelScreen(d, 'fight'); s.retry = () => dailyDuel(i); s.leave = () => go(res || Daily()); go(s);
 }
