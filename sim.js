@@ -223,7 +223,7 @@ const FOES = [
   { id: 'shura',   boss: 1, base: 5, name: '朱羅', dW: 3, P: { heavy: 1, reach: 56, wf: 1.15, lunge: 3.6 }, ai: { combo: 1, pg: -.12, ag: .1 }, rage: { P: { dW: -2, wf: 1.4 }, ai: { ag: .14 }, say: '血が　たぎる' } },
   { id: 'enkai',   boss: 1, base: 12, name: '円海', dW: 5, dR: 6, P: arm('nagi', { reach: 60, wf: 1 }), ai: { ag: .08 }, rage: { P: { heavy: 1, reach: 58 }, ai: { ag: .04 }, say: '経は　終いだ' } },
   { id: 'soju',    boss: 1, base: 11, name: '宗十', dR: 6, P: arm('nito', { reach: 47, gs: 6, wf: 1.2, dw: 11 }), ai: { pg: .12, pf: .1, ag: .05 }, rage: { look: 'soju2', P: { ...arm('kusari', { reach: 60 }), twin: 0, dW: 9, dR: 12 }, ai: { hop: .3 }, say: '面が　変わる' } },
-  { id: 'kurogane', boss: 1, base: 5, name: '黒鋼', dW: 3, P: { heavy: 1, reach: 60, wf: 1.1, lunge: 3.6, gs: 8 }, ai: { combo: 1, pg: -.08, ag: .1 }, rage: { look: 'kurogane2', P: { leap: 1, wf: 1.3, dW: -1 }, ai: { leap: .4, ag: .08 }, say: '夜ごと　喰らう' } },
+  { id: 'kurogane', boss: 1, base: 5, name: '黒鋼', dW: 3, P: { heavy: 1, reach: 60, wf: 1.1, lunge: 3.6, gs: 8 }, ai: { combo: 1, pg: -.08, ag: -.08 }, rage: { look: 'kurogane2', P: { leap: 1, wf: 1.3, dW: -1 }, ai: { leap: .4, ag: .08 }, say: '夜ごと　喰らう' } },
   /* added after the chiefs, so that every number already saved stays right */
   { id: 'ittan',   name: '一反木綿', kana: 'いったんもめん', dW: 2, dR: 2, P: { leap: 1, reach: 50, wf: 1.45, wb: 1.8, dv: 3.6 }, ai: { leap: .3, hop: .5, delay: 18, pg: -.06 } },
 ];
@@ -258,7 +258,7 @@ function makeAI(type, lv, rnd = Math.random, mood = null) {
   if (mood) for (const k in mood) s[k] = (s[k] || 0) + mood[k];
   const LURE = .28, c = { r: mix(21, 10, lv), pd: mix(.2, .74, lv) + (s.pd || 0), pg: mix(.16, .12, lv) + (s.pg || 0), pb: .14, jumpy: Math.max(.06, mix(.6, .14, lv) + (s.jumpy || 0)),
     pc: mix(.25, .85, lv), ag: mix(.2, .62, lv) + (s.ag || 0), pf: mix(0, .22, lv) + (s.pf || 0) * mix(.35, 1, lv), pun: mix(.35, .95, lv), err: mix(7, 1.6, lv) };
-  let hab = 0, mono = 0, mono1 = -1, run = 0, wSid = -1, q = [], seen = -1, at = -1, atSid = -1, kSeen = -1, kAct = 0, guard = 0, back = 0, aSid = -1, pr = 0, idleT = 0, wt = 0, still = 0, mSid = -1;
+  const chief = !!FOES[type].rage; let hab = 0, mono = 0, mono1 = -1, run = 0, wSid = -1, q = [], seen = -1, at = -1, atSid = -1, kSeen = -1, kAct = 0, guard = 0, back = 0, aSid = -1, pr = 0, idleT = 0, wt = 0, still = 0, mSid = -1;
   const tap = b => q.push([b, 2], [0, 2]);
   const quick = (b, n = 2) => q.push([b, 2], [0, 2], [b, n]);
   /* wt: how often this opponent has knocked my sword away; still: how long they have just been standing there.
@@ -286,7 +286,7 @@ function makeAI(type, lv, rnd = Math.random, mood = null) {
     if (o.st === 'wind') { if (o.sid !== wSid) { wSid = o.sid; hab = run > 12 ? Math.min(5, hab + 1) : hab * .7 } run = 0 } else if (o.mv > 0) run++; else if (o.st === 'def' || o.st === 'guard' || o.st === 'hop') { run = 0; if (o.fr === 1) hab *= .8 }
     // or do they only ever cut, never deflecting, guarding or stopping short? Each cut in a row is read a little better
     if (o.st === 'def' || o.st === 'guard' || o.st === 'feint') mono = 0; else if (o.st === 'wind' && o.sid !== mono1) { mono1 = o.sid; if (o.w >= o.P.W - 2) mono++ }
-    const read = Math.min(.45, Math.max(0, mono - 2) * .09) * Math.min(1, .15 + lv * 1.6);
+    const read = Math.min(chief ? 1 : .45, Math.max(0, mono - (chief ? 1 : 2)) * (chief ? .5 : .09)) * Math.min(1, .15 + lv * 1.6);
     // a クナイ on its way
     if (o.kv && o.kn !== kSeen) { kSeen = o.kn; const x = rnd(); kAct = x < c.pd ? D : x < mix(.82, .97, lv) ? G : 0; if (kAct) q = [] }
     if (o.kv && kAct && free0(f.st)) { const eta = (Math.abs(f.x - o.kx) - 10) / SIM.KSPD; if (kAct === G ? eta < 10 : eta < 6) { if (kAct === G) guard = 14; const b = kAct; kAct = 0; q = []; return b } }
