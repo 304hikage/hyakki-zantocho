@@ -58,7 +58,7 @@ const GUIDE = [
   ['勝負のいろいろ', ['勝ち抜き戦　百人の名を封じる旅。', '百人斬り　一太刀勝負で　何人まで。', '今日の三番　借りた武器で　日に三番。', '稽古　手を覚える。好きな相手とも。'], 'modes'],
   ['通信対戦', ['合言葉を作り　友に伝えて　戦う。', 'だれとでも　待っている人と　戦う。', '先に二本取れば　勝ち。', '勝って点をためると　段位が上がる。'], 'net'],
   ['武器と衣装', ['強さが変わるのは　武器だけ。', '武器には　長所と短所がある。', '衣装は　見た目だけ。好きに選べ。', '持っている品に　装備で　着替える。'], 'wear'],
-  ['六文屋', ['夜の行商。文で　品を　売ってくれる。', '並ぶのは　五つ。三十分で　替わる。', '話を　聞くと　品が　安くなる。', 'たくさん　聞くと　贈り物も　ある。'], 'mise'],
+  ['六文屋', ['夜の行商。文で　品を　売ってくれる。', '並ぶのは　五つ。三十分で　替わる。', '六兵衛は　話し好きで　気まぐれ。', 'たくさん　聞くと　贈り物も　ある。'], 'mise'],
   ['文のかせぎ方', ['文は　六文屋で使う　お金。', '勝てば多く　負けても少し　もらえる。', '勝ち抜き戦は　無傷なら上乗せ。', '今日の三番は　一番ごとに　四十文。'], 'coin'],
   ['斬刀帖', ['封じた名が　赤く記される。', '敵を知る　相手の癖と　倒し方。', '曲を聴く　聴いた曲を　もう一度。', '帖のいわれ　物語を　読み返す。'], 'book'],
   ['困ったとき', ['音が出ない時は　画面を一度押す。', '音や点滅　ボタンの左右は　設定で。', '勝てない時は　稽古と　敵を知る。', '進み具合は　この端末に残る。'], 'help'],
@@ -446,7 +446,8 @@ function stock() {
   return { t: old.list.filter(([i, n]) => !SAVE.own[i].includes(n)).length };
 }
 /* 六兵衛, the peddler. His talks come in this order, one after another: himself, what happened lately, and advice from the road.
-   Every page is two lines. Three talks each time the goods change, and each takes a tenth off every price until they change again */
+   Every page is two lines. Three talks each time the goods change. Now and then one puts him in a giving mood, and every price drops until they change again;
+   he never says so beforehand */
 const YARN = [
   [['わしの　名前か？', '六兵衛や。六文屋の　六兵衛。'], ['覚えやすいやろ。', '忘れたら　提灯　見てな。']],
   [['この前　光る刀に　突っ込む', '若いのが　おってなあ。'], ['白う　光ったら　弾くか　守る。', 'それだけで　長生きするで。']],
@@ -471,11 +472,15 @@ const YARN = [
   [['雪女の　とこへ　炬燵を', '売りに　行ってん。'], ['えらい　怒られたわ。', 'でも　ちょっと　入っとった。']],
   [['夢か？　いつか　店を　構えて', '屋根の　下で　寝ることや。'], ['まあ　夜道も　悪ないけどな。', 'あんたみたいなんに　会える。']],
   [['負けても　ちょっとは　文が出る。', 'せやから　負けも　仕入れや。'], ['次に　勝ったら　元が取れる。', '商売人は　そう　考えるんや。']],
-  [['昔な　夜道で　悪いのに　襲われて', '荷物　置いて　震えとった。'], ['助けてくれたんは　赤い布を', '巻いた　お侍さんやった。'], ['その布　今は　あんたが　持っとる。', 'せやから　まけとるんやで。']],
+  [['昔な　夜道で　悪いのに　襲われて', '荷物　置いて　震えとった。'], ['助けてくれたんは　赤い布を', '巻いた　お侍さんやった。'], ['その布　今は　あんたが　持っとる。', 'せやから　他人の気が　せえへん。']],
 ];
 /* what a good listener is given: the number of talks, the place, the piece, and his words */
 const KEEPSAKE = [[8, 4, 14, ['ほんま　よう　聞いてくれるなあ。', '約束の　前掛けや。持ってって。']], [24, 1, 19, ['わしの　話は　これで　ぜんぶや。', 'この葉っぱ　あんたが　持っとき。']]];
-const CUT = [['聞いてくれた　お礼や。', '荷物　ぜんぶ　一割引で　ええで。'], ['あんた　聞き上手やなあ。', 'もう　二割引に　しとくわ！'], ['ええい　三割引や！', 'これ以上は　嫁はんに　怒られる。']];
+const TALKS = 3, MOOD = .35;      // talks for each load of goods; the chance that one of them brings a discount
+/* how much further he goes when it does: usually one tenth, seldom three. Never more than three tenths in all */
+const mood = () => { if (Math.random() >= MOOD) return 0; const r = Math.random(); return r < .65 ? 1 : r < .92 ? 2 : 3 };
+const CUT = [['なんや　気分　ようなってきたわ。', '荷物　ぜんぶ　一割引で　ええで！'], ['あかん　今日は　気前が　ええ。', 'ぜんぶ　二割引や。持ってけ！'], ['ええい　三割引や！', 'これ以上は　嫁はんに　怒られる。']];
+const ENDTALK = [['……で　なんの　話やったっけ。', 'まあ　ええか。見てって。'], ['ああ　よう　しゃべった。', 'のど　かわいたわ。'], ['長話　してもうたな。', '堪忍やで。'], ['ほな　商売　商売。', '何か　ええのん　あった？']];
 /* egging the customer on: for anything, for a weapon, for clothes, for a なりきり */
 const TEASE = [
   [['お客さん　ええ目　しとるわ。', 'どないします？'], ['おっ　それに　目ぇ付けたか。', 'あんた　ただ者や　ないな。'], ['それ　残り　一つやで。', 'まあ　いつも　一つやけどな。'], ['迷うてる　顔やなあ。', '迷うた時は　買い、やで。'], ['明日　来ても　もう　ないで。', '知らんけど。'], ['財布の紐が　ゆるむ　音したで。', 'わし　耳は　ええねん。'], ['ほんまは　売りたないねん。', 'あんたやから　出しとるんやで。']],
@@ -504,12 +509,12 @@ function Shop(back = () => go(Home())) {
   };
   /* a talk: any key or tap turns the page, もどる breaks it off */
   const chat = () => {
-    if ((SAVE.shop.off | 0) >= 3) return speak(...gossip());
+    if ((SAVE.shop.told | 0) >= TALKS) return speak(...gossip());
     const k = SAVE.tale < YARN.length ? SAVE.tale : Math.floor(Math.random() * YARN.length), pages = [...YARN[k]], list = m; let p = 0, done = false; keep = m.sel; telling = true; speak(...pages[0]);
     const finish = () => {
-      done = true; stock(); const off = SAVE.shop.off = Math.min(3, (SAVE.shop.off | 0) + 1); SAVE.tale = Math.min(YARN.length, Math.max(SAVE.tale, k + 1));
+      done = true; stock(); const S = SAVE.shop, was = S.off | 0, off = S.off = Math.min(3, was + mood()); S.told = (S.told | 0) + 1; SAVE.tale = Math.min(YARN.length, Math.max(SAVE.tale, k + 1));
       for (const [need, slot, n, words] of KEEPSAKE) if (SAVE.tale >= need && !SAVE.own[slot].includes(n)) { SAVE.own[slot].push(n); pages.push(words, [GEAR[slot].items[n].name + 'を　もらった！', '装備の所で　身につけられる。']) }
-      pages.push(CUT[off - 1]); SND.play('coin'); save();
+      pages.push(off > was ? CUT[off - 1] : pickOne(ENDTALK, n0++)); if (off > was || pages.length > YARN[k].length + 1) SND.play('coin'); save();
     };
     const next = () => { if (c < full() * 2) { c = full() * 2; return } if (performance.now() - t0 < 200) return; if (p === YARN[k].length - 1 && !done) finish(); p++; if (p < pages.length) speak(...pages[p]); if (done && p >= pages.length - 1) { keep = SAVE.shop.list.length; shelf() } else SND.play('move') };
     m = { sel: list.sel, key(q) { if (q === 'back' && !done) { shelf(); speak('なんや　もう　行くんか。', 'つづきは　また今度な。') } else if (q === 'ok' || q === 'right' || q === 'down' || q === 'back') next() }, draw(g) { list.draw(g); hit(0, 27, VW, VH - 27, next) } };
@@ -518,12 +523,12 @@ function Shop(back = () => go(Home())) {
   const place = q => q[0] ? { x: 218, y: 76, dy: 24, w: 98 } : { x: 218, y: 83, dy: 21, w: 98 };
   const no = () => { shelf(); speak(...pickOne(SHRUG, n0++)) };
   const buy = q => {
-    const it = GEAR[q[0]].items[q[1]], cost = priceOf(it); if (gone(q)) return no(); if (SAVE.mon < cost) { SND.play('no'); speak('あと　' + (cost - SAVE.mon) + '文　足らんなあ。', (SAVE.shop.off | 0) < 3 ? '話　聞いてくれたら　まけるで。' : '一番　勝って　戻っといで。'); return }
+    const it = GEAR[q[0]].items[q[1]], cost = priceOf(it); if (gone(q)) return no(); if (SAVE.mon < cost) { SND.play('no'); speak('あと　' + (cost - SAVE.mon) + '文　足らんなあ。', '一番　勝って　戻っといで。'); return }
     SAVE.mon -= cost; SAVE.own[q[0]].push(q[1]); save(); SND.play('coin'); speak('まいど　おおきに！', q[0] ? 'せっかくや　着ていくか？' : 'せっかくや　持っていくか？');
     const done = on => () => { if (on) { putOn(q[0], q[1]); SND.play('ok') } shelf(); speak(...(on ? [q[0] ? 'よっ　日本一！　みんな　惚れるで。' : 'おお　怖っ。こっち　向けんといて。', 'ほか　なんか　見てく？'] : ['ほな　包んどくわ。', '着替えは　装備の所でな。'])) }; m = new Menu(guard([{ t: q[0] ? '着ていく' : '持っていく', go: done(true) }, { t: 'しまう', go: done(false) }]), { ...place(q), back: done(false) });
   };
   const hello = () => { const S = SAVE.shop, first = !S.met, fresh = !S.seen, left = shelf(), h = new Date().getHours(); S.met = S.seen = 1; save();
-    if (first) speak('おっ　生きた客や！　珍しいなあ。', '六文屋や。ゆっくり　見てって。'); else if (!left) speak(goods().length ? '今日の荷は　売り切れや！' : 'もう　売るもん　あらへん！', goods().length ? 'おおきに。また　仕入れとくわ。' : 'あんた　百鬼の　親玉か。'); else if (!SAVE.tale) speak('いらっしゃい！', '話　聞いてくれたら　まけるで。'); else if (fresh) speak('おっ　ええとこ　来たなあ！', '荷　入れ替えた　とこやで。'); else speak(SAVE.tale >= 8 ? 'おっ　来た来た！　待っとったで。' : h > 4 && h < 11 ? 'おはようさん。朝は　眠いなあ。' : h > 21 || h < 5 ? '夜ふかしやなあ。わしもやけど。' : 'まいど！　また　来てくれたん。', pickOne(['今日は　何　見てく？', 'ゆっくり　してってな。', '見るだけでも　ええで。'], n0++)) };
+    if (first) speak('おっ　生きた客や！　珍しいなあ。', '六文屋や。ゆっくり　見てって。'); else if (!left) speak(goods().length ? '今日の荷は　売り切れや！' : 'もう　売るもん　あらへん！', goods().length ? 'おおきに。また　仕入れとくわ。' : 'あんた　百鬼の　親玉か。'); else if (!SAVE.tale) speak('いらっしゃい！', '話し相手が　ほしかってん。'); else if (fresh) speak('おっ　ええとこ　来たなあ！', '荷　入れ替えた　とこやで。'); else speak(SAVE.tale >= 8 ? 'おっ　来た来た！　待っとったで。' : h > 4 && h < 11 ? 'おはようさん。朝は　眠いなあ。' : h > 21 || h < 5 ? '夜ふかしやなあ。わしもやけど。' : 'まいど！　また　来てくれたん。', pickOne(['今日は　何　見てく？', 'ゆっくり　してってな。', '見るだけでも　ええで。'], n0++)) };
   return { get menu() { return m }, enter() { SND.music('mise'); stock(); keep = 0; hello() }, tick() { if (c < full() * 2) { c++; if (c % 7 === 0) SND.play('step') } if (!look && !telling && T % 60 === 0) { const S = SAVE.shop; stock(); if (SAVE.shop !== S) { shelf(); SAVE.shop.seen = 1; save(); speak('ほい　新しい荷　来たで！', '見てって　見てって。') } } }, draw(g) {
     rect(g, K, 0, 0, VW, VH); text(g, '六文屋', 12, 6, W_); coins(g, 74, 14); text(g, SAVE.mon + '文', 83, 6, W_); const min = Math.max(1, Math.ceil((TURN - Date.now() % TURN) / 60000)); text(g, '品替え' + min + '分', 236, 6, L_, { a: 1 }); rect(g, R_, 0, 26, VW, 2); backMark(g, telling ? () => m.key('back') : quit);
     const talking = c < full() * 2, off = SAVE.shop.off | 0; stall(g, 0, 28, T, talking); rect(g, W_, 118, 28, 1, 98); if (!m) return;
@@ -534,7 +539,7 @@ function Shop(back = () => go(Home())) {
       const y = arm ? 29 : 50, now = priceOf(it) + '文'; text(g, own ? '買った品' : now, 316, y, own ? L_ : R_, { a: 1, e: K });
       if (!own && off && (!arm || it.name.length < 6)) { const was = it.cost + '文', x = 316 - textMask(now, R_, JP, 16).width - 6, w = textMask(was, D_, JP, 16).width; text(g, was, x, y, L_, { a: 1 }); rect(g, R_, x - w, y + 8, w, 1) }
     }
-    m.draw(g); if (!look) { SAVE.shop.list.forEach((q, i) => { const it = GEAR[q[0]].items[q[1]], own = gone(q), y = 29 + i * 16; if (own) { rect(g, m.sel === i ? R_ : K, 124, y, 146, 16); text(g, it.name, 126, y, m.sel === i ? L_ : D_) } text(g, own ? '売切' : priceOf(it) + '文', TOUCH && m.sel === i ? 298 : 314, y, own ? m.sel === i ? L_ : D_ : m.sel === i ? W_ : SAVE.mon >= priceOf(it) ? W_ : D_, { a: 1 }) }); const i = SAVE.shop.list.length; text(g, ['聞くと一割引', '次で二割引', '次で三割引', '三割引中'][off], TOUCH && m.sel === i ? 298 : 314, 29 + i * 16, m.sel === i ? W_ : R_, { a: 1 }) }
+    m.draw(g); if (!look) { SAVE.shop.list.forEach((q, i) => { const it = GEAR[q[0]].items[q[1]], own = gone(q), y = 29 + i * 16; if (own) { rect(g, m.sel === i ? R_ : K, 124, y, 146, 16); text(g, it.name, 126, y, m.sel === i ? L_ : D_) } text(g, own ? '売切' : priceOf(it) + '文', TOUCH && m.sel === i ? 298 : 314, y, own ? m.sel === i ? L_ : D_ : m.sel === i ? W_ : SAVE.mon >= priceOf(it) ? W_ : D_, { a: 1 }) }); const i = SAVE.shop.list.length; if (off) text(g, ['', '一割引中', '二割引中', '三割引中'][off], TOUCH && m.sel === i ? 298 : 314, 29 + i * 16, m.sel === i ? W_ : R_, { a: 1 }) }
     rect(g, K, 0, 126, VW, 54); rect(g, W_, 0, 126, VW, 1); frame(g, 2, 129, 316, 49); let left = Math.floor(c / 2); say.forEach((l, i) => { text(g, l.slice(0, Math.max(0, left)), 14, 134 + i * 19, W_); left -= l.length }); if (telling && !talking && T % 40 < 26) text(g, '▼', 310, 157, R_, { a: 1 });
   } };
 }
@@ -804,5 +809,5 @@ function paint() {
 let lastT = 0, acc = 0;
 function loop(now) { requestAnimationFrame(loop); acc += Math.min(200, now - lastT); lastT = now; let n = 0; while (acc >= 16.6 && n < 8) { tick(); acc -= 16.667; n++ } if (n >= 8) acc = 0; if (n) paint() }
 pad.querySelectorAll('.l .b').forEach((el, i) => { el.dataset.b = i ? 'right' : 'left' });
-if (document.fonts) { document.fonts.addEventListener('loadingdone', clearText); const all = JSON.stringify([YARN, KEEPSAKE, CUT, TEASE, SHRUG, String(Shop), String(gossip), GEAR, NOTE, MARK, PROLOGUE, TALE, GUIDE, VOLUMES, ENDING, TRAIT, FOES, RANK, LESSONS, BOAST, WHY, CHIEF, TUNES, ADVICE, AGAIN, LAST, CRIME, DAN, HOW, LEARN]) + KNUM + '指南書前次へ対刀とりえ素早く斬合「」濡衣であった狐火に倒罪帖のいわれ封戻百鬼斬刀帖ひゃっきざんとうちょう勝負弾相打崩砕構本人（）？＋－…。、　０１２３４５６７８９'; document.fonts.load('16px DotGothic16', all).catch(() => {}); document.fonts.load('8px "Press Start 2P"', 'HIKAGE').catch(() => {}) }
+if (document.fonts) { document.fonts.addEventListener('loadingdone', clearText); const all = JSON.stringify([YARN, KEEPSAKE, CUT, ENDTALK, TEASE, SHRUG, String(Shop), String(gossip), GEAR, NOTE, MARK, PROLOGUE, TALE, GUIDE, VOLUMES, ENDING, TRAIT, FOES, RANK, LESSONS, BOAST, WHY, CHIEF, TUNES, ADVICE, AGAIN, LAST, CRIME, DAN, HOW, LEARN]) + KNUM + '指南書前次へ対刀とりえ素早く斬合「」濡衣であった狐火に倒罪帖のいわれ封戻百鬼斬刀帖ひゃっきざんとうちょう勝負弾相打崩砕構本人（）？＋－…。、　０１２３４５６７８９'; document.fonts.load('16px DotGothic16', all).catch(() => {}); document.fonts.load('8px "Press Start 2P"', 'HIKAGE').catch(() => {}) }
 applyOpt(); cur = Boot; layout(); Boot.enter(); requestAnimationFrame(t => { lastT = t; loop(t) }); cv.focus({ preventScroll: true });
