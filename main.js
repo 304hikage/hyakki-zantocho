@@ -42,10 +42,30 @@ const applyOpt = () => { SND.set(OPT.music, OPT.sfx); stage.classList.toggle('cr
 /* the story: a monk sealed a hundred dead villains in the book with his own life; each keeper's life is its lock.
    The keeper, the ronin's master, was cut down by his first pupil, whom the worst of the hundred had whispered to from inside */
 const PROLOGUE = [['江戸の初め　ある僧が', '死してなお　祟る悪人を', '一冊の帖に　封じた。'], ['名は　百。', '錠となったのは', '僧　自らの命。'], ['その名を　斬刀帖という。', '守り手が　代々', '命の錠を　継いできた。'], ['ある夜　守り手が斬られた。', '浪人の　師であった。', '錠は開き　帖は白紙に。'], ['百の悪人は', '罪の姿を　まとって', '町へ　散った。'], ['残されたのは　対の刀と', '師の赤い布に　包まれた', '二枚の　命の札。'], ['師の仇を　追いながら', '百の名を　封じ直す。', '浪人の旅が　始まる。']];
+/* the captions of the opening film, one pair for each picture */
+const TALE = [['江戸の初め　ある僧が　命と引き換えに', '百の悪人を　一冊の帖に封じた。'], ['その名を　斬刀帖という。', '守り手の命が　代々の錠となった。'], ['ある夜　守り手が斬られた。', '浪人の　師であった。'], ['錠は開き　百の悪人は', '罪の姿で　町へ散った。'], ['残されたのは　対の刀と　赤い布', 'そして　二枚の命の札。'], ['師の仇を追い　百の名を封じ直す。', '浪人の旅が　始まる。']];
+/* 指南書: everything a player may wonder about, kept out of the fights and the story. The master wrote it.
+   [title, four lines, picture]. {cut} and the like become the key or button of the machine in hand */
+const GUIDE = [
+  ['四つの手', ['一太刀で　勝負が決まる。', '相手の次の手を　読め。']],
+  ['動きと操作', ['{fwd}詰める　{back}退く。', '同じ向きを　二度押すと　素早く動く。', '{cut}斬る　{parry}弾く　{guard}守る。', '守りは　押している間　続く。'], 'move'],
+  ['刀の光', ['振り下ろす直前に　刀が光る。', '白い光は　弾くか　守れ。', '赤い光は　守りを砕く。弾くか　退け。', '光る前に弾くと　隙をさらす。'], 'light'],
+  ['間合い', ['相手の武器が　届かぬ所で待て。', '空振りは　大きな隙になる。', '弾いた後と　守った後が　斬り時。', '守る相手には　体ごと　ぶつかれ。'], 'gap'],
+  ['寸止め', ['{cut}の後　すぐ{guard}で　刀を止める。', 'つられて弾いた相手に　隙ができる。', '見せたら　すぐに斬れ。', '相手も　同じ手を使ってくる。'], 'feint'],
+  ['命の札', ['札は　二枚。命も　二つ。', '斬られるたびに　一枚破れる。', '先に　相手の札を二枚とも破れば勝ち。', '残り一枚どうしは　最後の一太刀。'], 'life'],
+  ['日没', ['四十五秒たつと　日が沈む。', '守りは使えず　足場も狭くなる。', 'さらに十五秒で　引き分け。', '二度引き分けると　その勝負は終わる。'], 'dusk'],
+  ['親玉', ['十番ごとに　名のある親玉が待つ。', '一度斬られると　本気を出す。', '技も　速さも　変わる。', '負けても　その番から　挑み直せる。'], 'chief'],
+  ['勝負のいろいろ', ['勝ち抜き戦　百人の名を封じる旅。', '百人斬り　一太刀勝負で　何人まで。', '今日の三番　借りた武器で　日に三番。', '稽古　手を覚える。好きな相手とも。'], 'modes'],
+  ['通信対戦', ['合言葉を作り　友に伝えて　戦う。', 'だれとでも　待っている人と　戦う。', '先に二本取れば　勝ち。', '勝って点をためると　段位が上がる。'], 'net'],
+  ['武器と衣装', ['強さが変わるのは　武器だけ。', '武器には　長所と短所がある。', '相手を斬ると　その武器が　買える。', '衣装は　見た目だけ。好きに選べ。'], 'wear'],
+  ['文のかせぎ方', ['文は　装備を買う　お金。', '勝てば多く　負けても少し　もらえる。', '勝ち抜き戦は　無傷なら上乗せ。', '今日の三番は　一番ごとに　四十文。'], 'coin'],
+  ['斬刀帖', ['封じた名が　赤く記される。', '敵を知る　相手の癖と　倒し方。', '曲を聴く　聴いた曲を　もう一度。', '帖のいわれ　物語を　読み返す。'], 'book'],
+  ['困ったとき', ['音が出ない時は　画面を一度押す。', '音や点滅　ボタンの左右は　設定で。', '勝てない時は　稽古と　敵を知る。', '進み具合は　この端末に残る。'], 'help'],
+];
 const AGAIN = [['百の名は　帖に眠り', '浪人は　守り手となった。'], ['だが　ある夜', '黒鋼が　内から錠を破った。'], ['悪人が　また町へ散る。', '刀を取れ　守り手よ。']];
 /* title, two lines, then where the search for the master's killer stands */
 const VOLUMES = [
-  ['荒野', '日の沈む野に', '最初の刃が待っていた。', ['悪人も　命の札を二枚持つ。', '二度斬れば　帖に戻る。']], ['水音', '川のほとりで', '姿の見えぬ　足音が増えていく。', ['師を斬ったのは　誰か。', '悪人どもは　何かを知る。']], ['古戦場', '骨はまだ', '負けたことを知らない。', ['師ほどの者が　一太刀で。', '命の札は　どうしたのか。']], ['竹の闇', '風が鳴る。', '斬られた竹が　後から落ちる。', ['師を斬って　泣いた男。', 'それは　どんな男か。']], ['鳥居道', 'くぐるたびに', '来た道が　消えていた。', ['同じ師に学んだ　兄弟子。', '思い当たるのは　ひとり。']],
+  ['荒野', '日の沈む野に', '最初の刃が待っていた。', ['相手は　すでに死んだ者。', '斬るのは　封じるため。']], ['水音', '川のほとりで', '姿の見えぬ　足音が増えていく。', ['師を斬ったのは　誰か。', '悪人どもは　何かを知る。']], ['古戦場', '骨はまだ', '負けたことを知らない。', ['師ほどの者が　一太刀で。', '命の札は　どうしたのか。']], ['竹の闇', '風が鳴る。', '斬られた竹が　後から落ちる。', ['師を斬って　泣いた男。', 'それは　どんな男か。']], ['鳥居道', 'くぐるたびに', '来た道が　消えていた。', ['同じ師に学んだ　兄弟子。', '思い当たるのは　ひとり。']],
   ['血の月', '帖が　重くなった。', '斬った名の　重さだった。', ['兄弟子は　師が死ぬ前に', 'ふいに　家を出ていた。']], ['面の下', '斬った顔が', '夢の中で　名を呼ぶ。', ['兄弟子は　人を捨てたのか。', '答えは　まだ遠い。']], ['変わり身', '同じ顔が', '同じ手では　来ない。', ['帖の中から　人をあやつる。', 'そんな声が　あったのか。']], ['冥府口', '影が　ひとつ多い。', 'それは　自分の影ではない。', ['この先に　兄弟子がいる。', '師を斬った　男がいる。']], ['夜明け前', '残る名は　あと十。', '鬼の城が　燃えている。', ['師を斬らせた　声の主。', '黒鋼だけは　逃がさない。']]];
 const VPLACE = ['waste', 'river', 'grave', 'bamboo', 'torii', 'grave', 'town', 'camp', 'snow', 'castle'];
 /* what each tenth opponent leaves behind when they fall */
@@ -185,7 +205,7 @@ function backMark(g, fn) { text(g, 'もどる', 312, 6, L_, { a: 1 }); hit(256, 
 const Boot = { on: 0, enter() { SND.music(null); this.on = 0 }, tick() { if (this.on && (SND.ready && T - this.on > 6 || T - this.on > 110)) { if (!nextScr) go(Logo) } }, key() { if (!this.on) this.on = T || 1 }, draw(g) {
   rect(g, K, 0, 0, VW, VH); rect(g, L_, 146, 62, 28, 28); rect(g, K, 148, 64, 24, 24); discB(g, R_, 160, 76, T % 60 < 40 ? 7 : 5); text(g, 'POWER ON', 160, 104, W_, { a: .5, f: EN }); if (T % 60 < 40) text(g, TOUCH ? '画面を押してください' : '何かキーを押してください', 160, 122, L_, { a: .5 }) } };
 /* HIKAGE: a red sun crosses over the letters and their shadow swings round beneath them */
-const Logo = { enter() { SND.music(null) }, tick() { if (T === 24) SND.play('logo'); if (T > 190) go(Title) }, key() { if (T > 24) go(Title) }, draw(g) {
+const Logo = { enter() { SND.music(null) }, tick() { if (T === 24) SND.play('logo'); if (T > 190 && !nextScr) go(Movie) }, key() { if (T > 24) go(Movie) }, draw(g) {
   rect(g, K, 0, 0, VW, VH); if (T < 16) return; const u = Math.min(1, (T - 16) / 74), e = 1 - (1 - u) * (1 - u), sx = 40 + e * 172, sy = 62 - Math.sin(e * Math.PI * .8) * 34, z = 4, w = 48 * z, x0 = 160 - w / 2, base = 100;
   const m = textMask('HIKAGE', W_, EN, 8), q = Logo.px || (Logo.px = m.getContext('2d').getImageData(0, 0, m.width, m.height)); if (!document.fonts || document.fonts.check('8px "Press Start 2P"')) {} else Logo.px = null;
   discB(g, R_, Math.round(sx), Math.round(sy), 13);
@@ -201,30 +221,158 @@ function titleArt(g, t, big) {
   g.drawImage(titleArt.c, 0, 0); for (let i = 0; i < 16; i++) { const x = (i * 53 - t * (.3 + i % 3 * .15) + 9600) % 340 - 10, y = (i * 37 + t * .22) % 178; rect(g, i % 4 ? D_ : R_, x, y, 2, 1) }
   if (big) { const s = sprite('ronin', 'win0', Math.floor(t / 9) % 4, 1, 0); g.drawImage(s.c, 160 - s.ox, 142 - s.oy) }
 }
+/* ---------- the opening film ---------- */
+/* six silent pictures between the maker's logo and the title. Every still part is painted once, before the first frame.
+   The last picture is the title screen itself, so the film ends inside it without a cut */
+const Movie = (() => {
+  const LEN = [350, 300, 300, 290, 300, 390], AT = LEN.map((_, i) => LEN.slice(0, i).reduce((a, b) => a + b, 0)), END = AT[5] + LEN[5], KEPT = {};
+  const kept = (n, fn) => { if (!KEPT[n]) { const c = mk(VW, VH); fn(c.getContext('2d')); KEPT[n] = c } return KEPT[n] };
+  const poly = (g, c, ...p) => polyB(g, c, p), lim = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  /* darkness in eight steps, laid over the picture as dots */
+  const veil = (g, a) => { const n = Math.round(lim(a) * 8); if (n) g.drawImage(kept('v' + n, q => { for (let y = 0; y < VH; y++) for (let x = 0; x < VW; x++) if (dith(x, y) < n / 8) rect(q, K, x, y, 1, 1) }), 0, 0) };
+  const glow = (cx, cy, r, a, base = 0) => (x, y) => base + a * Math.max(0, 1 - Math.hypot(x - cx, (y - cy) * 1.15) / r);
+  const flame = (g, x, y, t, red) => { const h = 6 + [0, 1, 2, 1][Math.floor(t / 6) % 4]; rect(g, red ? R_ : W_, x - 1, y - h, 3, h); rect(g, red ? R_ : W_, x - 2, y - 4, 5, 3); rect(g, red ? W_ : L_, x, y - h - 2, 1, 2) };
+  /* an open book seen from the front, s = half its width */
+  const book = (g, x, y, s, blank) => g.drawImage(kept('book' + s + !!blank, q => paper(q, 160, 126, s, blank)), x - 160, y - 126);
+  const paper = (g, x, y, s, blank) => {
+    const h = Math.round(s * .5); poly(g, K, [x - s - 3, y - h - 1], [x, y - h + 5], [x + s + 3, y - h - 1], [x + s + 3, y + 5], [x, y + 11], [x - s - 3, y + 5]); poly(g, R_, [x - s - 2, y - h + 2], [x + s + 2, y - h + 2], [x + s + 2, y + 4], [x, y + 9], [x - s - 2, y + 4]);
+    poly(g, W_, [x - s, y - h], [x - 1, y - h + 5], [x - 1, y + 7], [x - s, y + 2]); poly(g, W_, [x + s, y - h], [x + 1, y - h + 5], [x + 1, y + 7], [x + s, y + 2]); rect(g, L_, x - 1, y - h + 5, 2, 12);
+    if (!blank) for (let i = 5; i < s - 2; i += 5) for (const d of [-1, 1]) { const k = Math.round((s - i) / s * 5); for (let j = 2; j < h - 1; j++) if ((j * 7 + i * 3) % 5) rect(g, K, x + d * i, y - h + k + j, 2, 1) }
+  };
+  const NAMES = '野河骸天狐鬼足辻猫雪入鎧僧忍岡琉鎖影傘蛛力海舞岩';
+  /* a paper charm and a sword, larger than they ever are in a fight */
+  const charm = (g, x, y) => { rect(g, K, x - 13, y - 21, 26, 42); rect(g, W_, x - 12, y - 20, 24, 40); rect(g, R_, x - 9, y - 17, 18, 3); rect(g, R_, x - 9, y + 14, 18, 3); text(g, '命', x, y - 9, K, { a: .5 }) };
+  const blade = (g, x0, y0, x1, y1) => {
+    const n = Math.hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / n, uy = (y1 - y0) / n, q = new Pix(VW, VH), at = k => [x0 + ux * k, y0 + uy * k - Math.sin(k / n * Math.PI) * 5];
+    for (const [r, c] of [[3.4, K], [1.6, L_]]) for (let k = 0; k < n; k++) { const [x, y] = at(k); q.disc(x, y, k > n - 8 ? r * .7 : r, c) } for (let k = 46; k < n - 3; k++) { const [x, y] = at(k); q.set(x, y - 1, W_); q.set(x, y, W_) }
+    for (let k = 0; k < 40; k++) { const [x, y] = at(k); q.disc(x, y, 2.8, k % 8 < 4 ? D_ : W_) } { const [x, y] = at(43); q.line(x - uy * 7, y + ux * 7, x + uy * 7, y - ux * 7, K, 2.4); q.line(x - uy * 6, y + ux * 6, x + uy * 6, y - ux * 6, R_, 1.2) } g.drawImage(q.canvas(), 0, 0);
+  };
+  const bg = [
+    () => kept('temple', q => {      // a round window, the moon behind it
+      shade(q, 0, 0, VW, VH, glow(160, 126, 150, .34, .02)); discB(q, K, 160, 66, 50); discB(q, L_, 160, 66, 47); discB(q, W_, 178, 52, 17); for (const x of [128, 160, 192]) rect(q, K, x - 1, 16, 2, 100); for (const y of [44, 72]) rect(q, K, 112, y, 96, 2);
+      rect(q, K, 0, 112, VW, 68); shade(q, 0, 114, VW, VH, glow(160, 118, 120, .5, .04)); for (let i = -9; i < 10; i++) for (let y = 114; y < VH; y++) rect(q, K, 160 + i * (22 + (y - 114) * .6), y, 1, 1); rect(q, L_, 0, 113, VW, 1) }),
+    () => kept('altar', q => {      // the closed book, tied, over a shelf of candles
+      shade(q, 0, 0, VW, VH, glow(160, 62, 120, .3, .01)); poly(q, K, [120, 24], [200, 24], [200, 98], [120, 98]); rect(q, D_, 122, 26, 76, 70); rect(q, K, 126, 26, 1, 70); for (const y of [34, 50, 66, 82]) rect(q, L_, 122, y, 4, 1); rect(q, K, 150, 30, 24, 62); rect(q, W_, 151, 31, 22, 60);
+      ['斬', '刀', '帖'].forEach((c, i) => text(q, c, 162, 33 + i * 19, K, { a: .5 })); for (const d of [0, 1]) for (let i = 0; i < 74; i++) if (i % 4 < 3) rect(q, R_, d ? 197 - i : 121 + i, 25 + i * .96, 3, 2);
+      rect(q, L_, 0, 126, VW, 1); shade(q, 0, 127, VW, VH, () => .16) }),
+    () => kept('house', q => {      // paper doors, lit from within
+      rect(q, K, 0, 0, VW, VH); for (let i = 0; i < 4; i++) { const x = 32 + i * 64; shade(q, x + 3, 30, x + 61, 104, (a, b) => 1.02 - Math.hypot(a - 160, b - 84) / 330); for (let k = 1; k < 4; k++) rect(q, D_, x + 3 + k * 14.5, 30, 1, 74); for (let k = 1; k < 5; k++) rect(q, D_, x + 3, 30 + k * 15, 58, 1); rect(q, D_, x + 3, 106, 58, 18) }
+      rect(q, D_, 0, 22, VW, 3); rect(q, D_, 0, 128, VW, 1); shade(q, 0, 129, VW, VH, () => .2) }),
+    () => kept('scatter', q => { shade(q, 0, 0, VW, VH, (x, y) => .02 + y / VH * .3); discB(q, R_, 160, 78, 56); ridge(q, K, 132, 5, 23, VH) }),
+    () => kept('relics', q => { shade(q, 0, 0, VW, VH, glow(160, 84, 170, .4, .02)); for (let i = -9; i < 10; i++) for (let y = 14; y < VH; y++) rect(q, K, 160 + i * (22 + (y - 14) * .3), y, 1, 1);
+      q.save(); poly(q, K, [62, 96], [92, 66], [142, 78], [196, 62], [252, 82], [262, 104], [214, 120], [150, 112], [96, 122]); poly(q, R_, [65, 96], [93, 69], [142, 81], [196, 65], [249, 84], [258, 103], [213, 117], [150, 109], [97, 119]); for (const [a, b, c, d] of [[96, 74, 116, 112], [150, 84, 160, 106], [204, 70, 196, 112], [232, 84, 226, 108]]) { const n = 40; for (let i = 0; i < n; i++) rect(q, K, a + (c - a) * i / n, b + (d - b) * i / n, i % 9 < 7 ? 1 : 2, 1) } q.restore();
+      blade(q, 60, 112, 246, 54); blade(q, 258, 112, 74, 54) }),
+  ];
+  /* the monk at prayer, seen against his window */
+  const monk = n => kept('monk' + n, q => { const b = new Pix(VW, VH); b.disc(160, 75, 7.5, K); b.cap(160, 82, 160, 90, 4, 9, K); b.poly([[150, 86], [170, 86], [180, 108], [188, 117], [132, 117], [140, 108]], K); b.line(158, 80, 162, 80, K, 1); const c = b.canvas(); q.drawImage(c, 0, 0);
+    rect(q, W_, 152, 74, 1, 5); rect(q, W_, 141, 104, 1, 6); rect(q, W_, 146, 93, 1, 7); q.globalCompositeOperation = 'destination-out'; for (let y = 60; y < 120; y++) for (let x = 120; x < 200; x++) if (dith(x, y) < n / 8) q.fillRect(x, y, 1, 1) });
+  const master = (g, pose, x, y) => { const s = sprite('ronin', pose, 0, 1, 0, 0, 1, [0, 5, 0, 0, 9, 0, 0]); g.drawImage(s.c, x - s.ox, y - s.oy) };
+  /* who leaps out, where to, and when: outlines only */
+  const FLED = [['tengu', -96, -74, 0], ['kitsune', 104, -22, 8], ['neko', -120, -14, 16], ['karakasa', 62, -82, 26], ['oni', -58, -30, 36], ['kappa', 134, -52, 46], ['rokuro', -140, -46, 58], ['gasha', 44, -36, 70], ['yuki', -20, -88, 82], ['shinobi', 126, -84, 94]];
+  const hill = x => x < 0 ? 164 - x * .17 : x < 70 ? 164 - x * 12 / 70 : x < 128 ? 152 - (x - 70) * 11 / 58 : 141;
+  const shots = [
+    (g, t) => {
+      g.drawImage(bg[0](), 0, 0); const gone = lim((t - 262) / 48); if (gone < 1) g.drawImage(monk(Math.floor(gone * 8)), 0, 0); book(g, 160, 128, 26, t < 60);
+      for (let i = 0; i < 24; i++) { const u = lim((t - 26 - i * 8) / 74); if (u <= 0 || u >= 1) continue; const a = i * 2.4 + u * 3.4, r = (1 - u) * (1 - u) * 190; text(g, NAMES[i], 160 + Math.cos(a) * r, 112 + Math.sin(a) * r * .5 - (1 - u) * 26, i % 3 ? W_ : R_, { a: .5, e: K }) }
+      if (t > 284) flame(g, 160, 108, t, 1);
+    },
+    (g, t) => { g.drawImage(bg[1](), 0, 0); const now = Math.min(6, Math.floor((t - 14) / 32)); for (let i = 0; i < 7; i++) { const x = 40 + i * 40, h = i < now ? 5 : 15 - Math.floor(lim((t - 14 - i * 32) / 32) * (i < 6 ? 9 : 2)); rect(g, K, x - 4, 126 - h - 1, 9, h + 1); rect(g, i > now ? D_ : L_, x - 3, 126 - h, 7, h); if (i === now) flame(g, x, 125 - h, t, i === 6); else if (i === now - 1) for (let k = 0; k < 4; k++) rect(g, D_, x + Math.sin((t + k * 9) / 7) * 2, 118 - h - k * 4 - t % 32 / 4, 1, 3) } },
+    (g, t) => {
+      const cut = t - 116; g.drawImage(bg[2](), 0, 0); if (cut < 26) master(g, 'kneel0', 160, 105); else master(g, 'down0', 160, 105); for (const x of [96, 160, 224]) rect(g, K, x - 3, 28, 6, 96);
+      if (cut > 6) { veil(g, lim((cut - 6) / 44) * .75); const r = seeded(31), n = Math.min(70, (cut - 6) * 7); for (let i = 0; i < n; i++) { const a = r() * 2.6 - 2.2, d = r() * r() * 82, s = 1 + r() * 4; rect(g, R_, 170 + Math.cos(a) * d, 84 + Math.sin(a) * d * .8, s, s) } for (let i = 0; i < 6; i++) { const x = 164 + i * 9, l = Math.min(26 + i * 7 % 17, Math.max(0, (cut - 20 - i * 6) * .4)); rect(g, R_, x, 74, 1, l) } }
+      if (cut >= 0 && cut < 9) { if (!OPT.calm && cut < 3) rect(g, W_, 0, 0, VW, VH); const c = !OPT.calm && cut < 3 ? K : W_; for (let i = 0; i < 260 * lim((cut + 2) / 4); i++) { const h = Math.max(1, Math.sin(i / 260 * Math.PI) * 5 * (1 - cut / 12)); rect(g, c, 30 + i, 40 + i * .24 - h / 2, 1, h) } }
+    },
+    (g, t) => {
+      const o = t - 44, j = OPT.calm ? 0 : o < 0 ? (t % 4 < 2 ? 1 : -1) * (t > 14 ? 1 : 0) : o < 26 ? (o % 4 < 2 ? 2 : -2) : 0; if (o < 0) { rect(g, K, 0, 0, VW, VH); rect(g, K, 118 + j, 86, 84, 34); rect(g, D_, 124 + j, 100, 72, 12); const lit = lim((t - 22) / 22); for (let k = 0; k < 9; k++) { const l = lit * (14 + k * 13 % 22); rect(g, R_, 128 + k * 8 + j, 99 - l, 1, l) } rect(g, L_, 124 + j, 109, 72, 2); rect(g, W_, 146 + j, 102, 28, 5); if (t < 26) rect(g, R_, 158 + j, 99, 4, 14); else { rect(g, R_, 152 + j - (t - 26), 104 + (t - 26) * .5, 5, 2); rect(g, R_, 164 + j + (t - 26), 102 + (t - 26) * .6, 5, 2) } return }
+      g.drawImage(bg[3](), j, 0); for (let i = 0; i < 24; i++) { const u = lim((o - i * 5) / 60); if (u <= 0 || u >= 1) continue; const a = -Math.PI * (.08 + i * 7 % 24 / 24 * .84), r = u * 210; text(g, NAMES[i], 160 + Math.cos(a) * r, 112 + Math.sin(a) * r * .7, i % 3 ? W_ : K, { a: .5 }) }
+      for (const [id, dx, dy, at] of FLED) { const u = lim((o - 18 - at) / 90); if (u <= 0 || u >= 1) continue; const e = 1 - (1 - u) * (1 - u), s = sprite(id, u < .5 ? 'act0' : 'walk1', Math.floor(t / 5) % 4, dx > 0 ? 1 : -1, 0, 0, 1), x = 160 + dx * e * 1.5, y = 128 + dy * e * 1.1 - Math.sin(u * Math.PI) * 14; g.drawImage(s.c, x - s.ox, y - s.oy); for (let k = 1; k < 7; k++) rect(g, K, x - dx * k * .055, y - 24 - dy * k * .05 + k * 3 % 7, 7 - k, 2) }
+      book(g, 160 + j, 126, 34, o > 130);
+    },
+    (g, t) => { g.drawImage(bg[4](), 0, 0); for (const [i, x] of [[0, 146], [1, 176]]) { const u = lim((t - 70 - i * 34) / 16); if (u > 0) charm(g, x, 86 + i * 5 - (1 - u) * (1 - u) * 90) } const s = (t - 176) / 34; if (s > 0 && s < 1) for (let k = -3; k < 4; k++) { const x = 100 + s * 140, y = 100 - s * 44; rect(g, W_, x + k, y, 1, 1); rect(g, W_, x, y + k, 1, 1) } },
+    (g, t) => {      // the hill of the title. He walks up to his place, and stays
+      titleArt(g, t, 0); const x = Math.min(160, -26 + t * .62), go = x < 160, s = sprite('ronin', go ? 'road' + Math.floor(t / 8) % 4 : 'win0', Math.floor(t / 9) % 4, 1, 0); g.drawImage(s.c, Math.round(x) - s.ox, Math.round(hill(x)) + 1 - s.oy);
+    },
+  ];
+  /* what is heard, and when: [picture, frame, sound] */
+  const CUES = [[0, 268, 'blood'], [0, 284, 'taiko'], ...[0, 1, 2, 3, 4, 5, 6].map(i => [1, 14 + i * 32, i < 6 ? 'step' : 'taiko']), [2, 116, 'cut'], [2, 124, 'blood'], [2, 142, 'fall'], [3, 6, 'door'], [3, 26, 'chain'], [3, 44, 'smash'], [3, 50, 'taiko'], [3, 80, 'taiko'], [3, 110, 'taiko'], [4, 80, 'stamp'], [4, 114, 'stamp'], [4, 176, 'glint']];
+  const shotAt = () => { let i = 5; while (T < AT[i]) i--; return i };
+  return {
+    text: TALE, END, AT,
+    enter() { SND.music('tale') },
+    tick() {
+      const i = shotAt(), t = T - AT[i]; for (const [a, b, s] of CUES) if (a === i && b === t) SND.play(s);
+      if (i === 2 && t === 116) SND.music(null); if (i === 4 && t === 20) SND.music('tale'); if (i === 5 && t === 0) SND.music('title');
+      if (T >= END && !nextScr) { Title.t0 = T - AT[5]; cur = Title; T = 0; hits = []; Title.enter(); layout() }
+    },
+    key() { if (T > 20) { Title.t0 = 0; go(Title) } },
+    draw(g) {
+      const i = shotAt(), t = T - AT[i], end = LEN[i]; shots[i](g, t); if (i < 5) veil(g, Math.max(1 - t / 14, (t - end + 14) / 14)); else veil(g, 1 - t / 14);
+      const b = i < 5 ? 1 : 1 - lim((t - 250) / 40); if (b > 0) { rect(g, K, 0, 0, VW, 14 * b); rect(g, K, 0, VH - 40 * b, VW, 40 * b + 1) }
+      const from = i === 2 ? 156 : i === 3 ? 70 : 16; if (t > from && t < (i < 5 ? end - 8 : 240)) { let n = Math.floor((t - from) / 3); TALE[i].forEach((s, k) => { text(g, s.slice(0, Math.max(0, n)), 160 - s.length * 8, 143 + k * 18, W_); n -= s.length }) }
+      if (T > 20 && T < 200) text(g, 'SKIP', 314, 3, D_, { a: 1, f: EN });
+    },
+  };
+})();
+
 const Title = {
+  t0: 0,      // how long the hill has been on screen already, when the film leads here
   enter() { SND.music('title') }, tick() { if (T === 31) SND.play('cut') },
   draw(g) {
-    titleArt(g, T, 1); const w = Math.min(1, T / 26), cut = Math.max(0, Math.min(1, (T - 34) / 6));
+    titleArt(g, T + this.t0, 1); const w = Math.min(1, T / 26), cut = Math.max(0, Math.min(1, (T - 34) / 6));
     g.save(); g.beginPath(); g.rect(160 - 128 * w, 0, 256 * w, 80); g.clip(); text(g, '百鬼斬刀帖', 160, 14, W_, { a: .5, z: 3, e: K }); g.restore();
     if (cut > 0) for (let i = 0; i < 268 * cut; i++) { const h = Math.max(1, Math.sin(i / 268 * Math.PI) * 4); rect(g, R_, 26 + i, 52 - i * .1 - h / 2, 1, h) }
-    text(g, 'ひゃっき　ざんとうちょう', 160, 66, W_, { a: .5, e: K });
+    if (T > 40) text(g, 'ひゃっき　ざんとうちょう', 160, 66, W_, { a: .5, e: K });
     if (T > 50 && T % 60 < 40) text(g, TOUCH ? 'TAP TO START' : 'PUSH ENTER KEY', 160, 160, W_, { a: .5, f: EN, e: K });
-    if (SAVE.best) text(g, 'HI ' + String(SAVE.best).padStart(3, '0'), 314, 4, W_, { a: 1, f: EN });
+    if (SAVE.best && T > 40) text(g, 'HI ' + String(SAVE.best).padStart(3, '0'), 314, 4, W_, { a: 1, f: EN });
   },
-  key(k) { if (k === 'ok' || k === 'tap') { SND.play('start'); go(SAVE.taught ? Home() : FirstTime()) } },
+  key(k) { if ((k === 'ok' || k === 'tap') && T > 36) { this.t0 = 0; SND.play('start'); go(SAVE.taught ? Home() : FirstTime()) } },
 };
-const FirstTime = () => menuScreen('はじめに', [{ t: '稽古で覚える', go: () => { SAVE.taught = 1; save(); lesson(0) } }, { t: 'すぐに始める', go: () => { SAVE.taught = 1; save(); go(Home()) } }], null, g => { triangle(g) }, { x: 196, y: 132, dy: 22, w: 118 });
-/* the whole game on one picture: who beats whom */
-function triangle(g) {
-  text(g, '斬られたら終わり。四つの手を読み合え。', 12, 32, W_);
+const FirstTime = () => { const seen = f => () => { SAVE.taught = 1; save(); f() }, m = new Menu([{ t: 'すぐに斬り合う', go: seen(story) }, { t: '稽古で覚える', go: seen(() => lesson(0)) }, { t: '指南書を読む', go: () => go(Guide(FirstTime)) }], { x: 100, y: 58, dy: 26, w: 132, back: () => go(Title) }); return { menu: m, enter() { SND.music('title') }, draw(g) { titleArt(g, T, 0); frame(g, 82, 44, 156, 90); m.draw(g) } } };
+/* who beats whom, on one picture */
+function triangle(g, y0) {
   const r = [['斬', '詰める相手に勝つ', 1], ['詰', '守る相手を崩す', 0], ['弾', '斬る相手の刀をはね上げる', 0], ['守', '斬られても耐える', 0]];
-  r.forEach(([k, s, red], i) => { const y = 54 + i * 19; rect(g, red ? R_ : D_, 12, y - 1, 20, 18); text(g, k, 14, y - 1, W_); text(g, s, 40, y - 1, W_); if (!TOUCH) text(g, k === '詰' ? '→' : keyName({ 斬: 'cut', 弾: 'parry', 守: 'guard' }[k]), 312, y - 1, L_, { a: 1 }) });
-  text(g, '寸止め', 12, 134, R_); text(g, '構え中に守る。', 64, 134, W_); text(g, '早い弾きを誘える', 12, 154, W_);
+  r.forEach(([k, s, red], i) => { const y = y0 + i * 20; rect(g, red ? R_ : D_, 12, y - 1, 20, 18); text(g, k, 14, y - 1, W_); text(g, s, 40, y - 1, W_); if (!TOUCH) text(g, k === '詰' ? '→' : keyName({ 斬: 'cut', 弾: 'parry', 守: 'guard' }[k]), 312, y - 1, L_, { a: 1 }) });
 }
+/* ---------- 指南書 ---------- */
+const keyed = s => s.replace(/\{(\w+)\}/g, (_, k) => TOUCH && 'cut parry guard'.includes(k) ? '「' + keyName(k) + '」' : keyName(k) + (TOUCH ? '' : ' '));
+/* the small pictures: figures on the ground line, plus whatever the page is about */
+const SHOWN = {
+  move: g => { const x = 90 + Math.sin(T / 40) * 40; man(g, 'ronin', 'walk' + Math.floor(T / 7) % 4, x, 1); man(g, 'nobushi', 'idle' + Math.floor(T / 26) % 2, 236, -1) },
+  light: g => { const red = T % 240 >= 120, u = T % 120, id = red ? 'oni' : 'nobushi', p = u < 30 ? 'idle0' : u < 86 ? 'wind0' : 'act0'; man(g, 'ronin', u > 84 ? 'parry0' : 'guard0', 110, 1); man(g, id, p, 182, -1, red && !SAVE.met.includes(5)); if (u > 52 && u < 86) { const [x, y] = [red ? 163 : 167, 38], r = 9 - Math.abs(u - 60) / 4; for (let k = -Math.round(r); k <= r; k++) { rect(g, red ? R_ : W_, x + k, y, 1, 1); rect(g, red ? R_ : W_, x, y + k, 1, 1) } text(g, red ? '赤' : '白', 284, 48, red ? R_ : W_, { a: .5 }) } },
+  gap: g => { const u = T % 150; man(g, 'nobushi', u > 60 && u < 84 ? 'act0' : u > 30 && u < 61 ? 'wind1' : u > 83 && u < 110 ? 'rec1' : 'idle0', 206, -1); man(g, 'ronin', u > 96 && u < 124 ? 'act0' : 'idle0', u > 90 && u < 130 ? 150 : 118, 1) },
+  feint: g => { const u = T % 130; man(g, 'ronin', u < 30 ? 'wind0' : u < 58 ? 'feint0' : u < 78 ? 'wind1' : u < 100 ? 'act0' : 'idle0', 126, 1); man(g, 'nobushi', u < 36 ? 'idle0' : u < 78 ? 'def1' : u < 108 ? 'hit0' : 'idle0', 184, -1) },
+  life: g => { const u = T % 160, D = Duel.prototype; g.save(); g.translate(0, 0); for (const [x, t] of [[-24, -1], [24, u < 50 ? -1 : u - 50]]) { g.save(); g.translate(160 + x, 30); g.scale(2, 2); D.fuda(g, 0, t); g.restore() } g.restore(); man(g, 'ronin', 'idle0', 66, 1); man(g, 'nobushi', u < 50 ? 'idle0' : u < 90 ? 'hit0' : 'idle0', 254, -1) },
+  dusk: g => { const u = Math.min(1, T % 260 / 200); discB(g, R_, 160, Math.round(46 + u * 40), 20); rect(g, K, 0, 92, VW, 8); const w = u > .8 ? (u - .8) * 260 : 0; rect(g, K, 0, 28, w, 64); rect(g, K, VW - w, 28, w, 64); man(g, 'ronin', 'guard0', 118, 1); man(g, 'nobushi', 'guard0', 202, -1) },
+  chief: g => { const h = T % 200 > 110; if (h) discB(g, R_, 222, 60, 24); man(g, 'ronin', 'guard0', 96, 1); man(g, 'gantetsu', h ? 'wind1' : 'idle0', 222, -1, SAVE.met.includes(FOES.findIndex(f => f.id === 'gantetsu')) ? 0 : 1) },
+  modes: g => ['nobushi', 'ashigaru', 'kappa', 'neko', 'kitsune'].forEach((id, i) => man(g, id, 'walk' + Math.floor(T / 8 + i) % 4, 340 - (T * .5 + i * 70) % 380, -1, !SAVE.met.includes(FOES.findIndex(f => f.id === id)))),
+  net: g => { man(g, 'ronin', 'guard0', 118, 1); const s = sprite('ronin', 'guard0', 0, -1, 0, 1, 0, PLAIN); g.drawImage(s.c, 202 - s.ox, 92 - s.oy); if (T % 40 < 26) text(g, '対', 160, 44, R_, { a: .5 }) },
+  wear: g => [[0, 0, 0, 0, 0, 0, 0], [4, 4, 1, 0, 2, 0, 0], [5, 1, 5, 1, 1, 0, 0], [11, 2, 2, 2, 0, 0, 0]].forEach((q, i) => { const s = sprite('ronin', 'idle' + Math.floor(T / 26 + i) % 2, Math.floor(T / 9) % 4, 1, 0, 0, 0, q); g.drawImage(s.c, 44 + i * 72 - s.ox, 92 - s.oy) }),
+  coin: g => { for (let i = 0; i < 9; i++) coins(g, 72 + i * 22, 60 - Math.abs(Math.sin(T / 16 - i * .5)) * 16) },
+  book: g => cells(g, 0, 10, Math.floor(T / 24) % 12, 10, 44, 30, 24),
+  help: g => { man(g, 'ronin', 'kneel0', 160, 1); if (T % 60 < 40) text(g, '？', 196, 40, R_) },
+};
+function man(g, id, pose, x, dir, dark) { const s = sprite(id, pose, Math.floor(T / 9) % 4, dir, 0, 0, dark ? 1 : 0); g.drawImage(s.c, Math.round(x) - s.ox, 92 - s.oy); return s }
+const Guide = (back = Home, sel = 0) => {
+  const quit = () => go(back()), n = GUIDE.length, half = n / 2, m = new Menu(GUIDE.map((q, i) => ({ t: q[0], go: () => go(Chapter(i, back)) })), { back: quit, sel }), key = m.key;
+  m.key = k => { if (k === 'left' || k === 'right') { m.armed = -1; m.sel = (m.sel + half) % n; SND.play('move') } else key.call(m, k) };
+  m.draw = g => m.items.forEach((it, i) => { const x = i < half ? 10 : 164, y = 34 + i % half * 20.5, on = i === m.sel; if (on) rect(g, R_, x - 2, y - 1, 148, 18); text(g, kan(i + 1), x + (i < 10 ? 16 : 0), y, on ? W_ : R_); text(g, it.t, x + 38, y, on ? W_ : L_); hit(x - 4, y - 2, 154, 20.5, () => m.tap(i)) });
+  return { menu: m, draw(g) { rect(g, K, 0, 0, VW, VH); text(g, '指南書', 12, 6, W_); rect(g, R_, 0, 26, VW, 2); m.draw(g); backMark(g, quit) } };
+};
+function Chapter(i, back) {
+  const n = GUIDE.length, turn = d => { i = (i + d + n) % n; T = 0; SND.play('move') }, quit = () => { SND.play('no'); go(Guide(back, i)) };
+  return { key(k) { if (k === 'left' || k === 'up') turn(-1); else if (k === 'right' || k === 'down' || k === 'ok') turn(1); else if (k === 'back' || k === 'pause') quit() }, draw(g) {
+    const [name, say, pic] = GUIDE[i]; rect(g, K, 0, 0, VW, VH); text(g, kan(i + 1) + '　' + name, 12, 6, W_); rect(g, R_, 0, 26, VW, 2); backMark(g, quit);
+    if (pic) { g.save(); g.beginPath(); g.rect(0, 28, VW, 64); g.clip(); shade2(g); SHOWN[pic](g); g.restore(); rect(g, W_, 0, 92, VW, 1); say.forEach((s, k) => text(g, keyed(s), 10, 95 + k * 16, W_)) }
+    else { triangle(g, 33); say.forEach((s, k) => text(g, s, 12, 118 + k * 18, L_)) }
+    rect(g, D_, 0, 161, VW, 1); text(g, '◀ 前へ', 10, 163, R_); text(g, (i + 1) + '/' + n, 160, 163, L_, { a: .5 }); text(g, '次へ ▶', 310, 163, R_, { a: 1 }); hit(0, 28, 160, 152, () => turn(-1)); hit(160, 28, 160, 152, () => turn(1));
+  } };
+}
+/* the dusk behind the little pictures */
+function shade2(g) { if (!shade2.c) { shade2.c = mk(VW, 64); shade(shade2.c.getContext('2d'), 0, 0, VW, 64, (x, y) => .02 + y / 64 * .22) } g.drawImage(shade2.c, 0, 28) }
 const Home = () => {
-  const items = [{ t: '勝ち抜き戦', go: story }, { t: '百人斬り', go: () => streak(0) }, { t: '今日の三番', go: () => go(Daily()) }, { t: '通信対戦', go: () => go(NetMenu()) }, { t: '稽古', go: () => go(Practice()) }, { t: '装備', go: () => go(Outfit()) }, { t: '斬刀帖', go: () => go(Book()) }, { t: '設定', go: () => go(Settings()) }];
-  const about = ['百人の敵を　三本勝負で。', '一本勝負で　何人斬れるか。', '日替わりの勝負　' + today().done.filter(Boolean).length + '/3', '遠くの相手と　斬り合う。', '四つの手を　覚える。', '武器と衣装を　整える。', '斬った名を　見る。', '音や画面を　変える。'];
-  const m = new Menu(items, { x: 196, y: 7, dy: 18, w: 116, back: () => go(Title) });
+  const items = [{ t: '勝ち抜き戦', go: story }, { t: '百人斬り', go: () => streak(0) }, { t: '今日の三番', go: () => go(Daily()) }, { t: '通信対戦', go: () => go(NetMenu()) }, { t: '稽古', go: () => go(Practice()) }, { t: '指南書', go: () => go(Guide()) }, { t: '装備', go: () => go(Outfit()) }, { t: '斬刀帖', go: () => go(Book()) }, { t: '設定', go: () => go(Settings()) }];
+  const about = ['百人の敵を　三本勝負で。', '一本勝負で　何人斬れるか。', '日替わりの勝負　' + today().done.filter(Boolean).length + '/3', '遠くの相手と　斬り合う。', '四つの手を　覚える。', '師の残した　遊び方の書。', '武器と衣装を　整える。', '斬った名を　見る。', '音や画面を　変える。'];
+  const m = new Menu(items, { x: 196, y: 5, dy: 16.4, w: 116, back: () => go(Title) });
   return { menu: m, enter() { SND.music('title') }, draw(g) {
     titleArt(g, T, 0); const s = sprite('ronin', 'idle' + Math.floor(T / 26) % 2, Math.floor(T / 9) % 4, 1, 0); g.drawImage(s.c, 92 - s.ox * 2, 156 - s.oy * 2, s.c.width * 2, s.c.height * 2);
     frame(g, 180, 2, 140, 154); m.draw(g); rect(g, K, 0, 160, VW, 20); rect(g, W_, 0, 159, VW, 1); text(g, about[m.sel], 8, 161, W_); if (m.sel === 1 && SAVE.best) text(g, '最高　' + SAVE.best + '人', 312, 161, R_, { a: 1 }); else text(g, SAVE.mon + '文', 312, 161, R_, { a: 1 });
@@ -334,7 +482,7 @@ function farewell(n, then) {
 const viewOf = n => n > 50 && n <= 60 ? { view: 'moon' } : n > 90 ? { view: 'fire', place: 'castle' } : {};
 /* a volume opens on its own land, seen in the dark */
 const land = v => (g, p) => { g.drawImage(scene(VPLACE[v]), 0, 0); if (v === 5) { discB(g, K, 84, 44, 33); discB(g, R_, 84, 44, 31) } for (let y = 0; y < VH; y += 2) for (let x = y % 4 / 2; x < VW; x += 2) rect(g, K, x, y, 1, 1); rect(g, K, 0, 44, VW, 64); rect(g, D_, 0, 44, VW, 1); rect(g, D_, 0, 107, VW, 1) };
-function newStory() { SAVE.n = 1; save(); SND.music(null); go(SAVE.cleared ? pages(AGAIN, () => battle(1), g => openArt(g, 5)) : pages(PROLOGUE, () => battle(1), openArt)) }
+function newStory() { SAVE.n = 1; save(); SND.music(null); if (SAVE.cleared) go(pages(AGAIN, () => battle(1), g => openArt(g, 5))); else battle(1) }      // the film before the title has told the rest
 function battle(n) {
   const v = Math.floor((n - 1) / 10), V = VOLUMES[v];
   if ((n - 1) % 10 === 0 && battle.v !== n) { battle.v = n; SND.music(null); go(pages([[kan(v + 1) + 'の巻', V[0]], [V[1], V[2]], V[3]], () => battle(n), land(v))); return }
@@ -352,7 +500,7 @@ function Versus(n, re) {
     g.drawImage(b.c, 250 + (1 - u) * 160 - b.ox * 2, fy - b.oy * 2, b.c.width * 2, b.c.height * 2); g.restore();
     rect(g, W_, 0, 25, VW, 1); rect(g, W_, 0, 126, VW, 1); text(g, '第' + kan(n) + '番', 8, 4, W_); text(g, kan(Math.floor((n - 1) / 10) + 1) + 'の巻　' + VOLUMES[Math.floor((n - 1) / 10)][0], 312, 4, L_, { a: 1 });
     const nm = fullName(n); text(g, nm, 160, 126, W_, { a: .5, z: nm.length > 9 ? 1 : 2 });
-    text(g, TRAIT[F.id], 160, 161, L_, { a: .5 });
+    const sin = CRIME[F.id]; text(g, '罪', 160 - sin.length * 8 - 12, 161, R_); text(g, sin, 160 - sin.length * 8 + 12, 161, L_);
   } };
 }
 function duelScreen(d, music) { return { duel: d, menu: null, enter() { SND.music(music); arrows(d) }, hold: 0, tick() { if (this.menu && !d.rb) return; if (this.hold > 0) { this.hold--; return } d.tick(this.menu ? 0 : held); if (this.also) this.also() }, draw(g) { d.draw(g); if (this.hold > 0 && !this.menu) text(g, kan(Math.ceil(this.hold / 24)), 160, 50, W_, { a: .5, z: 3, e: K }); if (this.menu) { frame(g, 84, 44, 152, 24 + this.menu.items.length * this.menu.dy); this.menu.draw(g) } } } }
@@ -538,11 +686,11 @@ function tick() {
 }
 function paint() {
   hits = []; g.setTransform(1, 0, 0, 1, 0, 0); cur.draw(g);
-  if (OPT.music && !SND.ready && cur !== Boot && cur !== Logo && !cur.duel && T > 40) { rect(g, K, 0, 0, VW, 20); rect(g, R_, 0, 20, VW, 1); text(g, '画面を一度押すと　音が出ます', 160, 1, W_, { a: .5 }) }
+  if (OPT.music && !SND.ready && cur !== Boot && cur !== Logo && cur !== Movie && !cur.duel && T > 40) { rect(g, K, 0, 0, VW, 20); rect(g, R_, 0, 20, VW, 1); text(g, '画面を一度押すと　音が出ます', 160, 1, W_, { a: .5 }) }
   if (wipe) { const u = Math.abs(wipe) / 10; g.fillStyle = PAL[K]; for (let i = 0; i < 20; i++) g.fillRect(i * 16, 0, Math.ceil(16 * u), VH) }
 }
 let lastT = 0, acc = 0;
 function loop(now) { requestAnimationFrame(loop); acc += Math.min(200, now - lastT); lastT = now; let n = 0; while (acc >= 16.6 && n < 8) { tick(); acc -= 16.667; n++ } if (n >= 8) acc = 0; if (n) paint() }
 pad.querySelectorAll('.l .b').forEach((el, i) => { el.dataset.b = i ? 'right' : 'left' });
-if (document.fonts) { document.fonts.addEventListener('loadingdone', clearText); const all = JSON.stringify([GEAR, NOTE, MARK, PROLOGUE, VOLUMES, ENDING, TRAIT, FOES, RANK, LESSONS, BOAST, WHY, CHIEF, TUNES, ADVICE, AGAIN, LAST, CRIME, DAN, HOW, LEARN]) + KNUM + '濡衣であった狐火に倒罪帖のいわれ封戻百鬼斬刀帖ひゃっきざんとうちょう勝負弾相打崩砕構本人（）？＋－…。、　０１２３４５６７８９'; document.fonts.load('16px DotGothic16', all).catch(() => {}); document.fonts.load('8px "Press Start 2P"', 'HIKAGE').catch(() => {}) }
+if (document.fonts) { document.fonts.addEventListener('loadingdone', clearText); const all = JSON.stringify([GEAR, NOTE, MARK, PROLOGUE, TALE, GUIDE, VOLUMES, ENDING, TRAIT, FOES, RANK, LESSONS, BOAST, WHY, CHIEF, TUNES, ADVICE, AGAIN, LAST, CRIME, DAN, HOW, LEARN]) + KNUM + '指南書前次へ対刀とりえ素早く斬合「」濡衣であった狐火に倒罪帖のいわれ封戻百鬼斬刀帖ひゃっきざんとうちょう勝負弾相打崩砕構本人（）？＋－…。、　０１２３４５６７８９'; document.fonts.load('16px DotGothic16', all).catch(() => {}); document.fonts.load('8px "Press Start 2P"', 'HIKAGE').catch(() => {}) }
 applyOpt(); cur = Boot; layout(); Boot.enter(); requestAnimationFrame(t => { lastT = t; loop(t) }); cv.focus({ preventScroll: true });

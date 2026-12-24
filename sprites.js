@@ -256,11 +256,12 @@ Object.assign(POSE, {
   xa0: { hip: [5, -20], nk: [14, -35], ff: 22, bf: -15, h: [26, -31], a: -4, h2: [2, -24], a2: 196 },
   cw0: { hip: [-2, -23], nk: [-2, -41], ff: 9, bf: -12, h: [8, -57], a: 0, chain: 17 }, cr0: { hip: [3, -21], nk: [9, -37], ff: 17, bf: -13, h: [22, -30], a: -34, chain: 26 },
 });
+for (const i of [0, 1, 2, 3]) POSE['road' + i] = { ...POSE['walk' + i], h: [11, -23], a: -50 };        // on the road: the blade hangs low, nobody to face
 for (const i of [1, 2, 3]) POSE['cw' + i] = { ...POSE.cw0, a: -90 * i };                             // 鎖鎌: the sickle circles overhead
 for (const i of [0, 1, 2]) POSE['ct' + i] = { hip: [4, -20], nk: [11, -36], ff: 20, bf: -15, h: [23, -33], a: 0, chain: [14, 30, 44][i] };
 /* the same moments held differently for each kind of weapon; anything not listed keeps the sword's pose */
 const every = (names, o) => Object.fromEntries(names.split(' ').map(n => [n, o]));
-const STAND = 'idle0 idle1 walk0 walk1 walk2 walk3', REST = { ...every('win0 win1', { h: [13, -27], a: 88 }), hit0: { a: -8 }, kneel0: { h: [14, -14], a: 8 } };
+const STAND = 'idle0 idle1 walk0 walk1 walk2 walk3', REST = { ...every('win0 win1 road0 road1 road2 road3', { h: [13, -27], a: 88 }), hit0: { a: -8 }, kneel0: { h: [14, -14], a: 8 } };
 const MOVES = {
   yari: { ...every(STAND, { h: [12, -30], a: 9 }), dash0: { h: [8, -27], a: 6 }, hop0: { a: 20 }, ...REST, wind0: { h: [5, -31], a: 5 }, wind1: { h: [-2, -32], a: 1, nk: [-5, -40] }, wind2: { h: [-8, -32], a: 0, hip: [-5, -21], nk: [-7, -39] },
     act0: { h: [27, -32], a: 0 }, act1: { h: [27, -31], a: 0 }, rec0: { h: [20, -30], a: -3 }, rec1: { h: [13, -30], a: 5 }, feint0: { h: [4, -31], a: 6 }, bash0: { h: [12, -26], a: 70 } },

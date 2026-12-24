@@ -61,6 +61,8 @@ const SND = (() => {
       bass: S('-24 . -24 . . -24 . -23 -24 . -24 . . -19 . -23 -24 . -24 . . -24 . -23 -24 . -17 . -16 . -17 -23'), drum: '#..o#...o..o#.o.#..o#...o..o#ooo' },
     boss: { bpm: 156, root: 261.6, lead: S('0 . 1 . 0 . . 8 7 . . . 5 . 1 . 0 . 1 . 5 . 7 . 8 . 12 . 13 . 12 . 12 . 13 12 8 . 7 . 8 . 7 5 1 . . . 0 1 5 7 8 7 5 1 0 . . . 0 . . .'),
       bass: S('-24 -24 -12 -24 -23 -23 -11 -23 -24 -24 -12 -24 -19 -17 -16 -23'), drum: '#.oo#.o.#.oo#o#o' },
+    /* under the opening film: a bell, a low string, and few notes */
+    tale: { bpm: 76, root: 293.7, lead: S('. . . . 12 . 13 . 12 . . . . . 8 . 7 . . . . . . . 5 . 7 . 1 . . . 0 . . . . . . . . . 7 . 8 . 7 . 5 . 1 . . . . . 0 . . . . . . .'), bass: S('-24 . . . . . . . . . . . -23 . . . -24 . . . . . . . -28 . . . . . . .'), drum: 'b...............' },
     dawn: { bpm: 72, root: 293.7, lead: S('0 . 5 . 7 . 12 . . . 8 . 7 . . . 5 . 7 . 12 . 17 . . . 13 . 12 . . . 17 . 13 . 12 . 8 . 7 . . . 5 . 1 . 0 . . . . . . . . . . . . . . .'), bass: S('-24 . . . . . . . -19 . . . . . . . -16 . . . . . . . -17 . . . . . . .'), drum: '................' },
   };
   /* one theme for each chief, every one faster than the road's own battle tune (132). v: voice of the lead, vol: how loud it is, alt: a second line, lag: the lead comes back that many steps later,

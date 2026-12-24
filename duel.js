@@ -51,7 +51,7 @@ class Duel {
     const S = this.S, [a, b] = S.f, mid = (a.x + b.x) / 2;
     this.onEvent && this.onEvent(e, S);
     if (e.k === 'start') { SND.play('start'); this.say('勝負', 160, 58, W_, 34, 2) }
-    if (e.k === 'dusk') { SND.play('taiko'); this.say('日没　守れない', 160, 58, R_, 80, 1) }
+    if (e.k === 'dusk') { SND.play('taiko'); this.say('日没', 160, 58, R_, 80, 1) }
     if (e.k === 'deflect' && e.i === this.me) this.dfT = this.t;
     if (e.k === 'kill') { if (e.i === this.me) { if (this.t - this.dfT < 110) this.rip++ } else { this.hurt++; this.why = e } }
     if (e.k === 'deflect') {
