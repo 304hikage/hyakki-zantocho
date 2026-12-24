@@ -73,9 +73,9 @@ const LAST = [[['「守り手を　斬ったのは', '俺ではない……。�
   [['「やっと　眠れます。', '誰も　殺めておりませぬ。」'], ['この女に　罪はなかった。', '刀を持つ手が　震えていた。']], [['「兄弟子を　探しておるのか。', 'もう人では　ないかもな。」']], [['「帖の中に　ひとり', 'よく喋る男が　おってな。」']], [['「あの男に　ささやいたのは', '黒鋼さまよ。」']],
   [['とりついた影が　はがれ', '兄弟子の顔が　残った。'], ['「帖の声に　負けた。', '師を斬ったのは　俺だ。」'], ['「師は　札を持たなかった。', '二枚とも　お前に', '預けていたのだ。」'], ['「強くなったな。', '黒鋼を　封じてくれ。」']], [['「錠のない帖は　また開く。', '百年でも　待つさ。」']]];
 /* what the dead did while they lived */
-const CRIME = { nobushi: '旅人を　斬り捨てた', kappa: '人を　水に沈めた', gasha: '仲間を　見捨てた', tengu: '子どもを　さらった', kitsune: '人をだまし　奪った', oni: '村を　焼き払った', ashigaru: '味方の米を盗んだ', tsuji: '夜道で人を斬った', neko: '主の命を　奪った', yuki: '旅人を凍えさせた', nyudo: '宿の客を　脅した', musha: '主君を　裏切った', sohei: '弔いの金を奪った', shinobi: '井戸に毒を入れた', okappiki: '無実の者を捕えた', ryukyu: '金で人を　斬った', kusari: '人を縛り　売った', kage: '姿を盗んで生きた', rokuro: '人の秘密を　売った', karakasa: '雨宿りの客を襲った', tsuchi: '借金で人を縛った', rikishi: '賭けで人を　潰した', umibozu: '船を沈めて奪った', maihime: '毒の酒を　注いだ', gantetsu: '門を閉ざし殺した', gensai: '主君と弟を斬った', hakuzo: '味方ごと　焼いた', sayo: '旅人を谷へ誘った', osumi: '主の一家を殺めた', shura: '生き血を　売った', enkai: '寺の宝を　奪った', soju: '人になりすました', kurogane: '数えきれぬ', ittan: '夜道で首を絞めた' };
+const CRIME = { nobushi: '旅人を　斬り捨てた', kappa: '人を　水に沈めた', gasha: '仲間を　見捨てた', tengu: '子どもを　さらった', kitsune: '人をだまし　奪った', oni: '村を　焼き払った', ashigaru: '味方の米を盗んだ', tsuji: '夜道で人を斬った', neko: '主の命を　奪った', yuki: '旅人を凍えさせた', nyudo: '宿の客を　脅した', musha: '主君を　裏切った', sohei: '弔いの金を奪った', shinobi: '井戸に毒を入れた', okappiki: '無実の者を捕えた', ryukyu: '金で人を　斬った', kusari: '人を縛り　売った', kage: '姿を盗んで生きた', rokuro: '人の秘密を　売った', karakasa: '雨宿りの客を襲った', tsuchi: '借金で人を縛った', rikishi: '賭けで人を　潰した', umibozu: '船を沈めて奪った', maihime: '毒の酒を　注いだ', gantetsu: '門を閉ざし殺した', gensai: '主君と弟を斬った', hakuzo: '味方ごと　焼いた', sayo: '旅人を谷へ誘った', osumi: '主の一家を殺めた', shura: '生き血を　売った', enkai: '寺の宝を　奪った', soju: '人になりすました', kurogane: '数えきれぬ', ittan: '夜道で首を絞めた', jizo: '供え物を　盗んだ', gama: '人を　丸のみにした', karakuri: '客を刻んで見せた', ungai: '人の顔を　奪った' };
 const ENDING = [['百の名が　帖に戻った。'], ['だが　錠がなければ', '帖は　また開く。'], ['百一枚目に', '浪人は　筆をとり', '自らの名を　記した。'], ['それは', '次の　守り手の名。'], ['東の空が', '静かに　白んでゆく。'], ['師の赤い布が', '朝の風に　なびいた。'], ['刀は　鞘へ戻り', '帖は　静かに眠った。']];
-const TRAIT = { nobushi: 'まっすぐ斬ってくる。基本の相手', kappa: 'すばやく寄り　守りを崩しにくる', gasha: '刀が長く　斬る間をずらしてくる', tengu: '遠くから　跳んで斬りかかる', kitsune: '寸止めで誘う。早まって弾くな', oni: '金棒は　防げない。よく見て弾け', ashigaru: '槍は　体が触れるほど寄れば届かない', tsuji: '構えが短い。先に手を出すな', neko: '跳び回り　短い爪刀で襲う', yuki: 'すべるように退き　拍子を外す', nyudo: '弾いても　すぐ立て直す', musha: '二刀使い。二の太刀まで　気を抜くな', sohei: '薙刀が広い。退いても届く', shinobi: 'クナイを投げる。守りながら寄れ', okappiki: '十手が刀をからめ取る。崩せ', ryukyu: '弾きが得意。寸止めで誘え', kusari: '守ると鎖で引かれる。弾け', kage: '見覚えのある　構えをしている', rokuro: '首が伸びて　遠くから斬ってくる', karakasa: '一本足で　軽々と跳んで斬る', tsuchi: '二の太刀まで　すばやく続く', rikishi: '守れば　体ごとぶつかってくる', umibozu: '錨は　防げない。遅いが重い', maihime: '扇で弾き　舞うように斬り返す', gantetsu: '門の閂は　防げない。よく見て弾け', gensai: '二つの月が　続けて落ちてくる', hakuzo: '蛇腹剣が　鞭のように伸びてくる', sayo: '離れれば狐火　寄れば惑わす', osumi: 'おのれからは　ほとんど斬らない', shura: '四本の腕で　続けて砕きにくる', enkai: '七つ道具を背に　広く薙ぎ払う', soju: '一本取ると　面も武器も変わる', kurogane: '帖の主。守りごと　喰い破る', ittan: '宙を漂い　ふわりと寄って斬る' };
+const TRAIT = { nobushi: 'まっすぐ斬ってくる。基本の相手', kappa: 'すばやく寄り　守りを崩しにくる', gasha: '刀が長く　斬る間をずらしてくる', tengu: '遠くから　跳んで斬りかかる', kitsune: '寸止めで誘う。早まって弾くな', oni: '金棒は　防げない。よく見て弾け', ashigaru: '槍は　体が触れるほど寄れば届かない', tsuji: '構えが短い。先に手を出すな', neko: '跳び回り　短い爪刀で襲う', yuki: 'すべるように退き　拍子を外す', nyudo: '弾いても　すぐ立て直す', musha: '二刀使い。二の太刀まで　気を抜くな', sohei: '薙刀が広い。退いても届く', shinobi: 'クナイを投げる。守りながら寄れ', okappiki: '十手が刀をからめ取る。崩せ', ryukyu: '弾きが得意。寸止めで誘え', kusari: '守ると鎖で引かれる。弾け', kage: '見覚えのある　構えをしている', rokuro: '首が伸びて　遠くから斬ってくる', karakasa: '一本足で　軽々と跳んで斬る', tsuchi: '二の太刀まで　すばやく続く', rikishi: '守れば　体ごとぶつかってくる', umibozu: '錨は　防げない。遅いが重い', maihime: '扇で弾き　舞うように斬り返す', gantetsu: '門の閂は　防げない。よく見て弾け', gensai: '二つの月が　続けて落ちてくる', hakuzo: '蛇腹剣が　鞭のように伸びてくる', sayo: '離れれば狐火　寄れば惑わす', osumi: 'おのれからは　ほとんど斬らない', shura: '四本の腕で　続けて砕きにくる', enkai: '七つ道具を背に　広く薙ぎ払う', soju: '一本取ると　面も武器も変わる', kurogane: '帖の主。守りごと　喰い破る', ittan: '宙を漂い　ふわりと寄って斬る', jizo: '石のように　守りが固い。崩せ', gama: '守ると　舌で引かれる。弾け', karakuri: '拍子が　読めない。光を待て', ungai: '弾いて返す。寸止めで　誘え' };
 /* 図鑑: 間合い, 足の速さ, 振りの速さ (1..5), how it fights, how to beat it */
 const NOTE = {
   nobushi: [3, 3, 3, '真正面から　斬ってくる。', '光ったら弾いて　斬り返せ。'], kappa: [2, 4, 3, '近い間合いで　体ごと崩しに来る。', '守らず　寄る所を斬れ。'],
@@ -91,7 +91,9 @@ const NOTE = {
   rikishi: [2, 3, 3, '重い体で　守りを崩しに来る。', '守らず　寄る所を斬れ。'], umibozu: [4, 1, 1, '錨で　守りごと打ち砕く。', '守るな。遅い一撃を弾け。'], maihime: [2, 4, 3, '扇で弾き　すぐに返してくる。', '寸止めで　弾きを誘え。'],
   gantetsu: [4, 3, 2, '門の閂で　守りを砕く。', '守るな。一撃ずつ弾け。'], gensai: [3, 3, 3, '二刀で続けて斬り　本気で跳ぶ。', '二本とも　弾いて斬れ。'], hakuzo: [5, 2, 2, '蛇腹剣を　鞭のように伸ばす。', '伸びる刃を弾き　懐へ入れ。'],
   sayo: [3, 4, 3, '離れると　狐火を放つ。', '狐火は弾き　寄って斬れ。'], osumi: [3, 2, 3, '待ち受けて　弾き返す。', '寸止めで　弾きを誘え。'], shura: [4, 3, 2, '四本の腕で　砕き続ける。', '守るな。最後まで弾け。'],
-  enkai: [5, 2, 2, '広く薙ぎ　本気で守りも砕く。', '退くな。光ったら弾け。'], soju: [3, 3, 3, '二刀から　鎖鎌に持ち替える。', '二本目からは　守るな。'], kurogane: [5, 3, 2, '守りを砕き　本気で跳び込む。', '光を待ち　一撃ずつ弾け。'], ittan: [3, 4, 3, '宙を漂い　拍子を外して斬る。', '布に惑うな。光ったら弾け。'] };
+  enkai: [5, 2, 2, '広く薙ぎ　本気で守りも砕く。', '退くな。光ったら弾け。'], soju: [3, 3, 3, '二刀から　鎖鎌に持ち替える。', '二本目からは　守るな。'], kurogane: [5, 3, 2, '守りを砕き　本気で跳び込む。', '光を待ち　一撃ずつ弾け。'], ittan: [3, 4, 3, '宙を漂い　拍子を外して斬る。', '布に惑うな。光ったら弾け。'],
+  jizo: [4, 1, 2, '石の体で　守りを固める。', '体で崩せ。起きるのは遅い。'], gama: [5, 2, 1, '刀を握った舌で　引き寄せる。', '守るな。舌を弾いて　寄れ。'],
+  karakuri: [3, 3, 3, '止まっては動き　拍子を外す。', '動きを見ず　光を見て弾け。'], ungai: [3, 4, 3, '弾いて　そのまま返してくる。', '寸止めで　弾きを誘え。'] };
 /* every tenth opponent has a name of their own */
 const CHIEF = ['門守りの岩鉄', '二つ月の玄斎', '百年の白蔵', '惑い火の小夜', '細雪のお澄', '血吸いの朱羅', '経読みの円海', '面隠しの宗十', '名無しの影', '夜喰いの黒鋼'];
 /* what to do about the way you just lost. Anything not listed is answered with the opponent's own weak point */
@@ -123,7 +125,7 @@ const TUNES = [
 const ADVICE = { def: '光って　ひと呼吸おいて弾け。', wind: '先に振るな。隙を待って斬れ。', rec: '届く所まで　寄ってから振れ。', stag: '弾き返されたら　また弾け。', brk: '守り続けず　弾きも使え。', feint: '寸止めは　離れて見せよ。', air: '投げる構えを見たら　守れ。', late: '光ったら　迷わず弾け。' };
 /* what each tenth opponent says before the fight */
 const BOAST = [['その帖の匂い　覚えておるぞ。', '守れるものなら　守ってみよ。'], ['二刀の前に　立つか。', '一枚目で死ねるなら　幸せよ。'], ['帖の中で　百年。', 'いくさは　まだ終わらぬ。'], ['この光は　まことか　嘘か。', '見抜けたら　通してあげる。'], ['急がなくて　よいのです。', 'わたしは　逃げませぬゆえ。'], ['帖が　重くなったろう。', 'おれの罪も　背負ってみろ。'], ['斬った数だけ　経を読もう。', 'おぬしの分も　用意がある。'], ['この面の下が　見たいか。', '見た者は　みな斬った。'], ['お前の手は　すべて知っている。', '同じ師に　学んだ手だ。'], ['よくぞ　九十九を集めた。', 'その帖ごと　喰ろうてやる。']];
-const MARK = ['野', '河', '骸', '天', '狐', '鬼', '足', '辻', '猫', '雪', '入', '鎧', '僧', '忍', '岡', '琉', '鎖', '影', '首', '傘', '蛛', '力', '海', '舞', '岩', '玄', '蔵', '夜', '澄', '朱', '円', '面', '鋼', '布'];
+const MARK = ['野', '河', '骸', '天', '狐', '鬼', '足', '辻', '猫', '雪', '入', '鎧', '僧', '忍', '岡', '琉', '鎖', '影', '首', '傘', '蛛', '力', '海', '舞', '岩', '玄', '蔵', '夜', '澄', '朱', '円', '面', '鋼', '布', '地', '蝦', '絡', '鏡'];
 
 
 /* ---------- input ---------- */
@@ -389,7 +391,7 @@ const Book = () => { const done = SAVE.cleared ? 100 : SAVE.n - 1; let p = done 
     for (let i = p; i < Math.min(done, p + 50); i++) hit(10 + (i % 10) * 30, 33 + Math.floor((i - p) / 10) * 24, 30, 24, () => open(foeAt(i + 1).type));
   }, key(k) { if (k === 'right' || k === 'left') flip(); else if (k === 'down' || k === 'up') { at = (at + (k === 'up' ? 2 : 1)) % 3; SND.play('move') } else if (k === 'ok') [foes, songs, lore][at](); else if (k === 'back') { SND.play('no'); go(Home()) } } } };
 /* one page per opponent; those not met yet stay a shadow */
-const PAGE = [0, 6, 1, 2, 3, 4, 7, 14, 8, 12, 13, 9, 16, 10, 15, 19, 21, 18, 23, 20, 22, 5, 33, 11, ...BOSS];
+const PAGE = [0, 6, 1, 2, 3, 4, 7, 14, 8, 12, 13, 9, 16, 10, 15, 19, 34, 21, 35, 18, 36, 23, 37, 20, 22, 5, 33, 11, ...BOSS];
 function Foe(t) {
   let i = Math.max(0, PAGE.indexOf(t)); const turn = d => { i = (i + d + PAGE.length) % PAGE.length; SND.play('move') }, quit = () => { SND.play('no'); go(Book()) };
   return { key(k) { if (k === 'left' || k === 'up') turn(-1); else if (k === 'right' || k === 'down' || k === 'ok') turn(1); else if (k === 'back') quit() }, draw(g) {
@@ -549,7 +551,7 @@ const Credits = { enter() { SND.music('dawn') }, draw(g) { rect(g, W_, 0, 0, VW,
 const COMMON = FOES.map((f, i) => i).filter(i => !FOES[i].boss);
 function streak(k, prev = -1) {
   if (!k) { streak.got = []; streak.b0 = SAVE.best }
-  const roll = () => COMMON[Math.floor(Math.random() * COMMON.length)]; let type = roll(); while (type === prev || (type === 5 || type === 11 || type === 16 || type === 20 || type === 22) && k < 5) type = roll(); meet(type);
+  const roll = () => COMMON[Math.floor(Math.random() * COMMON.length)]; let type = roll(); while (type === prev || (type === 5 || type === 11 || type === 16 || type === 20 || type === 22 || type === 35) && k < 5) type = roll(); meet(type);
   const lv = Math.min(1, .05 + k / 45), F = FOES[type], rank = Math.min(9, Math.floor(k / 5));
   const d = new Duel({ looks: ['ronin', F.id], ranks: [0, rank], names: ['浪人', F.name], place: SCENE_OF[F.id], pa: gearP(SAVE.eq, 24), pb: foeP(type, lv), gear: foeGear(type), skip: true, intro: k ? 50 : undefined, brain: makeAI(type, lv), need: 1, end: 132, plain: true, label: () => (d.S.w[0] + k) + '人斬り', onSet: S => { if (!S.w[0]) return; SAVE.mon += payStreak(k + 1) - payStreak(k); if (k + 1 > SAVE.best) SAVE.best = k + 1; const it = tally(type, d); if (it) streak.got.push(it); save() },      // every single one is kept at once
     onOver: S => { if (S.w[0]) streak(k + 1, type); else go(StreakEnd(k, k > streak.b0)) } });

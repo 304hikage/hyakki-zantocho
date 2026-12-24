@@ -226,6 +226,11 @@ const FOES = [
   { id: 'kurogane', boss: 1, base: 5, name: '黒鋼', dW: 3, P: { heavy: 1, reach: 60, wf: 1.1, lunge: 3.6, gs: 8 }, ai: { combo: 1, pg: -.08, ag: -.08 }, rage: { look: 'kurogane2', P: { leap: 1, wf: 1.3, dW: -1 }, ai: { leap: .4, ag: .08 }, say: '夜ごと　喰らう' } },
   /* added after the chiefs, so that every number already saved stays right */
   { id: 'ittan',   name: '一反木綿', kana: 'いったんもめん', dW: 2, dR: 2, P: { leap: 1, reach: 50, wf: 1.45, wb: 1.8, dv: 3.6 }, ai: { leap: .3, hop: .5, delay: 18, pg: -.06 } },
+  /* 34 to 37: the new faces of volumes five to eight. 地蔵 stands firm but is slow to get up (bk), 蝦蟇 drags a guard in, the doll breaks the beat, the mirror gives back what it gets */
+  { id: 'jizo',    name: '笠地蔵', kana: 'かさじぞう', dW: 5, dR: 4, P: { reach: 53, wf: .8, wb: .5, dv: 2.6, gs: 5, bk: 72 }, ai: { pg: .2, ag: -.06, hop: -.1, pd: -.06 } },
+  { id: 'gama',    name: '大蝦蟇', kana: 'おおがま', dW: 6, dR: 11, P: { pull: 1, reach: 60, grow: 5, act: 7, lunge: 0, sk: 54, way: 1, wf: .85, wb: .9, dv: 4.6, hv: 4.6 }, ai: { ag: .06, hop: .4, pg: -.08 } },
+  { id: 'karakuri', name: 'からくり人形', kana: 'からくりにんぎょう', dW: -1, dR: 4, P: { reach: 48, wf: 1.2, wb: 1.2 }, ai: { delay: 40, pf: .12, ag: .06, pd: .05, pg: .05 } },
+  { id: 'ungai',   name: '雲外鏡', kana: 'うんがいきょう', dR: 3, P: { reach: 47, wf: 1.3, wb: 1.5, dw: 13, rip: .5 }, ai: { pd: .2, pf: .08, ag: -.16, hop: .15 } },
 ];
 Object.assign(FOES[17], { rage: { look: 'kage2', P: { wf: 1.6, dv: 4.2, rip: .5 }, ai: { ag: .1, pf: .1 }, say: '影が　はがれる' } });
 /* family: 鬼 and 鎧武者 share rules with the chiefs that descend from them */
@@ -234,8 +239,8 @@ const RANK = ['はぐれ', '手練の', '荒ぶる', '闇夜の', '首狩り', '
 /* who stands at battle n (1..100): nine foes and a chief to a volume. Every volume brings at least one face nobody has met */
 const BOSS = [24, 25, 26, 27, 28, 29, 30, 31, 17, 32];
 const LINE = [
-  [0, 1, 6, 3, 0, 4, 1, 6, 3], [4, 19, 0, 1, 14, 6, 3, 22, 4], [19, 2, 14, 22, 15, 0, 1, 16, 6], [2, 13, 15, 16, 20, 19, 14, 22, 3], [13, 12, 20, 4, 9, 2, 15, 16, 19],
-  [12, 21, 9, 13, 5, 20, 14, 0, 22], [21, 18, 5, 1, 7, 12, 6, 9, 2], [18, 8, 7, 15, 23, 16, 21, 3, 5], [8, 10, 23, 13, 33, 20, 18, 19, 7], [10, 11, 12, 9, 33, 8, 14, 23, 21]];
+  [0, 1, 6, 3, 0, 4, 1, 6, 3], [4, 19, 0, 1, 14, 6, 3, 22, 4], [19, 2, 14, 22, 15, 0, 1, 16, 6], [2, 13, 15, 16, 20, 19, 14, 22, 3], [13, 12, 34, 4, 9, 20, 34, 15, 16],
+  [12, 21, 9, 35, 5, 20, 14, 35, 22], [21, 18, 36, 1, 7, 12, 5, 36, 2], [18, 8, 37, 15, 23, 16, 37, 3, 5], [8, 10, 23, 13, 33, 20, 18, 34, 7], [35, 11, 12, 9, 33, 37, 14, 23, 21]];
 /* each volume starts a little easier than the last one ended, and climbs to its chief */
 function foeAt(n) {
   const k = (n - 1) % 10, v = Math.floor((n - 1) / 10), type = k === 9 ? BOSS[v] : LINE[v][k];

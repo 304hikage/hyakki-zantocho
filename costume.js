@@ -4,6 +4,7 @@
 const hood = (top, c, s) => ({ n: [7, top.length + 7], r: [...top, '.sccKKKKKKKKcc..', '.sccKWWWWWWWKc..', '.sccKWWKWWKWKc..', '.sccKWWKWWKWKc..', '.sccKWWWWWWWKc..', '.sscKKWWKKWKKc..', '..ssccKKKKKccc..', '...sscccccccc...'].map(r => r.replace(/s/g, s).replace(/c/g, c)) });
 const suit = (head, c, sh, o = {}) => ({ head, top: [c, sh], arm: [c, sh], leg: ['bare', c, sh || c, 3.6], skin: c, ...o });
 const as = (id, o = {}) => ({ ...BODY_OF[id], head: HEAD[id], k: 1, blade: 0, club: 0, spear: 0, staff: 0, ...o });
+const HEAD_KARAKURI = { n: [7, 14], eye: [[5, 7], [10, 7]], r: ['...DDD...DDD....', '..DDDDD.DDDDD...', '..DDDDDRDDDDD...', '...DDDDRDDDD....', '.DDDDDDDDDDDDD..', '.DDWWWWWWWWWDD..', 'DDWWKKWWWKKWWD..', 'DDWWKKWWWKKWWD..', 'DDWWWWWWWWWWWD..', 'DDWRWWWWWWWRWD..', 'DDWWWWRRRWWWWD..', 'DDDWWKWRWKWWDD..', '.DDDWKWWWKWDD...', '.....KWWWK......', '......LLL.......'] };
 const COSTUME = [null,
   suit(hood(['.....WWWWWW.....', '...WWLLLLLWWW...', '.DDDWWWWWWWWDDD.', 'DDKDDDKDDDKDDDKD', 'D.DLLWWLLLWWLLD.', '.DLLLWKLLLWKLL..', '.DLLWWWWWWWWWWW.'], 'L', 'D'), L_, D_, { shell: 1 }),
   as('tengu', { skin: W_ }),
@@ -25,11 +26,25 @@ const COSTUME = [null,
   as('rokuro', { longneck: 0, neckup: 13 }), as('tsuchi'), as('rikishi', { arm: [W_, L_, 3.8] }), as('umibozu', { arm: [L_, D_, 3.6] }), as('maihime', { arm: [R_, D_, 3.4] }),
   /* 死神, a guest from over the sea. The scythe stays on the back: the hand holds the real weapon */
   suit({ n: [7, 12], r: ['.....DDDDDD.....', '...DDDDDDDDDD...', '..DDDDDDDDDDDD..', '.DDDDDKKKKKKDDD.', '.DDDDKWWWWWWKDD.', 'DDDDKWWWWWWWWKD.', 'DDDDKWKKWWKKWKD.', 'DDDDKWKRWWKRWKD.', 'DDDDKWWWKKWWWKD.', 'DDDDDKWWWWWWKDD.', '.DDDDKWKWKWKKD..', '..DDDDKKKKKKD...', '...DDDDDDDDD....'] }, D_, K, { leg: ['hak', D_, K], arm: [D_, K, 4], skin: W_, sash: R_, scythe: 1 }),
+  /* 大蝦蟇 and からくり人形, in cloth and paper */
+  suit({ n: [7, 13], r: ['..DDD.....DDD...', '.DWWWD...DWWWD..', '.DWKWDLLLDWKWD..', '.LDDDLLLLLDDDL..', 'LLLLLLLLLLLLLLL.', 'LLDLLLLLLLLLDLL.', 'LRRRRRRRRRRRRRR.', 'LLKKKKKKKKKKKL..', 'LLKWWWWWWWWWKL..', 'LLKWKKWWWKKWKL..', 'LLKWWWWWWWWWKL..', '.LLKKWWKWWKKL...', '..LLLKKKKKLL....'] }, L_, D_, { belly: W_ }),
+  suit(HEAD_KARAKURI, CHECK(R_, W_), 0, { leg: ['hak', D_, K], skin: W_, sash: K, winder: 1 }),
 ];
 
 /* ---------- 一反木綿: a strip of cloth in the air, no legs, no head ---------- */
 HEAD.ittan = { n: [2, 3], r: ['....', '....', '....'] };
 BODY_OF.ittan = { top: [W_, L_], leg: ['bare', W_, L_, 3], arm: [W_, L_, 2.4], skin: W_, cloth: 1, hover: 11 };
+
+/* ---------- one new face for each of the volumes five to eight ---------- */
+HEAD.jizo = { n: [10, 17], eye: [[9, 11], [14, 11]], r: ['.........WWW.........', '.......WWWWWWW.......', '.....WWWWWWWWWWW.....', '...WWWWWWWWWWWWWWW...', '..LWWLLWWWWWLLWWWWL..', '.LLLLDLLLWLLLDLLLLLL.', 'LLDLLLDLLLLLDLLLDLLLL', 'KKKKKKKKKKKKKKKKKKKKK', '.....DDLLLLLLLLL.....', '....DDLLLLLLLLLLL....', '....DDLLLLLLLLLLL....', '....DDLLKKKLLKKKL....', '....DDLLLLLLLLLLL....', '....DDLLLLLLLLLL.....', '.....DDLLLLKKKL......', '......DDLLLLLL.......', '.......DDLLL.........'] };
+HEAD.gama = HEAD.ungai = { n: [2, 3], r: ['....', '....', '....'] };
+HEAD.karakuri = HEAD_KARAKURI;
+Object.assign(BODY_OF, {
+  jizo:     { top: [L_, D_], leg: ['bare', L_, D_, 4], arm: [L_, D_, 4], skin: L_, stone: 1, staff: 1, blade: 34 },
+  gama:     { top: [L_, D_], leg: ['bare', L_, D_, 4], arm: [L_, D_, 3], skin: L_, toad: 1, blade: 22 },
+  karakuri: { top: [CHECK(R_, W_), 0], leg: ['hak', D_, K], arm: [CHECK(R_, W_), D_, 3.4], skin: L_, doll: 1, sash: K },
+  ungai:    { top: [L_, D_], leg: ['bare', L_, D_, 3], arm: [L_, D_, 2.8], skin: W_, mirror: 1, hover: 9 },
+});
 
 /* ---------- the chiefs: ten names, ten shapes ---------- */
 const tint = (r, m) => r.map(l => l.replace(/[KDLWR]/g, c => m[c] || c));

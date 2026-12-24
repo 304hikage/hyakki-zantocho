@@ -18,6 +18,8 @@ Object.assign(HEAD, {
     'R.DDLWWWWWWWW...', '..DDDDDDDDDDDD..', '..DDDDDLDDDDDD..', '...DDDDDDDDDD...', '....DDDDDDD.....', '.....DDDDD......'] },
   g10: { n: [8, 13], r: BASKET },
   g11: { n: HEAD.gasha.n, r: HEAD.gasha.r.map((r, i) => i < 3 ? r.replace(/W/g, '.') : r) },
+  g14: { n: [9, 13], r: ['........WWW........', '......WWWWWWW......', '....WWWWWWWWWWW....', '..WWWWWWWWWWWWWWW..', '.LWWLLWWWWLLWWWWLL.', 'LLLLLLLWLLLLLLLLLLL', 'KKKKKKKKKKKKKKKKKKK', '....DDLWWWWWWW.....', '....DLLWKKWWKK.....', '....DLLWWWWWWWW....', '.....LLLWWWWWW.....', '......LLWWWWW......', '.......LLWW........'] },
+  g15: { n: [8, 14], r: ['.....DDDDDD.....', '...DDWWWWWWDD...', '..DWWLLLLLLWWD..', '.DWLLLLLLWWLLWD.', '.DWLLLLLWWLLLWD.', 'DWLLLLLWWLLLLLWD', 'DWLLKKLLLLKKLLWD', 'DWLLKKLLLLKKLLWD', 'DWLWWLLLLLLLLLWD', 'DWWWLLLLLLLLLLWD', '.DWLLLLKKKLLLWD.', '.DWLLLLLLLLLLWD.', '..DWWLLLLLLWWD..', '...DDWWWWWWDDR..', '.....DDDDDD.RR..'] },
   /* 新しい敵 */
   ashigaru: { n: [7, 12], eye: [[6, 7], [10, 7]], r: [
     '......LL........', '....LLLWLL......', '..LLLLRRLLLL....', 'LLLLLLRRLLLLLLL.', 'KKKKKKKKKKKKKKK.', '..DDDKKKKKKKK...', '..DDLLWWWWWWW...',
