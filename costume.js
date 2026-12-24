@@ -87,3 +87,14 @@ BODY_OF.kage.rim = 1; for (const k of ['oni', 'umibozu', 'rikishi']) BODY_OF[k].
 /* 朱羅 and 黒鋼, at a man's size (the second pulls his head in: see husk in sprites.js) */
 COSTUME.push(as('shura', { wide: 0, straight: 0 }),
   { head: { n: [2, 3], r: ['....', '....', '....'] }, top: [D_, K], leg: ['hak', D_, K], arm: [D_, K, 3.2], skin: D_, own: 1, husk: 1, rim: 1 });
+/* ---------- 六文屋: 六兵衛's daughter お文 with a carrying pole, the clerk 九十九 (a marten) with a long abacus, and 千両, a money chest that has come to life ---------- */
+Object.assign(HEAD, {
+  ofumi: { n: [7, 13], r: ['..DD......DD....', '.DDDD.RR.DDDD...', '.DLLDRRRRDLLD...', '.DLLLRRRLLLLD...', '..LLLLRLLLLL....', '.LLLLLWWLLLLL...', '.LLLDDWWDDLLLL..', 'LLLDDDWWDDDDLL..', 'LLDWWDWDWWDDL...', 'LLDWKDWDWKDDL...', 'LLLDDDWWWDDDWW..', '.LLLLWWWWWKKWW..', '.LRRWWWWWWWWW...', '..LLWWWWRRW.....', '....LWWWW.......'] },
+  tsukumo: { n: [7, 13], r: ['..LL......LL....', '.LWWL....LWWL...', '.LWWLLLLLLWWL...', '..LLLLLLLLLL....', '.LLLWWWWWWLLL...', '.LLWWWWWWWWLL...', '.LWKKKKWKKKKW...', '.LWKWWKKKWWKW...', '.LWKWKKWKWKKWW..', '.LWWKKWWWKKWWWW.', '.LLWWWWWWWWWWKK.', '..LLWWWWWKKKWW..', '..LLLWWWWWWW....', '....LLWWW.......'] },
+  senryo: { n: [2, 3], r: ['....', '....', '....'] },
+});
+Object.assign(BODY_OF, {
+  ofumi:   { top: [W_, L_], leg: ['bare', D_, D_, 3], arm: [L_, D_, 3], skin: D_, sash: R_, rope: 1, apron: 1, brush: [L_, D_, 5.5, 26], wp: 'tenbin', k: .94, blunt: 1 },
+  tsukumo: { top: [STRIPE(D_, L_), 0], leg: ['hak', L_, D_], arm: [STRIPE(D_, L_), D_], skin: L_, sash: R_, brush: [W_, D_, 3.6, 34], wp: 'soroban', blade: 38, blunt: 1 },
+  senryo:  { top: [L_, D_], leg: ['bare', L_, D_, 2.6], arm: [L_, D_, 2.4], skin: W_, coffer: 1, wp: 'bite', blunt: 1 },
+});

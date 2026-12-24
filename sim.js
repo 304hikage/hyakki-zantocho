@@ -232,7 +232,12 @@ const FOES = [
   { id: 'gama',    name: '大蝦蟇', kana: 'おおがま', dW: 6, dR: 11, P: { pull: 1, reach: 60, grow: 5, act: 7, lunge: 0, sk: 54, way: 1, wf: .85, wb: .9, dv: 4.6, hv: 4.6 }, ai: { ag: .06, hop: .4, pg: -.08 } },
   { id: 'karakuri', name: 'からくり人形', kana: 'からくりにんぎょう', dW: -1, dR: 4, P: { reach: 48, wf: 1.2, wb: 1.2 }, ai: { delay: 40, pf: .12, ag: .06, pd: .05, pg: .05 } },
   { id: 'ungai',   name: '雲外鏡', kana: 'うんがいきょう', dR: 3, P: { reach: 47, wf: 1.3, wb: 1.5, dw: 13, rip: .5 }, ai: { pd: .2, pf: .08, ag: -.16, hop: .15 } },
+  /* 38 to 40: the people of 六文屋, met only over a price. They are in no volume, no book and no lottery (shop: how many tenths a win takes off) */
+  { id: 'ofumi',   name: 'お文',   kana: 'おふみ', shop: 3, lv: .9, odds: 15, dW: -1, dR: 2, P: { twin: 1, reach: 53, wf: 1.5, wb: 1.6, dv: 4.2, dw: 12, sk: 40 }, ai: { pd: .14, pf: .12, ag: .04, hop: .3, bash: .5 }, rage: { P: { leap: 1, wf: 1.7, dW: -1 }, ai: { pd: .16, pf: .16, ag: .1, hop: .3, leap: .4, bash: .5 }, say: 'もう　怒ったで！' } },
+  { id: 'tsukumo', name: '九十九', kana: 'つくも', shop: 2, lv: .78, odds: 30, dR: 2, P: { reach: 50, wf: 1.3, wb: 1.6, dv: 3.8, dw: 12, rip: .5 }, ai: { pf: .35, pd: .1, ag: -.04, jumpy: -.2, hop: .2 } },
+  { id: 'senryo',  name: '千両',   kana: 'せんりょう', shop: 1, lv: .45, odds: 55, dW: 2, dR: 5, P: { reach: 45, lunge: 4, wf: 1.1, wb: .9, dv: 4.4, gs: 5, bk: 66, way: 1 }, ai: { pg: .3, bash: .7, ag: -.04, pd: -.1 } },
 ];
+const STAFF = [38, 39, 40];
 Object.assign(FOES[17], { rage: { look: 'kage2', P: { wf: 1.6, dv: 4.2, rip: .5 }, ai: { ag: .1, pf: .1 }, say: '影が　はがれる' } });
 /* family: 鬼 and 鎧武者 share rules with the chiefs that descend from them */
 const family = t => FOES[t].base === undefined ? t : FOES[t].base;
@@ -346,4 +351,4 @@ function makeAI(type, lv, rnd = Math.random, mood = null) {
     return 0;
   };
 }
-if (typeof module !== 'undefined') module.exports = { ARM, SIM, FOES, BOSS, family, RANK, foeAt, foeParams, fair, moodAt, makeAI };
+if (typeof module !== 'undefined') module.exports = { STAFF, ARM, SIM, FOES, BOSS, family, RANK, foeAt, foeParams, fair, moodAt, makeAI };
