@@ -62,7 +62,7 @@ let roomP; const claudeRoom = () => roomP || (roomP = (async () => { try { if (w
 class Link {
   constructor(code, id, onmsg) {
     Object.assign(this, { code, id, onmsg, dead: false, rtc: null, dc: null, room: null, seen: new Map(), ups: 0, far: null, early: [], gotSdp: false });
-    const base = 'hyakki-zantocho/9/' + code + '/', got = t => { if (t.length > 6000) return; try { this.take(JSON.parse(t)) } catch (e) {} };
+    const base = 'hyakki-zantocho/10/' + code + '/', got = t => { if (t.length > 6000) return; try { this.take(JSON.parse(t)) } catch (e) {} };
     this.topic = base + id; this.relays = RELAYS.map(([u, a, b]) => relay(u, a, b, base + '+', got, () => { this.ups++ }));
     claudeRoom().then(async r => { if (!r || this.dead) return; try { const m = await r.join('g8-' + code); if (this.dead) return m.leave(); this.room = m; m.onPeers(c => { for (const p of c.peers) if (!p.sameTab) for (const k in p.presence) { const v = p.presence[k], key = p.peer + k; if (v && this.seen.get(key) !== v) { this.seen.set(key, v); this.take(v) } } }) } catch (e) {} });
   }

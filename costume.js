@@ -23,7 +23,13 @@ const COSTUME = [null,
   suit({ n: [7, 10], r: ['.....RRR........', '...RRRLL........', '..RR.LLLLLL.....', '..R.LLLLLLLL....', '...LLLLLLLLLL...', '...LKKKKKKKKK...', '...LLLLWLLLLL...', '...DLKWKWKWLL...', '...DLKWKWKWL....', '....DLLLLLL.....', '.....DDLLL......'] }, L_, D_, { plate: 1, cape: 1 }),
   suit({ n: [7, 13], r: ['WW..............', 'WWRR............', '..RRRRRR........', '...RRRRRRR......', '...RRRRRRRR.....', '..WWWWWWWWWWW...', '..WWWWWWWWWWW...', '..DLLWWWWWWW....', '..DLLWKKWWKK....', '..DLWWWWWWWWW...', '...WWWWKKWWW....', '...WWWWWWWWW....', '....WWWWWWW.....', '.....WWWWW......'] }, R_, D_, { skin: W_, leg: ['hak', R_, R_], ft: { c: D_ }, sash: K }),
   as('rokuro', { longneck: 0, neckup: 13 }), as('tsuchi'), as('rikishi', { arm: [W_, L_, 3.8] }), as('umibozu', { arm: [L_, D_, 3.6] }), as('maihime', { arm: [R_, D_, 3.4] }),
+  /* 死神, a guest from over the sea. The scythe stays on the back: the hand holds the real weapon */
+  suit({ n: [7, 12], r: ['.....DDDDDD.....', '...DDDDDDDDDD...', '..DDDDDDDDDDDD..', '.DDDDDKKKKKKDDD.', '.DDDDKWWWWWWKDD.', 'DDDDKWWWWWWWWKD.', 'DDDDKWKKWWKKWKD.', 'DDDDKWKRWWKRWKD.', 'DDDDKWWWKKWWWKD.', 'DDDDDKWWWWWWKDD.', '.DDDDKWKWKWKKD..', '..DDDDKKKKKKD...', '...DDDDDDDDD....'] }, D_, K, { leg: ['hak', D_, K], arm: [D_, K, 4], skin: W_, sash: R_, scythe: 1 }),
 ];
+
+/* ---------- 一反木綿: a strip of cloth in the air, no legs, no head ---------- */
+HEAD.ittan = { n: [2, 3], r: ['....', '....', '....'] };
+BODY_OF.ittan = { top: [W_, L_], leg: ['bare', W_, L_, 3], arm: [W_, L_, 2.4], skin: W_, cloth: 1, hover: 11 };
 
 /* ---------- the chiefs: ten names, ten shapes ---------- */
 const tint = (r, m) => r.map(l => l.replace(/[KDLWR]/g, c => m[c] || c));

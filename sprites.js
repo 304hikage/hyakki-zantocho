@@ -311,6 +311,7 @@ function drawFighter(id, pn, wv, rank, alt, G) {
   if (B.tools && !lie) for (const [dx, h0, z] of [[-26, 34, 0], [-14, 44, 1], [-1, 47, 2], [11, 42, 3]]) { const x0 = sh[0] - 5, y0 = sh[1] + 16, x1 = x0 + dx, y1 = y0 - h0 - 8; b.part(t => t.line(x0, y0, x1, y1, 9, .9), L_); b.part(t => { if (z === 0) t.poly([[x1 - 6, y1 - 3], [x1 + 5, y1 - 6], [x1 + 7, y1 + 1], [x1 - 4, y1 + 4]], 9); else if (z === 1) t.poly([[x1 - 1, y1 - 4], [x1 - 11, y1 - 6], [x1 - 12, y1 + 7], [x1 - 1, y1 + 3]], 9); else if (z === 2) { t.line(x1 - 5, y1 - 9, x1 - 5, y1 - 1, 9, .8); t.line(x1, y1 - 11, x1, y1, 9, .8); t.line(x1 + 5, y1 - 9, x1 + 5, y1 - 1, 9, .8); t.line(x1 - 5, y1, x1 + 5, y1, 9, .8) } else t.poly([[x1 - 2, y1], [x1 + 1, y1 - 12], [x1 + 4, y1]], 9) }, z === 1 ? R_ : W_) }
   /* 土蜘蛛: four long legs rising from the back */
   if (B.spider && !lie) for (const [kx, ky, fx, fy] of [[-15, -30, -27, -46], [-22, -16, -38, 3], [-26, -2, -36, 22], [12, -12, 24, -20]]) { const o = ww * (ky < -20 ? 2 : -1), a = [sh[0] - 2, sh[1] + 5], m = [a[0] + kx, a[1] + ky + o], e = [a[0] + fx + o, a[1] + fy + o]; b.part(t => { t.cap(a[0], a[1], m[0], m[1], 2.2, 1.8, 9); t.cap(m[0], m[1], e[0], e[1], 1.8, .8, 9); t.disc(e[0], e[1], 1.4, L_) }, D_) }
+  if (B.scythe) { const a = lie ? [hip[0] - 14, -9] : [hip[0] - 4, hip[1] + 6], z = lie ? [nk[0] + 6, -12] : [sh[0] - 13, sh[1] - 24]; b.part(t => t.line(...a, ...z, 9, .9), L_); if (!lie) b.part(t => t.poly([[z[0] + 3, z[1] - 1], [z[0] - 6, z[1] - 4], [z[0] - 16, z[1]], [z[0] - 23, z[1] + 9], [z[0] - 25, z[1] + 19], [z[0] - 18, z[1] + 10], [z[0] - 10, z[1] + 5], [z[0] + 2, z[1] + 4]], 9), W_) }
   if (B.pack) b.part(t => t.poly([[hip[0] - 13, hip[1] - 3], [hip[0] - 4, hip[1] - 3], [sh[0] - 4, sh[1] - 1], [sh[0] - 13, sh[1] - 1]], 9), L_);
   if (B.shell) b.part(t => { const m = [(hip[0] + sh[0]) / 2 - 6, (hip[1] + sh[1]) / 2]; t.disc(m[0], m[1], 10, D_); t.disc(m[0] - 1, m[1], 7, L_); t.line(m[0] - 8, m[1], m[0] + 5, m[1], K); t.line(m[0] - 2, m[1] - 8, m[0] - 2, m[1] + 8, K) }, D_);
   if (B.scarf && !lie) {
@@ -319,7 +320,7 @@ function drawFighter(id, pn, wv, rank, alt, G) {
   }
   /* legs */
   const oneLeg = (fx, fy, back) => {
-    if (B.dome || B.one && back || B.skirt && !lie) return; if (B.one) fx = q.hip[0] + 3;
+    if (B.cloth || B.dome || B.one && back || B.skirt && !lie) return; if (B.one) fx = q.hip[0] + 3;
     const c = back ? leg[2] : leg[1], hx = hip[0] + (back ? -2 : 2) * k, y = (fy || 0) * k; fx *= k;
     if (lie) { b.part(t => t.cap(hx, hip[1] + (back ? 1 : 0), fx, -3, 5, 4, 9), c); b.part(t => t.disc(fx - 4, -3, 2, 9), B.skin); return }
     const kx = (hx + fx) / 2 + 3, ky = hip[1] * .48 + y * .5;
@@ -350,9 +351,20 @@ function drawFighter(id, pn, wv, rank, alt, G) {
   if (pair && !lie) { const a2 = q.a2 ?? q.a - 45, at = q.open ? [sh[0] + 14, sh[1] - 8] : grip; wp === 'sai' ? fork(at, a2) : wp === 'fan' ? fan(at, a2) : blade(at, a2, 27 * k, 2, W_, a2 > 90 ? 3 : -3) }
   oneLeg(q.ff, q.ffy, 0);
   if (B.skirt && !lie) { const u = fast ? -8 : ww; b.part(t => t.poly([[hip[0] - 6, hip[1] - 3], [hip[0] + 6, hip[1] - 3], [hip[0] + 12, -1], [hip[0] - 14, -1], [hip[0] - 31 + u, -1], [hip[0] - 25 + u, -5], [hip[0] - 14, -10]], 9), leg[1], leg[2], .4); for (const i of [0, 1, 2]) b.part(t => t.disc(hip[0] - 14 + i * 9, -5 - i % 2 * 5, 1.6, 9), W_) }
+  /* 一反木綿: one long strip, upright in front and trailing away behind */
+  const strip = () => {
+    const f = fast ? 6 : 0, P = lie ? [[34, -5], [20, -3], [8, -6], [-6, -3], [-20, -5], [-34, -2], [-46, -3]] : [[nk[0] + 6, nk[1] - 22], [nk[0] + 4, nk[1] - 8], [nk[0] + 1, nk[1] + 6], [hip[0] - 5, hip[1] + 1 - f], [hip[0] - 17, hip[1] + 6 - f + ww], [hip[0] - 31, hip[1] - f - ww * 2], [hip[0] - 45, hip[1] - 9 - f - ww * 3], [hip[0] - 58, hip[1] - 7 - f + ww * 3]];
+    const w = lie ? [4, 4, 4, 4, 4, 3, 2] : [8.5, 8.5, 8, 7.5, 7, 6, 5, 4], n = (P.length - 1) * 6, at = (A, u) => { const i = Math.min(P.length - 2, Math.floor(u)), v = u - i, q = k => A[Math.max(0, Math.min(P.length - 1, i + k))]; return .5 * (2 * q(0) + (q(1) - q(-1)) * v + (2 * q(-1) - 5 * q(0) + 4 * q(1) - q(2)) * v * v + (3 * q(0) - q(-1) - 3 * q(1) + q(2)) * v * v * v) };
+    const X = P.map(p => p[0]), Y = P.map(p => p[1]), E = []; for (let i = 0; i <= n; i++) { const u = i / 6, x = at(X, u), y = at(Y, u), dx = at(X, Math.min(P.length - 1, u + .1)) - at(X, Math.max(0, u - .1)), dy = at(Y, Math.min(P.length - 1, u + .1)) - at(Y, Math.max(0, u - .1)), l = Math.hypot(dx, dy) || 1, r = at(w, u); E.push([x, y, dy / l * r, -dx / l * r]) }
+    const side = (e, v) => [e[0] + e[2] * v, e[1] + e[3] * v];
+    /* one outline for the whole cloth; grey where it shows its back, a red hem, a torn end */
+    b.part(t => { for (let i = 0; i < n; i++) { const c = i / n, col = c > .9 && c < .95 ? R_ : W_; if (i > n - 3) for (const [v0, v1] of [[-1, -.35], [.1, 1]]) t.poly([side(E[i], v0), side(E[i + 1], v0), side(E[i + 1], v1), side(E[i], v1)], W_); else t.poly([side(E[i], -1), side(E[i + 1], -1), side(E[i + 1], 1), side(E[i], 1)], col) }
+      for (const [i0, i1, v0, v1] of [[2, n * .5, -.95, -.55], [n * .36, n * .62, -.95, .1], [n * .6, n * .88, .45, .95]]) for (let i = Math.floor(i0); i < i1; i++) { const z = Math.sin((i - i0) / (i1 - i0) * Math.PI) ** .5, m = (v0 + v1) / 2, h = (v1 - v0) / 2 * z; t.poly([side(E[i], m - h), side(E[i + 1], m - h), side(E[i + 1], m + h), side(E[i], m + h)], L_) } }, W_);
+    if (!lie) { const x = Math.round(nk[0]), y = Math.round(nk[1]) - 14, e = rank >= 3 ? R_ : K; for (const [d, q] of [[2, 0], [9, -1]]) { for (let j = 0; j < 5; j++) b.line(x + d, y + q + j, x + d + (j && j < 4 ? 2 : 1), y + q + j, e); b.set(x + d + 1, y + q + 2, rank >= 3 ? W_ : R_) } }
+  };
   /* torso */
   const tw = 6.5 * k, bw = 5.5 * k;
-  b.part(t => t.poly([[hip[0] + nx * bw, hip[1] + ny * bw], [sh[0] + nx * tw, sh[1] + ny * tw], [sh[0] + nx * 3, sh[1] - 4 * k + ny * 3], [sh[0] - nx * 4, sh[1] - 4 * k - ny * 3], [sh[0] - nx * tw, sh[1] - ny * tw], [hip[0] - nx * bw, hip[1] - ny * bw]], 9), top[0], top[1] !== top[0] ? top[1] : 0, .34);
+  if (B.cloth) strip(); else b.part(t => t.poly([[hip[0] + nx * bw, hip[1] + ny * bw], [sh[0] + nx * tw, sh[1] + ny * tw], [sh[0] + nx * 3, sh[1] - 4 * k + ny * 3], [sh[0] - nx * 4, sh[1] - 4 * k - ny * 3], [sh[0] - nx * tw, sh[1] - ny * tw], [hip[0] - nx * bw, hip[1] - ny * bw]], 9), top[0], top[1] !== top[0] ? top[1] : 0, .34);
   if (B.round) {          // 達磨 and friends: a ball for a body
     const m = [(hip[0] + sh[0]) / 2 + 1, (hip[1] + sh[1]) / 2 + 2]; b.part(t => t.disc(m[0], m[1], 12.5, 9), B.round[0]);
     if (B.round[1] === K) for (const d of [-6, 0, 6]) b.part(t => t.disc(m[0] + 5, m[1] + d, 1, 9), K); else b.part(t => t.disc(m[0] + 4, m[1] + 1, 4, 9), B.round[1]);
@@ -367,8 +379,8 @@ function drawFighter(id, pn, wv, rank, alt, G) {
     b.line(...T(.95), ...T(.35), K); across(.62, -6, 3, K);
     b.part(t => t.poly([[hip[0] - 9, hip[1] - 4], [hip[0] + 9, hip[1] - 4], [hip[0] + 11, hip[1] + 8], [hip[0] + 3, hip[1] + 5], [hip[0] - 3, hip[1] + 9], [hip[0] - 10, hip[1] + 6]], 9), L_);
     for (const i of [-6, -1, 4, 8]) b.line(hip[0] + i, hip[1] - 3, hip[0] + i + 1, hip[1] + 4, K);
-  } else if (!B.shell && !B.round && !B.belly) { const m = T(.35), n = T(1.1); b.line(n[0] + 3, n[1], m[0] + 2, m[1], alt || top[0] === D_ ? L_ : K) }
-  if (!B.dome && !B.tiger && !B.ribs && !B.plate && !B.round && !B.belly) { const c = B.sash || (B.tails ? R_ : 0); across(.08, -5, 5, c || K); across(.18, -5, 5, B.shell ? K : c || D_) }
+  } else if (!B.cloth && !B.shell && !B.round && !B.belly) { const m = T(.35), n = T(1.1); b.line(n[0] + 3, n[1], m[0] + 2, m[1], alt || top[0] === D_ ? L_ : K) }
+  if (!B.cloth && !B.dome && !B.tiger && !B.ribs && !B.plate && !B.round && !B.belly) { const c = B.sash || (B.tails ? R_ : 0); across(.08, -5, 5, c || K); across(.18, -5, 5, B.shell ? K : c || D_) }
   if (B.rope) { for (const [u, v] of [[.95, .5], [.6, .2]]) { const m = T(u), n = T(v); b.part(t => t.line(m[0] - 6, m[1], n[0] + 6, n[1], 9, .8), R_) } b.part(t => { t.line(hip[0] - 4, hip[1] - 3, hip[0] - 9, hip[1] + 7 + ww, 9, .8); t.line(hip[0] - 4, hip[1] - 3, hip[0] - 5, hip[1] + 10 + ww, 9, .8) }, R_) }
   if (B.masks) for (const [dx, dy, c] of [[-9, 4, R_], [-2, 8, W_], [6, 5, L_]]) { const x = hip[0] + dx, y = hip[1] + dy + (dx < 0 ? ww : -ww) * .5; b.part(t => t.cap(x, y - 1, x, y + 2, 3.2, 2.4, 9), c); b.set(x - 1, y - 1, K); b.set(x + 1, y - 1, K); b.set(x, y + 2, K) }
   if (B.maw) {          // 夜喰い: a second mouth, closed until he means it
@@ -457,6 +469,8 @@ function sprite(id, pn, wv, dir, rank, alt, mode = 0, G) {
   const key = id + pn + wv + dir + (rank >= 3 ? 'r' : '') + (alt ? 'a' : '') + mode + (G ? G.join() : ''); let s = spr.get(key); if (s) return s;
   const b = drawFighter(id, pn, wv, rank, alt, G), c = b.canvas(mode ? Array(10).fill([0, K, R_, W_][mode]) : null);
   if (dir < 0) { const m = mk(c.width, c.height), g = m.getContext('2d'); g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(c, 0, 0); s = { c: m, ox: c.width - OX - 1, oy: OY } } else s = { c, ox: OX, oy: OY };
+  /* whoever floats does so in every picture; they come down only to die */
+  const up = BODY_OF[id].hover; if (up && !/^(down|kneel)/.test(pn)) { const h = up + [0, 1, 2, 1][wv]; s.oy += h; b.tip = [b.tip[0], b.tip[1] - h] }
   s.tip = [Math.round(b.tip[0]) * (dir < 0 ? -1 : 1), Math.round(b.tip[1])];
   if (spr.size > 900) spr.clear();
   spr.set(key, s); return s;

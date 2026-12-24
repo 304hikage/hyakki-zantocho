@@ -16,7 +16,7 @@ const KSPD = 4.8, KWAIT = 160;                       // クナイ: speed in the 
 const fighter = (x, dir, P) => ({ x, dir, P: { ...BASE, ...P }, st: 'idle', fr: 0, sid: 1, prev: 0, ba: 0, bd: 0, dc: 0, q: 0,
   w: 0, win: 0, hit: 0, lp: 0, cb: 0, tried: 0, ext: 0, mv: 0, ts: 0, tt: 0, dd: 0, db: 0,
   tw: 0, kv: 0, kx: 0, kc: 0, kn: 0, tx: 0, bx: 0 });       // bx: extra time a smashed guard stays open; tw: this swing is a throw; kv/kx: the クナイ in the air; kc: wait; kn: throws so far; tx: where the chain drags to
-const create = (pa, pb, o = {}) => ({ t: 0, phase: 'intro', pt: 0, tm: 0, fz: 0, ch: 0, round: 1, w: [0, 0], lose: -1, dr: 0, sq: 0, skip: !!o.skip, fi: o.fire ? 1 : 0, need: o.need || 2,
+const create = (pa, pb, o = {}) => ({ t: 0, phase: 'intro', pt: 0, tm: 0, fz: 0, ch: 0, round: 1, w: [0, 0], lose: -1, dr: 0, sq: 0, skip: !!o.skip, need: o.need || 2,
   endless: !!o.endless, endT: o.end || END, timed: o.timed !== false, in1: o.intro || INTRO, n: [0, 0, 0, 0, 0, 0], log: [], pa, pb, ev: [], f: [fighter(92, 1, pa), fighter(228, -1, pb)] });
 /* n: deflects tried, deflects made, blocks (per side); log: how each round ended. n and log are replaced, never changed in place, so clone() may share them */
 const count = (S, k) => { S.n = S.n.map((v, i) => i === k ? v + 1 : v) };
@@ -147,7 +147,6 @@ function run(S, i0, i1) {
     if (S.pt >= S.endT) { if (!S.endless && (Math.max(...S.w) >= S.need || S.dr > 1)) { S.phase = 'over'; S.pt = 0 } else { S.round++; resetRound(S) } }
     return S }
   /* 日没: the light goes, the ground closes in and nobody can guard any more; a second round without a cut ends the match */
-  if (S.fi) S.sq = Math.min(70, S.tm / 7);      // the burning castle: fire closes in from the first second, but never past where the two begin
   const late = S.timed && S.tm >= TIME; if (late) { i0 &= ~G; i1 &= ~G; S.sq = Math.max(S.sq, Math.min(100, (S.tm - TIME) / 5)) }
   if (S.fz > 0) {         // hit-stop: remember presses made during it
     S.fz--;
@@ -208,7 +207,7 @@ const FOES = [
   { id: 'okappiki', name: '岡っ引き', kana: 'おかっぴき', P: arm('jitte', { wf: 1.35 }),                             ai: { pg: .12, bash: .4 } },
   { id: 'ryukyu',  name: '琉球の武人', kana: 'りゅうきゅうのぶじん', P: arm('sai', { wf: 1.45, dv: 3.6 }),            ai: { pd: .12, ag: -.05 } },
   { id: 'kusari',  name: '鎖鎌の野伏', kana: 'くさりがまののぶせり', dW: 9, dR: 20, P: arm('kusari', { wf: 1.05 }),    ai: { ag: .05, hop: .3 } },
-  { id: 'kage',    name: '影',     kana: 'かげ', P: { wf: 1.4, wb: 1.2, dv: 3.6 },                                  ai: { pf: .1, hop: .2, pd: .12 } },
+  { id: 'kage',    name: '影',     kana: 'かげ', P: { wf: 1.4, wb: 1.2, dv: 3.6, dw: 13, sk: 40 }, dR: -6,                                ai: { pf: .1, hop: .2, pd: .2, pg: .08, ag: -.2 } },
   { id: 'rokuro',  name: 'ろくろ首', kana: 'ろくろくび', dW: 4, dR: 9, P: { reach: 66, grow: 5, act: 7, lunge: 1, way: 1, wf: .95, wb: 1.3 }, ai: { ag: .05, pg: -.06, hop: .2 } },
   { id: 'karakasa', name: '唐傘',  kana: 'からかさ', dR: 3, P: { leap: 1, reach: 44, wf: 1.6, wb: 1.9, dv: 4 },      ai: { leap: .3, hop: .6, pf: .15, pg: -.1 } },
   { id: 'tsuchi',  name: '土蜘蛛', kana: 'つちぐも', dW: 1, P: arm('nito', { reach: 46, wf: 1.5, dv: 3.8 }),          ai: { pf: .15, ag: .06 } },
