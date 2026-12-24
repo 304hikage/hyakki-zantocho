@@ -50,14 +50,13 @@ Object.assign(BODY_OF, {
 const tint = (r, m) => r.map(l => l.replace(/[KDLWR]/g, c => m[c] || c));
 /* 岩鉄: boulders that got up; his head is one of them (see crag in sprites.js) */
 HEAD.gantetsu = HEAD.gantetsu2 = { n: [2, 3], r: ['....', '....', '....'] };
-HEAD.gensai = { n: [9, 21], eye: [[7, 15], [12, 15]], r: ['W...............W', 'W...............W', 'WW.............WW', 'WW.............WW', 'WWW...........WWW', ...tint(HEAD.musha.r.slice(0), { R: 'L' })] };
-HEAD.hakuzo = { n: HEAD.gasha.n, eye: HEAD.gasha.eye, r: [...tint(HEAD.gasha.r, { D: 'L' }).map((l, i) => i > 6 ? l.replace(/^LL/, 'WW') : i < 3 ? l.replace(/W/g, 'R') : l), 'WWL.............', 'WWL.............', '.WWL............', '.WWL............', '..WL............'] };
+/* 玄斎, 白蔵, 円海: their heads are drawn with their bodies (moonlit, giant and monk in sprites.js) */
+for (const id of ['gensai', 'hakuzo', 'enkai']) HEAD[id] = HEAD[id + 2] = { n: [2, 3], r: ['....', '....', '....'] };
 HEAD.sayo = { n: HEAD.kitsune.n, eye: HEAD.kitsune.eye, r: tint(HEAD.kitsune.r, { W: 'D', L: 'K', K: 'W' }) };
 HEAD.osumi = { n: HEAD.yuki.n, eye: HEAD.yuki.eye, r: [...HEAD.yuki.r.slice(0, 16), ...Array.from({ length: 18 }, (_, i) => i < 12 ? 'DLDDD...........' : i < 16 ? 'DLDD............' : '.DD.............')] };
 /* 朱羅: an 阿修羅. Three faces under one knot of hair */
 HEAD.shura = { n: [10, 17], eye: [[7, 11], [12, 11]], r: ['.........DDD.........', '........DDDDD........', '........DDDDD........', '.........RRR.........', '.......DDDDDDD.......', '......DDDDDDDDD......', '..DDDDDDDDDDDDDDDDD..', '.DDDDDRRRRWRRRRDDDDD.', '.LLDDDWWWWWWWWWDDDLL.', '.LLLLDWDDWWWDDWDLLLL.', '.KLLLDWWWWWWWWWDLLLK.', 'LLLLLDWKKWWWKKWDLLLLL', '.LLLLDWWWWWWWWWDLLLL.', '.KKLLDWWWWLWWWWDLLKK.', '.LLLLDWWWWWWWWWDLLLL.', '..LLLDLWWRRRWWLDLLL..', '.......LWWWWWL.......', '........LWWWL........'] };
 HEAD.shura2 = { ...HEAD.shura, r: tint(HEAD.shura.r, { W: 'R', L: 'R', R: 'W' }) };
-HEAD.enkai = { n: HEAD.sohei.n, eye: HEAD.sohei.eye, r: HEAD.sohei.r.map((l, y) => [...l].map((c, x) => y < 5 || x < 3 || x > 12 || y > 11 ? { W: 'D', L: 'K' }[c] || c : c).join('')) };
 /* 宗十: a 面霊気, old masks that have learned to walk. Behind the last one there is nobody */
 HEAD.soju = { n: [8, 23], eye: [[5, 15], [10, 15]], r: ['.....KDDD........', '.....KDDDD.......', '.....KDDDD.......', '.....KDDDDD......', '.....KDDDDD......', '......KDDDD......', '......KDDDDD.....', '......KDDDDD.....', '....DDDDDDDDD....', '...RRRRRRRRRRR...', '..DDWWWWWWWWWDD..', '..DWWWWWWWWWWWD..', '..DWDDDWWWDDDWD..', '..DWWWWWWWWWWWD..', '..DWWWWWWWWWWWD..', '..DWKKKWWWKKKWD..', '..DWWWWWWWWWWWD..', '..DWWWWWWWWWWWD..', '..DDWWWWLWWWWDD..', '...DWWWRRRWWWD...', '...DDWWWRWWWDD...', '....RWWWWWWWR....', '....RRLWWWLRR....', '....R.RRRRR.R....'] };
 HEAD.soju2 = { n: [8, 17], r: ['....LWWWWWWL.....', '..LWWWWWWWWWWL...', '.LWWWWWWWWWWWWL..', '.WWWWWKKKKKWWWW..', 'LWWWKKKKKKKKKWWL.', 'LWWKKKKKKKKKKKWL.', 'LWWKKKKKKKKKKKWW.', 'WWWKKKKKKKKKKKWW.', 'WWWKKKKKKKKKKKWW.', 'WWWKKKKKKKKKKKWW.', 'WLWKKKKKKKKKKKWW.', 'WLWKKKKKKKKKKWWL.', 'WLWWKKKKKKKKKWW..', 'WLWWWKKKKKKKWWW..', 'WL.WWWKKKKKWWLW..', 'WL..WWWWWWWW.LW..', '.L...LWWWWL...L..', '.L............L..'] };
@@ -67,12 +66,12 @@ HEAD.kurogane = { n: [2, 3], r: ['....', '....', '....'] };
 HEAD.kurogane2 = HEAD.kurogane;
 Object.assign(BODY_OF, {
   gantetsu: { top: [D_, K], leg: ['bare', L_, D_, 4.4], arm: [L_, D_, 4], skin: L_, rock: 1, k: 1.4, blade: 43, wp: 'beam', blunt: 1 },
-  gensai:   { top: [W_, L_], leg: ['hak', L_, D_], arm: [W_, L_], skin: W_, plate: 1, k: 1.14, wp: 'nito', mantle: R_ },
-  hakuzo:   { top: [L_, D_], leg: ['bone', W_, L_, 1.5], arm: [W_, L_, 1.5], skin: W_, ribs: 1, k: 1.12, wp: 'jabara', flag: 1, mantle: D_ },
+  gensai:   { top: [D_, K], leg: ['hak', L_, D_], arm: [D_, K, 3.2], skin: W_, own: 1, moon: 1, k: 1.2, wp: 'nito' },
+  hakuzo:   { top: [W_, L_], leg: ['bone', W_, L_, 1.5], arm: [W_, L_, 2], skin: W_, own: 1, giant: 1, k: 1.28, wp: 'jabara', flag: 1 },
   sayo:     { top: [D_, K], leg: ['hak', R_, D_], arm: [D_, K], skin: D_, tails: { c: W_, tip: R_, n: 9 }, sash: R_, fire: 1 },
   osumi:    { top: [W_, L_], leg: ['hak', W_, L_], arm: [W_, L_], skin: W_, float: 1, sash: W_, rope: 1, blade: 28 },
   shura:    { top: [W_, L_], leg: ['bare', W_, L_, 2.8], arm: [W_, L_, 2.7], skin: W_, asura: 1, k: 1.16, blade: 40, wide: 3, straight: 1 },
-  enkai:    { top: [W_, L_], leg: ['hak', R_, D_], arm: [D_, D_, 4], skin: W_, beads: 1, sash: L_, wp: 'nagi', k: 1.14, tools: 1 },
+  enkai:    { top: [W_, L_], leg: ['bare', W_, L_, 4.6], arm: [W_, L_, 5], skin: W_, own: 1, sutra: 1, k: 1.4, wp: 'nagi' },
   soju:     { top: [D_, K], leg: ['hak', D_, D_], arm: [D_, D_, 3], skin: W_, wp: 'nito', k: 1.26, noh: 1 },
   soju2:    { top: [D_, K], leg: ['hak', D_, K], arm: [D_, K, 2.8], skin: W_, wp: 'kusari', k: 1.26, noh: 2, rim: 1 },
   kage2:    { top: [L_, K], leg: ['hak', D_, K], arm: [W_, K], skin: W_, sash: R_, rim: 1 },
@@ -80,5 +79,6 @@ Object.assign(BODY_OF, {
 });
 BODY_OF.kurogane2 = { ...BODY_OF.kurogane, hollow: 2 };
 BODY_OF.gantetsu2 = { ...BODY_OF.gantetsu, rock: 2 };
+BODY_OF.gensai2 = { ...BODY_OF.gensai, moon: 2 }; BODY_OF.hakuzo2 = { ...BODY_OF.hakuzo, giant: 2 }; BODY_OF.enkai2 = { ...BODY_OF.enkai, sutra: 2 };
 BODY_OF.shura2 = { ...BODY_OF.shura, top: [R_, R_], leg: ['bare', R_, R_, 2.8], arm: [R_, R_, 2.7], skin: R_, asura: 2 };
 BODY_OF.kage.rim = 1; for (const k of ['oni', 'umibozu', 'rikishi']) BODY_OF[k].blunt = 1;
