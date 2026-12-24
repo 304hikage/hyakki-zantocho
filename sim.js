@@ -184,7 +184,7 @@ const ARM = {
   gunbai: { gs: 4, dv: 4.2, reach: 42, rec: 27 },                                        // 鉄軍配: a blocked blow hardly slows it, and it charges
   fan:    { W: -1, dw: 12, wf: 1.6, wb: 1.6, dv: 3.8, reach: 39, rec: 26 },              // 舞扇: light feet
   kasa:   { leap: 1, reach: 43, rec: 30 },                                               // 仕込み傘: jumps in from afar
-  jabara: { W: 8, reach: 62, grow: 4, act: 7, lunge: 0, rec: 40, sk: 52, way: 3 },               // 蛇腹剣: the blade comes apart and flies out like a whip
+  jabara: { W: 8, reach: 62, grow: 4, act: 7, lunge: 0, rec: 40, sk: 52, way: 4 },               // 蛇腹剣: the blade comes apart and flies out like a whip
   ikari:  { W: 12, heavy: 1, reach: 56, rec: 40 },                                       // 大錨: breaks a guard from far away, slowest of all
 };
 const arm = (k, o = {}) => { const { W, rec, ...p } = ARM[k]; return { ...p, ...o } };

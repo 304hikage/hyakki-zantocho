@@ -272,6 +272,23 @@ const MOVES = {
   kunai: { ...every(STAND, { h: [15, -32], a: 12 }), dash0: { h: [6, -26], a: 184 } },
   kusari: { ...every(STAND, { h: [14, -32], a: 62, h2: [6, -20] }), wind0: POSE.cw3, wind1: POSE.cw0, wind2: POSE.cw1, act0: POSE.ct1, act1: POSE.ct2, rec0: POSE.cr0 },
 };
+/* 蛇腹剣: whole, then trailing behind, then reared up like a snake; it strikes over the top, drops, and is drawn back in along the ground.
+   j: where the blade runs, from the hand to the point. f = how far it reaches; no j = the joints are closed and it is a sword */
+POSE.wind3 = POSE.wind2; POSE.act2 = POSE.act1; POSE.rec2 = POSE.rec1;
+MOVES.jabara = {
+  wind0: { hip: [-2, -22], nk: [1, -39], h: [13, -24], a: -24 },
+  wind1: { hip: [-3, -21], nk: [0, -37], h: [-6, -22], a: 200, j: () => [[-20, -13], [-34, -4], [-50, -3]] },
+  wind2: { hip: [-4, -22], nk: [-4, -40], h: [-7, -46], a: 170, j: () => [[-22, -40], [-36, -46], [-42, -62], [-34, -76]] },
+  wind3: { hip: [-5, -21], nk: [-6, -39], h: [0, -58], a: 150, j: () => [[-15, -54], [-29, -61], [-31, -79], [-17, -90], [-4, -84]] },
+  act0: { hip: [3, -21], nk: [9, -37], h: [19, -48], a: 80, j: f => [[14, -66], [26, -80], [f * .62, -76], [f * .8, -60]] },
+  act1: { h: [24, -36], a: 24, j: f => [[f * .5, -49], [f * .74, -44], [f, -31]] },
+  act2: { h: [25, -30], a: 0, j: f => [[f * .5, -25], [f * .66, -36], [f * .82, -27], [f, -36]] },
+  rec0: { h: [22, -20], a: -30, j: f => [[f * .5, -6], [f * .64, -11], [f * .78, -4], [f * .95, -3]] },
+  rec2: { hip: [3, -21], nk: [9, -37], ff: 17, bf: -13, h: [15, -24], a: -40, j: () => [[26, -9], [35, -13], [43, -4], [52, -3]] },
+  rec1: { h: [14, -27], a: 10 },
+  reel0: { hip: [-2, -20], nk: [-4, -37], h: [9, -30], a: 0, j: () => [[20, -32], [29, -39], [36, -31], [30, -25]] },
+  stag0: { j: () => [[-24, -66], [-38, -60], [-42, -44], [-52, -36]] },
+};
 MOVES.fan = { ...MOVES.sai, wind0: { h: [10, -46], a: 80, h2: [13, -26], a2: 8 }, wind1: { h: [7, -55], a: 110, h2: [13, -26], a2: 8 }, wind2: { h: [3, -60], a: 135, h2: [13, -26], a2: 8 } };
 const OX = 104, OY = 122;
 function drawFighter(id, pn, wv, rank, alt, G) {
@@ -280,7 +297,7 @@ function drawFighter(id, pn, wv, rank, alt, G) {
   const B = cos ? { ...cos, scarf: sc ? R_ : 0 } : me ? { ...BODY_OF.ronin, top: ROBE[G[2]], arm: ROBE[G[2]], leg: ['hak', HAKAMA[G[3]], HAKAMA[G[3]]], scarf: sc ? sc.c[0] : 0 } : BODY_OF[id], H = cos ? cos.head : me && HEAD['g' + G[1]] || HEAD[id], wp = own || me ? GEAR[0].items[G[0]].kind || 'blade' : B.wp || (B.club ? 'club' : B.staff ? 'staff' : 'blade'), q = MOVES[wp] && MOVES[wp][pn] ? { ...POSE[pn], ...MOVES[wp][pn] } : POSE[pn], b = new Pix(216, 134, OX, OY), k = B.k || 1;
   const s = p => [p[0] * k, p[1] * k], hip = s(q.hip), nk = s(q.nk), h = s(q.h), lie = q.lie;
   /* the point of a landed swing is drawn where it really reaches */
-  if (/^(act|xa|rec0)/.test(pn) && !q.chain && !lie && !B.longneck) { const L = { yari: 49, nagi: 48, jitte: 20, sai: 17, kunai: 15, fan: 17, gunbai: 27, kasa: 33, ikari: 38, nito: 29 * k }[wp] || wp === 'jabara' ? 99 : (own && !B.staff && wp !== 'club' ? [34, 27, 45, 35, 41][G[0]] || 34 : (B.blade || [34, 27, 45, 35, 41][G[0]]) + (wp === 'staff' ? 11 : 0)), far = ((own ? GEAR[0].items[G[0]].p : (FOES.find(F => F.id === id) || { P: {} }).P).reach || 46) + (pn === 'rec0' ? -2 : 4); h[0] += Math.max(-13, Math.min(pn === 'rec0' ? 0 : 7, far - h[0] - Math.cos(q.a * Math.PI / 180) * L)) }
+  if (/^(act|xa|rec0)/.test(pn) && !q.chain && !q.j && !lie && !B.longneck) { const L = { yari: 49, nagi: 48, jitte: 20, sai: 17, kunai: 15, fan: 17, gunbai: 27, kasa: 33, ikari: 38, nito: 29 * k }[wp] || (own && !B.staff && wp !== 'club' ? [34, 27, 45, 35, 41][G[0]] || 34 : (B.blade || [34, 27, 45, 35, 41][G[0]]) + (wp === 'staff' ? 11 : 0)), far = ((own ? GEAR[0].items[G[0]].p : (FOES.find(F => F.id === id) || { P: {} }).P).reach || 46) + (pn === 'rec0' ? -2 : 4); h[0] += Math.max(-13, Math.min(pn === 'rec0' ? 0 : 7, far - h[0] - Math.cos(q.a * Math.PI / 180) * L)) }
   /* ろくろ首: the head travels on its own and holds the blade between its teeth */
   let hd = nk, qa = q.a, ww0 = 0;
   if (B.longneck && !lie) {
@@ -340,7 +357,7 @@ function drawFighter(id, pn, wv, rank, alt, G) {
     } else b.part(t => { t.cap(hx, hip[1], kx, ky, leg[3] * k * 1.1, leg[3] * k, 9); t.cap(kx, ky, fx, y - 3, leg[3] * k, leg[3] * k * .8, 9); if (leg[0] === 'bone') t.disc(kx, ky, 2, 9) }, c);
   };
   /* arms: both hands on the hilt */
-  const gd = pole ? 14 : 5, solo = wp === 'jitte' || wp === 'kunai' || q.chain, grip = !lie && (q.h2 || pair) ? s(q.h2 || [q.h[0] - 7, q.h[1] + 9]) : solo && !lie ? [sh[0] + 9 * k, sh[1] + 15 * k] : [h[0] - Math.cos(q.a * Math.PI / 180) * gd, h[1] + Math.sin(q.a * Math.PI / 180) * gd], ar = arm[2] || 3.6;
+  const gd = pole ? 14 : 5, solo = wp === 'jitte' || wp === 'kunai' || q.chain || q.j, grip = !lie && (q.h2 || pair) ? s(q.h2 || [q.h[0] - 7, q.h[1] + 9]) : solo && !lie ? [sh[0] + 9 * k, sh[1] + 15 * k] : [h[0] - Math.cos(q.a * Math.PI / 180) * gd, h[1] + Math.sin(q.a * Math.PI / 180) * gd], ar = arm[2] || 3.6;
   const oneArm = (from, to, back) => {
     const mx = (from[0] + to[0]) / 2 - (back ? 0 : 1), my = (from[1] + to[1]) / 2 + 4;
     b.part(t => { t.cap(from[0], from[1], mx, my, ar, ar, 9); t.cap(mx, my, to[0], to[1], ar, arm[2] ? ar : 3, 9) }, back ? arm[1] : arm[0], arm[2] < 2 || back ? 0 : arm[1], .3);
@@ -459,11 +476,18 @@ function drawFighter(id, pn, wv, rank, alt, G) {
   if (wp === 'club' || wp === 'staff') b.part(t => t.line(...pt(-8), ...pt(0), 9, 1), D_);
   if (q.bare && wp === 'kunai') {} else if (wp === 'gunbai') {          // 軍配: an iron war fan shaped like a gourd
     b.part(t => t.line(...pt(-7), ...pt(6), 9, 1.1), R_); b.part(t => { t.disc(...pt(11), 6.4, 9); t.disc(...pt(20), 7.6, 9) }, W_); b.disc(...pt(11), 4.6, D_); b.disc(...pt(20), 5.8, D_); b.disc(...pt(19.5), 3, R_); b.line(...pt(5), ...pt(27), L_);
-  } else if (wp === 'jabara') {          // 蛇腹剣: joints of steel on a wire; whole at rest, a whip in flight
-    const far = ((own ? GEAR[0].items[G[0]].p : FOES.find(F => F.id === id).P).reach || 60) + 4, out = pn === 'act0' ? .72 : pn === 'act1' ? 1 : pn === 'rec0' ? .8 : 0, n = 9, J = [];
-    for (let i = 0; i <= n; i++) { const u = i / n; J.push(out ? [h[0] + (far * out - h[0]) * u, h[1] + (-38 - h[1]) * u * (pn === 'rec0' ? .3 : 1) + Math.sin(u * (pn === 'rec0' ? 9 : 6.3)) * (pn === 'act1' ? 4 : 8) * (1 - u * .4)] : pt(3 + u * 40, Math.sin(u * Math.PI) * bow * .8)) }
-    b.part(t => t.line(...pt(-8), ...pt(0), 9, 1), D_); b.part(t => t.line(...pt(1, -3), ...pt(1, 3), 9, .7), R_); if (out) links(...pt(2), ...J[0], 0);
-    for (let i = 0; i < n; i++) { const [x0, y0] = J[i], [x1, y1] = J[i + 1], l = Math.hypot(x1 - x0, y1 - y0) || 1, ux = (x1 - x0) / l, uy = (y1 - y0) / l, z = Math.min(l - 1, out ? 6 : 4), w = 3.3 - i * .14; if (out) b.line(x0, y0, x1, y1, L_); b.part(t => t.poly([[x0 - uy * w, y0 + ux * w], [x0 + uy * w, y0 - ux * w], [x0 + ux * z + uy * .6, y0 + uy * z - ux * .6], [x0 + ux * z - uy * .6, y0 + uy * z + ux * .6]], 9), i % 2 ? L_ : W_) }
+  } else if (wp === 'jabara') {          // 蛇腹剣: joints of steel on a wire (see MOVES.jabara)
+    const n = 10, J = [], far = (((own ? GEAR[0].items[G[0]].p : FOES.find(F => F.id === id).P).reach || 60) + 4) / k;
+    if (q.j) {
+      const c = [pt(3), ...q.j(far).map(s)], R = [];
+      for (let i = 0; i < c.length - 1; i++) { const p0 = c[i - 1] || c[i], p1 = c[i], p2 = c[i + 1], p3 = c[i + 2] || p2; for (let m = 0; m < 16; m++) { const u = m / 16; R.push([0, 1].map(v => .5 * (2 * p1[v] + (p2[v] - p0[v]) * u + (2 * p0[v] - 5 * p1[v] + 4 * p2[v] - p3[v]) * u * u + (3 * p1[v] - p0[v] - 3 * p2[v] + p3[v]) * u * u * u))) } }
+      R.push(c[c.length - 1]); const D = [0]; for (let i = 1; i < R.length; i++) D.push(D[i - 1] + Math.hypot(R[i][0] - R[i - 1][0], R[i][1] - R[i - 1][1]));
+      for (let i = 0, m = 0; i <= n; i++) { const w = D[D.length - 1] * i / n; while (m < R.length - 1 && D[m] < w - 1e-6) m++; J.push(R[m]) }
+    } else for (let i = 0; i <= n; i++) J.push(pt(3 + i / n * 40, Math.sin(i / n * Math.PI) * bow * .8));
+    b.part(t => t.line(...pt(-8), ...pt(0), 9, 1), D_); b.part(t => t.line(...pt(1, -3), ...pt(1, 3), 9, .7), R_);
+    for (let i = 0; i < n; i++) {
+      const [x0, y0] = J[i], [x1, y1] = J[i + 1], l = Math.hypot(x1 - x0, y1 - y0) || 1, ux = (x1 - x0) / l, uy = (y1 - y0) / l, z = i === n - 1 ? l : Math.min(l - 1, q.j ? 8 : 4), w = 3.4 - i * .16;
+      if (q.j) b.line(x0, y0, x1, y1, R_); b.part(t => t.poly([[x0 - uy * w, y0 + ux * w], [x0 + uy * w, y0 - ux * w], [x0 + ux * z + uy * .6, y0 + uy * z - ux * .6], [x0 + ux * z - uy * .6, y0 + uy * z + ux * .6]], 9), i % 2 ? L_ : W_) }
     b.tip = J[n];
   } else if (wp === 'kasa') {          // 仕込み傘: a folded umbrella with a blade for a tip
     b.part(t => t.line(...pt(-9), ...pt(2), 9, .9), D_); b.part(t => t.poly([pt(1, -3.4), pt(3, -4), pt(24, -1), pt(24, 1), pt(3, 4), pt(1, 3.4)], 9), R_); b.line(...pt(2, -1.6), ...pt(23), W_); b.line(...pt(2, 2), ...pt(22, .6), W_); b.part(t => t.poly([pt(24, -1), pt(34), pt(24, 1)], 9), W_);
@@ -521,9 +545,9 @@ function poseOf(f, t, phase) {
   switch (f.st) {
     case 'guard': return 'guard0';
     case 'idle': return f.mv ? 'walk' + (Math.floor(t / 7) * (f.mv > 0 ? 1 : 3)) % 4 : 'idle' + Math.floor(t / 26) % 2;
-    case 'wind': if (f.P.pull) return 'cw' + Math.floor(t / 3) % 4; if (f.P.twin && !f.cb && f.w < f.P.W - 2) return 'xw0'; { const u = r / Math.max(1, f.w); return u < .22 ? 'wind0' : u < .5 ? 'wind1' : 'wind2' }
-    case 'act': if (f.tw) return 'thr0'; if (f.P.pull) return 'ct' + Math.min(2, Math.floor(r / 3)); if (f.P.twin && !f.cb) return 'xa0'; return r < 2 ? 'act0' : 'act1';
-    case 'rec': return r < f.P.rec * .6 ? 'rec0' : 'rec1';
+    case 'wind': if (f.P.way === 4) { const u = r / Math.max(1, f.w); return 'wind' + (u < .18 ? 0 : u < .38 ? 1 : u < .62 ? 2 : 3) } if (f.P.pull) return 'cw' + Math.floor(t / 3) % 4; if (f.P.twin && !f.cb && f.w < f.P.W - 2) return 'xw0'; { const u = r / Math.max(1, f.w); return u < .22 ? 'wind0' : u < .5 ? 'wind1' : 'wind2' }
+    case 'act': if (f.tw) return 'thr0'; if (f.P.way === 4) return 'act' + (r < 2 ? 0 : r < 5 ? 1 : 2); if (f.P.pull) return 'ct' + Math.min(2, Math.floor(r / 3)); if (f.P.twin && !f.cb) return 'xa0'; return r < 2 ? 'act0' : 'act1';
+    case 'rec': if (f.P.way === 4) return r < f.P.rec * .3 ? 'rec0' : r < f.P.rec * .6 ? 'rec2' : 'rec1'; return r < f.P.rec * .6 ? 'rec0' : 'rec1';
     case 'def': return r < 4 ? 'def0' : r < 12 ? 'def1' : 'def2';
     case 'stag': return r < 12 ? 'stag0' : 'stag1';
     case 'brk': return r < 16 ? 'brk0' : 'brk1';

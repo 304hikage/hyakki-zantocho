@@ -46,6 +46,7 @@ const SND = (() => {
     win: t => [[0, 0], [.12, 5], [.24, 7], [.36, 12], [.6, 8], [.72, 12]].forEach(([d, n]) => tone(sfx, t + d, 440 * 2 ** (n / 12), .22, .16, 'pulse')), lose: t => [[0, 8], [.2, 7], [.4, 5], [.6, 1], [.8, 0]].forEach(([d, n]) => tone(sfx, t + d, 220 * 2 ** (n / 12), .3, .18, 'pulse')),
     glint: t => { tone(sfx, t, 3140, .1, .12, 'square', 3100) }, glintR: t => { tone(sfx, t, 1560, .14, .12, 'square', 1480); tone(sfx, t, 1650, .14, .12, 'square', 1570) },      // rough and lower: this one cannot be guarded
     throw: t => { noise(sfx, t, .12, .5, 5200, 1800, 2); tone(sfx, t, 1500, .12, .1, 'square', 700) },
+    whip: t => { noise(sfx, t, .09, .3, 900, 5200); for (let i = 0; i < 4; i++) tone(sfx, t + i * .016, 1500 + i * 520, .05, .03, 'square'); noise(sfx, t + .075, .035, .75, 9000, 3000) },
     chain: t => { for (let i = 0; i < 6; i++) { tone(sfx, t + i * .035, 2100 + (i % 3) * 420, .16, .04, 'square'); noise(sfx, t + i * .035, .03, .25, 6000, 4000) } },
     cut: t => { noise(sfx, t, .13, .9, 900, 7500, 1.6); noise(sfx, t + .09, .3, 1, 8000, 700, 1); tone(sfx, t + .1, 2350, .7, .13, 'square', 2290); tone(sfx, t + .1, 3530, .5, .08, 'pulse'); tone(sfx, t + .1, 110, .3, .4, 'triangle', 40) },
     coin: t => { tone(sfx, t, 988, .07, .16, 'square'); tone(sfx, t + .07, 1319, .3, .16, 'square') },
