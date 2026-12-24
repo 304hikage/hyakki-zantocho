@@ -75,7 +75,7 @@ Object.assign(BODY_OF, {
   soju:     { top: [D_, K], leg: ['hak', D_, D_], arm: [D_, D_, 3], skin: W_, wp: 'nito', k: 1.26, noh: 1 },
   soju2:    { top: [D_, K], leg: ['hak', D_, K], arm: [D_, K, 2.8], skin: W_, wp: 'kusari', k: 1.26, noh: 2, rim: 1 },
   kage2:    { top: [L_, K], leg: ['hak', D_, K], arm: [W_, K], skin: W_, sash: R_, rim: 1 },
-  kurogane: { top: [D_, K], leg: ['bare', D_, K, 4.6], arm: [D_, K, 4.4], skin: D_, hollow: 1, k: 1.42, blade: 40, wide: 6, rim: 1 },
+  kurogane: { top: [D_, K], leg: ['hak', D_, K], arm: [D_, K, 3.4], skin: D_, own: 1, hollow: 1, k: 1.5, blade: 50, rim: 1 },
 });
 BODY_OF.kurogane2 = { ...BODY_OF.kurogane, hollow: 2 };
 BODY_OF.gantetsu2 = { ...BODY_OF.gantetsu, rock: 2 };
