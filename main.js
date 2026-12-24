@@ -476,7 +476,7 @@ const YARN = [
 ];
 /* what a good listener is given: the number of talks, the place, the piece, and his words */
 const KEEPSAKE = [[8, 4, 14, ['ほんま　よう　聞いてくれるなあ。', '約束の　前掛けや。持ってって。']], [24, 1, 19, ['わしの　話は　これで　ぜんぶや。', 'この葉っぱ　あんたが　持っとき。']]];
-const TALKS = 3, MOOD = .35;      // talks for each load of goods; the chance that one of them brings a discount
+const TALKS = 3, MOOD = .2;      // talks for each load of goods; the chance that one of them brings a discount
 /* how much further he goes when it does: usually one tenth, seldom three. Never more than three tenths in all */
 const mood = () => { if (Math.random() >= MOOD) return 0; const r = Math.random(); return r < .65 ? 1 : r < .92 ? 2 : 3 };
 const CUT = [['なんや　気分　ようなってきたわ。', '荷物　ぜんぶ　一割引で　ええで！'], ['あかん　今日は　気前が　ええ。', 'ぜんぶ　二割引や。持ってけ！'], ['ええい　三割引や！', 'これ以上は　嫁はんに　怒られる。']];
