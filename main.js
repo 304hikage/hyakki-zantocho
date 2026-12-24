@@ -33,7 +33,7 @@ const whyOf = e => !e ? '日が　暮れた。' : HOWS[e.how] ? HOWS[e.how] : e.
 /* the tenth name struck from the book brings the first なりきり: 鬼. Whoever bought it already gets the price */
 function gift() { SAVE.gift = 1; if (SAVE.own[6].includes(4)) { SAVE.mon += GEAR[6].items[4].cost; save(); return '褒美の　二百文を授かった' } SAVE.own[6].push(4); save(); return '鬼の着ぐるみを　授かった' }
 if (!SAVE.gift && (SAVE.n > 10 || SAVE.cleared)) gift();
-const locked = (slot, n) => { if (GEAR[slot].items[n].days || GEAR[slot].items[n].tale || GEAR[slot].items[n].wins || GEAR[slot].items[n].run) return !SAVE.own[slot].includes(n); const it = GEAR[slot].items[n]; return it.foe !== undefined && !SAVE.beat.includes(it.foe) && !SAVE.own[slot].includes(n) };
+const locked = (slot, n) => { if (GEAR[slot].items[n].days || GEAR[slot].items[n].tale || GEAR[slot].items[n].wins || GEAR[slot].items[n].run || GEAR[slot].items[n].made) return !SAVE.own[slot].includes(n); const it = GEAR[slot].items[n]; return it.foe !== undefined && !SAVE.beat.includes(it.foe) && !SAVE.own[slot].includes(n) };
 function meet(t) { if (!FOES[t].shop && !SAVE.met.includes(t)) { SAVE.met.push(t); save() } }
 if (!localStorageHas() && matchMedia('(prefers-reduced-motion: reduce)').matches) OPT.calm = true;
 function localStorageHas() { try { return !!localStorage.getItem('hyakki1') } catch (e) { return false } }
@@ -221,9 +221,9 @@ const Logo = { enter() { SND.music(null) }, tick() { if (T === 24) SND.play('log
 } };
 
 /* ---------- title ---------- */
-function titleArt(g, t, big) {
+function titleArt(g, t, big, dx = 0) {
   rect(g, K, 0, 0, VW, VH); if (!titleArt.c) { const c = mk(VW, VH), q = c.getContext('2d'); shade(q, 0, 60, VW, VH, (x, y) => (y - 60) / 120 * .36); discB(q, R_, 160, 104, 54, j => j > 14 && (j - 14) % 8 < Math.min(4, (j - 8) / 8)); ridge(q, D_, 146, 5, 23, VH); polyB(q, K, [[0, 164], [70, 152], [128, 141], [192, 141], [250, 153], [320, 163], [320, 180], [0, 180]]); titleArt.c = c }
-  g.drawImage(titleArt.c, 0, 0); for (let i = 0; i < 16; i++) { const x = (i * 53 - t * (.3 + i % 3 * .15) + 9600) % 340 - 10, y = (i * 37 + t * .22) % 178; rect(g, i % 4 ? D_ : R_, x, y, 2, 1) }
+  g.drawImage(titleArt.c, dx, 0); for (let i = 0; i < 16; i++) { const x = (i * 53 - t * (.3 + i % 3 * .15) + 9600) % 340 - 10, y = (i * 37 + t * .22) % 178; rect(g, i % 4 ? D_ : R_, x, y, 2, 1) }
   if (big) { const s = sprite('ronin', 'win0', Math.floor(t / 9) % 4, 1, 0); for (const [x, y] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) { const k = sprite('ronin', 'win0', Math.floor(t / 9) % 4, 1, 0, 0, 1); g.drawImage(k.c, 160 - k.ox + x, 142 - k.oy + y) } g.drawImage(s.c, 160 - s.ox, 142 - s.oy) }
 }
 /* ---------- the opening film ---------- */
@@ -378,15 +378,22 @@ function Chapter(i, back, out) {
 function shade2(g) { if (!shade2.c) { shade2.c = mk(VW, 64); shade(shade2.c.getContext('2d'), 0, 0, VW, 64, (x, y) => .02 + y / 64 * .22) } g.drawImage(shade2.c, 0, 28) }
 const Home = () => {
   const items = [{ t: '勝ち抜き戦', go: story }, { t: '百人斬り', go: () => streak(0) }, { t: '今日の三番', go: () => go(Daily()) }, { t: '通信対戦', go: () => go(NetMenu()) }, { t: '稽古', go: () => go(Practice()) }, { t: '指南書', go: () => go(Guide()) }, { t: '町へ行く', go: () => go(Town()) }, { t: '装備', go: () => go(Outfit()) }, { t: '斬刀帖', go: () => go(Book()) }, { t: '設定', go: () => go(Settings()) }];
-  const about = ['百人の敵を　三本勝負で。', '一本勝負で　何人斬れるか。', '日替わりの勝負　' + today().done.filter(Boolean).length + '/3', '遠くの相手と　斬り合う。', '四つの手を　覚える。', '師の残した　遊び方の書。', '六文屋と　賭場が　ある。', '武器と衣装に　着替える。', '斬った名を　見る。', '音や画面を　変える。'];
-  const m = new Menu(items, { x: 196, y: 1, dy: 16, w: 116, back: () => go(Title), sel: Home.at || 0 }), row = m.draw, wideOnes = () => TOUCH && innerHeight > innerWidth * 1.05;
-  /* held upright a phone is narrow: two columns of tall buttons there */
-  m.draw = g => { Home.at = m.sel; if (!wideOnes()) return row.call(m, g); items.forEach((it, i) => { const x = i < 5 ? 5 : 163, y = 4 + i % 5 * 31, on = i === m.sel; rect(g, on ? W_ : D_, x, y, 152, 27); rect(g, on ? R_ : K, x + 1, y + 1, 150, 25); text(g, it.t, x + 12, y + 5, W_); if (on && T % 40 < 26) text(g, '▶', x + 134, y + 5, W_); hit(x - 3, y - 2, 158, 31, () => m.tap(i)) }) };
+  const about = ['百人の敵を　三本勝負で。', '一本勝負で　何人斬れるか。', '日替わりの勝負　' + today().done.filter(Boolean).length + '/3', '遠くの相手と　斬り合う。', '四つの手を　覚える。', '師の残した　遊び方の書。', '店を　めぐって　ひと休み。', '武器と衣装に　着替える。', '斬った名を　見る。', '音や画面を　変える。'];
+  const m = new Menu(items, { back: () => go(Title), sel: Home.at || 0 }), key = m.key;
+  /* the ronin on the left as he is dressed now, two columns of buttons on the right: the same on a phone and on a computer */
+  m.key = k => { if (k === 'left' || k === 'right') { m.armed = -1; m.sel = (m.sel + 5) % 10; SND.play('move') } else key.call(m, k) };
+  m.draw = g => { Home.at = m.sel; items.forEach((it, i) => { const x = i < 5 ? 117 : 219, y = 4 + i % 5 * 31, on = i === m.sel; rect(g, on ? W_ : D_, x, y, 98, 28); rect(g, on ? R_ : K, x + 1, y + 1, 96, 26); text(g, it.t, x + 49, y + 6, on ? W_ : L_, { a: .5 }); hit(x - 2, y - 2, 102, 31, () => m.tap(i)) }) };
   return { menu: m, enter() { SND.music('title') }, draw(g) {
-    titleArt(g, T, 0); if (wideOnes()) m.draw(g); else { const s = sprite('ronin', 'idle' + Math.floor(T / 26) % 2, Math.floor(T / 9) % 4, 1, 0); g.drawImage(s.c, 92 - s.ox * 2, 156 - s.oy * 2, s.c.width * 2, s.c.height * 2);
-    rect(g, K, 184, 0, 136, 162); rect(g, W_, 184, 0, 1, 162); m.draw(g) } rect(g, K, 0, 162, VW, 18); rect(g, W_, 0, 161, VW, 1); text(g, about[m.sel], 8, 163, W_); if (m.sel === 1 && SAVE.best) text(g, '最高　' + SAVE.best + '人', 312, 163, R_, { a: 1 }); else text(g, SAVE.mon + '文', 312, 163, R_, { a: 1 });
+    titleArt(g, T, 0, -102); rect(g, K, 113, 0, 207, 162); rect(g, W_, 113, 0, 1, 162); hero(g, 57, 156, SAVE.eq); m.draw(g);
+    rect(g, K, 0, 162, VW, 18); rect(g, W_, 0, 161, VW, 1); text(g, about[m.sel], 8, 163, W_); if (m.sel === 1 && SAVE.best) text(g, '最高　' + SAVE.best + '人', 312, 163, R_, { a: 1 }); else text(g, SAVE.mon + '文', 312, 163, R_, { a: 1 });
   } };
 };
+/* the ronin twice as large, in whichever stance keeps his weapon inside 112 by 150; a weapon too long for that is laid aside for the sword */
+const STANCE = ['guard0', 'idle0', 'win1', 'win0', 'idle1'], stance = {};
+function hero(g, x, y, eq) {
+  const k = eq.join(); let q = stance[k]; if (!q) { for (const G of [eq, [0, ...eq.slice(1)], [0, ...eq.slice(1, 6).map(() => 0), eq[6], 0, 0, 0]]) { for (const p of STANCE) { const b = [0, 1, 2, 3].map(w => boxOf(sprite('ronin', p, w, 1, 0, 0, 0, G))), l = Math.min(...b.map(v => v[0])), r = Math.max(...b.map(v => v[1])); if (r - l <= 56 && Math.min(...b.map(v => v[2])) >= -75) { q = [p, G, l + r]; break } } if (q) break } stance[k] = q = q || ['guard0', eq, 0] }
+  const s = sprite('ronin', q[0], Math.floor(T / 9) % 4, 1, 0, 0, 0, q[1]); g.drawImage(s.c, x - q[2] - s.ox * 2, y - s.oy * 2, s.c.width * 2, s.c.height * 2);
+}
 const Settings = () => {
   const tog = (k, name, a = '入', b = '切') => { const f = d => { OPT[k] = !OPT[k]; save(); applyOpt(); layout() }; return { t: () => name + '　' + (OPT[k] ? a : b), go: f, adj: f, one: 1 } };
   return menuScreen('設定', [tog('music', '音楽'), tog('sfx', '効果音'), tog('crt', '走査線'), tog('calm', '点滅と揺れ', '控えめ', 'ふつう'), tog('flip', '操作ボタン', '左右逆', 'ふつう')], () => go(Home()), g => { if (TOUCH) text(g, '一度押すと　変わります', 60, 6, L_); text(g, TOUCH ? '◀◀　▶▶　二度押しで　素早く動く' : '←→二度で素早く　Z斬 X弾 C守', 12, 158, L_) }, { x: 40, y: 40, w: 230, dy: 22 });
@@ -678,7 +685,7 @@ function Outfit(back = () => go(Home())) {
   return { key(k) { if (k === 'up' || k === 'down') pick((slot + (k === 'up' ? GEAR.length - 1 : 1)) % GEAR.length); else if (k === 'left' || k === 'right') turn(k === 'left' ? -1 : 1); else if (k === 'ok') ok(); else if (k === 'back') quit() }, draw(g) {
     rect(g, K, 0, 0, VW, VH); rect(g, D_, 0, 164, 116, 1); g.save(); g.beginPath(); g.rect(0, 28, 116, 152); g.clip(); discB(g, D_, 58, 98, 46);
     /* a weapon is shown whole and in motion; clothes closer up, with the plain sword, so nothing leaves the frame */
-    const eq = slot > 0 && slot < 6 ? [...at.slice(0, 6), 0] : at, near = slot > 0 && fits([0, ...eq.slice(1)]);
+    const eq = slot > 0 && slot < 6 ? at.map((v, i) => i === 6 ? 0 : v) : at, near = slot > 0 && fits([0, ...eq.slice(1)]);
     if (near) { const s = sprite('ronin', 'guard0', Math.floor(T / 9) % 4, 1, 0, 0, 0, [0, ...eq.slice(1)]), [l, r] = near; g.drawImage(s.c, Math.round(57 - (l + r)) - s.ox * 2, 162 - s.oy * 2, s.c.width * 2, s.c.height * 2) } else { const s = posed('ronin', 1, eq); g.drawImage(s.c, s.at - 1 - s.ox, 162 - s.oy) } g.restore(); rect(g, K, 116, 28, 204, 152);
     text(g, '装備', 12, 6, W_); text(g, SAVE.own.reduce((a, o) => a + o.length, 0) + '/' + GEAR.reduce((a, s) => a + s.items.length, 0), 52, 6, L_); coins(g, 128, 14); text(g, SAVE.mon + '文', 138, 6, W_); rect(g, R_, 0, 26, VW, 2); backMark(g, quit);
     GEAR.forEach((G, i) => { const x = 118 + i * 28.5, on = i === slot; rect(g, on ? R_ : D_, x, 34, 26, 22); text(g, G.slot, x + 5, 36, on ? W_ : L_); hit(x - 1, 28, 28.5, 30, () => pick(i)) });
@@ -887,7 +894,7 @@ function join(code, how) {
     const foe = danOf(N.dp), tags = ['あなた ' + DAN[danOf(SAVE.dp)], '相手 ' + DAN[foe]];
     N.heard = false;
     N.rb = new Rollback(side, SIM.create(pa, pb, { intro: 264 }), q => L.send({ ...q, m })); if (m === 0) L.goDirect(N.peer, side === 0);
-    const d = new Duel({ looks: ['ronin', 'ronin'], alt: [false, eq[0].slice(1).join() === eq[1].slice(1).join()], names: side ? tags.reverse() : tags, place: ['waste', 'bamboo', 'torii', 'grave', 'river', 'castle'][(m + (parseInt(code, 36) || 0)) % 6], gear: eq, pa, pb, me: side, onOver: S => { const won = S.w[side] - S.w[1 - side]; const pay = won > 0 ? 30 : 10; SAVE.mon += pay; go(After(won, S, side, pay, rankUp(won, foe))) } }); d.rb = N.rb; d.S = N.rb.S;
+    const d = new Duel({ looks: ['ronin', 'ronin'], alt: [false, looksOf(eq[0]) === looksOf(eq[1])], names: side ? tags.reverse() : tags, place: ['waste', 'bamboo', 'torii', 'grave', 'river', 'castle'][(m + (parseInt(code, 36) || 0)) % 6], gear: eq, pa, pb, me: side, onOver: S => { const won = S.w[side] - S.w[1 - side]; const pay = won > 0 ? 30 : 10; SAVE.mon += pay; go(After(won, S, side, pay, rankUp(won, foe))) } }); d.rb = N.rb; d.S = N.rb.S;
     const s = duelScreen(d, 'fight'); s.also = beat; s.leave = () => { if (d.S.phase !== 'over') rankUp(-1, foe); go(NetMenu()) }; d.tip = () => N.clock - N.last > 60 ? '相手の返事を　待っています' : null; go(s);
   }
   function After(won, S, side, pay, got) {
