@@ -68,6 +68,8 @@ const SND = (() => {
     tale: { bpm: 76, root: 293.7, lead: S('. . . . 12 . 13 . 12 . . . . . 8 . 7 . . . . . . . 5 . 7 . 1 . . . 0 . . . . . . . . . 7 . 8 . 7 . 5 . 1 . . . . . 0 . . . . . . .'), bass: S('-24 . . . . . . . . . . . -23 . . . -24 . . . . . . . -28 . . . . . . .'), drum: 'b...............' },
     dawn: { bpm: 72, root: 293.7, lead: S('0 . 5 . 7 . 12 . . . 8 . 7 . . . 5 . 7 . 12 . 17 . . . 13 . 12 . . . 17 . 13 . 12 . 8 . 7 . . . 5 . 1 . 0 . . . . . . . . . . . . . . .'), bass: S('-24 . . . . . . . -19 . . . . . . . -16 . . . . . . . -17 . . . . . . .'), drum: '................' },
   };
+  /* 六文屋: a fat drum, a wooden fish, and a tune that never hurries */
+  SONGS.mise = { bpm: 112, root: 293.7, v: 'square', vol: .07, short: 1, lead: S('0 . 5 . 7 . . 5 8 . 7 . 5 . . . 7 . 12 . 8 . . 7 5 . 1 . 0 . . . 0 . 5 . 7 . . 8 12 . 13 . 12 . . . 8 . 7 5 1 . . 5 0 . . . . . . .'), bass: S('-12 . . -5 . . -12 . -7 . . -5 . . -11 .'), drum: '#..m..m.#.m..mm.' };
   /* one theme for each chief, every one faster than the road's own battle tune (132). v: voice of the lead, vol: how loud it is, alt: a second line, lag: the lead comes back that many steps later,
      hot: what changes once the chief fights in earnest (always faster as well).
      Drums: # taiko, o noise, x bones, m wooden fish of a temple, b bronze bell, k iron, t clappers */

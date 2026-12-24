@@ -151,3 +151,42 @@ function text(g, s, x, y, col = W_, o = {}) {
   if (o.e) { const m = textMask(s, o.e, f, size); for (const [i, j] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1], [-1, 1], [1, -1], [-1, -1]]) g.drawImage(m, X + i * z, y + j * z, w, c.height * z) }
   g.drawImage(c, X, y, w, c.height * z); return w;
 }
+
+/* ---------- 六文屋: a 化け狸 who walks the night with a shop on his back ---------- */
+const peddler = { f: new Map() };
+/* mouth 0 shut, 1 open; blink; wv 0..3 for the tail and the hand he holds out */
+function tanuki(mouth, blink, wv) {
+  const key = mouth + '' + blink + wv; let c = peddler.f.get(key); if (c) return c;
+  const b = new Pix(118, 98), u = [0, 1, 2, 1][wv], P = (fn, c, z, a) => b.part(fn, c, z || 0, a || .3);
+  /* a thick tail, dark at the end */
+  P(t => { t.cap(38, 84, 22, 84, 5, 8, 9); t.cap(22, 84, 12, 72 - u, 8, 8, 9); t.cap(12, 72 - u, 12, 63 - u, 7, 3, 9) }, L_, D_); P(t => { t.cap(13, 70 - u, 12, 63 - u, 7, 3, 9) }, D_, K, .25);
+  /* the load: blades, a rolled umbrella, a chest of drawers, a mask */
+  b.part(t => t.line(30, 30, 20, 4, 9, 1), W_); b.part(t => t.line(31, 32, 28, 24, 9, 1.4), R_); b.part(t => t.line(39, 28, 35, 1, 9, 1), W_); b.part(t => t.line(40, 30, 38, 20, 9, 1.4), D_); b.part(t => t.poly([[46, 26], [44, 2], [50, 2], [51, 26]], 9), R_); b.line(47, 4, 48, 24, W_);
+  P(t => t.poly([[22, 27], [52, 27], [52, 72], [22, 72]], 9), D_, K, .2); for (const y of [38, 49, 60]) b.line(23, y, 51, y, L_); for (const y of [32, 43, 54]) { b.set(30, y, W_); b.set(31, y, W_) }
+  b.part(t => t.cap(25, 45, 25, 50, 5, 4, 9), W_); b.set(23, 46, K); b.set(27, 46, K); b.line(24, 51, 26, 51, R_);
+  /* feet, body, belly */
+  P(t => { t.cap(48, 93, 55, 94, 4, 3, 9); t.cap(68, 93, 76, 94, 4, 3, 9) }, D_); P(t => { t.disc(61, 73, 20, 9); t.cap(60, 58, 60, 66, 13, 17, 9) }, L_, D_, .28); b.disc(66, 75, 14, W_); b.set(69, 80, D_); b.set(70, 80, D_);
+  /* a red bib, with the straps of the load */
+  b.part(t => t.poly([[53, 56], [74, 56], [77, 67], [65, 73], [52, 67]], 9), R_); b.line(55, 58, 73, 58, W_); b.disc(65, 65, 3.4, W_); b.set(65, 65, K); b.set(64, 65, K); b.set(65, 64, K); b.set(64, 64, K);
+  P(t => { t.cap(47, 60, 41, 70, 4.6, 4.4, 9); t.cap(41, 70, 50, 78, 4.4, 4, 9) }, L_, D_); b.part(t => t.disc(51, 79, 3.6, 9), D_);
+  /* head */
+  b.part(t => { t.disc(46, 26, 5, 9); t.disc(74, 26, 5, 9) }, D_); b.disc(46, 27, 2, L_); b.disc(74, 27, 2, L_);
+  P(t => { t.cap(53, 39, 68, 39, 14, 14, 9); t.cap(48, 45, 73, 45, 9, 9, 9) }, L_, D_, .16); b.poly([[56, 27], [66, 27], [62, 37], [60, 37]], W_);
+  for (const x of [53, 70]) { b.disc(x, 40, 5.4, D_); if (blink) b.line(x - 2, 40, x + 3, 40, K); else { b.disc(x + 1, 39, 2.6, W_); b.disc(x + 2, 39, 1, K) } }
+  b.disc(62, 48, 6.4, W_); b.part(t => t.cap(61, 44, 64, 44, 1.6, 1.6, 9), K); b.set(61, 43, L_);
+  if (mouth) { b.disc(62, 51, 2.8, K); b.disc(62, 52, 1.6, R_) } else { b.line(58, 49, 60, 51, K); b.line(60, 51, 62, 49, K); b.line(62, 49, 65, 51, K); b.line(65, 51, 67, 49, K) }
+  for (const s of [-1, 1]) for (const d of [0, 3]) b.line(62 + s * 10, 47 + d, 62 + s * 15, 46 + d * 1.6, K);
+  /* the leaf he changes shape with */
+  b.part(t => t.poly([[58, 25], [54, 18], [58, 12], [66, 9], [67, 17], [63, 24]], 9), R_); b.line(60, 25, 65, 12, K);
+  /* the open hand */
+  P(t => { t.cap(76, 62, 86, 69 - u * .5, 4.6, 4, 9); t.cap(86, 69 - u * .5, 95, 62 - u, 4, 3.4, 9) }, L_, D_, .2); b.part(t => { t.cap(96, 60 - u, 101, 59 - u, 3.2, 2, 9) }, D_);
+  b.part(t => t.disc(99, 53 - u, 3.4, 9), W_); b.set(99, 53 - u, K); b.set(98, 53 - u, K); b.set(99, 52 - u, K); b.set(98, 52 - u, K);
+  c = b.canvas(); if (peddler.f.size > 40) peddler.f.clear(); peddler.f.set(key, c); return c;
+}
+/* the corner of a dark road where he has set his lantern down */
+function stall(g, x, y, t, talk) {
+  if (!peddler.bg) { const c = peddler.bg = mk(118, 98), q = c.getContext('2d'); shade(q, 0, 0, 118, 98, (i, j) => { const d = Math.hypot(i - 100, (j - 26) * 1.1); return Math.max(j > 86 ? .2 : .03, .52 - d / 110) + (j > 86 ? .1 : 0) }); rect(q, L_, 0, 87, 118, 1); q.fillStyle = PAL[K]; for (const [a, w] of [[4, 3], [14, 2], [112, 4]]) q.fillRect(a, 0, w, 87) }
+  g.drawImage(peddler.bg, x, y);
+  const s = OPT.calm ? 0 : Math.round(Math.sin(t / 50)); rect(g, L_, x + 100, y, 1, 12); rect(g, K, x + 90 + s, y + 11, 21, 29); rect(g, R_, x + 91 + s, y + 12, 19, 3); rect(g, W_, x + 91 + s, y + 15, 19, 21); rect(g, R_, x + 91 + s, y + 36, 19, 3); text(g, '六', x + 93 + s, y + 17, R_);
+  g.drawImage(tanuki(talk && t % 12 < 6 ? 1 : 0, t % 190 < 7 ? 1 : 0, Math.floor(t / 14) % 4), x, y);
+}
