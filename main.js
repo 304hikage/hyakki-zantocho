@@ -26,7 +26,7 @@ if (!Array.isArray(SAVE.beat)) { SAVE.beat = []; const F1 = [[0, 0, 6, 1, 2, 3, 
 for (let v = 0; v < 10; v++) if (v !== 8 && (SAVE.cleared || SAVE.n > v * 10 + 10)) { meet(BOSS[v]); if (!SAVE.beat.includes(BOSS[v])) SAVE.beat.push(BOSS[v]) }
 function beat(t) { if (SAVE.beat.includes(t)) return null; SAVE.beat.push(t); save(); const it = GEAR[0].items.find(q => q.foe === t); return it ? it.name : null }
 /* what 敵を知る remembers of each opponent: times cut, won without a scratch, won with a deflect */
-function tally(type, d) { const l = SAVE.log[type] || (SAVE.log[type] = [0, 0, 0]); l[0]++; if (!d.hurt) l[1] = 1; if (d.rip) l[2] = 1; save(); const it = beat(type); return it || (FOES[type].boss ? beat(FOES[type].base) : null) }
+function tally(type, d) { const l = SAVE.log[type] || (SAVE.log[type] = [0, 0, 0]); l[0]++; if (!d.hurt) l[1] = 1; if (d.rip) l[2] = 1; save(); const it = beat(type); return it || (FOES[type].boss && !FOES[type].kin ? beat(FOES[type].base) : null) }
 const WHY = { def: '弾くのが　早すぎた。', wind: '振り上げた所を　斬られた。', rec: '空振りの隙を　斬られた。', stag: '弾かれた隙を　斬られた。', brk: '守りを　崩された。', bind: '動きを　封じられた。', dash: '踏み込んだ所を　斬られた。', hop: '退く所を　斬られた。', feint: '寸止めの隙を　斬られた。' };
 const whyOf = e => !e ? '日が　暮れた。' : e.air ? 'クナイに　倒れた。' : WHY[e.why] || (e.mv > 0 ? '詰める所を　斬られた。' : e.mv < 0 ? '退いたが　届かれた。' : '弾きも守りも　遅れた。');
 /* the tenth name struck from the book brings the first なりきり: 鬼. Whoever bought it already gets the price */
@@ -90,7 +90,7 @@ const NOTE = {
   rokuro: [5, 2, 2, '首を伸ばし　遠くから斬る。', '弾いてから　懐へ踏み込め。'], karakasa: [3, 5, 3, '一本足で跳び　間合いを乱す。', '跳んだら　光を待って弾け。'], tsuchi: [3, 4, 3, '二本の刀で　続けて斬る。', '二の太刀まで　弾き切れ。'],
   rikishi: [2, 3, 3, '重い体で　守りを崩しに来る。', '守らず　寄る所を斬れ。'], umibozu: [4, 1, 1, '錨で　守りごと打ち砕く。', '守るな。遅い一撃を弾け。'], maihime: [2, 4, 3, '扇で弾き　すぐに返してくる。', '寸止めで　弾きを誘え。'],
   gantetsu: [4, 3, 2, '門の閂で　守りを砕く。', '守るな。一撃ずつ弾け。'], gensai: [3, 3, 3, '二刀で続けて斬り　本気で跳ぶ。', '二本とも　弾いて斬れ。'], hakuzo: [5, 2, 2, '蛇腹剣を　鞭のように伸ばす。', '伸びる刃を弾き　懐へ入れ。'],
-  sayo: [3, 4, 3, '離れると　狐火を放つ。', '狐火は弾き　寄って斬れ。'], osumi: [3, 2, 3, '待ち受けて　弾き返す。', '寸止めで　弾きを誘え。'], shura: [4, 3, 2, '四本の腕で　砕き続ける。', '守るな。最後まで弾け。'],
+  sayo: [3, 4, 3, '離れると　狐火を放つ。', '狐火は弾き　寄って斬れ。'], osumi: [3, 2, 3, '待ち受けて　弾き返す。', '寸止めで　弾きを誘え。'], shura: [4, 3, 2, '六本の腕で　砕き続ける。', '守るな。最後まで弾け。'],
   enkai: [5, 2, 2, '広く薙ぎ　本気で守りも砕く。', '退くな。光ったら弾け。'], soju: [3, 3, 3, '二刀から　鎖鎌に持ち替える。', '二本目からは　守るな。'], kurogane: [5, 3, 2, '守りを砕き　本気で跳び込む。', '光を待ち　一撃ずつ弾け。'], ittan: [3, 4, 3, '宙を漂い　拍子を外して斬る。', '布に惑うな。光ったら弾け。'],
   jizo: [4, 1, 2, '石の体で　守りを固める。', '体で崩せ。起きるのは遅い。'], gama: [5, 2, 1, '刀を握った舌で　引き寄せる。', '守るな。舌を弾いて　寄れ。'],
   karakuri: [3, 3, 3, '止まっては動き　拍子を外す。', '動きを見ず　光を見て弾け。'], ungai: [3, 4, 3, '弾いて　そのまま返してくる。', '寸止めで　弾きを誘え。'] };
@@ -112,7 +112,7 @@ const TUNES = [
   ['road5', null, '雪の鳥居', 'くぐるたび　鐘がひとつ。', 4],
   ['osumi', 28, '吹雪', '冷たい鐘と　吹きつける雪。'],
   ['road6', null, '血の月', '月が赤い夜は　足が急ぐ。', 5],
-  ['shura', 29, '四つ槌', '四本の腕で　打ち鳴らす。'],
+  ['shura', 29, '六つ腕', '六本の腕で　打ち鳴らす。'],
   ['road7', null, '面の下', '問う声に　別の声が答える。', 6],
   ['enkai', 30, '木魚', '経を読む声は　途切れない。'],
   ['road8', null, '早変わり', '屋根の上を　足音が走る。', 7],
@@ -488,7 +488,7 @@ function newStory() { SAVE.n = 1; save(); SND.music(null); if (SAVE.cleared) go(
 function battle(n) {
   const v = Math.floor((n - 1) / 10), V = VOLUMES[v];
   if ((n - 1) % 10 === 0 && battle.v !== n) { battle.v = n; SND.music(null); go(pages([[kan(v + 1) + 'の巻', V[0]], [V[1], V[2]], V[3]], () => battle(n), land(v))); return }
-  if (n % 10 === 0 && battle.b !== n) { battle.b = n; const f = foeAt(n), id = FOES[f.type].id; SND.music(null); go(pages([[FOES[family(f.type)].name, fullName(n)], BOAST[v]], () => battle(n), (g, p) => { discB(g, R_, 160, 196, 74); const s = sprite(id, p ? 'guard0' : 'idle0', Math.floor(T / 9) % 4, -1, f.rank); g.drawImage(s.c, 160 - s.ox, 176 - s.oy) })); return }
+  if (n % 10 === 0 && battle.b !== n) { battle.b = n; const f = foeAt(n), id = FOES[f.type].id; SND.music(null); go(pages([[FOES[f.type].kin || FOES[family(f.type)].name, fullName(n)], BOAST[v]], () => battle(n), (g, p) => { discB(g, R_, 160, 196, 74); const s = sprite(id, p ? 'guard0' : 'idle0', Math.floor(T / 9) % 4, -1, f.rank); g.drawImage(s.c, 160 - s.ox, 176 - s.oy) })); return }
   battle.v = battle.b = 0; go(Versus(n));
 }
 const fullName = (n, f = foeAt(n)) => n % 10 === 0 ? CHIEF[n / 10 - 1] : RANK[f.rank] + FOES[f.type].name;
@@ -496,7 +496,7 @@ function Versus(n, re) {
   const f = foeAt(n), F = FOES[f.type]; meet(f.type); const next = () => storyDuel(n, re); let left = false; const leave = () => { if (!left) { left = true; next() } };
   return { enter() { SND.music(null); SND.play('taiko') }, tick() { if (T === 40) SND.play('taiko'); if (T > 210) leave() }, key: k => k === 'back' ? go(Home()) : T > 14 && leave(), draw(g) {
     rect(g, K, 0, 0, VW, VH); polyB(g, R_, [[196, 26], [320, 26], [320, 126], [124, 126]]); const u = Math.min(1, T / 14), a = sprite('ronin', 'guard0', Math.floor(T / 9) % 4, 1, 0), b = sprite(F.id, 'guard0', Math.floor(T / 9) % 4, -1, f.rank);
-    const fy = 150 + ({ rokuro: 34, karakasa: 30, umibozu: 24, gantetsu: 8, gensai: 24, hakuzo: 12, shura: 14, enkai: 8, kurogane: 34, ittan: 42 }[F.id] || 0);      // the tall ones stand lower, so their heads stay in the picture
+    const fy = 150 + ({ rokuro: 34, karakasa: 30, umibozu: 24, gantetsu: 8, gensai: 24, hakuzo: 12, shura: 22, enkai: 8, kurogane: 34, ittan: 42 }[F.id] || 0);      // the tall ones stand lower, so their heads stay in the picture
     g.save(); g.beginPath(); g.rect(0, 26, VW, 100); g.clip(); g.drawImage(a.c, 70 - (1 - u) * 160 - a.ox * 2, 140 - a.oy * 2, a.c.width * 2, a.c.height * 2);
     if (['oni', 'musha', 'neko', 'shinobi', 'kage', 'rokuro', 'karakasa', 'tsuchi', 'maihime', 'gensai', 'sayo', 'shura', 'enkai', 'soju', 'kurogane'].includes(F.id)) { const w = sprite(F.id, 'guard0', Math.floor(T / 9) % 4, -1, 0, 0, 1); for (const [x, y] of [[-3, 0], [3, 0], [0, -3]]) g.drawImage(w.c, 250 + (1 - u) * 160 - b.ox * 2 + x, fy - b.oy * 2 + y, b.c.width * 2, b.c.height * 2) }
     g.drawImage(b.c, 250 + (1 - u) * 160 - b.ox * 2, fy - b.oy * 2, b.c.width * 2, b.c.height * 2); g.restore();

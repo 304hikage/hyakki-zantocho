@@ -85,7 +85,7 @@ const SND = (() => {
     /* お澄: a blizzard, with one cold bell in it */
     osumi: { bpm: 158, root: 293.7, v: 'pulse', vol: .1, lead: S('12 . 8 . 7 . 8 . 12 . 13 . 12 . . . 8 . 7 . 5 . 7 . 8 . 7 . . . . . 12 . 8 . 7 . 8 . 12 . 13 . 17 . . . 13 . 12 . 8 . 7 . 5 . 1 . 0 . . .'),
       alt: S('. . . . . . . . . . . . 0 . . . . . . . . . . . . . -5 . . . . .'), bass: S('-24 . -12 -24 . -12 -24 . -24 . -12 -24 . -12 -23 . -28 . -16 -28 . -16 -28 . -29 . -17 -29 . -17 -23 .'), drum: 'b..o#.o.#..o#.oo#..o#.o.#..o#o#o', hot: { bpm: 178, drum: 'b.o##.o##.o##.o##.o##.o##.o##o#k' } },
-    /* 朱羅: four arms, four hammers */
+    /* 朱羅: six arms, six hammers */
     shura: { bpm: 188, root: 233.1, lead: S('0 0 1 0 . . 5 . 0 0 1 0 . . 7 . 0 0 1 0 8 . 7 . 5 . 1 . 0 . . . 12 12 13 12 . . 8 . 12 12 13 12 . . 7 . 8 7 5 7 8 . 12 . 13 . 12 . . . . .'),
       bass: S('-24 -24 -24 -12 -24 -24 -24 -12 -23 -23 -23 -11 -24 -24 -19 -17'), drum: '#o#o#ok.#o#o#okk', hot: { bpm: 208, drum: '#k#o#k#o#k#o#k#k' } },
     /* 円海: a sutra. One note, a wooden fish, a bell */

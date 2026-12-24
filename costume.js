@@ -53,12 +53,15 @@ HEAD.gensai = { n: [9, 21], eye: [[7, 15], [12, 15]], r: ['W...............W', '
 HEAD.hakuzo = { n: HEAD.gasha.n, eye: HEAD.gasha.eye, r: [...tint(HEAD.gasha.r, { D: 'L' }).map((l, i) => i > 6 ? l.replace(/^LL/, 'WW') : i < 3 ? l.replace(/W/g, 'R') : l), 'WWL.............', 'WWL.............', '.WWL............', '.WWL............', '..WL............'] };
 HEAD.sayo = { n: HEAD.kitsune.n, eye: HEAD.kitsune.eye, r: tint(HEAD.kitsune.r, { W: 'D', L: 'K', K: 'W' }) };
 HEAD.osumi = { n: HEAD.yuki.n, eye: HEAD.yuki.eye, r: [...HEAD.yuki.r.slice(0, 16), ...Array.from({ length: 18 }, (_, i) => i < 12 ? 'DLDDD...........' : i < 16 ? 'DLDD............' : '.DD.............')] };
-HEAD.shura = { n: [9, 20], eye: [[6, 12], [12, 12]], r: ['........R.........', '...R...RRR...R....', '....R.RRWRR.R.....', ...tint(HEAD.oni.r, { D: 'L' })] };
+/* 朱羅: an 阿修羅. Three faces under one knot of hair */
+HEAD.shura = { n: [10, 17], eye: [[7, 11], [12, 11]], r: ['.........DDD.........', '........DDDDD........', '........DDDDD........', '.........RRR.........', '.......DDDDDDD.......', '......DDDDDDDDD......', '..DDDDDDDDDDDDDDDDD..', '.DDDDDRRRRWRRRRDDDDD.', '.LLDDDWWWWWWWWWDDDLL.', '.LLLLDWDDWWWDDWDLLLL.', '.KLLLDWWWWWWWWWDLLLK.', 'LLLLLDWKKWWWKKWDLLLLL', '.LLLLDWWWWWWWWWDLLLL.', '.KKLLDWWWWLWWWWDLLKK.', '.LLLLDWWWWWWWWWDLLLL.', '..LLLDLWWRRRWWLDLLL..', '.......LWWWWWL.......', '........LWWWL........'] };
+HEAD.shura2 = { ...HEAD.shura, r: tint(HEAD.shura.r, { W: 'R', L: 'R', R: 'W' }) };
 HEAD.enkai = { n: HEAD.sohei.n, eye: HEAD.sohei.eye, r: HEAD.sohei.r.map((l, y) => [...l].map((c, x) => y < 5 || x < 3 || x > 12 || y > 11 ? { W: 'D', L: 'K' }[c] || c : c).join('')) };
 HEAD.soju = { n: [7, 13], eye: [[4, 7], [9, 7]], r: ['....DDDDDDD.....', '..DDDDDDDDDD....', '.DDDDDDDDDDDD...', '.DDDWWWWWWWDD...', 'DDDWWWWWWWWWD...', 'DDWWDDWWWDDWW...', 'DDWWWWWWWWWWW...', 'DDWWKKWWWKKWW...', 'DDWWWWWWWWWWW...', 'RDWWWWWWWWWWW...', 'RDLWWWWRRWWWW...', 'RDDLWWKKKKWW....', 'R.DDLWWWWWW.....', 'R..DDLLWWW......'] };
 HEAD.soju2 = { n: [7, 16], eye: [[4, 10], [9, 10]], r: ['..W.........W...', '..WW.......WW...', '...WW.....WW....', '....WWDDDWW.....', '..DDDDDDDDDD....', '.DDDDDDDDDDDD...', '.DDDRRRRRRRDD...', 'DDDRRRRRRRRRD...', 'DDRKKRRRRRKKR...', 'DDRRKKRRRKKRR...', 'DDRRWWRRRWWRR...', 'DDRRRRRRRRRRR...', 'RDRKKKKKKKKKR...', 'RDRWKWKWKWKWR...', 'RDDRKKKKKKKR....', 'R.DDRRRRRRR.....', 'R..DDRRRRR......'] };
 HEAD.kage2 = { n: HEAD.ronin.n, eye: HEAD.kage.eye, r: HEAD.kage.r.map((l, y) => [...l].map((c, x) => x > 10 + (y % 3) ? HEAD.ronin.r[y][x] : c).join('')) };
-HEAD.kurogane = { n: [10, 17], eye: [[6, 10], [12, 10]], r: ['W...................W', 'WW.................WW', '.WW...............WW.', '.WWW.............WWW.', '..WWWW..DDDDD..WWWW..', '...WWWWDDDDDDDWWWW...', '.....WDDDDRDDDDW.....', '....DDDDDDRDDDDDD....', '...DDLLLLLRLLLLLDD...', '..DDDKKKKKKKKKKKKD...', '..DKDKRRKKKKRRKKK....', '..DDDKKRRKKRRKKKK....', '..DKDDDDDDKDDDDDD....', '..DDDWKWKWKWKWKWD....', '..DKDKRRRRRRRRRKD....', '..DDDWKWKWKWKWKWD....', '...DDDDDDDDDDDDD.....', '.....DDDDDDDDD.......'] };
+/* 黒鋼: nobody is inside. The breastplate is the face */
+HEAD.kurogane = { n: [2, 3], r: ['....', '....', '....'] };
 HEAD.kurogane2 = HEAD.kurogane;
 Object.assign(BODY_OF, {
   gantetsu: { top: [L_, D_], leg: ['bare', L_, D_, 4.4], arm: [L_, D_, 4.4], skin: L_, tiger: 1, k: 1.24, blade: 43, wp: 'beam', blunt: 1 },
@@ -66,12 +69,13 @@ Object.assign(BODY_OF, {
   hakuzo:   { top: [L_, D_], leg: ['bone', W_, L_, 1.5], arm: [W_, L_, 1.5], skin: W_, ribs: 1, k: 1.12, wp: 'jabara', flag: 1, mantle: D_ },
   sayo:     { top: [D_, K], leg: ['hak', R_, D_], arm: [D_, K], skin: D_, tails: { c: W_, tip: R_, n: 9 }, sash: R_, fire: 1 },
   osumi:    { top: [W_, L_], leg: ['hak', W_, L_], arm: [W_, L_], skin: W_, float: 1, sash: W_, rope: 1, blade: 28 },
-  shura:    { top: [R_, R_], leg: ['bare', R_, R_, 4.2], arm: [R_, R_, 4], skin: R_, tiger: 1, k: 1.2, blade: 40, wide: 3, arms4: 1 },
+  shura:    { top: [W_, L_], leg: ['bare', W_, L_, 2.8], arm: [W_, L_, 2.7], skin: W_, asura: 1, k: 1.16, blade: 40, wide: 3, straight: 1 },
   enkai:    { top: [W_, L_], leg: ['hak', R_, D_], arm: [D_, D_, 4], skin: W_, beads: 1, sash: L_, wp: 'nagi', k: 1.14, tools: 1 },
   soju:     { top: [CHECK(R_, W_), 0], leg: ['hak', D_, D_], arm: [CHECK(R_, W_), D_, 3.8], skin: W_, sash: K, wp: 'nito', k: 1.06, masks: 1 },
   soju2:    { top: [CHECK(D_, R_), 0], leg: ['hak', D_, D_], arm: [CHECK(D_, R_), D_, 3.8], skin: W_, sash: K, wp: 'kusari', k: 1.06, masks: 1 },
   kage2:    { top: [L_, K], leg: ['hak', D_, K], arm: [W_, K], skin: W_, sash: R_, rim: 1 },
-  kurogane: { top: [D_, K], leg: ['bare', D_, K, 4.6], arm: [D_, K, 4.6], skin: D_, sash: R_, k: 1.36, blade: 40, wide: 6, maw: 1, slips: 1, mantle: R_, rim: 1 },
+  kurogane: { top: [D_, K], leg: ['bare', D_, K, 4.6], arm: [D_, K, 4.4], skin: D_, hollow: 1, k: 1.42, blade: 40, wide: 6, rim: 1 },
 });
-BODY_OF.kurogane2 = { ...BODY_OF.kurogane, maw: 2 };
+BODY_OF.kurogane2 = { ...BODY_OF.kurogane, hollow: 2 };
+BODY_OF.shura2 = { ...BODY_OF.shura, top: [R_, R_], leg: ['bare', R_, R_, 2.8], arm: [R_, R_, 2.7], skin: R_, asura: 2 };
 BODY_OF.kage.rim = 1; for (const k of ['oni', 'umibozu', 'rikishi']) BODY_OF[k].blunt = 1;
