@@ -5,7 +5,7 @@ const cv = $('c'), g = cv.getContext('2d'), stage = $('stage'), pad = $('pad'), 
 g.imageSmoothingEnabled = false;
 
 /* ---------- saved data ---------- */
-const SAVE = { n: 1, best: 0, cleared: false, taught: 0, music: true, sfx: true, crt: true, calm: false, flip: false, skin: 0, mon: -1, own: [[0]], eq: [0], met: [], beat: null, log: {}, day: null, days: 0, dp: 0, shop: null, tale: 0, pal: 0, staff: {}, held: [], toba: null, tea: null, forge: null, silk: null, range: null, blade: null, ring: null, way: null };
+const SAVE = { n: 1, best: 0, cleared: false, taught: 0, music: true, sfx: true, crt: true, calm: false, flip: false, skin: 0, mon: -1, own: [[0]], eq: [0], met: [], beat: null, log: {}, day: null, days: 0, dp: 0, shop: null, tale: 0, pal: 0, staff: {}, held: [], toba: null, tea: null, forge: null, silk: null, range: null, blade: null, ring: null, way: null, rip: null };
 try { Object.assign(SAVE, JSON.parse(localStorage.getItem('hyakki1') || '{}')) } catch (e) {}
 const OPT = SAVE;
 const save = () => { try { localStorage.setItem('hyakki1', JSON.stringify(SAVE)) } catch (e) {} };
@@ -791,6 +791,24 @@ const THREAD = {
   hello: [['ようこそ。絹と　申します。', '糸なら　いくらでも　出ますの。'], ['いらっしゃいませ。', 'あら　袖が　ほつれて　ますわ。'], ['寸法は　もう　測りました。', '巣に　かかった時に。'], ['針が　八本　あれば', '服も　八倍　早いのです。']],
   talk: [['六兵衛さんの　前掛けは', 'お母さまの　手縫い　ですって。'], ['土蜘蛛とは　親類　です。', 'あの子は　編み物が　下手で。'], ['赤い首巻　よい品ですね。', '……結び目が　ほどけない。'], ['着ぐるみは　夏が　地獄です。', '冬に　お召しなさいな。'], ['お文ちゃんの　着物も', 'わたくしが　直して　おります。'], ['雪女の　衣は　溶けました。', '生地代が　もらえません。'], ['百鬼を　斬れば　斬るほど', '縫える服が　増えますの。'], ['市松は　強そうに　見えます。', '見えるだけ　ですけれど。']],
 };
+/* ---------- ほころびを繕う ----------
+   SAVE.rip keeps the wounds of each garment by itself: 'c5' = robe 5 [sleeve, back], 'h3' = hakama 3 [one leg]. Marks as in TEAR (sprites.js) */
+const THREADS = ['白', '赤', '黒'], MEND = 10;
+function rips(eq) { const o = SAVE.rip && typeof SAVE.rip === 'object' && !Array.isArray(SAVE.rip) ? SAVE.rip : SAVE.rip = {}, at = (k, n) => { const a = Array.isArray(o[k]) ? o[k] : []; return Array.from({ length: n }, (_, i) => a[i] > 0 && a[i] < 5 ? a[i] | 0 : 0) }; return [...at('c' + eq[2], 2), ...at('h' + eq[3], 1)] }
+function setRips(eq, v) { rips(eq); SAVE.rip['c' + eq[2]] = v.slice(0, 2); SAVE.rip['h' + eq[3]] = [v[2]] }
+let threading = 0;
+TEAR = G => { if (!G || G.other || G[6]) return null; const v = rips(G); return threading ? v.map((n, i, a) => a.includes(1) ? n === 1 ? threading : n : n && threading) : v.some(n => n) ? v : null };
+/* cut: a new tear where the cloth is whole, else an old seam gives way. A costume takes no harm */
+function rend() { const eq = SAVE.eq; if (eq[6]) return; const v = rips(eq), at = f => [0, 1, 2].filter(i => f(v[i])), L = at(n => !n).length ? at(n => !n) : at(n => n > 1); if (!L.length) return; v[pickOne(L, Math.floor(Math.random() * 60))] = 1; setRips(eq, v); save() }
+const torn = () => SAVE.eq[6] ? 0 : rips(SAVE.eq).filter(n => n === 1).length;
+function Mending() {
+  let k = 0, said = null; const eq = () => { const q = [...SAVE.eq]; q[6] = 0; return q }, state = () => { const v = rips(SAVE.eq), t = v.filter(n => n === 1).length; return [v, t, !t && v.some(n => n > 1 && n !== k + 2)] };
+  const s = fitting('仕立屋', () => go(Tailor()), [['糸　　', () => THREADS, () => k, v => { k = v; said = null }]], eq, () => { const [v, t, other] = state(); return t ? [MEND, MEND + '文で　繕う'] : other ? [MEND, MEND + '文で　糸を替える'] : [0, v.some(n => n) ? 'この糸で　済み' : 'ほころびは　ない'] }, c => {
+    if (!c) { SND.play('no'); return } if (SAVE.mon < c) { SND.play('no'); said = ['あと　' + (c - SAVE.mon) + '文　ですわ。', 'お待ち　しております。']; return }
+    const [v, t] = state(); SAVE.mon -= c; setRips(SAVE.eq, v.map(n => t ? n === 1 ? k + 2 : n : n && k + 2)); save(); SND.play('coin'); said = ['縫い上がりました。', '縫い目も　柄の　うち。'] },
+    c => { const [v, t] = state(); return said || (t ? ['裂け目が　' + kan(t) + 'か所。', '繕うと　縫い目が残る。'] : v.some(n => n) ? ['縫い目が　' + kan(v.filter(n => n).length) + 'か所。', c ? '糸の色を　替えます？' : ''] : ['きれいな　お召し物。', '斬られたら　おいで。']) });
+  const draw = s.draw; s.draw = g => { threading = k + 2; try { draw(g) } finally { threading = 0 } }; return s;
+}
 /* ---------- 所作を習う ----------
    How the ronin ends a won round: [name, price (0 = from the start), the foe whose defeat teaches it, two lines] */
 const WAYS = [['納刀', 0, '', ['刀を　納めるだけ。', '一番　難しい　所作。']], ['笠を直す', 80, '', ['つばに　手を　そえて', '顔は　見せません。']], ['背を向けて去る', 120, '', ['振り返らないこと。', '背中で　語ります。']], ['ひと舞い', 0, 'maihime', ['舞姫の　足さばき。', '花の　散るまで　舞う。']], ['四股', 0, 'rikishi', ['力士の　地ならし。', '膝を　お大事に。']]];
@@ -818,7 +836,7 @@ const VERDICT = [[['お題と　ちがう　ようですわ。', 'もう一度�
 function silk() {
   const d = dayNo(), q = SAVE.silk; if (q && q.d === d && ODAI[q.k]) return q; const was = q ? q.k : -1, can = n => ODAI.map((o, k) => k).filter(k => k !== was && reach(k, SAVE.own) >= n), L = can(2).length ? can(2) : can(1); let h = Math.imul(d ^ d >>> 9, 0x9E3779B1); h ^= h >>> 15; h = Math.imul(h, 0x85EBCA6B); SAVE.silk = { d, k: L[((h ^ h >>> 13) >>> 0) % L.length], g: 0 }; save(); return SAVE.silk;
 }
-const Tailor = res => counter('仕立屋', 4, SEWROOM, n => res ? pickOne(VERDICT[res.g], n) : pickOne(THREAD.hello, n), s => [{ t: 'お絹の　お題', go: () => go(Odai()) }, { t: '自分で　仕立てる', go: () => go(Sewing()) }, { t: '所作を　習う', go: () => go(Lessons()) }, { t: '見本帳を　見る', go: () => go(Swatch()) }, { t: 'お絹と　話す', go: () => s.speak(pickOne(THREAD.talk, s.n())) }, { t: '町へ　もどる', go: () => go(Town(4)) }], { y: 29, dy: 16,
+const Tailor = res => counter('仕立屋', 4, SEWROOM, n => res ? pickOne(VERDICT[res.g], n) : torn() ? ['あら　裂け目が　' + kan(torn()) + 'か所。', 'わたくしが　繕いましょう。'] : pickOne(THREAD.hello, n), s => [{ t: 'お絹の　お題', go: () => go(Odai()) }, { t: '自分で　仕立てる', go: () => go(Sewing()) }, { t: 'ほころびを　繕う', go: () => go(Mending()) }, { t: '所作を　習う', go: () => go(Lessons()) }, { t: '見本帳を　見る', go: () => go(Swatch()) }, { t: 'お絹と　話す', go: () => s.speak(pickOne(THREAD.talk, s.n())) }], { y: 29, dy: 16,
   extra(g, m) { if (SAVE.silk && SAVE.silk.d === dayNo() && SAVE.silk.g) text(g, '今日は' + SHO[SAVE.silk.g], 312, 29, m.sel ? R_ : W_, { a: 1 }) },
   start(s) { if (!res) return; const { g: n, eq, pay } = res; res = null; let u = 0; SND.play(pay ? 'coin' : n ? 'ok' : 'no'); const end = () => { s.show(null) }, card = { key() { if (u > 12) end() }, tick() { u++ }, draw(g) {
     g.save(); g.beginPath(); g.rect(119, 28, 201, 98); g.clip(); discB(g, D_, 170, 84, 34); const p = posed('ronin', 1, [0, ...eq.slice(1)]); g.drawImage(p.c, 112 + p.at - p.ox, 122 - p.oy); g.restore();
@@ -831,7 +849,7 @@ function Sewing() {
   return fitting('仕立屋', () => go(Tailor()), [['品　　', () => ['衣', '袴'], () => k, v => { k = v; said = null }], ['柄　　', () => CLOTH[0], () => P[k][0], set(0)], ['地の色', () => CLOTH[1], () => P[k][1], set(1)], ['柄の色', () => P[k][0] ? CLOTH[1] : ['—'], () => P[k][0] ? P[k][2] : 0, set(2)]], () => { const q = [...SAVE.eq]; q[6] = 0; q[2 + k] = spot(); q[8 + k] = code(k); return q },
     () => same() ? [0, worn() ? '着ている' : '身につける'] : [SEWING, SEWING + '文で　仕立てる'], c => {
       if (!c && worn()) { SND.play('no'); return } if (SAVE.mon < c) { SND.play('no'); said = ['あと　' + (c - SAVE.mon) + '文　ですわ。', 'お待ち　しております。']; return }
-      SAVE.mon -= c; if (!own()) SAVE.own[2 + k].push(spot()); SAVE.eq[8 + k] = code(k); putOn(2 + k, spot()); SND.play(c ? 'coin' : 'ok'); said = c ? ['仕立て　上がりました。', '装備でも　着られます。'] : ['よく　お似合いです。', ''] }, c => said || (c ? [own() ? '前の一着は　ほどきます。' : '世に　一着だけの　品です。', SAVE.mon < c ? 'あと　' + (c - SAVE.mon) + '文' : ''] : ['今の　一着です。', '']));
+      SAVE.mon -= c; if (!own()) SAVE.own[2 + k].push(spot()); SAVE.eq[8 + k] = code(k); if (c && SAVE.rip) delete SAVE.rip['ch'[k] + spot()]; putOn(2 + k, spot()); SND.play(c ? 'coin' : 'ok'); said = c ? ['仕立て　上がりました。', '装備でも　着られます。'] : ['よく　お似合いです。', ''] }, c => said || (c ? [own() ? '前の一着は　ほどきます。' : '世に　一着だけの　品です。', SAVE.mon < c ? 'あと　' + (c - SAVE.mon) + '文' : ''] : ['今の　一着です。', '']));
 }
 /* dressing for the theme uses the clothes in hand and leaves what is worn alone. Better marks on the same day pay the difference */
 function Odai() {
@@ -1151,7 +1169,7 @@ function join(code, how) {
   const N = { peer: null, eq: PLAIN, dp: 0, m: -1, rb: null, last: 0, clock: 0, again: -1, mine: -1, gone: false, heard: false, scr: null };
   const L = NET.link = new Link(code, NET.id, m => {
     if (NET.link !== L || N.gone) return; if (!N.peer && m.k === 'hi') { N.peer = m.id } if (m.id !== N.peer) return; N.last = N.clock;
-    if (m.k === 'hi') { if (N.m < 0) { N.eq = okGear(m.eq); N.dp = m.dp | 0 } if (m.ok === NET.id && N.m < 0) begin(0) } else if (m.k === 'i') { if (N.m < 0) begin(0); if (m.m === N.m) { N.heard = true; N.rb.receive(m) } } else if (m.k === 'again') { if ((m.m | 0) > N.again) { N.again = m.m | 0; N.dp = m.dp | 0 } } else if (m.k === 'bye') lost();
+    if (m.k === 'hi') { if (N.m < 0) { N.eq = okGear(m.eq); N.eq.other = 1; N.dp = m.dp | 0 } if (m.ok === NET.id && N.m < 0) begin(0) } else if (m.k === 'i') { if (N.m < 0) begin(0); if (m.m === N.m) { N.heard = true; N.rb.receive(m) } } else if (m.k === 'again') { if ((m.m | 0) > N.again) { N.again = m.m | 0; N.dp = m.dp | 0 } } else if (m.k === 'bye') lost();
   });
   const sayAgain = () => L.send({ k: 'again', m: N.mine, dp: SAVE.dp });
   const again = 900 + Math.floor(Math.random() * 300);
@@ -1212,5 +1230,5 @@ function paint() {
 let lastT = 0, acc = 0;
 function loop(now) { requestAnimationFrame(loop); acc += Math.min(200, now - lastT); lastT = now; let n = 0; while (acc >= 16.6 && n < 8) { tick(); acc -= 16.667; n++ } if (n >= 8) acc = 0; if (n) paint() }
 pad.querySelectorAll('.l .b').forEach((el, i) => { el.dataset.b = i ? 'right' : 'left' });
-if (document.fonts) { document.fonts.addEventListener('loadingdone', clearText); const all = JSON.stringify([TWIN, LOOK, PALS, CREW, String(haggle), YARN, KEEPSAKE, CUT, ENDTALK, TEASE, SHRUG, String(Shop), String(gossip), String(Toba), String(Town), String(castOf), DEN, PRIZE, ANVIL, THREAD, STEAM, DANGO, FORGE, CLOTH, String(Sewing), ODAI, VERDICT, SHO, String(wayTo), String(Swatch), String(Odai), String(closet), String(nameOf), String(DOORS), String(Smithy), String(Chime), String(WAYS), String(gained), String(Lessons), JSON.stringify(TONES), READS, GOOD, BLANK, LOSS, String(bladeCard), CALL, String(Range), String(tryOut), String(TryOut), String(Forging), String(Tailor), String(Teahouse), GEAR, NOTE, MARK, PROLOGUE, TALE, GUIDE, VOLUMES, ENDING, TRAIT, FOES, RANK, LESSONS, BOAST, WHY, HOWS, CHIEF, TUNES, ADVICE, AGAIN, LAST, CRIME, DAN, HOW, LEARN]) + KNUM + '指南書前次へ対刀とりえ素早く斬合「」濡衣であった狐火に倒罪帖のいわれ封戻百鬼斬刀帖ひゃっきざんとうちょう勝負弾相打崩砕構本人（）？＋－…。、　０１２３４５６７８９'; document.fonts.load('16px DotGothic16', all).catch(() => {}); document.fonts.load('8px "Press Start 2P"', 'HIKAGE').catch(() => {}) }
+if (document.fonts) { document.fonts.addEventListener('loadingdone', clearText); const all = JSON.stringify([TWIN, LOOK, PALS, CREW, String(haggle), YARN, KEEPSAKE, CUT, ENDTALK, TEASE, SHRUG, String(Shop), String(gossip), String(Toba), String(Town), String(castOf), DEN, PRIZE, ANVIL, THREAD, STEAM, DANGO, FORGE, CLOTH, String(Sewing), ODAI, VERDICT, SHO, String(wayTo), String(Swatch), String(Odai), String(closet), String(nameOf), String(DOORS), String(Smithy), String(Chime), String(Tailor), String(Mending), THREADS, String(WAYS), String(gained), String(Lessons), JSON.stringify(TONES), READS, GOOD, BLANK, LOSS, String(bladeCard), CALL, String(Range), String(tryOut), String(TryOut), String(Forging), String(Tailor), String(Teahouse), GEAR, NOTE, MARK, PROLOGUE, TALE, GUIDE, VOLUMES, ENDING, TRAIT, FOES, RANK, LESSONS, BOAST, WHY, HOWS, CHIEF, TUNES, ADVICE, AGAIN, LAST, CRIME, DAN, HOW, LEARN]) + KNUM + '指南書前次へ対刀とりえ素早く斬合「」濡衣であった狐火に倒罪帖のいわれ封戻百鬼斬刀帖ひゃっきざんとうちょう勝負弾相打崩砕構本人（）？＋－…。、　０１２３４５６７８９'; document.fonts.load('16px DotGothic16', all).catch(() => {}); document.fonts.load('8px "Press Start 2P"', 'HIKAGE').catch(() => {}) }
 applyOpt(); cur = Boot; layout(); Boot.enter(); requestAnimationFrame(t => { lastT = t; loop(t) }); cv.focus({ preventScroll: true });

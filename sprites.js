@@ -331,12 +331,17 @@ MOVES.tenbin = { ...every(STAND, { h: [11, -28], a: 24 }), ...REST, ...every('wi
   guard0: { h: [13, -32], a: 84 }, gstun0: { h: [9, -32], a: 96 }, feint0: { h: [7, -36], a: 90 }, xw0: { hip: [-1, -22], nk: [2, -39], ff: 13, bf: -12, h: [6, -31], a: 204, h2: 0 }, xa0: { hip: [5, -20], nk: [13, -35], ff: 21, bf: -15, h: [24, -30], a: 4, h2: 0 }, bash0: { h: [13, -27], a: 84 }, stag0: { h: [-6, -50], a: 150 }, brk0: { h: [-10, -26], a: 200 } };
 const foeOf = id => FOES.find(F => F.id === id || F.rage && F.rage.look === id);      // an angry chief has a second look, but it is still the same foe
 const OX = 104, OY = 122;
+/* ほころび: what has happened to the clothes in G. [sleeve, back, hakama]: 0 whole, 1 torn, 2 3 4 mended in white, red, black. main.js fills it in; a costume never shows any */
+let TEAR = G => null;
 function drawFighter(id, pn, wv, rank, alt, G) {
   const own = G; G = G || PLAIN;
   const me = id === 'ronin', cos = me && COSTUME[G[6]], sc = cos ? cos.cape && { c: [R_, R_], len: .9, two: 1 } : me && !(SCARF[G[4]] || {}).neck && SCARF[G[4]], neck = me && !cos && (SCARF[G[4]] || {}).neck, ft = cos ? cos.ft || FEET[0] : me ? FEET[G[5]] : BODY_OF[id].ft || FEET[0];
   let B = cos ? { ...cos, scarf: sc ? R_ : 0 } : me ? { ...BODY_OF.ronin, top: robeOf(G), arm: robeOf(G), leg: ['hak', hakamaOf(G), hakamaOf(G)], scarf: sc ? sc.c[0] : 0 } : BODY_OF[id], H = cos ? cos.head : me && HEAD['g' + G[1]] || HEAD[id], wp = own || me ? GEAR[0].items[G[0]].kind || 'blade' : B.wp || (B.club ? 'club' : B.staff ? 'staff' : 'blade'), q = MOVES[wp] && MOVES[wp][pn] ? { ...POSE[pn], ...MOVES[wp][pn] } : POSE[pn].nh && MOVES[wp] && MOVES[wp].win1 ? { ...POSE[pn], a: 88, h: [POSE[pn].h[0], -27] } : POSE[pn], b = new Pix(216, 134, OX, OY), k = B.k || 1, forged = (own || me) && G[7] | 0;
   if (B.coffer && /^(act|rec)/.test(pn)) {      // 千両 leaps when it bites: the hips go with the box, one foot lands under it, the other trails. It walks back while it recovers
     const far = foeOf(id).P.reach - 16, x = q.hip[0] + (far - q.hip[0]) * (pn === 'rec0' ? .66 : pn === 'rec1' ? .3 : 1), on = /^act/.test(pn); q = { ...q, hip: [x, on ? -23 : q.hip[1]], ff: x + (on ? 12 : 13), bf: x - (on ? 19 : 14) } }
+  const rip = me && !cos && TEAR(G) || [0, 0, 0], mark = (x, y, v) => { if (!v) return;
+    if (v === 1) { for (let i = -4; i <= 4; i++) { const m = y - Math.round(i * .6), w = Math.abs(i) > 3 ? 0 : Math.abs(i) > 1 ? 1 : 2; for (let j = 0; j <= w; j++) b.set(x + i, m + j, K); if (w && i % 2) b.set(x + i, m + w + 1, W_); if (w > 1 && !i) b.set(x, m + 1, R_) } return }
+    const c = [W_, R_, K][v - 2], o = v === 4 ? L_ : K; b.line(x - 3, y + 2, x + 3, y - 2, o); for (const i of [-2, 0, 2]) { const m = Math.round(-i * 2 / 3); b.line(x + i - 1, y + m - 2, x + i + 1, y + m + 1, o); b.line(x + i - 1, y + m - 1, x + i, y + m + 1, c) } };
   const s = p => [p[0] * k, p[1] * k], hip = s(q.hip), nk = s(q.nk), h = s(q.h), lie = q.lie;
   /* the point of a landed swing is drawn where it really reaches */
   if (/^(act|xa|rec0)/.test(pn) && !q.chain && !q.j && !lie && !B.longneck) { const L = { tenbin: 31, soroban: 38, bite: 24, yari: 49, nagi: 48, jitte: 20, sai: 17, kunai: 15, fan: 17, gunbai: 27, kasa: 33, ikari: 38, kyuri: 31, nito: 29 * k }[wp] || (own && !B.staff && wp !== 'club' ? [34, 27, 45, 35, 41][G[0]] || 34 : (B.blade || [34, 27, 45, 35, 41][G[0]]) + (wp === 'staff' ? 11 : 0)), far = ((own ? GEAR[0].items[G[0]].p : (foeOf(id) || { P: {} }).P).reach || 46) + (pn === 'rec0' ? -2 : 4); h[0] += Math.max(-13, Math.min(pn === 'rec0' ? 0 : 7, far - h[0] - Math.cos(q.a * Math.PI / 180) * L)) }
@@ -410,7 +415,7 @@ function drawFighter(id, pn, wv, rank, alt, G) {
     if (!B.float) b.part(t => { t.cap(fx - 1, y - 1, fx + 5 * k, y - 1, 1.6, 1.2, 9); if (ft.geta) { t.line(fx - 1, y + 1, fx - 1, y + 2, 9, .6); t.line(fx + 4, y + 1, fx + 4, y + 2, 9, .6) } }, leg[0] === 'hak' || B.one ? ft.c : B.skin);
     if (q.kn && !back) b.part(t => { t.cap(hx, hip[1], ...s(q.kn), 5 * k, 5 * k, 9); t.cap(...s(q.kn), fx, y - 3, 4.8 * k, 3.6 * k, 9) }, c, leg[2] !== c ? leg[2] : 0, .3); else if (leg[0] === 'hak') {
       b.part(t => t.poly([[hx - 5, hip[1] - 2], [hx + 5, hip[1] - 2], [kx + 6, ky], [fx + 6, y - 3], [fx - 6, y - 3], [kx - 5, ky]], 9), c, !back && leg[2] !== c ? leg[2] : 0, .3);
-      if (!back) b.line(hx + 1, hip[1] + 3, fx + 1, y - 4, K);
+      if (!back) { b.line(hx + 1, hip[1] + 3, fx + 1, y - 4, K); mark(Math.round(kx - 1), Math.round(ky + 1), rip[2]) }
       if (ft.band) { b.part(t => t.cap(fx, y - 10, fx, y - 4, 3.2, 2.8, 9), ft.band); for (const d of [-10, -7, -4]) b.line(fx - 3, y + d, fx + 3, y + d + 1, K) }
     } else b.part(t => { t.cap(hx, hip[1], kx, ky, leg[3] * k * 1.1, leg[3] * k, 9); t.cap(kx, ky, fx, y - 3, leg[3] * k, leg[3] * k * .8, 9); if (leg[0] === 'bone') t.disc(kx, ky, 2, 9) }, c);
   };
@@ -429,7 +434,7 @@ function drawFighter(id, pn, wv, rank, alt, G) {
     if (B.rock && !lie) { const c = back ? D_ : L_; const up = !back && to[1] < from[1] - 14; for (const u of up ? [.3, .65] : [.45]) rock(from[0] + (to[0] - from[0]) * u + (up ? 5 : 0), from[1] + (to[1] - from[1]) * u + (up ? 0 : 2), 6, up ? 7 : 6, 2, c); rock(to[0] - 1, to[1], 7, 6.5, 5, c); return }
     const [mx, my] = q.el && !back ? s(q.el) : [(from[0] + to[0]) / 2 - (back ? 0 : 1), (from[1] + to[1]) / 2 + 4];
     b.part(t => { t.cap(from[0], from[1], mx, my, ar, ar, 9); t.cap(mx, my, to[0], to[1], ar, arm[2] ? ar : 3, 9) }, back ? arm[1] : arm[0], arm[2] < 2 || back ? 0 : arm[1], .3);
-    b.part(t => t.disc(to[0], to[1], 1.8, 9), B.skin);
+    b.part(t => t.disc(to[0], to[1], 1.8, 9), B.skin); if (!back && !lie) mark(Math.round(mx * .8 + from[0] * .2), Math.round(my * .8 + from[1] * .2), rip[0]);
   };
   /* hand weapons: at = hand, deg = angle, u runs along the weapon, o across it */
   const from = (at, deg) => { const c = Math.cos(deg * Math.PI / 180), z = -Math.sin(deg * Math.PI / 180); return (u, o = 0) => [at[0] + c * u - z * o, at[1] + z * u + c * o] };
@@ -680,6 +685,7 @@ function drawFighter(id, pn, wv, rank, alt, G) {
     for (const i of [-6, -1, 4, 8]) b.line(hip[0] + i, hip[1] - 3, hip[0] + i + 1, hip[1] + 4, K);
   } else if (plain && !B.stone && !B.rock && !B.noh && !B.own && !B.shell && !B.round && !B.belly) { const m = T(.35), n = T(1.1); b.line(n[0] + 3, n[1], m[0] + 2, m[1], alt || top[0] === D_ ? L_ : K) }
   if (plain && !B.stone && !B.asura && !B.hollow && !B.rock && !B.noh && !B.own && !B.dome && !B.tiger && !B.ribs && !B.plate && !B.round && !B.belly) { const c = B.sash || (B.tails ? R_ : 0); across(.08, -5, 5, c || K); across(.18, -5, 5, B.shell ? K : c || D_) }
+  if (!lie && rip[1]) { const m = T(.52); mark(Math.round(m[0] - 2), Math.round(m[1] - 1), rip[1]) }
   if (B.rope) { for (const [u, v] of [[.95, .5], [.6, .2]]) { const m = T(u), n = T(v); b.part(t => t.line(m[0] - 6, m[1], n[0] + 6, n[1], 9, .8), R_) } b.part(t => { t.line(hip[0] - 4, hip[1] - 3, hip[0] - 9, hip[1] + 7 + ww, 9, .8); t.line(hip[0] - 4, hip[1] - 3, hip[0] - 5, hip[1] + 10 + ww, 9, .8) }, R_) }
   if (B.apron && !lie) b.part(t => t.poly([[hip[0] - 2, hip[1] - 2], [hip[0] + 6, hip[1] - 2], [hip[0] + 9 + ww * .4, hip[1] + 9], [hip[0] - 8, hip[1] + 9], [hip[0] - 6, hip[1] - 2]], 9), CHECK(W_, L_));
   if (B.lamp) { const m = T(.62); b.part(t => t.poly([[m[0], m[1] - 2], [m[0] + 5, m[1] - 2], [m[0] + 5, m[1] + 2], [m[0], m[1] + 2]], 9), R_) }
@@ -803,7 +809,7 @@ let MYGEAR = PLAIN;
 /* returns {c: canvas, ox, oy}; mode 0 normal, 1 all black, 2 all red, 3 all white */
 function sprite(id, pn, wv, dir, rank, alt, mode = 0, G) {
   G = G || (id === 'ronin' ? MYGEAR : null);
-  const key = id + pn + wv + dir + (rank >= 3 ? 'r' : '') + (alt ? 'a' : '') + mode + (G ? G.join() : ''); let s = spr.get(key); if (s) return s;
+  const key = id + pn + wv + dir + (rank >= 3 ? 'r' : '') + (alt ? 'a' : '') + mode + (G ? G.join() : '') + (id === 'ronin' ? '/' + (TEAR(G) || '') : ''); let s = spr.get(key); if (s) return s;
   const b = drawFighter(id, pn, wv, rank, alt, G), c = b.canvas(mode ? Array(10).fill([0, K, R_, W_][mode]) : null);
   if (dir < 0) { const m = mk(c.width, c.height), g = m.getContext('2d'); g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(c, 0, 0); s = { c: m, ox: c.width - OX - 1, oy: OY } } else s = { c, ox: OX, oy: OY };
   /* whoever floats does so in every picture; they come down only to die */
