@@ -75,12 +75,12 @@ class Duel {
     if (/^(deflect|block|clash)$/.test(e.k) && (this.kind(0) === 'kyuri' || this.kind(1) === 'kyuri')) { SND.play('pori'); this.spray(mid, 106, 8, [L_, W_, D_], 2.2, 1.2, .14) }
     if (e.k === 'kill') { if (e.i === this.me) { if (this.t - this.dfT < 110) this.rip++ } else { this.hurt++; this.why = { ...e, how: this.rb ? '' : this.howLost(e) } } if (!this.rb && !this.endless && this.w && this.me === 0) readRound(this, e) }
     if (e.k === 'deflect') {
-      SND.play('deflect', e.n); this.star = { x: mid, y: 106, t: 0, r: 14 + Math.min(e.n, 6) * 4 }; this.spray(mid, 106, 12 + e.n * 4, [W_, W_, R_, L_], 3.4, .6, .1); this.shake = 4 + Math.min(e.n, 5);
+      SND.play('deflect', e.n, e.i === this.me ? ring().on : 0); this.star = { x: mid, y: 106, t: 0, r: 14 + Math.min(e.n, 6) * 4 }; this.spray(mid, 106, 12 + e.n * 4, [W_, W_, R_, L_], 3.4, .6, .1); this.shake = 4 + Math.min(e.n, 5);
       this.say(e.n > 1 ? kan(e.n) + '合' : '弾', mid, this.tip && TOUCH ? 46 : 28, W_, 20, 2);
     }
     if (e.k === 'clash') { SND.play('clash'); this.star = { x: mid, y: 108, t: 0, r: 26 }; this.spray(mid, 108, 26, [W_, L_, R_], 3.8, .6); this.shake = 8; this.say('相打ち', 160, 66, W_, 36, 2) }
     if (e.k === 'block') { SND.play('block'); this.star = { x: mid, y: 112, t: 0, r: 9 }; this.spray(mid, 112, 7, [L_, W_], 2, .3); this.shake = 2 }
-    if (e.k === 'flick') { SND.play('deflect', 1); this.star = { x: e.x, y: 110, t: 0, r: 11 }; this.spray(e.x, 110, 8, [W_, L_], 2.6, .8); this.shake = 2 }
+    if (e.k === 'flick') { SND.play('deflect', 1, e.i === this.me ? ring().on : 0); this.star = { x: e.x, y: 110, t: 0, r: 11 }; this.spray(e.x, 110, 8, [W_, L_], 2.6, .8); this.shake = 2 }
     if (e.k === 'hook') { SND.play('clash'); this.star = { x: mid, y: 110, t: 0, r: 16 }; this.spray(mid, 110, 12, [W_, R_], 2.6, .4); this.shake = 5; this.say('からめた', S.f[e.i].x, 78, W_, 40) }
     if (e.k === 'pull') { SND.play(BODY_OF[this.looks[e.i]].toad ? 'swing' : BODY_OF[this.looks[e.i]].giant ? 'bone' : S.f[e.i].P.way === 4 ? 'whip' : 'chain'); SND.play('bash'); this.spray(S.f[1 - e.i].x, 112, 12, [W_, L_], 2.4, .3); this.dust(S.f[1 - e.i].x, 8, S.f[1 - e.i].dir); this.shake = 6; this.say('引き寄せ', S.f[1 - e.i].x, 78, W_, 40) }
     if (e.k === 'bash') { const f = S.f[1 - e.i]; SND.play('bash'); this.spray(mid, 118, 12, [W_, L_], 2.4, .4); this.dust(f.x, 8, -f.dir); this.shake = 6; this.say('崩し', f.x, 50, W_, 40) }

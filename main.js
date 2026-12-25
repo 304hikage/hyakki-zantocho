@@ -5,7 +5,7 @@ const cv = $('c'), g = cv.getContext('2d'), stage = $('stage'), pad = $('pad'), 
 g.imageSmoothingEnabled = false;
 
 /* ---------- saved data ---------- */
-const SAVE = { n: 1, best: 0, cleared: false, taught: 0, music: true, sfx: true, crt: true, calm: false, flip: false, skin: 0, mon: -1, own: [[0]], eq: [0], met: [], beat: null, log: {}, day: null, days: 0, dp: 0, shop: null, tale: 0, pal: 0, staff: {}, held: [], toba: null, tea: null, forge: null, silk: null, range: null, blade: null };
+const SAVE = { n: 1, best: 0, cleared: false, taught: 0, music: true, sfx: true, crt: true, calm: false, flip: false, skin: 0, mon: -1, own: [[0]], eq: [0], met: [], beat: null, log: {}, day: null, days: 0, dp: 0, shop: null, tale: 0, pal: 0, staff: {}, held: [], toba: null, tea: null, forge: null, silk: null, range: null, blade: null, ring: null };
 try { Object.assign(SAVE, JSON.parse(localStorage.getItem('hyakki1') || '{}')) } catch (e) {}
 const OPT = SAVE;
 const save = () => { try { localStorage.setItem('hyakki1', JSON.stringify(SAVE)) } catch (e) {} };
@@ -610,7 +610,7 @@ function Shop(back = () => go(Town(0)), from = null) {
 
 /* ---------- 町: every place where money changes hands ---------- */
 /* one long road. The view follows the ronin; the names below are always all there, so any door is one press away */
-const DOORS = [['六文屋', 174, '六兵衛の　行商。品を　買う。', () => Shop()], ['賭場', 206, '賽を振って　文を　ふやす。', () => Toba()], ['鍛冶屋', 392, '試し斬り。刃を読む。刀の姿。', () => Smithy()], ['茶屋', 548, '団子を　食べて　ひと休み。', () => Teahouse()], ['仕立屋', 675, 'お絹の　お題。服の　見本帳。', () => Tailor()]];
+const DOORS = [['六文屋', 174, '六兵衛の　行商。品を　買う。', () => Shop()], ['賭場', 206, '賽を振って　文を　ふやす。', () => Toba()], ['鍛冶屋', 392, '試し斬り。刃を読む。音と姿。', () => Smithy()], ['茶屋', 548, '団子を　食べて　ひと休み。', () => Teahouse()], ['仕立屋', 675, 'お絹の　お題。服の　見本帳。', () => Tailor()]];
 function Town(sel = Town.at || 0) {
   const spot = i => DOORS[i][1], view = v => Math.max(0, Math.min(420, v - 160)); let x = spot(sel), dir = 1, cam = view(x); const quit = () => go(Home()), m = new Menu(DOORS.map(d => ({ t: d[0], go: () => go(d[3]()) })), { sel, back: quit }), key = m.key;
   m.key = k => key.call(m, k === 'left' ? 'up' : k === 'right' ? 'down' : k);
@@ -622,8 +622,8 @@ function Town(sel = Town.at || 0) {
 }
 /* ---------- the three houses further on share one counter: the keeper on the left, a short list, and what is being said ---------- */
 function counter(name, at, art, hello, list, o = {}) {
-  let say = ['', ''], c = 0, n = Math.floor(Math.random() * 60), over = null; const quit = () => go(Town(at)), full = () => say[0].length + say[1].length, talking = () => c < full() * 2;
-  const s = { n: () => n++, speak(l) { say = l; c = 0; $('say').textContent = l.join('') }, show(f) { over = f }, enter() { SND.music('mise'); s.speak(hello(n++)); if (o.start) o.start(s) }, get menu() { return over ? null : m }, key(k) { if (over && over.key) over.key(k) },
+  let say = ['', ''], c = 0, n = Math.floor(Math.random() * 60), over = null; let quit = o.quit || (() => go(Town(at))); const full = () => say[0].length + say[1].length, talking = () => c < full() * 2;
+  const s = { n: () => n++, speak(l) { say = l; c = 0; $('say').textContent = l.join('') }, show(f) { over = f }, list(l, sel, q) { m.items = l; m.sel = sel; m.armed = -1; quit = m.back = q; layout() }, enter() { SND.music('mise'); s.speak(hello(n++)); if (o.start) o.start(s) }, get menu() { return over ? null : m }, key(k) { if (over && over.key) over.key(k) },
     tick() { if (c < full() * 2) { c++; if (c % 7 === 0) SND.play('step') } if (over) over.tick() }, draw(g) {
       rect(g, K, 0, 0, VW, VH); text(g, name, 12, 6, W_); coins(g, 74, 14); text(g, SAVE.mon + '文', 83, 6, W_); rect(g, R_, 0, 26, VW, 2); backMark(g, over ? () => over.key('ok') : quit);
       art(g, 0, 28, T, talking(), o.back && o.back(say, c)); rect(g, W_, 118, 28, 1, 98); if (over) over.draw(g); else { m.draw(g); if (o.extra) o.extra(g, m) }
@@ -648,11 +648,22 @@ const ANVIL = {
 };
 const isSword = eq => { const k = GEAR[0].items[eq[0]].kind; return !k || k === 'nito' };
 function forge() { if (!Array.isArray(SAVE.forge) || SAVE.forge.length !== 4) SAVE.forge = [[0], [0], [0], [0]]; return SAVE.forge = SAVE.forge.map(l => [...new Set([0, ...(Array.isArray(l) ? l.filter(i => i > 0 && i < 4) : [])])]) }
-const Smithy = res => counter('鍛冶屋', 2, FORGEROOM, n => res ? res.say : pickOne(ANVIL.hello, n), s => [{ t: '試し斬り', go: () => go(TryOut()) }, { t: '刃を　読んでもらう', go: () => { s.speak(reading(s.reads = s.reads === undefined ? 0 : s.reads + 1)); if (blade().r.length > 4) s.show(bladeCard(s)) } }, { t: '刀の姿を　変える', go: () => go(Forging()) }, { t: '一徹と　話す', go: () => s.speak(pickOne(ANVIL.talk, s.n())) }, { t: '町へ　もどる', go: () => go(Town(2)) }], { y: 32, dy: 18, start(s) {
+const Smithy = res => counter('鍛冶屋', 2, FORGEROOM, n => res ? res.say : pickOne(ANVIL.hello, n), s => [{ t: '試し斬り', go: () => go(TryOut()) }, { t: '刃を　読んでもらう', go: () => { s.speak(reading(s.reads = s.reads === undefined ? 0 : s.reads + 1)); if (blade().r.length > 4) s.show(bladeCard(s)) } }, { t: '音を　打つ', go: () => go(Chime()) }, { t: '刀の姿を　変える', go: () => go(Forging()) }, { t: '一徹と　話す', go: () => s.speak(pickOne(ANVIL.talk, s.n())) }, { t: '町へ　もどる', go: () => go(Town(2)) }], { y: 29, dy: 16, start(s) {
   if (!res || res.n === undefined) { res = null; return } const q = res; res = null; let u = 0; const card = { key() { if (u > 14) s.show(null) }, tick() { if (++u === 16 && q.pay) SND.play('coin') }, draw(g) {
     text(g, q.n + '本', 176, 40, W_, { a: .5, z: 2 }); if (q.top && q.n) text(g, '新記録', 176, 76, R_, { a: .5 }); else text(g, '最高　' + q.best + '本', 176, 76, L_, { a: .5 }); if (u > 16) text(g, q.pay ? q.pay + '文' : '文なし', 176, 98, q.pay ? W_ : L_, { a: .5 });
     if (q.first) { const p = sprite('ronin', 'idle0', Math.floor(T / 9) % 4, 1, 0, 0, 0, [0, SAVE.eq[1], 15, SAVE.eq[3], SAVE.eq[4], SAVE.eq[5], 0, 0, 0, SAVE.eq[9]]); g.save(); g.beginPath(); g.rect(222, 28, 98, 80); g.clip(); discB(g, D_, 272, 72, 28); g.drawImage(p.c, 268 - p.ox, 104 - p.oy); g.restore(); text(g, '矢絣の衣', 270, 108, R_, { a: .5 }) } hit(119, 27, VW - 119, VH - 27, () => card.key());
   } }; s.show(card) } });
+/* ---------- 音を打つ ----------
+   The voice of one's own 弾: heard only here, the other side's deflects keep the usual one. [name, price, 一徹's word on it] */
+const TONES = [['並の音', 0, ['素の　音じゃ。', '飽きの　こん　音よ。']], ['澄んだ音', 60, ['薄く　焼いて　よう　冷ます。', '長う　響くぞ。']], ['重い音', 60, ['芯に　重い鉄を　打ち込む。', '腹に　来る　音じゃ。']], ['鈴の音', 90, ['鍔に　鈴を　仕込む。', '……わしは　好かん。売れるがな。']]];
+function ring() { const o = SAVE.ring && typeof SAVE.ring === 'object' ? SAVE.ring : {}, own = [...new Set([0, ...(Array.isArray(o.own) ? o.own.filter(i => i > 0 && i < TONES.length && i % 1 === 0) : [])])]; return SAVE.ring = { own, on: own.includes(o.on) ? o.on : 0 } }
+const Chime = () => counter('鍛冶屋', 2, FORGEROOM, () => ['弾いた時の　音を　変える。', '買う前に　聴いて　いけ。'], s => {
+  const home = () => go(Smithy()), hear = k => { if (OPT.sfx) SND.ring(k); else s.speak(['効果音が　切って　あるぞ。', '設定で　入れて　から　聴け。']) };
+  const all = () => [...TONES.map((q, k) => ({ t: () => q[0] + '　' + (ring().on === k ? '今の音' : ring().own.includes(k) ? 'あり' : q[1] + '文'), go: () => { s.speak(q[2]); hear(k); s.list(one(k), 0, () => back(k)) } })), { t: 'もどる', go: home }], back = k => s.list(all(), k, home);
+  const one = k => { const q = TONES[k]; return [{ t: 'もう一度　聴く', go: () => hear(k) }, { t: () => ring().on === k ? '今の音' : ring().own.includes(k) ? 'この音に　する' : q[1] + '文で　打つ', go: () => {
+    const r = ring(); if (r.on === k) return s.speak(['もう　その音じゃ。', '']); const own = r.own.includes(k); if (!own && SAVE.mon < q[1]) { SND.play('no'); return s.speak(['あと　' + (q[1] - SAVE.mon) + '文　足りん。', '斬って　かせいで　こい。']) }
+    if (!own) { SAVE.mon -= q[1]; r.own.push(k); SND.play('coin') } r.on = k; save(); s.speak(own ? ['付け替えたぞ。', '次に　弾く時を　楽しみに　せい。'] : ['打ち上がった。よい音じゃ。', 'いつでも　元に　戻せるぞ。']); back(k) } }, { t: 'ほかの音', go: () => back(k) }] };
+  return all() }, { y: 34, dy: 18, quit: () => go(Smithy()) });
 /* ---------- 刃を読む ----------
    Every round against a machine leaves one line: [won, how it was lost, 弾 tried, 弾 made, blocks, swings at nothing, won right after a deflect, steps back]. The last forty are kept, with totals */
 const BLADE_MAX = 40;
@@ -1179,5 +1190,5 @@ function paint() {
 let lastT = 0, acc = 0;
 function loop(now) { requestAnimationFrame(loop); acc += Math.min(200, now - lastT); lastT = now; let n = 0; while (acc >= 16.6 && n < 8) { tick(); acc -= 16.667; n++ } if (n >= 8) acc = 0; if (n) paint() }
 pad.querySelectorAll('.l .b').forEach((el, i) => { el.dataset.b = i ? 'right' : 'left' });
-if (document.fonts) { document.fonts.addEventListener('loadingdone', clearText); const all = JSON.stringify([TWIN, LOOK, PALS, CREW, String(haggle), YARN, KEEPSAKE, CUT, ENDTALK, TEASE, SHRUG, String(Shop), String(gossip), String(Toba), String(Town), String(castOf), DEN, PRIZE, ANVIL, THREAD, STEAM, DANGO, FORGE, CLOTH, String(Sewing), ODAI, VERDICT, SHO, String(wayTo), String(Swatch), String(Odai), String(closet), String(nameOf), String(DOORS), String(Smithy), READS, GOOD, BLANK, LOSS, String(bladeCard), CALL, String(Range), String(tryOut), String(TryOut), String(Forging), String(Tailor), String(Teahouse), GEAR, NOTE, MARK, PROLOGUE, TALE, GUIDE, VOLUMES, ENDING, TRAIT, FOES, RANK, LESSONS, BOAST, WHY, HOWS, CHIEF, TUNES, ADVICE, AGAIN, LAST, CRIME, DAN, HOW, LEARN]) + KNUM + '指南書前次へ対刀とりえ素早く斬合「」濡衣であった狐火に倒罪帖のいわれ封戻百鬼斬刀帖ひゃっきざんとうちょう勝負弾相打崩砕構本人（）？＋－…。、　０１２３４５６７８９'; document.fonts.load('16px DotGothic16', all).catch(() => {}); document.fonts.load('8px "Press Start 2P"', 'HIKAGE').catch(() => {}) }
+if (document.fonts) { document.fonts.addEventListener('loadingdone', clearText); const all = JSON.stringify([TWIN, LOOK, PALS, CREW, String(haggle), YARN, KEEPSAKE, CUT, ENDTALK, TEASE, SHRUG, String(Shop), String(gossip), String(Toba), String(Town), String(castOf), DEN, PRIZE, ANVIL, THREAD, STEAM, DANGO, FORGE, CLOTH, String(Sewing), ODAI, VERDICT, SHO, String(wayTo), String(Swatch), String(Odai), String(closet), String(nameOf), String(DOORS), String(Smithy), String(Chime), JSON.stringify(TONES), READS, GOOD, BLANK, LOSS, String(bladeCard), CALL, String(Range), String(tryOut), String(TryOut), String(Forging), String(Tailor), String(Teahouse), GEAR, NOTE, MARK, PROLOGUE, TALE, GUIDE, VOLUMES, ENDING, TRAIT, FOES, RANK, LESSONS, BOAST, WHY, HOWS, CHIEF, TUNES, ADVICE, AGAIN, LAST, CRIME, DAN, HOW, LEARN]) + KNUM + '指南書前次へ対刀とりえ素早く斬合「」濡衣であった狐火に倒罪帖のいわれ封戻百鬼斬刀帖ひゃっきざんとうちょう勝負弾相打崩砕構本人（）？＋－…。、　０１２３４５６７８９'; document.fonts.load('16px DotGothic16', all).catch(() => {}); document.fonts.load('8px "Press Start 2P"', 'HIKAGE').catch(() => {}) }
 applyOpt(); cur = Boot; layout(); Boot.enter(); requestAnimationFrame(t => { lastT = t; loop(t) }); cv.focus({ preventScroll: true });

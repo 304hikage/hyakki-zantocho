@@ -32,11 +32,15 @@ const SND = (() => {
   }
   /* a phone's speaker drops everything low: a short knock higher up carries the weight there */
   const knock = (t, v = .2) => tone(sfx, t, 600, .07, v, 'square', 200);
+  /* 音を打つ: other voices for one's own 弾. Each climbs with the exchange like the usual one, and none sits on the 3140 of the glint */
+  const RING = { 1: (t, n) => { const f = 1320 * 1.07 ** n; tone(sfx, t, f, .75, .25, 'triangle', f * .998); tone(sfx, t, f * 2.01, .5, .1, 'triangle'); tone(sfx, t, f * 1.5, .34, .06, 'pulse'); noise(sfx, t, .04, .35, 7500, 5000) },
+    2: (t, n) => { const f = 480 * 1.07 ** n; tone(sfx, t, f, .6, .16, 'square', f * .97); tone(sfx, t, f * 1.48, .45, .14, 'pulse', f * 1.45); tone(sfx, t, f * 2.76, .16, .1, 'square'); knock(t, .14); noise(sfx, t, .14, .7, 3200, 700) },
+    3: (t, n) => { const f = 2000 * 1.04 ** n; [[0, 1, .26], [.055, 1.26, .22], [.11, 1, .18], [.165, 1.26, .13]].forEach(([d, r, v]) => { tone(sfx, t + d, f * r, .26, v, 'triangle'); tone(sfx, t + d, f * r * 2.41, .08, v * .3, 'square'); noise(sfx, t + d, .025, v * 1.6, 8000, 6000, 2) }) } };
   const FX = {
     move: t => tone(sfx, t, 660, .05, .12, 'square'), ok: t => { tone(sfx, t, 660, .06, .14, 'square'); tone(sfx, t + .06, 990, .12, .14, 'square') }, no: t => tone(sfx, t, 220, .14, .14, 'square', 150),
     step: t => noise(sfx, t, .06, .22, 500, 200), swing: t => noise(sfx, t, .16, .5, 1200, 5200, 1.4), raise: t => tone(sfx, t, 240, .07, .06, 'square', 420), raiseFoe: t => tone(sfx, t, 520, .09, .13, 'square', 880),
     feint: t => tone(sfx, t, 520, .07, .1, 'square', 300), miss: t => noise(sfx, t, .12, .25, 2600, 900, 2),
-    deflect: (t, n) => { const f = 1500 * Math.pow(1.09, Math.min(n || 1, 8)); tone(sfx, t, f, .42, .2, 'square', f * .985); tone(sfx, t, f * 1.503, .3, .14, 'pulse'); tone(sfx, t, f * 2.76, .12, .1, 'square'); noise(sfx, t, .1, .7, 6000, 3000) },
+    deflect: (t, n, k) => { if (RING[k]) return RING[k](t, Math.min(n || 1, 8)); const f = 1500 * Math.pow(1.09, Math.min(n || 1, 8)); tone(sfx, t, f, .42, .2, 'square', f * .985); tone(sfx, t, f * 1.503, .3, .14, 'pulse'); tone(sfx, t, f * 2.76, .12, .1, 'square'); noise(sfx, t, .1, .7, 6000, 3000) },
     block: t => { noise(sfx, t, .12, .6, 900, 300); tone(sfx, t, 330, .1, .2, 'square', 180) }, smash: t => { noise(sfx, t, .3, .9, 700, 120); tone(sfx, t, 160, .3, .35, 'square', 50) },
     clash: t => { tone(sfx, t, 1100, .35, .18, 'square', 1060); tone(sfx, t, 1370, .3, .14, 'pulse'); noise(sfx, t, .2, .7, 4000, 1500) }, bash: t => { knock(t); noise(sfx, t, .16, .8, 420, 120); tone(sfx, t, 130, .16, .35, 'triangle', 60) },
     pori: t => { noise(sfx, t, .03, .8, 3200, 1400, 2); noise(sfx, t + .045, .05, .7, 2300, 900, 2); tone(sfx, t, 420, .04, .14, 'square', 160) },
@@ -157,7 +161,9 @@ const SND = (() => {
       next += st; pos++;
     }
   }
-  return { init, sleep() { if (ac && ac.state === 'running') ac.suspend().catch(() => {}) }, wake() { if (ac) ac.resume().catch(() => {}) }, get ready() { return !!ac && ac.state === 'running' && ac.currentTime > 0 && stuck < 25 }, play(n, a) { if (ac && ac.state === 'running' && FX[n]) FX[n](ac.currentTime + .005, a) }, music(n) { if (n === song && !hot) return; song = n; hot = false; pos = 0; if (ac) next = ac.currentTime + .08 },
+  return { init, sleep() { if (ac && ac.state === 'running') ac.suspend().catch(() => {}) }, wake() { if (ac) ac.resume().catch(() => {}) }, get ready() { return !!ac && ac.state === 'running' && ac.currentTime > 0 && stuck < 25 }, play(n, a, b) { if (ac && ac.state === 'running' && FX[n]) FX[n](ac.currentTime + .005, a, b) },
+    /* three rings, rising, as in an exchange */
+    ring(k) { if (ac && ac.state === 'running') for (let i = 0; i < 3; i++) FX.deflect(ac.currentTime + .24 + i * .42, i + 1, k) }, music(n) { if (n === song && !hot) return; song = n; hot = false; pos = 0; if (ac) next = ac.currentTime + .08 },
     /* 本気: the same theme, faster and harder, from its first bar */
     fury() { if (!song || hot) return; hot = true; pos = 0; if (ac) next = Math.max(next, ac.currentTime + .08) },
     /* the tune now playing and how far along it is, for drawing it */
