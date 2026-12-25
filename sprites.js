@@ -256,6 +256,24 @@ Object.assign(POSE, {
   xa0: { hip: [5, -20], nk: [14, -35], ff: 22, bf: -15, h: [26, -31], a: -4, h2: [2, -24], a2: 196 },
   cw0: { hip: [-2, -23], nk: [-2, -41], ff: 9, bf: -12, h: [8, -57], a: 0, chain: 17 }, cr0: { hip: [3, -21], nk: [9, -37], ff: 17, bf: -13, h: [22, -30], a: -34, chain: 26 },
 });
+/* 所作: the weapon rests in the far hand (h, a) and the near one is free (nh; el: its elbow). kn: a knee drawn up */
+Object.assign(POSE, {
+  hat0: { hip: [-1, -25], nk: [0, -43], ff: 6, bf: -7, h: [-11, -23], a: 205, nh: [15, -39], el: [12, -31] }, hat1: { hip: [-1, -25], nk: [1, -42], ff: 6, bf: -7, h: [-11, -22], a: 208, nh: [12, -47], el: [15, -33] },
+  mai0: { hip: [0, -23], nk: [1, -41], ff: 11, bf: -9, h: [-14, -36], a: 158, nh: [22, -43] }, mai1: { hip: [-1, -25], nk: [-2, -43], ff: 5, bf: -6, ffy: -4, h: [-10, -46], a: 122, nh: [15, -30] },
+  mai2: { hip: [-3, -20], nk: [-4, -38], ff: 15, bf: -11, h: [-15, -45], a: 142, nh: [20, -45] },
+  shiko0: { hip: [0, -16], nk: [2, -33], ff: 16, bf: -15, h: [-13, -20], a: 200, nh: [14, -17] }, shiko1: { hip: [-5, -23], nk: [-12, -39], ff: 23, ffy: -15, kn: [14, -29], bf: -5, h: [-16, -23], a: 206, nh: [12, -33] },
+});
+/* what the winner does, u frames after lowering the blade: [pose, turned round?, steps walked]. 0 is plain 納刀 */
+const MANNER = [
+  u => [u < 20 ? 'win0' : 'win1', 0, 0],
+  u => [u < 10 ? 'win0' : u < 18 ? 'hat0' : 'hat1', 0, 0],
+  u => u < 20 ? [u < 12 ? 'win0' : 'win1', 0, 0] : ['road' + Math.floor(u / 8) % 4, 1, (u - 20) * .62],
+  u => u < 8 ? ['win0', 0, 0] : u < 50 ? [['mai0', 'mai1'][Math.floor((u - 8) / 7) % 2], Math.floor((u - 1) / 14) % 2, 0] : ['mai2', 0, 0],
+  u => [u < 12 || u >= 38 ? 'shiko0' : 'shiko1', 0, 0],
+];
+const MANNER_POSES = [['win0', 'win1'], ['win0', 'hat0', 'hat1'], ['win0', 'win1'], ['mai0', 'mai1', 'mai2'], ['shiko0', 'shiko1']];
+/* petals about a dancer; the same u always gives the same picture */
+function petals(g, x, y, u) { if (u > 8 && u < 110) for (let i = 0; i < 16; i++) { const t = u - 8 - i * 2.4; if (t < 0 || t > 60) continue; const a = i * 2.4 + t * .05, r = 12 + t * .5 + i % 4 * 4, X = Math.round(x + Math.cos(a) * r), Y = Math.round(y - 62 + i % 5 * 7 + t * .85 + Math.sin(a) * 5); if (Y < y) { rect(g, i % 3 ? R_ : W_, X, Y, 2, 2); if (Math.floor(t / 6 + i) % 2) rect(g, i % 3 ? R_ : W_, X + 2, Y - 1, 1, 1) } } }
 for (const i of [0, 1, 2, 3]) POSE['road' + i] = { ...POSE['walk' + i], h: [11, -23], a: -50 };        // on the road: the blade hangs low, nobody to face
 for (const i of [1, 2, 3]) POSE['cw' + i] = { ...POSE.cw0, a: -90 * i };                             // 鎖鎌: the sickle circles overhead
 for (const i of [0, 1, 2]) POSE['ct' + i] = { hip: [4, -20], nk: [11, -36], ff: 20, bf: -15, h: [23, -33], a: 0, chain: [14, 30, 44][i] };
@@ -316,7 +334,7 @@ const OX = 104, OY = 122;
 function drawFighter(id, pn, wv, rank, alt, G) {
   const own = G; G = G || PLAIN;
   const me = id === 'ronin', cos = me && COSTUME[G[6]], sc = cos ? cos.cape && { c: [R_, R_], len: .9, two: 1 } : me && !(SCARF[G[4]] || {}).neck && SCARF[G[4]], neck = me && !cos && (SCARF[G[4]] || {}).neck, ft = cos ? cos.ft || FEET[0] : me ? FEET[G[5]] : BODY_OF[id].ft || FEET[0];
-  let B = cos ? { ...cos, scarf: sc ? R_ : 0 } : me ? { ...BODY_OF.ronin, top: robeOf(G), arm: robeOf(G), leg: ['hak', hakamaOf(G), hakamaOf(G)], scarf: sc ? sc.c[0] : 0 } : BODY_OF[id], H = cos ? cos.head : me && HEAD['g' + G[1]] || HEAD[id], wp = own || me ? GEAR[0].items[G[0]].kind || 'blade' : B.wp || (B.club ? 'club' : B.staff ? 'staff' : 'blade'), q = MOVES[wp] && MOVES[wp][pn] ? { ...POSE[pn], ...MOVES[wp][pn] } : POSE[pn], b = new Pix(216, 134, OX, OY), k = B.k || 1, forged = (own || me) && G[7] | 0;
+  let B = cos ? { ...cos, scarf: sc ? R_ : 0 } : me ? { ...BODY_OF.ronin, top: robeOf(G), arm: robeOf(G), leg: ['hak', hakamaOf(G), hakamaOf(G)], scarf: sc ? sc.c[0] : 0 } : BODY_OF[id], H = cos ? cos.head : me && HEAD['g' + G[1]] || HEAD[id], wp = own || me ? GEAR[0].items[G[0]].kind || 'blade' : B.wp || (B.club ? 'club' : B.staff ? 'staff' : 'blade'), q = MOVES[wp] && MOVES[wp][pn] ? { ...POSE[pn], ...MOVES[wp][pn] } : POSE[pn].nh && MOVES[wp] && MOVES[wp].win1 ? { ...POSE[pn], a: 88, h: [POSE[pn].h[0], -27] } : POSE[pn], b = new Pix(216, 134, OX, OY), k = B.k || 1, forged = (own || me) && G[7] | 0;
   if (B.coffer && /^(act|rec)/.test(pn)) {      // 千両 leaps when it bites: the hips go with the box, one foot lands under it, the other trails. It walks back while it recovers
     const far = foeOf(id).P.reach - 16, x = q.hip[0] + (far - q.hip[0]) * (pn === 'rec0' ? .66 : pn === 'rec1' ? .3 : 1), on = /^act/.test(pn); q = { ...q, hip: [x, on ? -23 : q.hip[1]], ff: x + (on ? 12 : 13), bf: x - (on ? 19 : 14) } }
   const s = p => [p[0] * k, p[1] * k], hip = s(q.hip), nk = s(q.nk), h = s(q.h), lie = q.lie;
@@ -390,14 +408,14 @@ function drawFighter(id, pn, wv, rank, alt, G) {
     if (lie) { b.part(t => t.cap(hx, hip[1] + (back ? 1 : 0), fx, -3, 5, 4, 9), c); b.part(t => t.disc(fx - 4, -3, 2, 9), B.skin); return }
     const kx = (hx + fx) / 2 + 3, ky = hip[1] * .48 + y * .5;
     if (!B.float) b.part(t => { t.cap(fx - 1, y - 1, fx + 5 * k, y - 1, 1.6, 1.2, 9); if (ft.geta) { t.line(fx - 1, y + 1, fx - 1, y + 2, 9, .6); t.line(fx + 4, y + 1, fx + 4, y + 2, 9, .6) } }, leg[0] === 'hak' || B.one ? ft.c : B.skin);
-    if (leg[0] === 'hak') {
+    if (q.kn && !back) b.part(t => { t.cap(hx, hip[1], ...s(q.kn), 5 * k, 5 * k, 9); t.cap(...s(q.kn), fx, y - 3, 4.8 * k, 3.6 * k, 9) }, c, leg[2] !== c ? leg[2] : 0, .3); else if (leg[0] === 'hak') {
       b.part(t => t.poly([[hx - 5, hip[1] - 2], [hx + 5, hip[1] - 2], [kx + 6, ky], [fx + 6, y - 3], [fx - 6, y - 3], [kx - 5, ky]], 9), c, !back && leg[2] !== c ? leg[2] : 0, .3);
       if (!back) b.line(hx + 1, hip[1] + 3, fx + 1, y - 4, K);
       if (ft.band) { b.part(t => t.cap(fx, y - 10, fx, y - 4, 3.2, 2.8, 9), ft.band); for (const d of [-10, -7, -4]) b.line(fx - 3, y + d, fx + 3, y + d + 1, K) }
     } else b.part(t => { t.cap(hx, hip[1], kx, ky, leg[3] * k * 1.1, leg[3] * k, 9); t.cap(kx, ky, fx, y - 3, leg[3] * k, leg[3] * k * .8, 9); if (leg[0] === 'bone') t.disc(kx, ky, 2, 9) }, c);
   };
   /* arms: both hands on the hilt */
-  const gd = pole ? 14 : 5, solo = wp === 'jitte' || wp === 'kunai' || q.chain || q.j, grip = !lie && (q.h2 || pair) ? s(q.h2 || [q.h[0] - 7, q.h[1] + 9]) : solo && !lie ? [sh[0] + 9 * k, sh[1] + 15 * k] : [h[0] - Math.cos(q.a * Math.PI / 180) * gd, h[1] + Math.sin(q.a * Math.PI / 180) * gd], ar = arm[2] || 3.6;
+  const gd = pole ? 14 : 5, solo = wp === 'jitte' || wp === 'kunai' || q.chain || q.j, grip = q.nh ? h : !lie && (q.h2 || pair) ? s(q.h2 || [q.h[0] - 7, q.h[1] + 9]) : solo && !lie ? [sh[0] + 9 * k, sh[1] + 15 * k] : [h[0] - Math.cos(q.a * Math.PI / 180) * gd, h[1] + Math.sin(q.a * Math.PI / 180) * gd], ar = arm[2] || 3.6;
   const oneArm = (from, to, back) => {
     if (B.giant && !lie && !back) {      // the near arm: bone after bone, and a hand to seize with
       const J = [from, ...(q.j ? q.j((foeOf(id).P.reach + 4) / k).map(s) : [[(from[0] + to[0]) / 2 + 6, Math.max(from[1], to[1]) + 8], to])], n = J.length - 1, p = J[n - 1], z = J[n], t0 = q.j && n > 2 ? /^wind/.test(pn) ? .1 : Math.atan2(z[1] - p[1], z[0] - p[0]) : -.35;
@@ -409,7 +427,7 @@ function drawFighter(id, pn, wv, rank, alt, G) {
       const e = back ? [sh[0] - 30, sh[1] + 20] : [(from[0] + to[0]) / 2 + 4, Math.max(from[1], to[1]) + 5], a = back ? [sh[0] - 15, sh[1] + 2] : from, z = back ? [sh[0] - 27, -4] : to; if (!back && to[1] < from[1] - 14) { e[0] = from[0] + 8; e[1] = (from[1] + to[1]) / 2 }
       b.part(t => { t.cap(...a, ...e, 1.9, 1.7, 9); t.cap(...e, ...z, 1.8, 1.7, 9); t.disc(...e, 3, 9); t.disc(...z, 2.6, 9); if (back) for (const i of [-6, -1, 4]) t.cap(z[0], z[1], z[0] + i, -1, 1.2, .9, 9) }, back ? L_ : W_, back ? D_ : L_, .3); return }
     if (B.rock && !lie) { const c = back ? D_ : L_; const up = !back && to[1] < from[1] - 14; for (const u of up ? [.3, .65] : [.45]) rock(from[0] + (to[0] - from[0]) * u + (up ? 5 : 0), from[1] + (to[1] - from[1]) * u + (up ? 0 : 2), 6, up ? 7 : 6, 2, c); rock(to[0] - 1, to[1], 7, 6.5, 5, c); return }
-    const mx = (from[0] + to[0]) / 2 - (back ? 0 : 1), my = (from[1] + to[1]) / 2 + 4;
+    const [mx, my] = q.el && !back ? s(q.el) : [(from[0] + to[0]) / 2 - (back ? 0 : 1), (from[1] + to[1]) / 2 + 4];
     b.part(t => { t.cap(from[0], from[1], mx, my, ar, ar, 9); t.cap(mx, my, to[0], to[1], ar, arm[2] ? ar : 3, 9) }, back ? arm[1] : arm[0], arm[2] < 2 || back ? 0 : arm[1], .3);
     b.part(t => t.disc(to[0], to[1], 1.8, 9), B.skin);
   };
@@ -684,7 +702,7 @@ function drawFighter(id, pn, wv, rank, alt, G) {
   };
   if (neck) collar(false);
   /* head; a raised sword arm goes behind it so the face stays visible */
-  const raised = !lie && !B.longneck && h[1] < nk[1] - 8, front = () => { if (B.toad || B.coffer) return; oneArm((B.rock || B.giant || B.sutra) && !lie ? [sh[0] + (B.rock ? 20 : B.sutra ? 18 : 15), sh[1] + 2] : B.hollow && !lie ? [sh[0] + 12, sh[1] + (raised ? 0 : 3)] : B.husk && !lie ? [sh[0] + 8, sh[1] + 1] : B.mirror ? raised ? [nk[0] + 18, nk[1] + 2] : [nk[0] + 13, nk[1] + 21] : B.dome && !raised ? [sh[0] + 13, sh[1] + 14] : [sh[0] + 1, sh[1] + 2], B.longneck ? [sh[0] + 10, sh[1] + 13] : q.open ? h : [h[0] - ca, h[1] - sa], 0); sleeve() };
+  const raised = !lie && !q.nh && !B.longneck && h[1] < nk[1] - 8, front = () => { if (B.toad || B.coffer) return; oneArm((B.rock || B.giant || B.sutra) && !lie ? [sh[0] + (B.rock ? 20 : B.sutra ? 18 : 15), sh[1] + 2] : B.hollow && !lie ? [sh[0] + 12, sh[1] + (raised ? 0 : 3)] : B.husk && !lie ? [sh[0] + 8, sh[1] + 1] : B.mirror ? raised ? [nk[0] + 18, nk[1] + 2] : [nk[0] + 13, nk[1] + 21] : B.dome && !raised ? [sh[0] + 13, sh[1] + 14] : [sh[0] + 1, sh[1] + 2], B.longneck ? [sh[0] + 10, sh[1] + 13] : q.nh ? s(q.nh) : q.open ? h : [h[0] - ca, h[1] - sa], 0); sleeve() };
   const a = qa * Math.PI / 180, ca = Math.cos(a), sa = -Math.sin(a), len = B.blade || [34, 27, 45, 35, 41][G[0]] || { ikari: 38, gunbai: 26, kasa: 33 }[wp] || 34, bow = B.straight ? 0 : q.a > 90 ? 3 : -3;
   if (raised) front();
   if (B.dome) {          // 海坊主: a wave with eyes

@@ -5,7 +5,7 @@ const cv = $('c'), g = cv.getContext('2d'), stage = $('stage'), pad = $('pad'), 
 g.imageSmoothingEnabled = false;
 
 /* ---------- saved data ---------- */
-const SAVE = { n: 1, best: 0, cleared: false, taught: 0, music: true, sfx: true, crt: true, calm: false, flip: false, skin: 0, mon: -1, own: [[0]], eq: [0], met: [], beat: null, log: {}, day: null, days: 0, dp: 0, shop: null, tale: 0, pal: 0, staff: {}, held: [], toba: null, tea: null, forge: null, silk: null, range: null, blade: null, ring: null };
+const SAVE = { n: 1, best: 0, cleared: false, taught: 0, music: true, sfx: true, crt: true, calm: false, flip: false, skin: 0, mon: -1, own: [[0]], eq: [0], met: [], beat: null, log: {}, day: null, days: 0, dp: 0, shop: null, tale: 0, pal: 0, staff: {}, held: [], toba: null, tea: null, forge: null, silk: null, range: null, blade: null, ring: null, way: null };
 try { Object.assign(SAVE, JSON.parse(localStorage.getItem('hyakki1') || '{}')) } catch (e) {}
 const OPT = SAVE;
 const save = () => { try { localStorage.setItem('hyakki1', JSON.stringify(SAVE)) } catch (e) {} };
@@ -791,13 +791,35 @@ const THREAD = {
   hello: [['ようこそ。絹と　申します。', '糸なら　いくらでも　出ますの。'], ['いらっしゃいませ。', 'あら　袖が　ほつれて　ますわ。'], ['寸法は　もう　測りました。', '巣に　かかった時に。'], ['針が　八本　あれば', '服も　八倍　早いのです。']],
   talk: [['六兵衛さんの　前掛けは', 'お母さまの　手縫い　ですって。'], ['土蜘蛛とは　親類　です。', 'あの子は　編み物が　下手で。'], ['赤い首巻　よい品ですね。', '……結び目が　ほどけない。'], ['着ぐるみは　夏が　地獄です。', '冬に　お召しなさいな。'], ['お文ちゃんの　着物も', 'わたくしが　直して　おります。'], ['雪女の　衣は　溶けました。', '生地代が　もらえません。'], ['百鬼を　斬れば　斬るほど', '縫える服が　増えますの。'], ['市松は　強そうに　見えます。', '見えるだけ　ですけれど。']],
 };
+/* ---------- 所作を習う ----------
+   How the ronin ends a won round: [name, price (0 = from the start), the foe whose defeat teaches it, two lines] */
+const WAYS = [['納刀', 0, '', ['刀を　納めるだけ。', '一番　難しい　所作。']], ['笠を直す', 80, '', ['つばに　手を　そえて', '顔は　見せません。']], ['背を向けて去る', 120, '', ['振り返らないこと。', '背中で　語ります。']], ['ひと舞い', 0, 'maihime', ['舞姫の　足さばき。', '花の　散るまで　舞う。']], ['四股', 0, 'rikishi', ['力士の　地ならし。', '膝を　お大事に。']]];
+function manners() {
+  const o = SAVE.way && typeof SAVE.way === 'object' ? SAVE.way : {}, has = Array.isArray(o.own) ? o.own : [], own = WAYS.map((q, i) => i).filter(i => !i || (WAYS[i][2] ? SAVE.beat.includes(FOES.findIndex(f => f.id === WAYS[i][2])) : has.includes(i))); return SAVE.way = { own, on: own.includes(o.on) ? o.on : 0 };
+}
+/* the first win over 舞姫 or 力士 brings goods to the shop and a 所作 besides */
+const gained = (it, type) => { const w = WAYS.find(q => q[2] && q[2] === FOES[type].id); return w ? it + 'が入荷　所作「' + w[0] + '」を習得' : it + 'を　六文屋が仕入れた' };
+const Lessons = () => {
+  let u = 0, was = -1, said = null, sure = -1; const quit = () => go(Tailor()), has = i => manners().own.includes(i);
+  const pick = i => { const q = WAYS[i], old = has(i), w = manners(); if (old) { said = w.on === i ? ['いつもの　所作ですわ。', ''] : ['身に　つきました。', '次の　勝ちで　どうぞ。']; w.on = i; save(); return }
+    if (q[2]) { SND.play('no'); return } if (SAVE.mon < q[1]) { SND.play('no'); said = ['あと　' + (q[1] - SAVE.mon) + '文　ですわ。', 'お待ち　しております。']; return }
+    if (sure !== i) { sure = i; said = [q[1] + '文　いただきます。', 'もう一度　押すと習う。']; return } SAVE.mon -= q[1]; w.own.push(i); w.on = i; save(); SND.play('coin'); said = ['お上手　ですわ。', '次の　勝ちで　どうぞ。'] };
+  const m = new Menu([...WAYS.map((q, i) => ({ t: q[0], go: () => pick(i) }))], { x: 126, y: 33, dy: 21, w: 190, back: quit }); m.sel = manners().on;
+  return { menu: m, enter() { SND.music('mise') }, tick() { if (m.sel !== was) { was = m.sel; u = 0; said = null; sure = -1 } else u++; if (was === 4 && u % 150 === 58) SND.play('stamp') }, draw(g) {
+    const i = m.sel, v = u % 150 - 20, [pn, back, far] = v < 0 ? ['act1', 0, 0] : MANNER[i](v), eq = MYGEAR, x = 48 + (v < 0 ? -10 : 0) - Math.min(far, 200), p = sprite('ronin', pn, Math.floor(T / 9) % 4, back ? -1 : 1, 0, 0, 0, eq);
+    rect(g, K, 0, 0, VW, VH); g.save(); g.beginPath(); g.rect(0, 28, 118, 152); g.clip(); discB(g, D_, 60, 96, 42); rect(g, D_, 0, 151, 118, 1); const y = 150 + (i === 4 && v >= 38 && v < 42 ? 1 : 0); g.drawImage(p.c, Math.round(x) - p.ox, y - p.oy); if (i === 3) petals(g, x, 150, v); if (i === 4 && v >= 38 && v < 56) for (let k = 0; k < 8; k++) rect(g, k % 2 ? L_ : W_, x + 16 + (k - 3) * (v - 36) * .5, 149 - Math.abs(Math.sin((v - 38) / 18 * 3.14)) * (3 + k % 3 * 3), 2, 2); g.restore(); rect(g, W_, 118, 28, 1, 152);
+    text(g, '所作', 12, 6, W_); coins(g, 128, 14); text(g, SAVE.mon + '文', 138, 6, W_); rect(g, R_, 0, 26, VW, 2); backMark(g, quit); m.draw(g);
+    WAYS.forEach((q, k) => { const s = manners().on === k ? '今' : has(k) ? '' : q[2] ? '？' : q[1] + '文'; if (s) text(g, s, 298, 33 + k * 21, k === i ? W_ : L_, { a: 1 }) });
+    rect(g, D_, 124, 140, 190, 1); const q = WAYS[i], l = said || (!has(i) && q[2] ? [FOES.find(f => f.id === q[2]).name + 'を　倒すと', '習えます。'] : q[3]); l.forEach((s, k) => text(g, s, 126, 144 + k * 17, k ? L_ : W_));
+  } };
+};
 const VERDICT = [[['お題と　ちがう　ようですわ。', 'もう一度　お召しかえを。']], [['一つだけ　合って　おりますわ。', '目の　つけどころは　よろしい。'], ['惜しい。まだ　一つ　ですわ。', 'あと二つ　さがして　ごらん。']], [['二つも。お目が　高い。', 'もう一つで　満点　ですのに。'], ['よい　お見立て　ですわ。', 'ほつれが　一つ　ございます。']], [['まあ　お見事！', '八本の手で　拍手を　します。'], ['ぴたりと　はまりました。', '今日は　もう　針を　置きます。']]], SHO = ['―', '梅', '竹', '松'];
 /* one theme a day, chosen among those the clothes in hand can answer, and kept until midnight whatever is bought meanwhile */
 function silk() {
   const d = dayNo(), q = SAVE.silk; if (q && q.d === d && ODAI[q.k]) return q; const was = q ? q.k : -1, can = n => ODAI.map((o, k) => k).filter(k => k !== was && reach(k, SAVE.own) >= n), L = can(2).length ? can(2) : can(1); let h = Math.imul(d ^ d >>> 9, 0x9E3779B1); h ^= h >>> 15; h = Math.imul(h, 0x85EBCA6B); SAVE.silk = { d, k: L[((h ^ h >>> 13) >>> 0) % L.length], g: 0 }; save(); return SAVE.silk;
 }
-const Tailor = res => counter('仕立屋', 4, SEWROOM, n => res ? pickOne(VERDICT[res.g], n) : pickOne(THREAD.hello, n), s => [{ t: 'お絹の　お題', go: () => go(Odai()) }, { t: '自分で　仕立てる', go: () => go(Sewing()) }, { t: '見本帳を　見る', go: () => go(Swatch()) }, { t: 'お絹と　話す', go: () => s.speak(pickOne(THREAD.talk, s.n())) }, { t: '町へ　もどる', go: () => go(Town(4)) }], { y: 32, dy: 18,
-  extra(g, m) { if (SAVE.silk && SAVE.silk.d === dayNo() && SAVE.silk.g) text(g, '今日は' + SHO[SAVE.silk.g], 312, 32, m.sel ? R_ : W_, { a: 1 }) },
+const Tailor = res => counter('仕立屋', 4, SEWROOM, n => res ? pickOne(VERDICT[res.g], n) : pickOne(THREAD.hello, n), s => [{ t: 'お絹の　お題', go: () => go(Odai()) }, { t: '自分で　仕立てる', go: () => go(Sewing()) }, { t: '所作を　習う', go: () => go(Lessons()) }, { t: '見本帳を　見る', go: () => go(Swatch()) }, { t: 'お絹と　話す', go: () => s.speak(pickOne(THREAD.talk, s.n())) }, { t: '町へ　もどる', go: () => go(Town(4)) }], { y: 29, dy: 16,
+  extra(g, m) { if (SAVE.silk && SAVE.silk.d === dayNo() && SAVE.silk.g) text(g, '今日は' + SHO[SAVE.silk.g], 312, 29, m.sel ? R_ : W_, { a: 1 }) },
   start(s) { if (!res) return; const { g: n, eq, pay } = res; res = null; let u = 0; SND.play(pay ? 'coin' : n ? 'ok' : 'no'); const end = () => { s.show(null) }, card = { key() { if (u > 12) end() }, tick() { u++ }, draw(g) {
     g.save(); g.beginPath(); g.rect(119, 28, 201, 98); g.clip(); discB(g, D_, 170, 84, 34); const p = posed('ronin', 1, [0, ...eq.slice(1)]); g.drawImage(p.c, 112 + p.at - p.ox, 122 - p.oy); g.restore();
     if (u > 10) { rect(g, n ? R_ : D_, 236, 40, 44, 44); rect(g, K, 239, 43, 38, 38); rect(g, n ? R_ : D_, 241, 45, 34, 34); const q = textMask(n ? SHO[n] : '？', W_, JP, 16); g.drawImage(q, 258 - q.width, 62 - q.height, q.width * 2, q.height * 2) } text(g, pay ? pay + '文' : n ? 'いただき済み' : 'また　どうぞ', 258, 96, pay ? W_ : L_, { a: .5 }); hit(119, 27, VW - 119, VH - 27, () => card.key());
@@ -1015,7 +1037,7 @@ function storyDuel(n, re) {
   const f = foeAt(n), F = FOES[f.type], again = re || n < SAVE.n; let res = null;
   const settle = S => {      // kept the moment the last cut lands; the screens come later
     if (res) return; const won = S.w[0] > S.w[1], half = again ? 2 : 1;
-    if (won) { if (!again) { SAVE.n = n + 1; if (n === 100) { SAVE.cleared = true; pickN = 0 } } tea().full = 0; const pay = sweet(Math.ceil(payStory(n, S.w[1] === 0) / half)); SAVE.mon += pay; const it = tally(f.type, d), got = n === 10 && !SAVE.gift ? gift() : it && it + 'を　六文屋が仕入れた'; save(); res = () => Stamp(n, pay, got, again) }
+    if (won) { if (!again) { SAVE.n = n + 1; if (n === 100) { SAVE.cleared = true; pickN = 0 } } tea().full = 0; const pay = sweet(Math.ceil(payStory(n, S.w[1] === 0) / half)); SAVE.mon += pay; const it = tally(f.type, d), got = n === 10 && !SAVE.gift ? gift() : it && gained(it, f.type); save(); res = () => Stamp(n, pay, got, again) }
     else { tea().full = 0; const pay = Math.ceil(payLose(S.w[0]) / half); SAVE.mon += pay; save(); const why = S.w[1] > S.w[0] && d.why; res = () => Lost(n, why, pay, re) } };
   const d = new Duel(rageOf(f.type, f.lv, { looks: ['ronin', F.id], ranks: [0, f.rank], names: ['浪人', fullName(n).length > 6 ? F.name : fullName(n)], place: SCENE_OF[F.id], ...viewOf(n), pa: kind(gearP(SAVE.eq, 24), n), pb: foeP(f.type, f.lv), gear: foeGear(f.type), skip: true, brain: makeAI(f.type, f.lv, Math.random, moodAt(n)),
     onSet: settle, onOver: S => { settle(S); go(res()) } }));
@@ -1190,5 +1212,5 @@ function paint() {
 let lastT = 0, acc = 0;
 function loop(now) { requestAnimationFrame(loop); acc += Math.min(200, now - lastT); lastT = now; let n = 0; while (acc >= 16.6 && n < 8) { tick(); acc -= 16.667; n++ } if (n >= 8) acc = 0; if (n) paint() }
 pad.querySelectorAll('.l .b').forEach((el, i) => { el.dataset.b = i ? 'right' : 'left' });
-if (document.fonts) { document.fonts.addEventListener('loadingdone', clearText); const all = JSON.stringify([TWIN, LOOK, PALS, CREW, String(haggle), YARN, KEEPSAKE, CUT, ENDTALK, TEASE, SHRUG, String(Shop), String(gossip), String(Toba), String(Town), String(castOf), DEN, PRIZE, ANVIL, THREAD, STEAM, DANGO, FORGE, CLOTH, String(Sewing), ODAI, VERDICT, SHO, String(wayTo), String(Swatch), String(Odai), String(closet), String(nameOf), String(DOORS), String(Smithy), String(Chime), JSON.stringify(TONES), READS, GOOD, BLANK, LOSS, String(bladeCard), CALL, String(Range), String(tryOut), String(TryOut), String(Forging), String(Tailor), String(Teahouse), GEAR, NOTE, MARK, PROLOGUE, TALE, GUIDE, VOLUMES, ENDING, TRAIT, FOES, RANK, LESSONS, BOAST, WHY, HOWS, CHIEF, TUNES, ADVICE, AGAIN, LAST, CRIME, DAN, HOW, LEARN]) + KNUM + '指南書前次へ対刀とりえ素早く斬合「」濡衣であった狐火に倒罪帖のいわれ封戻百鬼斬刀帖ひゃっきざんとうちょう勝負弾相打崩砕構本人（）？＋－…。、　０１２３４５６７８９'; document.fonts.load('16px DotGothic16', all).catch(() => {}); document.fonts.load('8px "Press Start 2P"', 'HIKAGE').catch(() => {}) }
+if (document.fonts) { document.fonts.addEventListener('loadingdone', clearText); const all = JSON.stringify([TWIN, LOOK, PALS, CREW, String(haggle), YARN, KEEPSAKE, CUT, ENDTALK, TEASE, SHRUG, String(Shop), String(gossip), String(Toba), String(Town), String(castOf), DEN, PRIZE, ANVIL, THREAD, STEAM, DANGO, FORGE, CLOTH, String(Sewing), ODAI, VERDICT, SHO, String(wayTo), String(Swatch), String(Odai), String(closet), String(nameOf), String(DOORS), String(Smithy), String(Chime), String(WAYS), String(gained), String(Lessons), JSON.stringify(TONES), READS, GOOD, BLANK, LOSS, String(bladeCard), CALL, String(Range), String(tryOut), String(TryOut), String(Forging), String(Tailor), String(Teahouse), GEAR, NOTE, MARK, PROLOGUE, TALE, GUIDE, VOLUMES, ENDING, TRAIT, FOES, RANK, LESSONS, BOAST, WHY, HOWS, CHIEF, TUNES, ADVICE, AGAIN, LAST, CRIME, DAN, HOW, LEARN]) + KNUM + '指南書前次へ対刀とりえ素早く斬合「」濡衣であった狐火に倒罪帖のいわれ封戻百鬼斬刀帖ひゃっきざんとうちょう勝負弾相打崩砕構本人（）？＋－…。、　０１２３４５６７８９'; document.fonts.load('16px DotGothic16', all).catch(() => {}); document.fonts.load('8px "Press Start 2P"', 'HIKAGE').catch(() => {}) }
 applyOpt(); cur = Boot; layout(); Boot.enter(); requestAnimationFrame(t => { lastT = t; loop(t) }); cv.focus({ preventScroll: true });
