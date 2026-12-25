@@ -124,7 +124,13 @@ const TUNES = [
   ['kage', 17, '同門', 'どこかで　聞いた節がする。'],
   ['road10', null, '夜明け前', '題名の節が　走りだす。', 9],
   ['kurogane', 32, '夜喰い', '夜そのものが　駆けてくる。'],
-  ['dawn', -1, '夜明け', '百の名が　帖に戻った朝。']];
+  ['dawn', -1, '夜明け', '百の名が　帖に戻った朝。'],
+  ['machi', null, '夕町', '町の曲。灯がともり　下駄が鳴る。'],
+  ['mise', null, '六文の客', '六文屋の曲。狸は　急がない。'],
+  ['toba', null, '丁か半か', '賭場の曲。だれもが　振り返る。'],
+  ['kaji', null, '相槌', '鍛冶屋の曲。二つの槌が　鳴る。'],
+  ['chaya', null, '湯の音', '茶屋の曲。釜の火は　とろ火で。'],
+  ['shitate', null, '八つの手', '仕立屋の曲。機の音が　三つずつ。']];
 const ADVICE = { def: '光る前に弾くな。光を見てからだ。', haste: '光って　ひと呼吸おいて弾け。', fool: '振り上げに釣られるな。光を待て。', two: '一撃で終わらぬ。続けて弾け。', short: '弾いたら　一歩寄って斬れ。', let: '刀が振り切られるまで　守れ。', wind: '先に振るな。隙を待って斬れ。', rec: '届く所まで　寄ってから振れ。', stag: '弾き返されたら　また弾け。', brk: '守り続けず　弾きも使え。', bind: '守り続けず　弾きも使え。', dash: '踏み込みは　隙を見てからだ。', step: '光が見えたら　足を止めて弾け。', back: '歩いて退くな。二度押しで跳べ。', hop: '跳び退く先まで　届く。弾け。', feint: '寸止めは　離れて見せよ。', air: '投げる構えを見たら　守れ。', late: '光が見えたら　迷わず弾け。' };
 /* what each tenth opponent says before the fight */
 const BOAST = [['その帖の匂い　覚えておるぞ。', '守れるものなら　守ってみよ。'], ['二刀の前に　立つか。', '一枚目で死ねるなら　幸せよ。'], ['帖の中で　百年。', 'いくさは　まだ終わらぬ。'], ['この光は　まことか　嘘か。', '見抜けたら　通してあげる。'], ['急がなくて　よいのです。', 'わたしは　逃げませぬゆえ。'], ['帖が　重くなったろう。', 'おれの罪も　背負ってみろ。'], ['斬った数だけ　経を読もう。', 'おぬしの分も　用意がある。'], ['この面の下が　見たいか。', '見た者は　みな斬った。'], ['お前の手は　すべて知っている。', '同じ師に　学んだ手だ。'], ['よくぞ　九十九を集めた。', 'その帖ごと　喰ろうてやる。']];
@@ -616,15 +622,17 @@ function Town(sel = Town.at || 0) {
   const spot = i => DOORS[i][1], view = v => Math.max(0, Math.min(420, v - 160)); let x = spot(sel), dir = 1, cam = view(x); const quit = () => go(Home()), m = new Menu(DOORS.map(d => ({ t: d[0], go: () => go(d[3]()) })), { sel, back: quit }), key = m.key;
   m.key = k => key.call(m, k === 'left' ? 'up' : k === 'right' ? 'down' : k);
   m.draw = g => { rect(g, K, 0, 140, VW, 21); m.items.forEach((it, i) => { const on = i === m.sel; if (on) rect(g, R_, i * 64, 140, 64, 21); else if (i) rect(g, D_, i * 64, 143, 1, 15); text(g, it.t, i * 64 + 32, 142, on ? W_ : L_, { a: .5 }); hit(i * 64, 137, 64, 43, () => m.tap(i)) }) };
-  return { menu: m, enter() { SND.music('mise') }, tick() { Town.at = m.sel; const d = spot(m.sel) - x; if (d) { dir = Math.sign(d); x += dir * Math.min(2 + Math.abs(d) / 26, Math.abs(d)); if (T % 12 === 0) SND.play('step') } else dir = m.sel ? 1 : -1; cam += (view(x) - cam) * .2 }, draw(g) {
+  return { menu: m, enter() { SND.music('machi') }, tick() { Town.at = m.sel; const d = spot(m.sel) - x; if (d) { dir = Math.sign(d); x += dir * Math.min(2 + Math.abs(d) / 26, Math.abs(d)); if (T % 12 === 0) SND.play('step') } else dir = m.sel ? 1 : -1; cam += (view(x) - cam) * .2 }, draw(g) {
     rect(g, K, 0, 0, VW, VH); const v = Math.round(cam); street(g, T, m.sel, v); const s = sprite('ronin', x === spot(m.sel) ? 'idle' + Math.floor(T / 26) % 2 : 'walk' + Math.floor(T / 5) % 4, Math.floor(T / 9) % 4, dir, 0); g.save(); g.beginPath(); g.rect(0, 27, VW, 112); g.clip(); g.drawImage(s.c, Math.round(x) - v - s.ox, 137 - s.oy); g.restore();
     text(g, '町', 12, 6, W_); rect(g, R_, 0, 26, VW, 2); backMark(g, quit); rect(g, W_, 0, 139, VW, 1); m.draw(g); hit(0, 27, VW, 110, () => m.pick(m.sel)); rect(g, W_, 0, 161, VW, 1); text(g, DOORS[m.sel][2], 8, 163, W_); text(g, SAVE.mon + '文', 312, 163, R_, { a: 1 });
   } };
 }
 /* ---------- the three houses further on share one counter: the keeper on the left, a short list, and what is being said ---------- */
+/* the tune each house plays; the street has its own, and 六文屋 and 賭場 name theirs where they open */
+const HOUSE = { 鍛冶屋: 'kaji', 茶屋: 'chaya', 仕立屋: 'shitate' };
 function counter(name, at, art, hello, list, o = {}) {
   let say = ['', ''], c = 0, n = Math.floor(Math.random() * 60), over = null; let quit = o.quit || (() => go(Town(at))); const full = () => say[0].length + say[1].length, talking = () => c < full() * 2;
-  const s = { n: () => n++, speak(l) { say = l; c = 0; $('say').textContent = l.join('') }, show(f) { over = f }, list(l, sel, q) { m.items = l; m.sel = sel; m.armed = -1; quit = m.back = q; layout() }, enter() { SND.music('mise'); s.speak(hello(n++)); if (o.start) o.start(s) }, get menu() { return over ? null : m }, key(k) { if (over && over.key) over.key(k) },
+  const s = { n: () => n++, speak(l) { say = l; c = 0; $('say').textContent = l.join('') }, show(f) { over = f }, list(l, sel, q) { m.items = l; m.sel = sel; m.armed = -1; quit = m.back = q; layout() }, enter() { SND.music(HOUSE[name]); s.speak(hello(n++)); if (o.start) o.start(s) }, get menu() { return over ? null : m }, key(k) { if (over && over.key) over.key(k) },
     tick() { if (c < full() * 2) { c++; if (c % 7 === 0) SND.play('step') } if (over) over.tick() }, draw(g) {
       rect(g, K, 0, 0, VW, VH); text(g, name, 12, 6, W_); coins(g, 74, 14); text(g, SAVE.mon + '文', 83, 6, W_); rect(g, R_, 0, 26, VW, 2); backMark(g, over ? () => over.key('ok') : quit);
       art(g, 0, 28, T, talking(), o.back && o.back(say, c)); rect(g, W_, 118, 28, 1, 98); if (over) over.draw(g); else { m.draw(g); if (o.extra) o.extra(g, m) }
@@ -636,7 +644,7 @@ function counter(name, at, art, hello, list, o = {}) {
 function fitting(title, back, rows, eq, price, buy, note) {
   const turn = (r, d) => { const n = r[1]().length; if (n) r[3]((r[2]() + d + n) % n) }, len = r => Math.max(...r[1]().map(v => v.length), 1), quit = () => back(), P = () => price();
   const items = rows.map(r => ({ t: () => r[0] + '◀' + wide(r[1]()[r[2]()] || '', len(r)) + '▶', adj: d => turn(r, d) })), m = new Menu([...items, { t: () => P()[1], go: () => buy(P()[0]) }], { x: 126, y: 33, dy: 21, w: 190, back: quit });
-  return { menu: m, enter() { SND.music('mise') }, draw(g) {
+  return { menu: m, enter() { SND.music(HOUSE[title]) }, draw(g) {
     rect(g, K, 0, 0, VW, VH); g.save(); g.beginPath(); g.rect(0, 28, 118, 152); g.clip(); discB(g, D_, 58, 98, 50); rect(g, D_, 0, 172, 118, 1); hero(g, 58, 171, eq(), 71); g.restore(); rect(g, W_, 118, 28, 1, 152);
     text(g, title, 12, 6, W_); coins(g, 128, 14); text(g, SAVE.mon + '文', 138, 6, W_); rect(g, R_, 0, 26, VW, 2); backMark(g, quit); m.draw(g); const p = P()[0]; rect(g, D_, 124, 140, 190, 1); note(p).forEach((l, i) => text(g, l, 126, 144 + i * 17, i ? L_ : W_));
   } };
@@ -775,11 +783,11 @@ function tryOut(rec) {
     const o = range(), got = RANGE.filter(q => n >= q[0]).pop(), full = o.paid >= RANGE_DAY, pay = got && !full ? got[1] : 0, first = n >= 30 && !o.clear, top = n > o.best; if (pay) { o.paid++; SAVE.mon += pay } if (top) o.best = n; if (first) { o.clear = 1; if (!SAVE.own[2].includes(15)) SAVE.own[2].push(15) } save();
     const say = first ? ['三十本か。……見事じゃ。', 'この衣を　持って行け。'] : got && full ? ['よい腕じゃ。じゃが　今日はもう', '払う文が　ないわい。'] : n >= 30 ? ['矢が　先に　尽きるわ。', '人形に　詫びて　やれ。'] : n >= 20 ? ['ほう。刃が　よう見えとる。', '赤い矢は　慌てず　退け。'] : n >= 10 ? ['筋は　悪くない。', '光るまで　待てるように　なれ。'] : ['矢は　音より　光で　読め。', 'ほれ　薬草じゃ。塗っておけ。'];
     go(Smithy({ say, n, pay, first, top, best: o.best }));
-  }), s = duelScreen(d, 'fight'); s.leave = () => d.finish(); go(s);
+  }), s = duelScreen(d, 'kaji'), on = s.enter; s.enter = () => { on.call(s); SND.fury() }; s.leave = () => d.finish(); go(s);
 }
 const TryOut = () => { const o = range(), s = menuScreen('試し斬り', [{ t: '始める　十文', go: () => tryOut(0) }, ...(o.clear ? [{ t: '記録に挑む　十文', go: () => tryOut(1) }] : []), { t: 'もどる', go: () => go(Smithy()) }], () => go(Smithy()), g => {
   coins(g, 128, 14); text(g, SAVE.mon + '文', 138, 6, W_); RANGE.forEach(([n, p], i) => { const y = 36 + i * 22, on = o.best >= n; rect(g, on ? R_ : D_, 12, y, 60, 19); text(g, kan(n) + '本', 42, y + 1, W_, { a: .5 }); text(g, p + '文', 134, y + 1, on ? W_ : L_, { a: 1 }) });
-  text(g, '最高　' + o.best + '本', 12, 108, W_); text(g, o.paid < RANGE_DAY ? '今日　文が出るのは　あと' + kan(RANGE_DAY - o.paid) + '回' : '今日の文は　もう　出ない', 12, 132, o.paid < RANGE_DAY ? L_ : R_); text(g, o.clear ? '記録に挑むと　矢は　止まらない。' : '三十本　防ぐと　一徹が　衣をくれる。', 12, 154, L_) }, { x: 164, y: 38, w: 150, dy: 24 }); s.enter = () => SND.music('mise'); return s };
+  text(g, '最高　' + o.best + '本', 12, 108, W_); text(g, o.paid < RANGE_DAY ? '今日　文が出るのは　あと' + kan(RANGE_DAY - o.paid) + '回' : '今日の文は　もう　出ない', 12, 132, o.paid < RANGE_DAY ? L_ : R_); text(g, o.clear ? '記録に挑むと　矢は　止まらない。' : '三十本　防ぐと　一徹が　衣をくれる。', 12, 154, L_) }, { x: 164, y: 38, w: 150, dy: 24 }); s.enter = () => SND.music('kaji'); return s };
 function Forging() {
   const own = forge(), at = [0, 1, 2, 3].map(i => SAVE.eq[7] >> i * 2 & 3), code = () => at.reduce((a, v, i) => a | v << i * 2, 0); let said = isSword(SAVE.eq) ? ['切れ味は　変わらぬ。', '見た目だけを　打ち直す。'] : ['槍や扇には　つけられぬ。', '刀と　二刀流で　映える。'];
   const price = () => { const c = at.reduce((a, v, i) => a + (own[i].includes(v) ? 0 : FORGE[i][2][v]), 0), same = code() === SAVE.eq[7]; return [c, same ? '今の　姿' : c ? c + '文で　打つ' : '付け替える'] };
@@ -824,7 +832,7 @@ const Lessons = () => {
     if (q[2]) { SND.play('no'); return } if (SAVE.mon < q[1]) { SND.play('no'); said = ['あと　' + (q[1] - SAVE.mon) + '文　ですわ。', 'お待ち　しております。']; return }
     if (sure !== i) { sure = i; said = [q[1] + '文　いただきます。', 'もう一度　押すと習う。']; return } SAVE.mon -= q[1]; w.own.push(i); w.on = i; save(); SND.play('coin'); said = ['お上手　ですわ。', '次の　勝ちで　どうぞ。'] };
   const m = new Menu([...WAYS.map((q, i) => ({ t: q[0], go: () => pick(i) }))], { x: 126, y: 33, dy: 21, w: 190, back: quit }); m.sel = manners().on;
-  return { menu: m, enter() { SND.music('mise') }, tick() { if (m.sel !== was) { was = m.sel; u = 0; said = null; sure = -1 } else u++; if (was === 4 && u % 150 === 58) SND.play('stamp') }, draw(g) {
+  return { menu: m, enter() { SND.music('shitate') }, tick() { if (m.sel !== was) { was = m.sel; u = 0; said = null; sure = -1 } else u++; if (was === 4 && u % 150 === 58) SND.play('stamp') }, draw(g) {
     const i = m.sel, v = u % 150 - 20, [pn, back, far] = v < 0 ? ['act1', 0, 0] : MANNER[i](v), eq = MYGEAR, x = 48 + (v < 0 ? -10 : 0) - Math.min(far, 200), p = sprite('ronin', pn, Math.floor(T / 9) % 4, back ? -1 : 1, 0, 0, 0, eq);
     rect(g, K, 0, 0, VW, VH); g.save(); g.beginPath(); g.rect(0, 28, 118, 152); g.clip(); discB(g, D_, 60, 96, 42); rect(g, D_, 0, 151, 118, 1); const y = 150 + (i === 4 && v >= 38 && v < 42 ? 1 : 0); g.drawImage(p.c, Math.round(x) - p.ox, y - p.oy); if (i === 3) petals(g, x, 150, v); if (i === 4 && v >= 38 && v < 56) for (let k = 0; k < 8; k++) rect(g, k % 2 ? L_ : W_, x + 16 + (k - 3) * (v - 36) * .5, 149 - Math.abs(Math.sin((v - 38) / 18 * 3.14)) * (3 + k % 3 * 3), 2, 2); g.restore(); rect(g, W_, 118, 28, 1, 152);
     text(g, '所作', 12, 6, W_); coins(g, 128, 14); text(g, SAVE.mon + '文', 138, 6, W_); rect(g, R_, 0, 26, VW, 2); backMark(g, quit); m.draw(g);
@@ -966,7 +974,7 @@ function closet(o) {
   let at = [...SAVE.eq], slot = o.from || 0; const tabs = GEAR.slice(slot), step = 199.5 / tabs.length, f0 = slot, near = k => k > 0 && k < 6;
   const pick = i => { slot = i; if (o.fresh) at = [...SAVE.eq]; SND.play('move') }, go1 = n => { at[slot] = n; SND.play('move') }, turn = d => { const L = o.list(slot); go1(L[(Math.max(0, L.indexOf(at[slot])) + d + L.length) % L.length]) };
   const seen = () => near(slot) ? at.map((v, i) => i === 6 ? 0 : v) : at, ok = () => o.ok(slot, at[slot], at, seen()), quit = () => { SND.play('no'); o.back() };
-  return { enter() { if (f0) SND.music('mise') }, key(k) { if (k === 'up' || k === 'down') pick(f0 + (slot - f0 + (k === 'up' ? tabs.length - 1 : 1)) % tabs.length); else if (k === 'left' || k === 'right') turn(k === 'left' ? -1 : 1); else if (k === 'ok') ok(); else if (k === 'back') quit() }, draw(g) {
+  return { enter() { if (f0) SND.music('shitate') }, key(k) { if (k === 'up' || k === 'down') pick(f0 + (slot - f0 + (k === 'up' ? tabs.length - 1 : 1)) % tabs.length); else if (k === 'left' || k === 'right') turn(k === 'left' ? -1 : 1); else if (k === 'ok') ok(); else if (k === 'back') quit() }, draw(g) {
     const n = at[slot], dark = o.shade && o.shade(slot, n) ? 1 : 0; rect(g, K, 0, 0, VW, VH); rect(g, D_, 0, 164, 116, 1); g.save(); g.beginPath(); g.rect(0, 28, 116, 152); g.clip(); if (dark) rect(g, D_, 0, 28, 116, 137); discB(g, dark ? L_ : D_, 58, 98, 46);
     /* a weapon is shown whole and in motion; clothes closer up, with the plain sword, so nothing leaves the frame */
     const eq = seen(), box = slot > 0 && fits([0, ...eq.slice(1)]);

@@ -77,6 +77,14 @@ const SND = (() => {
   SONGS.toba = { bpm: 126, root: 261.6, v: 'square', vol: .065, short: 1, lead: S('0 . . 1 0 . 7 . . 8 7 . 5 . . . 0 . . 1 0 . 5 . 7 . 5 1 0 . . . 12 . . 13 12 . 8 . . 7 8 . 7 . . . 5 . 7 . 8 7 5 . 1 . 5 1 0 . . .'), bass: S('-12 . -5 . -12 . -5 -4 -12 . -5 . -11 . -7 .'), drum: '#.t.m.t.#.t.mmt.' };
   /* 六文屋: a fat drum, a wooden fish, and a tune that never hurries */
   SONGS.mise = { bpm: 112, root: 293.7, v: 'square', vol: .07, short: 1, lead: S('0 . 5 . 7 . . 5 8 . 7 . 5 . . . 7 . 12 . 8 . . 7 5 . 1 . 0 . . . 0 . 5 . 7 . . 8 12 . 13 . 12 . . . 8 . 7 5 1 . . 5 0 . . . . . . .'), bass: S('-12 . . -5 . . -12 . -7 . . -5 . . -11 .'), drum: '#..m..m.#.m..mm.' };
+  /* 町: dusk, lamps, sandals. The one place where the tune is in the bright scale (0 2 5 7 9) of a festival far off */
+  SONGS.machi = { bpm: 104, root: 293.7, v: 'square', vol: .065, short: 1, lead: S('0 . 2 . 5 . 7 . 9 . 7 . 5 . . . 7 . 9 . 12 . 9 . 7 . 5 . 2 . . . 0 . 2 . 5 . 7 5 9 . 12 . 14 . 12 . 9 . 7 . 5 7 . 5 2 . 0 . . . . .'), bass: S('-12 . . . -5 . . . -7 . . . -5 . -3 .'), drum: '#...o.m.#..mo...' };
+  /* 鍛冶屋: two hammers on one anvil. At the shooting ground (hot) the same tune with the bellows going */
+  SONGS.kaji = { bpm: 96, root: 220, v: 'square', vol: .085, lead: S('0 . . . 0 1 0 . 5 . . . . . 1 . 0 . . . 0 1 5 . 7 . . . . . . . 8 . . . 7 . 5 . 7 . . . 5 . 1 . 0 . 1 . 5 . 1 . 0 . . . . . . .'), bass: S('-12 . -12 . . . -12 . -11 . -12 . . . -7 .'), drum: '#.k.#.kk#.k.#kk.', hot: { bpm: 148, bass: S('-12 . -12 -12 . -12 -12 . -11 . -11 -11 . -12 -7 .'), drum: '#ok.#o.k#ok.#okk' } };
+  /* 茶屋: a kettle on low heat. Long soft notes, the bright scale again */
+  SONGS.chaya = { bpm: 82, root: 349.2, v: 'triangle', vol: .16, lead: S('7 . . 9 12 . . . 9 . 7 . 5 . . . 2 . . 5 7 . . . . . . . . . . . 5 . . 7 9 . . . 12 . 14 . 12 . . . 9 . 7 . 5 . 2 . 0 . . . . . . .'), alt: S('. . . . . . 0 . . . . . . . 5 . . . . . . . 2 . . . . . . . 7 .'), bass: S('-12 . . . . . . . -7 . . . . . . . -10 . . . . . . . -5 . . . . . . .'), drum: 'm.......o.....m.' };
+  /* 仕立屋: a loom in three, and a thread that runs after itself */
+  SONGS.shitate = { bpm: 122, root: 392, vol: .08, lag: 3, lead: S('0 5 7 12 7 5 1 5 8 13 8 5 0 5 7 12 . 13 12 . 8 7 . . 5 7 8 12 8 7 5 7 8 . 7 5 1 5 7 8 7 5 1 . 0 . . .'), bass: S('-24 . . -12 . . -23 . . -11 . . -24 . . -12 . . -19 . . -17 . .'), drum: 'm..t.om..t..' };
   /* one theme for each chief, every one faster than the road's own battle tune (132). v: voice of the lead, vol: how loud it is, alt: a second line, lag: the lead comes back that many steps later,
      hot: what changes once the chief fights in earnest (always faster as well).
      Drums: # taiko, o noise, x bones, m wooden fish of a temple, b bronze bell, k iron, t clappers */
