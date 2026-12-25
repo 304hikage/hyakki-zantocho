@@ -56,11 +56,6 @@ const SCALE = (a, b) => (x, y) => md(x + (md(y / 4, 2) ? 2 : 0), 5) <= md(y, 4) 
 const DICE = (x, y) => { const u = md(x + (md(y / 7, 2) ? 4 : 0), 8), v = md(y, 7); return u > 4 || v > 4 ? D_ : md(x / 8 + y / 7, 2) ? u === 2 && v === 2 ? R_ : W_ : u === v && (u === 1 || u === 3) ? K : W_ };
 const ROBE = [[W_, L_], [D_, D_], [R_, R_], [L_, D_], [CHECK(W_, D_), 0], [STRIPE(W_, D_), 0], [SCALE(R_, W_), 0], [DOTS(R_, W_), 0], [BAND(R_, W_), 0], [CHECK(R_, D_), 0], [DOTS(W_, D_), 0], [(x, y) => y < -9 ? R_ : W_, 0], [(x, y) => { const a = Math.abs(x + 1), c = Math.abs(y + 9); return md(a + c, 6) === 0 || a === 0 || c === 0 || a === c ? W_ : D_ }, 0], [DICE, 0]];
 const HAKAMA = [D_, W_, R_, L_, STRIPE(D_, L_), CHECK(D_, L_), STRIPE(R_, W_), (x, y) => y > 10 ? R_ : D_, (x, y) => y > 8 && md(x + y, 6) < 3 ? W_ : D_];
-/* cloth cut to order by お絹: a weave and two colours packed into one number (see CLOTH in gear.js). It hangs in the last place of each list */
-const GRID = (a, b) => (x, y) => md(x, 6) === 0 || md(y, 6) === 0 ? b : a, SLANT = (a, b) => (x, y) => md(x + y, 6) < 3 ? a : b;
-const DYE = [W_, D_, R_, L_], WEAVE = [null, CHECK, (a, b) => STRIPE(a, b, 6), BAND, SCALE, DOTS, GRID, SLANT];
-const clothOf = n => { const a = DYE[n >> 3 & 3], b = DYE[n >> 5 & 3], w = WEAVE[n & 7]; return w && a !== b ? [w(b, a), 0] : [a, a === W_ ? L_ : a === L_ ? D_ : a] };
-const robeOf = G => ROBE[G[2]] || clothOf(G[8] | 0), hakamaOf = G => HAKAMA[G[3]] || clothOf(G[9] | 0)[0];
 const SCARF = [{ c: [R_, R_] }, { c: [W_, W_] }, { c: [D_, D_] }, { c: [R_, W_] }, { c: [W_, D_] }, { c: [R_, R_], len: .5 }, { c: [R_, R_], len: 1.35 }, { c: [R_, W_], two: 1 }, { c: [L_, L_] }, null, { c: [R_, W_, R_, D_], len: 1.35, two: 1 }, { c: [W_, W_, L_], len: 1.2, two: 1 }, { neck: 'beads' }, { neck: 'rope' }, { neck: 'bib' }];
 const FEET = [{ c: W_ }, { c: R_ }, { c: D_ }, { c: L_, geta: 1 }, { c: R_, geta: 1 }, { c: W_, band: W_ }, { c: W_, band: R_ }, { c: D_, band: L_ }];
 
