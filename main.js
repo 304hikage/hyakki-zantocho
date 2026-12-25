@@ -58,7 +58,7 @@ const GUIDE = [
   ['親玉', ['十番ごとに　名のある親玉が待つ。', '一度斬られると　本気を出す。', '技も　速さも　変わる。', '負けても　その番から　挑み直せる。'], 'chief'],
   ['勝負のいろいろ', ['勝ち抜き戦　百人の名を封じる旅。', '百人斬り　一太刀勝負で　何人まで。', '今日の三番　借りた武器で　日に三番。', '稽古　手を覚える。好きな相手とも。'], 'modes'],
   ['通信対戦', ['合言葉を作り　友に伝えて　戦う。', 'だれとでも　待っている人と　戦う。', '先に二本取れば　勝ち。', '勝って点をためると　段位が上がる。'], 'net'],
-  ['武器と衣装', ['強さが変わるのは　武器だけ。', '武器には　長所と短所がある。', '服は　仕立屋の　見本帳で　さがせる。', '持っている品に　装備で　着替える。'], 'wear'],
+  ['武器と衣装', ['強さが変わるのは　武器だけ。', '武器には　長所と短所がある。', '服を　買えるのは　六文屋だけ。', '持っている品に　装備で　着替える。'], 'wear'],
   ['六文屋', ['町の辻に　荷をひろげる　行商。', '並ぶのは　五つ。三十分で　替わる。', '六兵衛は　話し好き。贈り物も　ある。', '文が　足りねば　勝負で　値引き交渉。'], 'mise'],
   ['賭場', ['賽三つを三度まで。二つ揃えば残りが目。', '強い目が勝ち　同じなら親　一二三は負け', '四五六二倍　ゾロ目三倍　ピンゾロ五倍', '続けて勝つと　目吉が　何か　くれる。'], 'dice'],
   ['文のかせぎ方', ['文は　町で使う　お金。', '勝てば多く　無傷で上乗せ　負けても少し', '今日の三番と　お絹のお題は　日替わり。', '賭場で　ふやす。団子も　ばかにできぬ。'], 'coin'],
@@ -454,9 +454,10 @@ function stock() {
   const k = Math.floor(Date.now() / TURN), old = SAVE.shop, ok = old && Array.isArray(old.list) && old.list.every(q => Array.isArray(q) && GEAR[q[0]] && GEAR[q[0]].items[q[1]]), same = (a, b) => a[0] === b[0] && a[1] === b[1], from = t => goods().filter(([i, n]) => GEAR[i].items[n].foe === t);
   if (!ok || old.k !== k) {
     const all = goods(), list = [], add = q => { if (q && list.length < SHELF && !list.some(p => same(p, q))) list.push(q) }, mix = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a };
-    const was = ok ? old.list : [], fresh = mix(all.filter(q => !was.some(p => same(p, q)))), last = [...SAVE.beat].reverse().flatMap(from)[0];
-    SAVE.held = SAVE.held.filter(([i, n]) => !SAVE.own[i].includes(n)); SAVE.held.forEach(([i, n]) => add([i, n])); add(last); if (!last || last[0]) add(fresh.find(q => q[0] === 0)); for (const s of mix([1, 2, 3, 4, 5, 6])) add(fresh.find(q => q[0] === s)); fresh.forEach(add); mix(all).forEach(add);
-    SAVE.shop = { k, list: list.sort((a, b) => a[0] - b[0] || a[1] - b[1]), nb: SAVE.beat.length, seen: 0, met: ok ? old.met : 0 }; save(); return { t: list.length };
+    /* 六文屋 is the only place that sells clothes, so nothing may stay away for days: what has been off the mat longest comes first */
+    const was = ok ? old.list : [], past = ok && Array.isArray(old.past) ? old.past.filter(c => Number.isInteger(c)) : [], code = q => q[0] * 100 + q[1], fresh = mix(all.filter(q => !was.some(p => same(p, q)))).sort((a, b) => past.indexOf(code(a)) - past.indexOf(code(b))), last = [...SAVE.beat].reverse().flatMap(from)[0];
+    SAVE.held = SAVE.held.filter(([i, n]) => !SAVE.own[i].includes(n)); SAVE.held.forEach(([i, n]) => add([i, n])); add(last); if (!last || last[0]) add(fresh.find(q => q[0] === 0)); fresh.forEach(q => { if (q[0] && list.filter(p => p[0] === q[0]).length < 2) add(q) }); fresh.forEach(add); mix(all).forEach(add);
+    SAVE.shop = { k, list: list.sort((a, b) => a[0] - b[0] || a[1] - b[1]), nb: SAVE.beat.length, seen: 0, met: ok ? old.met : 0, past: [...past.filter(c => !list.some(q => code(q) === c)), ...list.map(code)].slice(-200) }; save(); return { t: list.length };
   }
   if (old.nb < SAVE.beat.length) {
     const add = SAVE.beat.slice(old.nb).flatMap(from).filter(q => !old.list.some(p => same(p, q))).slice(-3); old.nb = SAVE.beat.length;
@@ -856,20 +857,20 @@ function Odai() {
   const q = silk(); return closet({ title: 'お題', from: 1, count: () => q.g ? SHO[q.g] : '', list: i => [...SAVE.own[i]].sort((a, b) => a - b), lines: () => ODAI[q.k], button: () => ['お絹に　見せる', 1], back: () => go(Tailor()),
     ok(i, n, at, eq) { const g = judge(q.k, eq), pay = Math.max(0, ODAI_PAY[g] - ODAI_PAY[q.g]); q.g = Math.max(q.g, g); SAVE.mon += pay; save(); go(Tailor({ g, eq: [...eq], pay })) } });
 }
-/* 見本帳: every piece of clothing there is. What is for sale can be tried on and bought here; what is not yet to be had is a shadow, with the way to get it */
+/* 見本帳: every piece of clothing there is. Only for looking: clothes are sold at 六文屋 and nowhere else. What is not yet to be had is a shadow, with the way to get it */
 const forSale = (i, n) => goods().some(q => q[0] === i && q[1] === n), shadow = (i, n) => !SAVE.own[i].includes(n) && !forSale(i, n);
 function wayTo(i, n) {
   const it = GEAR[i].items[n], KN = k => k > 20 ? '二十' + (k % 10 ? KNUM[k % 10] : '') : KNUM[k];
-  if (it.foe !== undefined) return SAVE.met.includes(it.foe) ? [FOES[it.foe].name + 'を　斬れば', '買えるように　なります。'] : ['まだ　見ぬ　相手を', '斬れば　買えます。'];
+  if (it.foe !== undefined) return SAVE.met.includes(it.foe) ? [FOES[it.foe].name + 'を　斬れば', '六文屋に　入荷します。'] : ['まだ　見ぬ　相手を', '斬れば　入荷します。'];
   if (it.made) return ['自分で　仕立てると', '着られます。']; if (it.shot) return ['鍛冶屋の　試し斬りで', '矢を　三十本　防ぐ。'];
   if (it.days) return ['今日の三番を　すべて', KN(it.days) + '日　勝てば　届く。']; if (it.tale) return ['六兵衛さんの　話を', '聞くこと　' + KN(it.tale) + '回。']; if (it.run) return ['賭場で　続けて', KN(it.run) + '回　勝てば　もらえる。'];
   const who = Object.keys(LOOK).find(k => LOOK[k][0] === n); return [(who ? FOES.find(f => f.id === who).name : '六文屋の者') + 'に　交渉で', KN(it.wins) + '回　勝てば　もらえる。'];
 }
 function Swatch() {
+  stock();
   return closet({ title: '見本帳', from: 1, fresh: 1, count: () => '', list: i => GEAR[i].items.map((it, n) => n), shade: shadow, mark: (i, n) => SAVE.own[i].includes(n) ? W_ : forSale(i, n) ? L_ : D_,
-    name: (i, n) => shadow(i, n) && GEAR[i].items[n].foe !== undefined && !SAVE.met.includes(GEAR[i].items[n].foe) ? '？？？' : GEAR[i].items[n].name, lines: (i, n) => shadow(i, n) ? wayTo(i, n) : GEAR[i].items[n].say, back: () => go(Tailor()),
-    button(i, n) { const it = GEAR[i].items[n]; if (shadow(i, n)) return ['まだ　手に入らない', 0]; if (!SAVE.own[i].includes(n)) return SAVE.mon < it.cost ? [it.cost + '文　あと' + (it.cost - SAVE.mon) + '文', 0] : [it.cost + '文で　買う', 1]; return SAVE.eq[i] === n && !(i < 6 && SAVE.eq[6]) ? ['装備中', 0] : ['身につける', 1] },
-    ok(i, n) { const it = GEAR[i].items[n], own = SAVE.own[i].includes(n); if (shadow(i, n) || !own && SAVE.mon < it.cost) { SND.play('no'); return } if (!own) { SAVE.mon -= it.cost; SAVE.own[i].push(n) } putOn(i, n); SND.play(own ? 'ok' : 'coin') } });
+    name: (i, n) => shadow(i, n) && GEAR[i].items[n].foe !== undefined && !SAVE.met.includes(GEAR[i].items[n].foe) ? '？？？' : GEAR[i].items[n].name, lines: (i, n) => shadow(i, n) ? wayTo(i, n) : SAVE.own[i].includes(n) ? GEAR[i].items[n].say : [GEAR[i].items[n].say[0], SAVE.shop.list.some(q => q[0] === i && q[1] === n) ? '今　六文屋に　あります。' : '六文屋に　並ぶのを待つ。'], back: () => go(Tailor()),
+    button(i, n) { return [shadow(i, n) ? 'まだ　手に入らない' : !SAVE.own[i].includes(n) ? '六文屋の品　' + GEAR[i].items[n].cost + '文' : SAVE.eq[i] === n && !(i < 6 && SAVE.eq[6]) ? '装備中' : '持っている', 0] }, ok() { SND.play('no') } });
 }
 /* ---------- 茶屋 ----------
    Every dumpling does a small kindness that the game never explains: coin = the next three wins pay half as much again; shop = the next purchase at 六文屋 is two tenths cheaper;
