@@ -345,3 +345,39 @@ function stall(g, x, y, t, talk) {
   const s = OPT.calm ? 0 : Math.round(Math.sin(t / 50)); rect(g, L_, x + 100, y, 1, 12); rect(g, K, x + 90 + s, y + 11, 21, 29); rect(g, R_, x + 91 + s, y + 12, 19, 3); rect(g, W_, x + 91 + s, y + 15, 19, 21); rect(g, R_, x + 91 + s, y + 36, 19, 3); text(g, '六', x + 93 + s, y + 17, R_);
   g.drawImage(tanuki(talk && t % 12 < 6 ? 1 : 0, t % 190 < 7 ? 1 : 0, Math.floor(t / 14) % 4), x, y);
 }
+
+/* ---------- 試し斬り: behind the forge ---------- */
+/* the back yard: a plank wall, straw bundles behind the ronin, the glow of the furnace behind the doll */
+function yard(g) {
+  let c = kept.get('yard'); if (!c) {
+    kept.set('yard', c = mk(VW, VH)); const q = c.getContext('2d'), r = seeded(7); rect(q, K, 0, 0, VW, VH); shade(q, 0, 21, VW, GROUND - 20, (x, y) => .62 - Math.hypot(x - 306, (y - 84) * 1.2) / 260); for (let x = 0; x < VW; x += 26) { rect(q, K, x, 21, 1, GROUND - 20); for (let k = 0; k < 3; k++) rect(q, K, x + 4 + r() * 16, 30 + r() * 100, 1, 6 + r() * 12) } rect(q, K, 0, 46, VW, 3); rect(q, D_, 0, 49, VW, 1);
+    for (const [x, w] of [[118, 34], [158, 30], [196, 36]]) { rect(q, K, x + w / 2 - 1, 49, 2, 8); rect(q, K, x - 1, 55, w + 2, 5); rect(q, L_, x, 56, w, 2); rect(q, D_, x + 6, 55, 5, 4) }      // blades waiting on their pegs
+    rect(q, K, 280, 76, 40, GROUND - 76); const f = new Pix(VW, VH); f.poly([[286, 148], [288, 118], [296, 128], [301, 98], [309, 122], [314, 106], [320, 124], [320, 148]], R_); f.poly([[298, 148], [302, 126], [308, 136], [314, 128], [318, 148]], W_); q.drawImage(f.canvas(), 0, 0); rect(q, L_, 276, 72, 44, 4); rect(q, K, 276, 76, 44, 2);
+    const b = new Pix(VW, VH); for (const [x, h] of [[16, 62], [38, 54]]) { b.part(t => t.poly([[x - 9, GROUND - h], [x + 9, GROUND - h], [x + 10, GROUND], [x - 10, GROUND]], 9), (X, Y) => ((X * 3 + Y * 5) % 7 + 7) % 7 < 2 ? D_ : L_); for (const y of [.25, .55, .85]) b.part(t => t.poly([[x - 10, GROUND - h * y - 1], [x + 10, GROUND - h * y - 1], [x + 10, GROUND - h * y + 1], [x - 10, GROUND - h * y + 1]], 9), W_) } q.drawImage(b.canvas(), 0, 0);
+    rect(q, K, 0, GROUND + 1, VW, VH); rect(q, L_, 0, GROUND + 1, VW, 1); for (let i = 0; i < 60; i++) rect(q, D_, r() * VW, GROUND + 4 + r() * 24, 2 + r() * 7, 1);
+  } g.drawImage(c, 0, 0);
+}
+/* 弓曳童子, the bow-drawing doll 一徹 built on a wheeled box. st: 0 at rest, 1 half drawn, 2 full, 3 loosed; up: aiming high, for the red arrow. It faces left; tip = the arrow's point */
+function yumi(st, up, turn) {
+  const key = 'yumi' + st + up + turn; let c = kept.get(key); if (c) return c;
+  const b = new Pix(116, 118, 66, 106), P = (f, c, s, w) => b.part(f, c, s, w), a = up ? .72 : 0, dx = -Math.cos(a), dy = -Math.sin(a), px = -dy, py = dx, H = [2 + dx * 20, -54 + dy * 20], pull = [9, 19, 28, 7][st], S = [H[0] - dx * pull, H[1] - dy * pull];
+  P(t => t.poly([[-20, -22], [22, -22], [24, -5], [-22, -5]], 9), D_, 0); b.line(-20, -20, 22, -20, R_); b.line(-21, -8, 23, -8, R_); P(t => t.disc(1, -14, 5, 9), L_); for (let i = 0; i < 6; i++) { const w = i * Math.PI / 3 + turn * .5; b.line(1, -14, 1 + Math.cos(w) * 5, -14 + Math.sin(w) * 5, K) } b.disc(1, -14, 1.4, W_);
+  for (const x of [-14, 16]) { P(t => t.disc(x, -4, 5, 9), L_, D_); b.disc(x, -4, 1.4, K) }
+  P(t => t.poly([[-9, -38], [12, -38], [19, -22], [-15, -22]], 9), (x, y) => md(x, 6) < 3 ? D_ : L_);
+  /* the far arm draws the string */
+  P(t => { t.cap(8, -52, S[0] + 3 - dx * 3, S[1] + 3, 4.4, 3.4, 9); t.cap(S[0] + 3 - dx * 3, S[1] + 3, S[0], S[1], 3.2, 2.4, 9) }, CHECK(R_, W_)); 
+  P(t => t.cap(2, -40, 2, -52, 9, 8, 9), CHECK(R_, W_)); P(t => t.poly([[-8, -41], [12, -41], [12, -37], [-8, -37]], 9), K); b.line(-7, -39, 11, -39, R_);
+  P(t => t.cap(1, -67, 1, -65, 8.4, 7.6, 9), W_, 0); P(t => { t.poly([[-5, -72], [-2, -77], [6, -77], [11, -70], [10, -60], [6, -63], [5, -70]], 9); t.cap(4, -77, 6, -82, 2.6, 2, 9) }, D_); b.line(2, -78, 7, -77, R_, .8);
+  b.line(-6, -68, -4, -68, K); b.line(0, -68, 2, -68, K); for (const x of [-5, 1]) { b.set(x, -66, up ? R_ : K); b.set(x, -65, up ? R_ : K) } b.set(-3, -61, R_); b.set(-2, -61, R_); b.set(3, -63, R_); for (const y of [-62, -61, -60]) { b.set(-5, y, L_); b.set(0, y, L_) }      // the jaw of a doll
+  P(t => t.cap(-2, -53, H[0] + 2, H[1] + 1, 4.4, 3, 9), CHECK(R_, W_)); b.part(t => t.disc(H[0], H[1], 2.4, 9), W_);
+  /* bow, string, arrow */
+  const flex = 5 + pull * .28, at = u => [H[0] + dx * (2 - u * u * flex) + px * u * 27, H[1] + dy * (2 - u * u * flex) + py * u * 27]; for (const [c, w] of [[K, 2], [L_, .8]]) for (let i = -12; i < 12; i++) { const [x0, y0] = at(i / 12), [x1, y1] = at((i + 1) / 12); b.line(x0, y0, x1, y1, c, w) } for (const i of [-1, 1]) { const [x, y] = at(i); b.line(x, y, st === 3 ? H[0] - dx * 5 : S[0], st === 3 ? H[1] - dy * 5 : S[1], W_) }
+  const tip = [S[0] + dx * 36, S[1] + dy * 36]; if (st < 3) { b.line(S[0], S[1], tip[0], tip[1], K, 1.4); b.line(S[0], S[1], tip[0], tip[1], up ? R_ : W_, .5); b.disc(tip[0], tip[1], 1.4, up ? R_ : W_); for (const i of [0, 3]) b.line(S[0] + dx * i + px * 2, S[1] + dy * i + py * 2, S[0] + dx * i - px * 2, S[1] + dy * i - py * 2, R_) }
+  c = { c: b.canvas(), ox: 66, oy: 106, tip }; kept.set(key, c); return c;
+}
+/* an arrow in the air: point at x, y, flying along (vx, vy) */
+function arrow(g, x, y, vx, vy, red, n = 22) {
+  const l = Math.hypot(vx, vy) || 1, a = vx / l, b = vy / l, c = red ? R_ : W_; for (let i = -1; i <= n + 1; i++) rect(g, K, Math.round(x - a * i) - 1, Math.round(y - b * i) - 1, 3, 3); for (let i = 0; i <= n; i++) rect(g, i > n - 6 ? i % 2 ? R_ : W_ : i < 4 ? c : red ? R_ : W_, Math.round(x - a * i), Math.round(y - b * i), 1, 1);
+  if (red) { for (let i = 0; i <= n; i++) rect(g, R_, Math.round(x - a * i) - 1, Math.round(y - b * i) - 1, 2, 2); for (let i = 1; i < 5; i++) rect(g, i % 2 ? R_ : W_, Math.round(x - a * (n + i * 6)), Math.round(y - b * (n + i * 6)), 2, 2); if (T % 6 < 3) rect(g, W_, Math.round(x) - 2, Math.round(y) - 2, 4, 4); return }
+  rect(g, c, Math.round(x - a * 2) - 1, Math.round(y - b * 2) - 1, 3, 3);
+}
