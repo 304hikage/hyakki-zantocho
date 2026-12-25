@@ -5,7 +5,7 @@ const cv = $('c'), g = cv.getContext('2d'), stage = $('stage'), pad = $('pad'), 
 g.imageSmoothingEnabled = false;
 
 /* ---------- saved data ---------- */
-const SAVE = { n: 1, best: 0, cleared: false, taught: 0, music: true, sfx: true, crt: true, calm: false, flip: false, skin: 0, mon: -1, own: [[0]], eq: [0], met: [], beat: null, log: {}, day: null, days: 0, dp: 0, shop: null, tale: 0, pal: 0, staff: {}, held: [], toba: null, tea: null, forge: null, silk: null, range: null };
+const SAVE = { n: 1, best: 0, cleared: false, taught: 0, music: true, sfx: true, crt: true, calm: false, flip: false, skin: 0, mon: -1, own: [[0]], eq: [0], met: [], beat: null, log: {}, day: null, days: 0, dp: 0, shop: null, tale: 0, pal: 0, staff: {}, held: [], toba: null, tea: null, forge: null, silk: null, range: null, blade: null };
 try { Object.assign(SAVE, JSON.parse(localStorage.getItem('hyakki1') || '{}')) } catch (e) {}
 const OPT = SAVE;
 const save = () => { try { localStorage.setItem('hyakki1', JSON.stringify(SAVE)) } catch (e) {} };
@@ -610,7 +610,7 @@ function Shop(back = () => go(Town(0)), from = null) {
 
 /* ---------- 町: every place where money changes hands ---------- */
 /* one long road. The view follows the ronin; the names below are always all there, so any door is one press away */
-const DOORS = [['六文屋', 174, '六兵衛の　行商。品を　買う。', () => Shop()], ['賭場', 206, '賽を振って　文を　ふやす。', () => Toba()], ['鍛冶屋', 392, '試し斬り。刀の　姿も　変える。', () => Smithy()], ['茶屋', 548, '団子を　食べて　ひと休み。', () => Teahouse()], ['仕立屋', 675, 'お絹の　お題。服の　見本帳。', () => Tailor()]];
+const DOORS = [['六文屋', 174, '六兵衛の　行商。品を　買う。', () => Shop()], ['賭場', 206, '賽を振って　文を　ふやす。', () => Toba()], ['鍛冶屋', 392, '試し斬り。刃を読む。刀の姿。', () => Smithy()], ['茶屋', 548, '団子を　食べて　ひと休み。', () => Teahouse()], ['仕立屋', 675, 'お絹の　お題。服の　見本帳。', () => Tailor()]];
 function Town(sel = Town.at || 0) {
   const spot = i => DOORS[i][1], view = v => Math.max(0, Math.min(420, v - 160)); let x = spot(sel), dir = 1, cam = view(x); const quit = () => go(Home()), m = new Menu(DOORS.map(d => ({ t: d[0], go: () => go(d[3]()) })), { sel, back: quit }), key = m.key;
   m.key = k => key.call(m, k === 'left' ? 'up' : k === 'right' ? 'down' : k);
@@ -648,11 +648,48 @@ const ANVIL = {
 };
 const isSword = eq => { const k = GEAR[0].items[eq[0]].kind; return !k || k === 'nito' };
 function forge() { if (!Array.isArray(SAVE.forge) || SAVE.forge.length !== 4) SAVE.forge = [[0], [0], [0], [0]]; return SAVE.forge = SAVE.forge.map(l => [...new Set([0, ...(Array.isArray(l) ? l.filter(i => i > 0 && i < 4) : [])])]) }
-const Smithy = res => counter('鍛冶屋', 2, FORGEROOM, n => res ? res.say : pickOne(ANVIL.hello, n), s => [{ t: '試し斬り', go: () => go(TryOut()) }, { t: '刀の姿を　変える', go: () => go(Forging()) }, { t: '一徹と　話す', go: () => s.speak(pickOne(ANVIL.talk, s.n())) }, { t: '町へ　もどる', go: () => go(Town(2)) }], { y: 34, dy: 22, start(s) {
+const Smithy = res => counter('鍛冶屋', 2, FORGEROOM, n => res ? res.say : pickOne(ANVIL.hello, n), s => [{ t: '試し斬り', go: () => go(TryOut()) }, { t: '刃を　読んでもらう', go: () => { s.speak(reading(s.reads = s.reads === undefined ? 0 : s.reads + 1)); if (blade().r.length > 4) s.show(bladeCard(s)) } }, { t: '刀の姿を　変える', go: () => go(Forging()) }, { t: '一徹と　話す', go: () => s.speak(pickOne(ANVIL.talk, s.n())) }, { t: '町へ　もどる', go: () => go(Town(2)) }], { y: 32, dy: 18, start(s) {
   if (!res || res.n === undefined) { res = null; return } const q = res; res = null; let u = 0; const card = { key() { if (u > 14) s.show(null) }, tick() { if (++u === 16 && q.pay) SND.play('coin') }, draw(g) {
     text(g, q.n + '本', 176, 40, W_, { a: .5, z: 2 }); if (q.top && q.n) text(g, '新記録', 176, 76, R_, { a: .5 }); else text(g, '最高　' + q.best + '本', 176, 76, L_, { a: .5 }); if (u > 16) text(g, q.pay ? q.pay + '文' : '文なし', 176, 98, q.pay ? W_ : L_, { a: .5 });
     if (q.first) { const p = sprite('ronin', 'idle0', Math.floor(T / 9) % 4, 1, 0, 0, 0, [0, SAVE.eq[1], 15, SAVE.eq[3], SAVE.eq[4], SAVE.eq[5], 0, 0, 0, SAVE.eq[9]]); g.save(); g.beginPath(); g.rect(222, 28, 98, 80); g.clip(); discB(g, D_, 272, 72, 28); g.drawImage(p.c, 268 - p.ox, 104 - p.oy); g.restore(); text(g, '矢絣の衣', 270, 108, R_, { a: .5 }) } hit(119, 27, VW - 119, VH - 27, () => card.key());
   } }; s.show(card) } });
+/* ---------- 刃を読む ----------
+   Every round against a machine leaves one line: [won, how it was lost, 弾 tried, 弾 made, blocks, swings at nothing, won right after a deflect, steps back]. The last forty are kept, with totals */
+const BLADE_MAX = 40;
+function blade() {
+  const o = SAVE.blade && typeof SAVE.blade === 'object' ? SAVE.blade : {}, n = v => Math.max(0, v | 0); return SAVE.blade = { r: (Array.isArray(o.r) ? o.r : []).filter(q => Array.isArray(q) && q.length === 8).slice(-BLADE_MAX), all: [0, 1, 2, 3].map(i => n(o.all && o.all[i])), told: typeof o.told === 'string' ? o.told : '', since: n(o.since) };
+}
+function readRound(d, e) {
+  const b = blade(), w = d.w, S = d.S, won = e.i === 0 ? 1 : 0, dn = i => Math.max(0, S.n[i] - w.n[i]), q = [won, won ? '' : d.why && d.why.how || e.why, dn(0), dn(2), dn(4), Math.max(0, w.miss), won && d.t - d.dfT < 110 ? 1 : 0, w.hop];
+  b.r.push(q); b.r = b.r.slice(-BLADE_MAX); b.since++; [q[3], q[4], won, 1 - won].forEach((v, i) => { b.all[i] += v }); save();
+}
+/* [what the blade shows, what to do about it]: first the ways to lose, then the habits */
+const READS = {
+  def: ['光る前から　弾いて　おるな。', '刃が　光るまで　手を　出すな。'], haste: ['光った　とたんに　弾いて　おる。', 'ひと呼吸　置け。刃は　まだ上じゃ。'], late: ['迷った　跡が　ある。', '光ったら　考えずに　弾け。'],
+  fool: ['寸止めに　よう　釣られて　おる。', '振り上げでは　ない。光を　待て。'], two: ['二の太刀に　やられて　おるな。', '弾いて　安心するな。もう一度じゃ。'], short: ['弾いた　後の　一太刀が　短い。', '一歩　寄ってから　斬れ。'],
+  let: ['守りを　早く　解きすぎじゃ。', '刀が　振り切られるまで　待て。'], wind: ['先に　振って　斬られて　おる。', '相手の　空振りを　待ってみい。'], rec: ['空を　斬った　隙を　突かれとる。', '足を　運べ。届いてから　振れ。'],
+  stag: ['弾き返された　後が　無防備じゃ。', 'そこで　弾け。まだ　間に合う。'], brk: ['守りを　砕かれた　傷じゃな。', '赤い光は　弾くか　退け。'], bind: ['守った所を　からめ取られとる。', '鎖や十手は　守らず　弾け。'],
+  dash: ['跳び込んで　斬られて　おる。', '踏み込むのは　空振りの　後じゃ。'], step: ['歩いて　寄る所を　斬られとる。', '光が　見えたら　足を　止めろ。'], back: ['退く足が　遅い。', '退くなら　二度押して　跳べ。'], hop: ['跳び退いた　先で　斬られとる。', '逃げ切れん　間合いなら　弾け。'],
+  feint: ['寸止めが　近すぎる。', '刀の　届かぬ所で　見せて　やれ。'], air: ['飛び道具の　傷が　多いのう。', '離れたら　弾く　支度を　せい。'],
+  wild: ['空ばかり　斬って　おるな。', '一太刀　減らせば　隙も　減る。'], numb: ['弾きが　空を　切って　おる。', '振り下ろす　光に　合わせろ。'], plain: ['弾いた　跡が　ほとんど　ない。', '弾けば　次の　一太刀が　速いぞ。'], wall: ['守りの　傷で　でこぼこじゃ。', '守った後に　斬り返して　おるか？'], flee: ['かかとの　土が　多い。退きすぎじゃ。', '壁を　背負えば　終わりじゃぞ。'],
+  keen: ['弾いて　すぐ　斬る。よい　癖じゃ。', '寸止めの　うまい相手には　待て。'], calm: ['よう　見て　弾いて　おる。', '弾いたら　迷わず　踏み込め。'], fine: ['刃こぼれ　ひとつ　ない。見事じゃ。', '次は　使わぬ　武器を　試せ。'], even: ['くせの　ない　素直な　刃じゃ。', '迷ったら　光を　見ろ。それだけじゃ。'],
+}, GOOD = ['前に　言うた　癖が　消えて　おる。', 'よう　直した。鉄より　素直じゃ。'], BLANK = ['まだ　読めるほど　傷が　ない。', '五太刀ほど　交えて　来い。'];
+const LOSS = { def: '早すぎる弾き', haste: 'わずかに早い弾き', late: '出遅れ', fool: '寸止め', two: '二の太刀', short: '届かぬ返し', let: '早い守り解き', wind: '振り上げ', rec: '空振り', stag: '弾かれた隙', brk: '崩された守り', bind: 'からめ取り', dash: '踏み込み', step: '歩み寄り', back: '歩いて退き', hop: '跳び退き', feint: '近い寸止め', air: '飛び道具' };
+/* habits by weight, heaviest first */
+function habits(r) {
+  const N = r.length, sum = i => r.reduce((a, q) => a + q[i], 0), lost = r.filter(q => !q[0]), L = lost.length, by = {}, out = []; lost.forEach((q, i) => { if (READS[q[1]]) { const v = by[q[1]] || (by[q[1]] = [0, 0]); v[0]++; v[1] += .6 + .4 * i / L } });      // the latest wounds weigh a little more
+  for (const k in by) if (by[k][0] > 1) out.push([k, by[k][1] / Math.max(5, L)]); const tried = sum(2), made = sum(3), wins = N - L;
+  if (sum(5) / N > 2.2) out.push(['wild', Math.min(.5, sum(5) / N / 9)]); if (tried >= 8 && made / tried < .3) out.push(['numb', .42 - made / tried / 2]); if (tried / N < .35) out.push(['plain', .3]); if (sum(4) / N > 1.3) out.push(['wall', Math.min(.45, sum(4) / N / 7)]); if (sum(7) / N > 2) out.push(['flee', Math.min(.45, sum(7) / N / 9)]);
+  if (wins / N >= .85) out.push(['fine', .5]); if (wins > 3 && sum(6) / wins > .55) out.push(['keen', .22]); if (tried >= 8 && made / tried > .6) out.push(['calm', .2]);
+  return out.sort((a, b) => b[1] - a[1]).map(q => q[0]).concat(out.length ? [] : ['even']);
+}
+/* one reading; asking again gives the next habit. A fault he named that has not come back in ten rounds is praised once */
+function reading(k) {
+  const b = blade(); if (b.r.length < 5) return BLANK; if (LOSS[b.told] && b.since >= 10 && !b.r.slice(-Math.min(b.since, BLADE_MAX)).some(q => q[1] === b.told)) { b.told = ''; b.since = 0; save(); return GOOD }
+  const h = habits(b.r).slice(0, 3), t = h[k % h.length]; if (k % h.length === 0 && t !== b.told) { b.told = t; b.since = 0; save() } return READS[t];
+}
+const bladeCard = s => { let u = 0; const b = blade(), r = b.r, sum = i => r.reduce((a, q) => a + q[i], 0), by = {}; r.forEach(q => { if (LOSS[q[1]]) by[q[1]] = (by[q[1]] || 0) + 1 }); const top = Object.keys(by).sort((x, y) => by[y] - by[x])[0], won = sum(0), row = (g, y, a, v, c = W_) => { text(g, a, 128, y, L_); text(g, v, 312, y, c, { a: 1 }) };
+  const card = { key() { if (u > 14) s.show(null) }, tick() { u++ }, draw(g) { text(g, '近ごろの　' + kan(r.length) + '太刀', 128, 31, W_); row(g, 50, '斬った・斬られた', won + '・' + (r.length - won)); row(g, 68, '弾いた', sum(3) + '/' + sum(2)); row(g, 86, '守った', sum(4) + '回'); row(g, 104, '負け方', top ? LOSS[top] : 'なし', top ? R_ : W_); hit(119, 27, VW - 119, VH - 27, () => card.key()) } }; return card };
 /* ---------- 試し斬り ----------
    一徹's doll shoots, the ronin turns the arrows aside. The ronin moves by the very rules of a duel (SIM), always with the plain sword's timing; only 弾 and 退く reach him, and he walks back to his mark by himself.
    An arrow meets him the way a thrown クナイ does in sim.js fly(). Two hits end it. RANGE: [arrows stopped, 文] */
@@ -1142,5 +1179,5 @@ function paint() {
 let lastT = 0, acc = 0;
 function loop(now) { requestAnimationFrame(loop); acc += Math.min(200, now - lastT); lastT = now; let n = 0; while (acc >= 16.6 && n < 8) { tick(); acc -= 16.667; n++ } if (n >= 8) acc = 0; if (n) paint() }
 pad.querySelectorAll('.l .b').forEach((el, i) => { el.dataset.b = i ? 'right' : 'left' });
-if (document.fonts) { document.fonts.addEventListener('loadingdone', clearText); const all = JSON.stringify([TWIN, LOOK, PALS, CREW, String(haggle), YARN, KEEPSAKE, CUT, ENDTALK, TEASE, SHRUG, String(Shop), String(gossip), String(Toba), String(Town), String(castOf), DEN, PRIZE, ANVIL, THREAD, STEAM, DANGO, FORGE, CLOTH, String(Sewing), ODAI, VERDICT, SHO, String(wayTo), String(Swatch), String(Odai), String(closet), String(nameOf), String(DOORS), String(Smithy), CALL, String(Range), String(tryOut), String(TryOut), String(Forging), String(Tailor), String(Teahouse), GEAR, NOTE, MARK, PROLOGUE, TALE, GUIDE, VOLUMES, ENDING, TRAIT, FOES, RANK, LESSONS, BOAST, WHY, HOWS, CHIEF, TUNES, ADVICE, AGAIN, LAST, CRIME, DAN, HOW, LEARN]) + KNUM + '指南書前次へ対刀とりえ素早く斬合「」濡衣であった狐火に倒罪帖のいわれ封戻百鬼斬刀帖ひゃっきざんとうちょう勝負弾相打崩砕構本人（）？＋－…。、　０１２３４５６７８９'; document.fonts.load('16px DotGothic16', all).catch(() => {}); document.fonts.load('8px "Press Start 2P"', 'HIKAGE').catch(() => {}) }
+if (document.fonts) { document.fonts.addEventListener('loadingdone', clearText); const all = JSON.stringify([TWIN, LOOK, PALS, CREW, String(haggle), YARN, KEEPSAKE, CUT, ENDTALK, TEASE, SHRUG, String(Shop), String(gossip), String(Toba), String(Town), String(castOf), DEN, PRIZE, ANVIL, THREAD, STEAM, DANGO, FORGE, CLOTH, String(Sewing), ODAI, VERDICT, SHO, String(wayTo), String(Swatch), String(Odai), String(closet), String(nameOf), String(DOORS), String(Smithy), READS, GOOD, BLANK, LOSS, String(bladeCard), CALL, String(Range), String(tryOut), String(TryOut), String(Forging), String(Tailor), String(Teahouse), GEAR, NOTE, MARK, PROLOGUE, TALE, GUIDE, VOLUMES, ENDING, TRAIT, FOES, RANK, LESSONS, BOAST, WHY, HOWS, CHIEF, TUNES, ADVICE, AGAIN, LAST, CRIME, DAN, HOW, LEARN]) + KNUM + '指南書前次へ対刀とりえ素早く斬合「」濡衣であった狐火に倒罪帖のいわれ封戻百鬼斬刀帖ひゃっきざんとうちょう勝負弾相打崩砕構本人（）？＋－…。、　０１２３４５６７８９'; document.fonts.load('16px DotGothic16', all).catch(() => {}); document.fonts.load('8px "Press Start 2P"', 'HIKAGE').catch(() => {}) }
 applyOpt(); cur = Boot; layout(); Boot.enter(); requestAnimationFrame(t => { lastT = t; loop(t) }); cv.focus({ preventScroll: true });

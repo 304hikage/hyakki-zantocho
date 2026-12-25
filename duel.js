@@ -43,10 +43,11 @@ class Duel {
   }
   /* the few facts 策 needs, noted frame by frame: when the foe last feinted, when a guard was let go, whether 弾 came before the light */
   watch(S) {
-    const [a, b] = S.f, w = this.w || (this.w = {}), t = this.t; if (w.round !== S.round) Object.assign(w, { round: S.round, feint: -999, guard: -999, saved: -999, reply: 0, def: -1, early: 0 });
+    const [a, b] = S.f, w = this.w || (this.w = {}), t = this.t; if (w.round !== S.round) Object.assign(w, { round: S.round, feint: -999, guard: -999, saved: -999, reply: 0, def: -1, early: 0, rec: -1, miss: 0, hop: 0, hopS: -1, n: S.n });
     if (b.st === 'feint') w.feint = t; if (a.st === 'guard' || a.st === 'gstun') w.guard = t;
     if (a.st === 'def' && w.def !== a.sid) { w.def = a.sid; w.early = b.st !== 'wind' || b.w - b.fr > Math.min(b.P.gl, b.w - 2) ? 2 : 1 }
-    for (const e of S.ev) if ((e.k === 'deflect' || e.k === 'block') && e.i === 0) { w.saved = t; w.reply = e.k === 'deflect' ? 1 : 0 }
+    if (a.st === 'rec' && w.rec !== a.sid) { w.rec = a.sid; if (!a.tw) w.miss++ } if (a.st === 'hop' && w.hopS !== a.sid) { w.hopS = a.sid; w.hop++ }      // for 一徹: swings that met nothing, steps back
+    for (const e of S.ev) if (e.k === 'block' && e.i === 1) w.miss--; for (const e of S.ev) if ((e.k === 'deflect' || e.k === 'block') && e.i === 0) { w.saved = t; w.reply = e.k === 'deflect' ? 1 : 0 }
   }
   howLost(e) {
     const w = this.w || {}, t = this.t, S = this.S, b = S.f[1], near = (v, n) => t - v < n; if (e.air) return 'air';
@@ -72,7 +73,7 @@ class Duel {
     if (e.k === 'dusk') { SND.play('taiko'); this.say('日没', 160, 58, R_, 80, 1) }
     if (e.k === 'deflect' && e.i === this.me) this.dfT = this.t;
     if (/^(deflect|block|clash)$/.test(e.k) && (this.kind(0) === 'kyuri' || this.kind(1) === 'kyuri')) { SND.play('pori'); this.spray(mid, 106, 8, [L_, W_, D_], 2.2, 1.2, .14) }
-    if (e.k === 'kill') { if (e.i === this.me) { if (this.t - this.dfT < 110) this.rip++ } else { this.hurt++; this.why = { ...e, how: this.rb ? '' : this.howLost(e) } } }
+    if (e.k === 'kill') { if (e.i === this.me) { if (this.t - this.dfT < 110) this.rip++ } else { this.hurt++; this.why = { ...e, how: this.rb ? '' : this.howLost(e) } } if (!this.rb && !this.endless && this.w && this.me === 0) readRound(this, e) }
     if (e.k === 'deflect') {
       SND.play('deflect', e.n); this.star = { x: mid, y: 106, t: 0, r: 14 + Math.min(e.n, 6) * 4 }; this.spray(mid, 106, 12 + e.n * 4, [W_, W_, R_, L_], 3.4, .6, .1); this.shake = 4 + Math.min(e.n, 5);
       this.say(e.n > 1 ? kan(e.n) + '合' : '弾', mid, this.tip && TOUCH ? 46 : 28, W_, 20, 2);
