@@ -333,6 +333,20 @@ const foeOf = id => FOES.find(F => F.id === id || F.rage && F.rage.look === id);
 const OX = 104, OY = 122;
 /* ほころび: what has happened to the clothes in G. [sleeve, back, hakama]: 0 whole, 1 torn, 2 3 4 mended in white, red, black. main.js fills it in; a costume never shows any */
 let TEAR = G => null;
+/* 飾り: which trinket hangs from the weapon in G (see CHARMS in gear.js). main.js fills it in */
+let CHARM = G => 0;
+/* where it is tied, measured along the weapon from the hand: at the butt, or under the blade of a pole */
+const TIE = { yari: 29, nagi: 23, jitte: -8, sai: -6, kunai: -7, kusari: -7, gunbai: -7, fan: 0, ikari: -12, jabara: -8 };
+/* the trinket itself, hanging from [x, y]. sw: how far it swings back, wv: which of the four drawings, spin: the wearer is rushing */
+function trinket(b, id, x, y, sw, wv, spin) {
+  const w = [0, 1, 0, -1][wv], cx = x + sw, cy = y + (sw > 3 || sw < -3 ? 5 : 7);
+  if (id < 3) { const c = id === 1 ? R_ : W_, e = [cx + sw * .6 + w, cy + 6]; b.part(t => t.line(x, y, cx, cy - 2, 9, .6), c); b.part(t => t.cap(cx, cy, ...e, 1.3, 2.5, 9), c); b.line(cx - 1, cy, cx + 1, cy, id === 1 ? W_ : R_); b.set(e[0] - 1, e[1] + 1, id === 1 ? D_ : L_); b.set(e[0] + 1, e[1] + 1, id === 1 ? D_ : L_); return }
+  b.part(t => t.line(x, y, cx, cy - 2, 9, .5), id === 3 || id === 6 ? R_ : L_);
+  if (id === 3) { b.part(t => t.disc(cx, cy + 2, 3.1, 9), W_); b.line(cx - 3, cy + 2, cx + 3, cy + 2, L_); b.set(cx, cy + 3, K); b.set(cx, cy + 4, K); b.set(cx - 1, cy + 3, K); b.set(cx + 1, cy + 3, K) }
+  else if (id === 4) { const o = (spin ? wv * 22.5 + 11 : w * 8) * Math.PI / 180, m = [cx, cy + 3]; for (let i = 0; i < 4; i++) { const a = o + i * Math.PI / 2, p = (r, z) => [m[0] + Math.cos(a + z) * r, m[1] + Math.sin(a + z) * r]; b.part(t => t.poly([m, p(6, 0), p(4.6, .75)], 9), i % 2 ? W_ : R_) } b.disc(m[0], m[1], .8, K) }
+  else if (id === 5) { const on = wv % 2; b.part(t => t.poly([[cx - 2, cy - 1], [cx + 2, cy - 1], [cx + 4, cy + 2], [cx + 4, cy + 5], [cx + 2, cy + 8], [cx - 2, cy + 8], [cx - 4, cy + 5], [cx - 4, cy + 2]], 9), R_); for (const j of [1, 6]) b.line(cx - 4, cy + j, cx + 4, cy + j, D_); b.set(cx + (on ? 1 : 0), cy + 2, W_); for (const j of [3, 4]) b.line(cx - 1, cy + j, cx + 1, cy + j, W_); b.line(cx - 2, cy - 1, cx + 2, cy - 1, L_); b.line(cx - 2, cy + 8, cx + 2, cy + 8, L_) }
+  else { const u = cx + w * .4; b.part(t => t.disc(u, cy + 7, 3.4, 9), W_); b.part(t => t.disc(cx, cy + 1, 2.2, 9), W_); b.line(cx - 2, cy + 3, cx + 2, cy + 3, R_); for (const [i, j] of [[2, 7], [1, 8], [2, 6], [0, 9], [1, 9]]) b.set(u + i, cy + j, L_); b.set(cx + 1, cy + 1, L_) }
+}
 function drawFighter(id, pn, wv, rank, alt, G) {
   const own = G; G = G || PLAIN;
   const me = id === 'ronin', cos = me && COSTUME[G[6]], sc = cos ? cos.cape && { c: [R_, R_], len: .9, two: 1 } : me && !(SCARF[G[4]] || {}).neck && SCARF[G[4]], neck = me && !cos && (SCARF[G[4]] || {}).neck, ft = cos ? cos.ft || FEET[0] : me ? FEET[G[5]] : BODY_OF[id].ft || FEET[0];
@@ -777,7 +791,7 @@ function drawFighter(id, pn, wv, rank, alt, G) {
     b.part(t => t.line(...pt(-26), ...pt(28), 9, .6), L_);
     b.part(t => t.poly([pt(28, -2), pt(37, -3), pt(48, -9), pt(44, 0), pt(37, 3), pt(28, 2)], 9), W_); b.part(t => t.disc(...pt(27), 1.6, 9), R_);
   } else if (wp === 'jitte') {
-    b.part(t => t.line(...pt(-7), ...pt(0), 9, 1), R_); b.part(t => { t.line(...pt(0), ...pt(20), 9, .8); t.line(...pt(2), ...pt(3, 5), 9); t.line(...pt(3, 5), ...pt(9, 5), 9) }, W_); b.part(t => t.cap(...pt(-8), pt(-8)[0] - 3, pt(-8)[1] + 6, 1, 1.4, 9), R_);
+    b.part(t => t.line(...pt(-7), ...pt(0), 9, 1), R_); b.part(t => { t.line(...pt(0), ...pt(20), 9, .8); t.line(...pt(2), ...pt(3, 5), 9); t.line(...pt(3, 5), ...pt(9, 5), 9) }, W_); if (!((own || me) && CHARM(G))) b.part(t => t.cap(...pt(-8), pt(-8)[0] - 3, pt(-8)[1] + 6, 1, 1.4, 9), R_);
   } else if (wp === 'sai') fork(h, q.a);
   else if (wp === 'fan') fan(h, q.a);
   else if (wp === 'ikari') {          // 錨: a ship's anchor swung by its shaft
@@ -799,6 +813,8 @@ function drawFighter(id, pn, wv, rank, alt, G) {
   if (neck) collar(true);
   if (B.noh > 1 && !lie) orbit(true);
   if (B.umb && !lie) b.part(t => t.cap(nk[0] + 6, nk[1] + 5, nk[0] + 9 + ww, nk[1] + 20, 2.4, 1.8, 9), R_);
+  const ch = (own || me) && !q.bare ? CHARM(G) : 0;
+  if (ch) { const e = pt(TIE[wp] === undefined ? -9 : TIE[wp]); if (lie) trinket(b, ch, e[0], Math.min(e[1], -9) , 4, 0, 0); else trinket(b, ch, e[0], Math.min(e[1], -16), fast ? -5 : ww, wv, fast) }
   if (!b.tip) b.tip = pt({ tenbin: 29, soroban: 37, yari: 46, nagi: 45, jitte: 19, sai: 16, kunai: 13, fan: 16, gunbai: 24, kasa: 32, kyuri: 29, beam: len, ikari: len, nito: 27 * k, club: len, staff: len + 5 }[wp] || (own ? [34, 27, 45, 35, 41][G[0]] || 34 : B.longneck ? 24 : len) - 2);      // where the blade flashes
   return b;
 }
@@ -809,7 +825,7 @@ let MYGEAR = PLAIN;
 /* returns {c: canvas, ox, oy}; mode 0 normal, 1 all black, 2 all red, 3 all white */
 function sprite(id, pn, wv, dir, rank, alt, mode = 0, G) {
   G = G || (id === 'ronin' ? MYGEAR : null);
-  const key = id + pn + wv + dir + (rank >= 3 ? 'r' : '') + (alt ? 'a' : '') + mode + (G ? G.join() : '') + (id === 'ronin' ? '/' + (TEAR(G) || '') : ''); let s = spr.get(key); if (s) return s;
+  const key = id + pn + wv + dir + (rank >= 3 ? 'r' : '') + (alt ? 'a' : '') + mode + (G ? G.join() + '+' + CHARM(G) : '') + (id === 'ronin' ? '/' + (TEAR(G) || '') : ''); let s = spr.get(key); if (s) return s;
   const b = drawFighter(id, pn, wv, rank, alt, G), c = b.canvas(mode ? Array(10).fill([0, K, R_, W_][mode]) : null);
   if (dir < 0) { const m = mk(c.width, c.height), g = m.getContext('2d'); g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(c, 0, 0); s = { c: m, ox: c.width - OX - 1, oy: OY } } else s = { c, ox: OX, oy: OY };
   /* whoever floats does so in every picture; they come down only to die */

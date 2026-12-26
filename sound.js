@@ -38,7 +38,7 @@ const SND = (() => {
     3: (t, n) => { const f = 2000 * 1.04 ** n; [[0, 1, .26], [.055, 1.26, .22], [.11, 1, .18], [.165, 1.26, .13]].forEach(([d, r, v]) => { tone(sfx, t + d, f * r, .26, v, 'triangle'); tone(sfx, t + d, f * r * 2.41, .08, v * .3, 'square'); noise(sfx, t + d, .025, v * 1.6, 8000, 6000, 2) }) } };
   const FX = {
     move: t => tone(sfx, t, 660, .05, .12, 'square'), ok: t => { tone(sfx, t, 660, .06, .14, 'square'); tone(sfx, t + .06, 990, .12, .14, 'square') }, no: t => tone(sfx, t, 220, .14, .14, 'square', 150),
-    step: t => noise(sfx, t, .06, .22, 500, 200), swing: t => noise(sfx, t, .16, .5, 1200, 5200, 1.4), raise: t => tone(sfx, t, 240, .07, .06, 'square', 420), raiseFoe: t => tone(sfx, t, 520, .09, .13, 'square', 880),
+    step: t => noise(sfx, t, .06, .22, 500, 200), bell: t => { tone(sfx, t, 2350, .16, .055, 'triangle'); tone(sfx, t + .07, 2790, .2, .04, 'triangle') }, swing: t => noise(sfx, t, .16, .5, 1200, 5200, 1.4), raise: t => tone(sfx, t, 240, .07, .06, 'square', 420), raiseFoe: t => tone(sfx, t, 520, .09, .13, 'square', 880),
     feint: t => tone(sfx, t, 520, .07, .1, 'square', 300), miss: t => noise(sfx, t, .12, .25, 2600, 900, 2),
     deflect: (t, n, k) => { if (RING[k]) return RING[k](t, Math.min(n || 1, 8)); const f = 1500 * Math.pow(1.09, Math.min(n || 1, 8)); tone(sfx, t, f, .42, .2, 'square', f * .985); tone(sfx, t, f * 1.503, .3, .14, 'pulse'); tone(sfx, t, f * 2.76, .12, .1, 'square'); noise(sfx, t, .1, .7, 6000, 3000) },
     block: t => { noise(sfx, t, .12, .6, 900, 300); tone(sfx, t, 330, .1, .2, 'square', 180) }, smash: t => { noise(sfx, t, .3, .9, 700, 120); tone(sfx, t, 160, .3, .35, 'square', 50) },

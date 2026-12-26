@@ -29,6 +29,7 @@ class Duel {
     S.f.forEach((f, i) => {           // little sounds and dust that follow from what each fighter is doing
       if (f.st === 'wind' && this.gls[i] !== f.sid && f.w - f.fr <= Math.min(f.P.gl, f.w - 2)) { this.gls[i] = f.sid; if (i !== this.me) SND.play(f.P.heavy ? 'glintR' : 'glint') }
       const id = f.sid + f.st; if (this.seen[i] === id) return; this.seen[i] = id;
+      if (i === this.me && this.looks[i] === 'ronin' && /^(act|dash|hop)$/.test(f.st) && CHARM(this.gear && this.gear[i] || MYGEAR) === 3) SND.play('bell');
       if (f.st === 'wind') SND.play(i === this.me ? 'raise' : 'raiseFoe'); else if (f.st === 'act') { if (f.tw) SND.play('throw'); else if (BODY_OF[this.looks[i]].toad) { SND.play('swing'); this.arcs.push({ i, t: 0 }) } else if (f.P.way === 4) { SND.play(BODY_OF[this.looks[i]].giant ? 'bone' : 'whip'); this.arcs.push({ i, t: 0 }) } else if (f.P.pull || f.P.way === 3) SND.play('chain'); else { SND.play('swing'); this.arcs.push({ i, t: 0 }) } } else if (f.st === 'def') SND.play('miss');
       else if (f.st === 'feint') { SND.play('feint'); this.say('寸止め', f.x, 50, W_, 26) } else if (f.st === 'dash') { SND.play('step'); this.dust(f.x - f.dir * 12, 6, -f.dir) } else if (f.st === 'hop') { SND.play('step'); this.dust(f.x + f.dir * 10, 6, f.dir) }
     });
@@ -73,7 +74,7 @@ class Duel {
     if (e.k === 'dusk') { SND.play('taiko'); this.say('日没', 160, 58, R_, 80, 1) }
     if (e.k === 'deflect' && e.i === this.me) this.dfT = this.t;
     if (/^(deflect|block|clash)$/.test(e.k) && (this.kind(0) === 'kyuri' || this.kind(1) === 'kyuri')) { SND.play('pori'); this.spray(mid, 106, 8, [L_, W_, D_], 2.2, 1.2, .14) }
-    if (e.k === 'kill') { if (e.i === this.me) { if (this.t - this.dfT < 110) this.rip++ } else { this.hurt++; this.why = { ...e, how: this.rb ? '' : this.howLost(e) } } if (!this.rb && !this.endless && this.w && this.me === 0) { readRound(this, e); if (e.i !== this.me) rend() } }
+    if (e.k === 'kill') { if (e.i === this.me) { if (this.t - this.dfT < 110) this.rip++ } else { this.hurt++; this.why = { ...e, how: this.rb ? '' : this.howLost(e) } } if (!this.rb && !this.endless && this.w && this.me === 0) { if (e.i !== this.me) rend() } }
     if (e.k === 'deflect') {
       SND.play('deflect', e.n, e.i === this.me ? ring().on : 0); this.star = { x: mid, y: 106, t: 0, r: 14 + Math.min(e.n, 6) * 4 }; this.spray(mid, 106, 12 + e.n * 4, [W_, W_, R_, L_], 3.4, .6, .1); this.shake = 4 + Math.min(e.n, 5);
       this.say(e.n > 1 ? kan(e.n) + '合' : '弾', mid, this.tip && TOUCH ? 46 : 28, W_, 20, 2);

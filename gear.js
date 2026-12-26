@@ -166,6 +166,8 @@ const payLose = w => 5 + w * 5;
 const payStreak = k => { let s = 0; for (let i = 0; i < k; i++) s += 6 + Math.floor(i / 5) * 2; return s };
 /* 鍛冶屋: [part, names, prices]. Looks only. Bought once, then free to change. Packed two bits each into place 7 of the gear list */
 const FORGE = [['刃', ['白銀', '紅', '黒', '鋼'], [0, 120, 150, 80]], ['刃文', ['なし', '直刃', '乱れ刃', '炎'], [0, 80, 100, 140]], ['鍔', ['並', '大鍔', '赤鍔', '菊鍔'], [0, 60, 90, 120]], ['房', ['なし', '赤房', '白房', '鈴'], [0, 50, 50, 90]]];
+/* 武器の飾り: one trinket hangs from each weapon; looks only. [name, price, 一徹's word on it]. The first three used to be the 房 of a sword */
+const CHARMS = [['なし', 0, ['飾らぬのも　粋じゃ。', '']], ['赤房', 50, ['祭りの　赤じゃ。', '振るたびに　躍る。']], ['白房', 50, ['静かな　白じゃ。', '汚すなよ。']], ['鈴', 90, ['動けば　ちりんと　鳴る。', '……忍には　すすめん。']], ['風車', 120, ['踏み込めば　回る。', '子供だましと　笑うな。']], ['小提灯', 140, ['中の灯が　ゆれる。', '夜道の　供に　せい。']], ['瓢箪', 80, ['中身は　空じゃ。', '酒は　わしが　飲んだ。']]];
 /* a name for every sword he has touched: steel, edge, guard */
 const nameOf = n => ['白', '紅', '黒', '鋼'][n & 3] + ['露', '風', '波', '焔'][n >> 2 & 3] + ['丸', '王', '姫', '菊'][n >> 4 & 3];
 /* 仕立屋: weave, ground, pattern colour; three bits and two and two, places 8 and 9 */
