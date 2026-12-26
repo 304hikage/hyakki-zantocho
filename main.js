@@ -19,7 +19,7 @@ if (SAVE.own.length === 3) {
 SAVE.own = GEAR.map((s, i) => [...new Set([0, ...(Array.isArray(SAVE.own[i]) ? SAVE.own[i].filter(n => s.items[n]) : [])])]);
 GEAR[4].items.forEach((it, i) => { if (!it.cost && !it.days && !it.tale && !SAVE.own[4].includes(i)) SAVE.own[4].push(i) });
 if (!SAVE.staff || typeof SAVE.staff !== 'object') SAVE.staff = {}; if (!Array.isArray(SAVE.held)) SAVE.held = []; SAVE.held = SAVE.held.filter(q => Array.isArray(q) && GEAR[q[0]] && GEAR[q[0]].items[q[1]]).slice(-2); SAVE.pal = Math.max(0, SAVE.pal | 0); SAVE.tale = Math.max(0, Math.min(99, SAVE.tale | 0)); SAVE.dp = Math.max(0, Math.min(1099, SAVE.dp | 0)); SAVE.eq = okGear(SAVE.eq); MYGEAR = SAVE.eq;
-SAVE.omoi = Array.isArray(SAVE.omoi) ? [...new Set(SAVE.omoi.filter(v => Number.isInteger(v) && v >= 0 && v < 10))] : [];
+SAVE.omoi = Array.isArray(SAVE.omoi) ? [...new Set(SAVE.omoi.filter(v => Number.isInteger(v) && v >= 0 && v < 11))] : [];
 if (!Array.isArray(SAVE.met) || !SAVE.met.length) { SAVE.met = []; for (let i = 1; i < Math.min(SAVE.n, 101); i++) meet(foeAt(i).type) }
 /* who has been cut down opens that weapon in 装備. Older saves: count the battles won in the order they had then */
 if (!Array.isArray(SAVE.beat)) { SAVE.beat = []; const F1 = [[0, 0, 6, 1, 2, 3, 4, 0, 6], [7, 1, 8, 2, 6, 3, 7, 4, 8], [9, 0, 10, 7, 3, 8, 9, 2, 10]], A1 = [0, 6, 1, 8, 2, 7, 3, 9, 4, 10], won = SAVE.cleared ? 100 : Math.min(100, SAVE.n - 1); for (let n = 1; n <= won; n++) { const k = (n - 1) % 10, v = Math.floor((n - 1) / 10); beat(k === 9 ? (v % 2 && n < 100 ? 11 : 5) : F1[v] ? F1[v][k] : A1[(k + v * 3) % 10]) } save() }
@@ -77,7 +77,7 @@ const VPLACE = ['waste', 'river', 'grave', 'bamboo', 'torii', 'grave', 'town', '
 /* what each tenth opponent leaves behind when they fall */
 const LAST = [[['「お前の師を　斬ったのは', '俺ではない……。」']], [['「お前の師が　斬られる所を　見た。', 'ただ一太刀　だったよ。」']], [['「お前の師を　斬った男は', '泣いておったぞ。」']], [['「師を斬ったのは　お前と', '同じ　構えの男さ。」']],
   [['「やっと　眠れます。', '誰も　殺めておりませぬ。」'], ['この女に　罪はなかった。', '刀を持つ手が　震えていた。']], [['「兄弟子を　探しておるのか。', 'もう人では　ないかもな。」']], [['「帖の中から　人の心を', 'あやつる者が　おるのだ。」']], [['「師を斬った男を　あやつったのは', '黒鋼さまよ。」']],
-  [['とりついた影が　はがれ', '兄弟子の顔が　残った。'], ['「帖の声に　負けた。', '師を斬ったのは　俺だ。」'], ['「師は　札を持たなかった。', '二枚とも　お前に', '預けていたのだ。」'], ['「強くなったな。', '黒鋼を　封じてくれ。」']], [['「錠のない帖は　また開く。', '百年でも　待つさ。」']]];
+  [['とりついた影が　はがれ', '兄弟子の顔が　残った。'], ['「やっと　あの声が　消えた。', 'すまなかった。」'], ['「師は　札を持たなかった。', '二枚とも　お前に', '預けていたのだ。」'], ['「強くなったな。', '黒鋼を　封じてくれ。」']], [['「錠のない帖は　また開く。', '百年でも　待つさ。」']]];
 /* what the dead did while they lived */
 const CRIME = { nobushi: '旅人を　斬り捨てた', kappa: '人を　水に沈めた', gasha: '仲間を　見捨てた', tengu: '子どもを　さらった', kitsune: '人をだまし　奪った', oni: '村を　焼き払った', ashigaru: '味方の米を盗んだ', tsuji: '夜道で人を斬った', neko: '主の命を　奪った', yuki: '旅人を凍えさせた', nyudo: '宿の客を　脅した', musha: '主君を　裏切った', sohei: '弔いの金を奪った', shinobi: '井戸に毒を入れた', okappiki: '無実の者を捕えた', ryukyu: '金で人を　斬った', kusari: '人を縛り　売った', kage: '姿を盗んで生きた', rokuro: '人の秘密を　売った', karakasa: '雨宿りの客を襲った', tsuchi: '借金で人を縛った', rikishi: '賭けで人を　潰した', umibozu: '船を沈めて奪った', maihime: '毒の酒を　注いだ', gantetsu: '門を閉ざし殺した', gensai: '主君と弟を斬った', hakuzo: '味方ごと　焼いた', sayo: '旅人を谷へ誘った', osumi: '主の一家を殺めた', shura: '生き血を　売った', enkai: '寺の宝を　奪った', soju: '人になりすました', kurogane: '数えきれぬ', ittan: '夜道で首を絞めた', jizo: '供え物を　盗んだ', gama: '人を　丸のみにした', karakuri: '客を刻んで見せた', ungai: '人の顔を　奪った' };
 const ENDING = [['百の名が　帖に戻った。'], ['だが　錠がなければ', '帖は　また開く。'], ['百一枚目に', '浪人は　筆をとり', '自らの名を　記した。'], ['それは', '次の　守り手の名。'], ['東の空が', '静かに　白んでゆく。'], ['師の赤い布が', '朝の風に　なびいた。'], ['刀は　鞘へ戻り', '帖は　静かに眠った。']];
@@ -1111,12 +1111,12 @@ function openArt(g, p) {
 }
 /* 帖のいわれ: the story told so far, and the films already seen */
 function Tale(done) {
-  const has = v => done >= (v + 1) * 10 || SAVE.omoi.includes(v), back = () => go(Book()); let i = Tale.at || 0; const turn = d => { i = Tale.at = (i + d + 11) % 11; SND.play('move') }, open = () => { if (!i) { SND.play('ok'); go(Lore(done)) } else if (has(i - 1)) { SND.play('ok'); go(Omoi(i - 1, () => { SND.music('title'); go(Tale(done)) })) } else SND.play('no') }, quit = () => { SND.play('no'); back() };
+  const ROW = [-1, 0, 1, 2, 3, 4, 5, 6, 7, 10, 8, 9], N = ROW.length, has = v => done >= (v === 10 ? 90 : (v + 1) * 10) || SAVE.omoi.includes(v), back = () => go(Book()); let i = Tale.at || 0; const turn = d => { i = Tale.at = (i + d + N) % N; SND.play('move') }, open = () => { if (!i) { SND.play('ok'); go(Lore(done)) } else if (has(ROW[i])) { SND.play('ok'); go(Omoi(ROW[i], () => { SND.music('title'); go(Tale(done)) })) } else SND.play('no') }, quit = () => { SND.play('no'); back() };
   return { key(k) { if (k === 'left' || k === 'up') turn(-1); else if (k === 'right' || k === 'down') turn(1); else if (k === 'ok') open(); else if (k === 'back') quit() }, draw(g) {
-    rect(g, K, 0, 0, VW, VH); const ok = !i || has(i - 1), w = 176, h = 77; if (!Tale.c) Tale.c = mk(VW, VH); const q = Tale.c.getContext('2d'); if (!i) titleArt(q, T, 1); else if (ok) FILM.S[i - 1](q, T, OMOI[i - 1][1].length > 2 ? 1 : 0, T % 240);
+    rect(g, K, 0, 0, VW, VH); const v = ROW[i], ok = !i || has(v), w = 176, h = 77; if (!Tale.c) Tale.c = mk(VW, VH); const q = Tale.c.getContext('2d'); if (!i) titleArt(q, T, 1); else if (ok) FILM.S[v](q, T, v === 10 ? 3 : 1, T % 240);
     rect(g, W_, 71, 33, w + 2, 100); if (ok) g.drawImage(Tale.c, 72, i ? 14 : 62, w, 98, 72, 34, w, 98); else { rect(g, K, 72, 34, w, 98); text(g, '？', 160, 67, D_, { a: .5, z: 2 }) }
-    text(g, '帖のいわれ　' + (i + 1) + '/11', 12, 6, W_); rect(g, R_, 0, 26, VW, 2); backMark(g, quit); text(g, '◀', 26, 74, R_); text(g, '▶', 294, 74, R_, { a: 1 }); hit(0, 30, 70, 106, () => turn(-1)); hit(250, 30, 70, 106, () => turn(1)); hit(72, 34, w, 142, open);
-    text(g, !i ? done < 10 ? '斬刀帖の　はじまり' : 'はじまりと　親玉の言葉' : ok ? '師の思い出　' + OMOI[i - 1][0] : '？？？', 160, 137, W_, { a: .5 }); text(g, ok ? TOUCH ? '押すと　見られる。' : '決定で　見る。' : fullName(i * 10) + 'を　倒すと　見られる。', 160, 157, L_, { a: .5 });
+    text(g, '帖のいわれ　' + (i + 1) + '/' + N, 12, 6, W_); rect(g, R_, 0, 26, VW, 2); backMark(g, quit); text(g, '◀', 26, 74, R_); text(g, '▶', 294, 74, R_, { a: 1 }); hit(0, 30, 70, 106, () => turn(-1)); hit(250, 30, 70, 106, () => turn(1)); hit(72, 34, w, 142, open);
+    text(g, !i ? done < 10 ? '斬刀帖の　はじまり' : 'はじまりと　親玉の言葉' : ok ? (v < 10 ? '師の思い出　' : '') + OMOI[v][0] : '？？？', 160, 137, W_, { a: .5 }); text(g, ok ? TOUCH ? '押すと　見られる。' : '決定で　見る。' : v === 10 ? '九十人目に　会うと　見られる。' : fullName((v + 1) * 10) + 'を　倒すと　見られる。', 160, 157, L_, { a: .5 });
   } };
 }
 /* 帖のいわれ: the opening again, and whatever the fallen have told so far */
@@ -1138,21 +1138,23 @@ const OMOI = [
   ['歌の訳', [['師が　毎晩　歌っていた　訳。', 'それが　やっと　分かった。'], ['帖の中から　黒鋼の　声がする。', '聞いた者の　心を　あやつる声だ。'], ['師は　歌で　その声を　消した。', '弟子に　聞かせない　ために。'], ['では　歌の　なかった　あの夜は。', '兄弟子は　何を　聞いたのか。']]],
   ['団子を三本', [['師が　斬られた日の　夕方。', '「団子を　三本　買ってこい。」'], ['なぜ　三本かと　聞くと　笑った。', '「今夜　あいつが　帰ってくる。」'], ['師は　斬られると　知っていた。', 'おれを　逃がし　一人で　待った。'], ['二枚の　命の札は　赤い布に包み', 'おれの　寝床に　残してあった。']]],
   ['大きな笠', [['親も　家も　ない　子どもだった。', '雨の日　師が　見つけてくれた。'], ['師は　自分の笠を　かぶせてくれた。', '大きくて　前が　見えなかった。'], ['「そのうち　ちょうどよく　なる。」', '師は　ぬれながら　歌っていた。'], ['あの笠を　今も　かぶっている。', 'もう　前が　よく　見える。']]],
+  /* not a memory: what the elder pupil says before the ninetieth duel */
+  ['兄弟子の答え', [['「師を　斬ったのは　お前か。」', '「ああ。俺だ。」'], ['あの歌のない夜　帖の声が　言った。', '「守り手は　命を　錠に　される。'], ['師の次は　弟弟子が　錠になる。', '守り手を　斬れば　帖は消える。」'], ['お前を　死なせたく　なかった。', 'だから　俺は　師を　斬った。'], ['師は　逃げなかった。', '「そうか。つらかったな。」'], ['声は　うそだった。帖は　開き', '百の悪人が　町へ　逃げた。'], ['「もう　体は　影に　取られた。', '頼む。俺を　斬ってくれ。」']]],
 ];
 /* what is heard: [film, pair (-1: any), first frame, every so many frames (0: once), sound, number] */
-const OMOI_FX = [[0, -1, 20, 210, 'wind'], [0, 2, 40, 0, 'step'], [0, 2, 62, 0, 'step'], [0, 3, 70, 60, 'step'], [1, 1, 28, 80, 'swing'], [1, 1, 30, 80, 'pori'], [1, 2, 44, 0, 'swing'], [1, 2, 50, 0, 'glint'], [3, -1, 52, 84, 'swing'], [4, 1, 10, 0, 'step'], [4, 2, 50, 0, 'coin'], [4, 3, 24, 0, 'fall'], [4, 3, 70, 0, 'stamp'], [4, 4, 0, 0, 'wind'], [5, 1, 80, 0, 'step'], [5, 2, 54, 0, 'step'], [5, 3, 90, 0, 'step'], [6, 0, 40, 160, 'bell'], [6, 1, 74, 0, 'door'], [6, 2, 40, 130, 'hum'], [6, 3, 20, 0, 'door'], [7, 1, 4, 130, 'hum'], [7, 3, 40, 130, 'hum'], [8, 2, 10, 50, 'step'], [8, 3, 40, 0, 'move'], [9, -1, 0, 46, 'rain'], [9, 3, 14, 0, 'taiko']];
+const OMOI_FX = [[0, -1, 20, 210, 'wind'], [0, 2, 40, 0, 'step'], [0, 2, 62, 0, 'step'], [0, 3, 70, 60, 'step'], [1, 1, 28, 80, 'swing'], [1, 1, 30, 80, 'pori'], [1, 2, 44, 0, 'swing'], [1, 2, 50, 0, 'glint'], [3, -1, 52, 84, 'swing'], [4, 1, 10, 0, 'step'], [4, 2, 50, 0, 'coin'], [4, 3, 24, 0, 'fall'], [4, 3, 70, 0, 'stamp'], [4, 4, 0, 0, 'wind'], [5, 1, 80, 0, 'step'], [5, 2, 54, 0, 'step'], [5, 3, 90, 0, 'step'], [6, 0, 40, 160, 'bell'], [6, 1, 74, 0, 'door'], [6, 2, 40, 130, 'hum'], [6, 3, 20, 0, 'door'], [7, 1, 4, 130, 'hum'], [7, 3, 40, 130, 'hum'], [8, 2, 10, 50, 'step'], [8, 3, 40, 0, 'move'], [9, -1, 0, 46, 'rain'], [9, 3, 14, 0, 'taiko'], [10, 0, 10, 0, 'wind'], [10, 1, 20, 130, 'hum'], [10, 2, 10, 130, 'hum'], [10, 2, 40, 0, 'chain'], [10, 3, 14, 0, 'step'], [10, 4, 110, 0, 'cut'], [10, 4, 136, 0, 'fall'], [10, 5, 10, 0, 'smash'], [10, 5, 16, 34, 'taiko'], [10, 6, 10, 90, 'hum']];
 /* his song: the tune of the title, never quite on the note */
 const UTA = [12, 8, 7, 5, 7, 8, 7, 5, 1, 0, 0, 1, 5, 7, 8, 12, 13, 12, 8, 7, 5, 1, 0];
 function Omoi(v, next) {
   const [title, list] = OMOI[v]; let p = 0, u = 0, t = 0, left = false, out = 0; const len = () => list[p].join('').length * 3 + 24, hold = () => len() + (list.length > 3 ? 120 : 150) + (v === 9 && p === 3 ? 60 : 0), leave = () => { if (!left) { left = true; next() } }, turn = () => { if (p < list.length - 1) { p++; u = 0 } else if (!out) out = 1 };
-  return { enter() { SND.music(v === 6 || v === 7 ? null : 'omoi'); if (!SAVE.omoi.includes(v)) { SAVE.omoi.push(v); save() } }, tick() {
-    if (++t < 12 && t % 2 && list[t >> 1]) FILM.S[v]((Omoi.c = Omoi.c || mk(VW, VH)).getContext('2d'), 60, t >> 1, 60);      // painted while the screen is still black
+  return { enter() { SND.music(v === 6 || v === 7 || v === 10 ? null : 'omoi'); if (!SAVE.omoi.includes(v)) { SAVE.omoi.push(v); save() } }, tick() {
+    if (++t < 14 && t % 2 && list[t >> 1]) FILM.S[v]((Omoi.c = Omoi.c || mk(VW, VH)).getContext('2d'), 60, t >> 1, 60);      // painted while the screen is still black
     if (out) { if (++out > 34) leave(); return }
     for (const [a, b, at, each, s] of OMOI_FX) if (a === v && (b < 0 ? t : b === p ? u : -1) >= at && (((b < 0 ? t : u) - at) % (each || 1e9)) === 0) SND.play(s);
     if ((v === 2 && p < 3 || v === 7 && p % 2 === 0 || v === 9 && p === 2) && t % 26 === 14) SND.play('uta', UTA[Math.floor(t / 26) % UTA.length], Math.floor(t / 26));
     if (++u > hold()) turn();
   }, key(k) { if (k === 'back' || k === 'pause') { SND.play('no'); leave() } else if (t > 14 && !out) { SND.play('move'); if (u < len()) u = len(); else turn() } }, draw(g) {
-    FILM.S[v](g, t, p, u); FILM.dark(g, Math.max(1 - t / 20, out / 30)); rect(g, K, 0, 0, VW, 14); rect(g, K, 0, VH - 40, VW, 40); if (t < 130 && !out) text(g, '師の思い出　' + title, 160, 0, L_, { a: .5 });
+    FILM.S[v](g, t, p, u); FILM.dark(g, Math.max(1 - t / 20, out / 30)); rect(g, K, 0, 0, VW, 14); rect(g, K, 0, VH - 40, VW, 40); if (t < 130 && !out) text(g, (v < 10 ? '師の思い出　' : '') + title, 160, 0, L_, { a: .5 });
     let n = Math.floor((u - 24) / 3); if (!out) list[p].forEach((s, k) => { text(g, s.slice(0, Math.max(0, n)), 160 - s.length * 8, 143 + k * 18, W_); n -= s.length }); text(g, 'SKIP', 314, 3, D_, { a: 1, f: EN }); hit(248, 0, 72, 34, () => { SND.play('no'); leave() });
   } };
 }
@@ -1164,6 +1166,7 @@ function newStory() { SAVE.n = 1; if (!SAVE.cleared) SAVE.omoi = []; save(); SND
 function battle(n) {
   const v = Math.floor((n - 1) / 10), V = VOLUMES[v];
   if ((n - 1) % 10 === 0 && battle.v !== n) { battle.v = n; SND.music(null); go(pages([[kan(v + 1) + 'の巻', V[0]], [V[1], V[2]], V[3]], () => battle(n), land(v))); return }
+  if (n === 90 && !SAVE.omoi.includes(10)) { go(Omoi(10, () => battle(n))); return }
   if (n % 10 === 0 && battle.b !== n) { battle.b = n; const f = foeAt(n), id = FOES[f.type].id; SND.music(null); go(pages([[FOES[f.type].kin || FOES[family(f.type)].name, fullName(n)], BOAST[v]], () => battle(n), (g, p) => { discB(g, R_, 160, 196, 74); const s = sprite(id, p ? 'guard0' : 'idle0', Math.floor(T / 9) % 4, -1, f.rank); g.drawImage(s.c, 160 - s.ox, standY(s) - s.oy) })); return }
   battle.v = battle.b = 0; go(Versus(n));
 }

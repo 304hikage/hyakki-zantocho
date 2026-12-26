@@ -602,6 +602,12 @@ const FILM = (() => {
 
   const S = [];
   /* 一 棒のない戸: the door is left a hand's width open, and it snows in */
+  /* the elder pupil standing with a sword, from behind: raised, or resting at the fruit */
+  const stopper = hit => fig('stopper' + hit, (b, P) => {
+        const w = STRIPE(D_, L_); P(t => t.cap(-10, -2, -13, -2, 2.6, 2.6, 9), W_); P(t => t.cap(10, -2, 13, -2, 2.6, 2.6, 9), W_); P(t => t.poly([[-12, -32], [1, -32], [-3, -4], [-18, -4]], 9), D_, K, .3); P(t => t.poly([[-1, -32], [12, -32], [18, -4], [3, -4]], 9), D_, K, .2);
+        if (hit) katana(b, 22, -58, 47, -64); else katana(b, 14, -78, -6, -104);
+        P(t => t.poly([[-13, -62], [12, -62], [13, -29], [-14, -29]], 9), w); P(t => t.poly([[-14, -35], [13, -35], [13, -30], [-14, -30]], 9), L_); P(t => { t.cap(-11, -56, -16, -42, 5, 5, 9) }, w); P(t => t.disc(hit ? 22 : 13, hit ? -57 : -78, 3, 9), W_); P(t => hit ? t.cap(10, -57, 19, -56, 5.2, 4.4, 9) : (t.cap(10, -58, 18, -66, 5.2, 5, 9), t.cap(18, -66, 14, -74, 5, 4, 9)), w);
+        P(t => t.disc(0, -63, 4, 9), W_); P(t => t.cap(0, -76, 0, -72, 9, 8, 9), D_); for (const x of [-5, -1, 3]) b.line(x, -68, x * .5, -83, L_); P(t => t.cap(0, -85, -1, -90, 2.4, 3, 9), D_); b.line(-3, -85, 3, -85, W_, .6) });
   /* the elder pupil seated, seen from behind */
   const brosit = n => fig('brosit' + n, (b, P) => { const w = STRIPE(D_, L_); P(t => { t.cap(-15, -5, 15, -5, 6, 6, 9) }, D_, K, .1); P(t => t.poly([[-12, -40], [11, -40], [14, -8], [-15, -8]], 9), w); P(t => t.poly([[-14, -13], [13, -13], [14, -8], [-15, -8]], 9), L_); P(t => t.cap(-11, -35, -15, -20, 5, 5, 9), w); P(t => { t.cap(10, -35, 16, -24, 5, 5, 9); t.cap(16, -24, 10, -36 - n * 2, 4, 3, 9) }, w); P(t => t.disc(0, -41, 4, 9), W_); P(t => t.cap(0, -54 + n, 0, -50 + n, 8.6, 7.6, 9), D_); for (const x of [-5, -1, 3]) b.line(x, -46 + n, x * .5, -60 + n, L_); P(t => t.cap(0, -62 + n, -1, -67 + n, 2.4, 3, 9), D_); b.line(-3, -62 + n, 3, -62 + n, W_, .6) });
   S[0] = (g, t, p, u) => {
@@ -639,11 +645,7 @@ const FILM = (() => {
       if (p) for (let i = 0; i < 1 + Math.floor(u / 80) * 2; i++) { rect(g, K, 226 + i * 8, 95, 7, 4); rect(g, L_, 227 + i * 8, 96, 5, 2) }
     } else {
       /* the elder pupil does it: the edge rests in the skin, and only a strip of peel comes away */
-      const hit = p === 3 || u > 48; rect(g, W_, X, 24, 1, 32); fruit(X + (hit ? 0 : sway), 62); put(g, fig('stopper' + hit, (b, P) => {
-        const w = STRIPE(D_, L_); P(t => t.cap(-10, -2, -13, -2, 2.6, 2.6, 9), W_); P(t => t.cap(10, -2, 13, -2, 2.6, 2.6, 9), W_); P(t => t.poly([[-12, -32], [1, -32], [-3, -4], [-18, -4]], 9), D_, K, .3); P(t => t.poly([[-1, -32], [12, -32], [18, -4], [3, -4]], 9), D_, K, .2);
-        if (hit) katana(b, 22, -58, 47, -64); else katana(b, 14, -78, -6, -104);
-        P(t => t.poly([[-13, -62], [12, -62], [13, -29], [-14, -29]], 9), w); P(t => t.poly([[-14, -35], [13, -35], [13, -30], [-14, -30]], 9), L_); P(t => { t.cap(-11, -56, -16, -42, 5, 5, 9) }, w); P(t => t.disc(hit ? 22 : 13, hit ? -57 : -78, 3, 9), W_); P(t => hit ? t.cap(10, -57, 19, -56, 5.2, 4.4, 9) : (t.cap(10, -58, 18, -66, 5.2, 5, 9), t.cap(18, -66, 14, -74, 5, 4, 9)), w);
-        P(t => t.disc(0, -63, 4, 9), W_); P(t => t.cap(0, -76, 0, -72, 9, 8, 9), D_); for (const x of [-5, -1, 3]) b.line(x, -68, x * .5, -83, L_); P(t => t.cap(0, -85, -1, -90, 2.4, 3, 9), D_); b.line(-3, -85, 3, -85, W_, .6) }), 86, 128);
+      const hit = p === 3 || u > 48; rect(g, W_, X, 24, 1, 32); fruit(X + (hit ? 0 : sway), 62); put(g, stopper(hit), 86, 128);
       if (hit) { rect(g, W_, X - 9, 58, 2, 9); const q = Math.min(1, (p === 3 ? 99 : u - 48) / 40); for (let i = 0; i < 12; i++) rect(g, W_, X - 10 + Math.sin(i / 2.4) * 2, 66 + i * q, 2, 1); if (p === 2 && u < 60) for (let i = -8; i < 9; i++) { rect(g, W_, X - 8 + i, 62, 1, 1); rect(g, W_, X - 8, 62 + i, 1, 1) } }
       put(g, fig('watch' + hit, (b, P) => stand(b, P, BOY, { st: 5, near: [-5, -24], nb: 2, far: [9, -24], fb: -2, head: boy({ m: hit ? 1 : 0 }) })), 190, 128, true);
     }
@@ -834,6 +836,34 @@ const FILM = (() => {
     for (let i = 0; i < 90; i++) { const y = (i * 53 + t * 5.5) % 150 - 6, x = ((i * 97 - t * 1.6 - y * .35) % 340 + 340) % 340; rect(g, i % 4 ? W_ : L_, x, y, 1, 4); rect(g, i % 4 ? W_ : L_, x - 1, y + 4, 1, 4) } for (let i = 0; i < 14; i++) { const q = (t + i * 7) % 18; if (q < 8) { const x = (i * 71 + Math.floor((t + i * 7) / 18) * 37) % VW, y = 112 + i * 13 % 26; rect(g, W_, x - q / 2, y, 1, 1); rect(g, W_, x + q / 2, y, 1, 1) } }
     if (p === 3 && u < 14) dark(g, 1 - u / 14);
   };
+  /* 兄弟子の答え: the ninetieth, before the swords are drawn */
+  const smoke = (g, t, x0, y0, H, W, eyes) => { for (let h = 0; h < H; h++) { const k = h / H, w = W * (k < .45 ? 1 - k * 1.05 : .53 - Math.max(0, k - .76) * 1.5) + Math.sin(h / 6 - t / 14) * 3, x = x0 + Math.sin(h / 17 + t / 26) * 5 * k; if (w > 0) { rect(g, K, x - w, y0 - h, w * 2, 1); for (let e = 1; e < 9; e++) for (const s of [-1, 1]) if (dith(Math.round(x + s * (w + e)), y0 - h) > e / 9) rect(g, K, x + s * (w + e), y0 - h, 1, 1) } } if (eyes && t % 130 > 6) for (const s of [-1, 1]) for (let i = 0; i < 11; i++) { const h = Math.max(1, Math.round(Math.sin(i / 10 * Math.PI) * 3)); rect(g, W_, x0 + s * (5 + i), y0 - H * .66 - i * .4 - h / 2, 1, h) } };
+  const HERO = { robe: W_, sh: L_, leg: D_, belt: K, h: .92 }, chainL = (g, x0, y0, x1, y1, a) => { const n = Math.hypot(x1 - x0, y1 - y0) / 7; for (let i = 0; i < n * a; i++) { const x = Math.round(x0 + (x1 - x0) * i / n), y = Math.round(y0 + (y1 - y0) * i / n); rect(g, K, x - 4, y - 3, 9, 7); rect(g, i % 2 ? W_ : L_, x - 3, y - 2, 7, 5); rect(g, K, x - 1, y - 1, 3, 3) } };
+  const snowNight = (g, t) => { g.drawImage(wide('snow', q => { shade(q, 0, 0, VW, 104, (x, y) => .12 + y / 104 * .3); ridge(q, D_, 92, 7, 13, 110); shade(q, 0, 104, VW, VH, (x, y) => .95 - (y - 104) / 130); rect(q, W_, 0, 104, VW, 1) }), 0, 0) };
+  const flakes = (g, t) => { for (let i = 0; i < 60; i++) { const y = (i * 41 + t * (.4 + i % 3 * .15)) % 134 + 8, x = ((i * 67 + Math.sin(t / 40 + i) * 8 - t * .2) % 330 + 330) % 330; rect(g, i % 4 ? W_ : L_, x, y, i % 5 ? 1 : 2, i % 5 ? 1 : 2) } };
+  S[10] = (g, t, p, u) => {
+    if (p === 0 || p === 6) {
+      snowNight(g, t); for (const [x, k] of [[4, 0], [276, 2]]) pine(g, x, 107, k); const a = p ? ease(u / 150) : 0, B = 222; if (a) smoke(g, t, B, 136, 34 + a * 84, 40 + a * 8, false);
+      put(g, bro(0), B, 132); if (a > .35) { const k = (a - .35) / .65; g.drawImage(wide('eat' + Math.floor(k * 8), q => { const m = Math.floor(k * 8) / 8, c = shadowOf(bro(0), 'bro'), z = c.getContext('2d').getImageData(0, 0, 128, 122).data; for (let y = 0; y < 122; y++) for (let x = 0; x < 128; x++) if (z[(y * 128 + x) * 4 + 3] && y > 122 * (1 - m * 1.1) - dith(x, y) * 16) rect(q, K, B - OX + x, 132 - OY + y, 1, 1) }), 0, 0); if (a > .97 && t % 130 > 6) for (const s of [-1, 1]) for (let i = 0; i < 8; i++) rect(g, W_, B + s * (2 + i), 59 - i * .4 - (i > 1 && i < 6 ? 1 : 0), 1, i > 1 && i < 6 ? 3 : 1) }
+      put(g, fig('hero' + (p ? 1 : 0), (b, P) => stand(b, P, HERO, { st: 6, near: p ? [16, -38] : [-6, -30], nb: p ? 4 : 2, far: p ? [20, -40] : [10, -30], fb: p ? 4 : -2, neck: 1, head: (b, P, x, y) => { boyHead(b, P, x, y, { m: p ? 0 : 1 }); HAT(b, P, x, y - 3, 1.05) }, mid: b => p && katana(b, 14, -36, 50, -56) })), 88, 132); flakes(g, t); return }
+    if (p === 1) {      // the night without a song, inside the room this time
+      g.drawImage(singRoom(), 0, 0); dark(g, .4); smoke(g, t, 214, 112, 12 + 82 * ease(u / 90), 46, u > 80); rect(g, K, 180, 111, 70, 5); rect(g, L_, 181, 112, 68, 2); rect(g, K, 186, 116, 5, 10); rect(g, K, 240, 116, 5, 10); tiedBook(g, 198, 100); put(g, brosit(0), 112, 138); return }
+    if (p === 2) {
+      g.drawImage(wide('void', q => shade(q, 0, 0, VW, VH, (x, y) => .5 - Math.hypot(x - 160, (y - 82) * 1.2) / 260)), 0, 0); smoke(g, t, 52, 140, 118, 58, true); smoke(g, t + 60, 268, 140, 118, 58, true);
+      put(g, fig('watchfalse', (b, P) => stand(b, P, BOY, { st: 5, near: [-5, -24], nb: 2, far: [9, -24], fb: -2, head: boy({ m: 0 }) })), 160, 132); const a = ease((u - 30) / 60); chainL(g, 60, 60, 262, 112, a); chainL(g, 262, 58, 60, 110, a); return }
+    if (p === 3) {      // as he once stood between him and the master
+      g.drawImage(wide('void', q => shade(q, 0, 0, VW, VH, (x, y) => .5 - Math.hypot(x - 160, (y - 82) * 1.2) / 260)), 0, 0); smoke(g, t, 62, 140, 118, 60, true); put(g, fig('watchfalse', (b, P) => stand(b, P, BOY, { st: 5, near: [-5, -24], nb: 2, far: [9, -24], fb: -2, head: boy({ m: 0 }) })), 244, 131, true); put(g, bro(1), 220 - 46 * ease(u / 24), 133); return }
+    if (p === 4) {      // shadows on the paper
+      g.drawImage(wide('paperwall', q => { rect(q, K, 0, 0, VW, VH); for (let i = 0; i < 4; i++) { const x = i * 80; shade(q, x + 3, 22, x + 78, 118, (a, b) => 1.04 - Math.hypot(a - 160, b - 90) / 420); for (let k = 1; k < 4; k++) rect(q, L_, x + 3 + k * 19, 22, 1, 96); for (let k = 1; k < 6; k++) rect(q, L_, x + 3, 22 + k * 16, 75, 1); rect(q, D_, x + 3, 120, 75, 14) } }), 0, 0);
+      const cut = u - 110; if (cut < 4) { put(g, shadowOf(fig('wait', (b, P) => sit(b, P, OLD, { near: [14, -16], far: [18, -14], head: old() })), 'wait'), 116, 120); put(g, shadowOf(stopper(false), 'raise'), 204 - 8 * ease(u / 80), 122) } for (const x of [0, 80, 160, 240]) rect(g, K, x - 2, 14, 5, 124); rect(g, K, 0, 118, VW, 2);
+      if (cut > 0) { if (cut < 8) for (let i = 0; i < 280 * lim((cut + 2) / 4); i++) { const h = Math.max(1, Math.sin(i / 280 * Math.PI) * 6 * (1 - cut / 10)); rect(g, K, 20 + i, 30 + i * .26 - h / 2, 1, h) } dark(g, ease((cut - 2) / 16) * .88) } return }
+    /* the book bursts open */
+    g.drawImage(wide('burst', q => { shade(q, 0, 0, VW, VH, (x, y) => .12 + Math.max(0, .75 - Math.hypot(x - 160, (y - 104)) / 170)); ridge(q, K, 126, 4, 23, VH) }), 0, 0);
+    const NM = '野河骸天狐鬼足辻猫雪入鎧僧忍琉鎖影傘蛛力海舞岩'; for (let i = 0; i < 30; i++) { const q = ((u + i * 13) % 80) / 80, a = -Math.PI * (.05 + i * 7 % 30 / 30 * .9), r = q * 200; if (u + i * 13 < 80 && u < i) continue; text(g, NM[i % NM.length], 160 + Math.cos(a) * r, 108 + Math.sin(a) * r * .66, i % 3 ? W_ : K, { a: .5 }) }
+    for (const [id, dx, dy, at] of [['oni', -110, -34, 6], ['tengu', -70, -78, 22], ['kitsune', 110, -30, 14], ['kappa', 130, -54, 40], ['karakasa', 60, -80, 52], ['gasha', -20, -86, 66], ['neko', -130, -18, 78]]) { const q = lim((u - at) / 90); if (q <= 0 || q >= 1) continue; const e = 1 - (1 - q) * (1 - q), s = sprite(id, 'act0', Math.floor(t / 5) % 4, dx > 0 ? 1 : -1, 0, 0, 1); g.drawImage(s.c, Math.round(160 + dx * e * 1.5) - s.ox, Math.round(128 + dy * e - Math.sin(q * Math.PI) * 14) - s.oy) }
+    pix2book(g, u);
+  };
+  const pix2book = (g, u) => g.drawImage(wide('openbook', q => pix(q, (b, P) => { P(t => t.poly([[108, 118], [160, 126], [212, 118], [220, 136], [160, 142], [100, 136]], 9), D_); P(t => t.poly([[112, 112], [159, 122], [159, 136], [106, 130]], 9), W_, L_, .2); P(t => t.poly([[161, 122], [208, 112], [214, 130], [161, 136]], 9), W_) })), 0, 0);
   const pine = (g, x, y, k) => { const c = wideP('pine' + k); g.drawImage(c, Math.round(x), y - 96) };
   const wideP = key => { const n = +key.slice(-1); key = 'film' + key; let c = kept.get(key); if (!c) { const b = new Pix(60, 100); b.part(t => { t.cap(30, 98, 27 + n * 3, 40, 3.4, 2, 9) }, D_); for (const [a, h, w] of [[30, 58, 24], [27 + n * 3, 42, 19], [28 + n * 2, 27, 13]]) b.part(t => t.poly([[a - w, h + 6 + n], [a - w * .4, h - 5], [a + w * .3, h - 7], [a + w, h + 5], [a + w * .3, h + 3], [a - w * .3, h + 5]], 9), D_); kept.set(key, c = b.canvas()) } return c };
   return { S, dark, back };
