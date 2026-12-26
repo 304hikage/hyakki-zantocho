@@ -677,7 +677,7 @@ function Hang() {
   return { menu: m, enter() { SND.music('kaji') }, draw(g) {
     rect(g, K, 0, 0, VW, VH); g.save(); g.beginPath(); g.rect(0, 28, 118, 152); g.clip(); discB(g, D_, 58, 104, 46); rect(g, D_, 0, 164, 118, 1); CHARM = G => k; const s = posed('ronin', true, [arms[w], ...SAVE.eq.slice(1)]); CHARM = real; g.drawImage(s.c, s.at - 1 - s.ox, 162 - s.oy); g.restore(); rect(g, W_, 118, 28, 1, 152);
     text(g, '飾りを付ける', 12, 6, W_); coins(g, 128, 14); text(g, SAVE.mon + '文', 138, 6, W_); rect(g, R_, 0, 26, VW, 2); backMark(g, quit); m.draw(g);
-    if (k) { const v = Math.floor(T / 9) % 4, id = k * 4 + v; if (!big[id]) { const b = new Pix(26, 24, 13, 2); trinket(b, k, 0, 0, [0, 1, 0, -1][v], v, 1); big[id] = b.canvas() } g.drawImage(big[id], 191, 96, 52, 48) } rect(g, D_, 124, 142, 190, 1); (said || CHARMS[k][2]).forEach((l, i) => text(g, l, 126, 145 + i * 17, i ? L_ : W_));
+    if (k) { const v = Math.floor(T / 9) % 4, id = k * 4 + v; if (!big[id]) { const b = new Pix(26, 24, 13, 2); trinketBig(b, k, 0, 0, [0, 1, 0, -1][v], v, 1); big[id] = b.canvas() } g.drawImage(big[id], 191, 96, 52, 48) } rect(g, D_, 124, 142, 190, 1); (said || CHARMS[k][2]).forEach((l, i) => text(g, l, 126, 145 + i * 17, i ? L_ : W_));
   } };
 }
 /* ---------- 音を打つ ----------

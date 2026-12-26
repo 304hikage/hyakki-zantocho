@@ -339,6 +339,16 @@ let CHARM = G => 0;
 const TIE = { yari: 29, nagi: 23, jitte: -8, sai: -6, kunai: -7, kusari: -7, gunbai: -7, fan: 0, ikari: -12, jabara: -8 };
 /* the trinket itself, hanging from [x, y]. sw: how far it swings back, wv: which of the four drawings, spin: the wearer is rushing */
 function trinket(b, id, x, y, sw, wv, spin) {
+  x = Math.round(x); y = Math.round(y); const w = [0, 1, 0, -1][wv], far = sw > 3 || sw < -3, cx = x + Math.round(far ? sw * .7 : sw), cy = y + (far ? 3 : 4), dot = (l, c) => l.forEach(([i, j]) => b.set(cx + i, cy + j, c));
+  if (id < 3) { const c = id === 1 ? R_ : W_, u = far ? Math.sign(sw) * 2 : w; b.part(t => { t.line(x, y, cx, cy, 9); t.cap(cx, cy + 1, cx + u, cy + 4, .9, 1.4, 9) }, c); b.set(cx, cy, id === 1 ? W_ : R_); b.set(cx + u, cy + 5, id === 1 ? D_ : L_); return }
+  b.line(x, y, cx, cy, id === 5 ? L_ : R_);
+  if (id === 3) { b.part(t => t.disc(cx, cy + 2, 2.2, 9), W_); dot([[-2, 2], [-1, 2], [0, 2], [1, 2], [2, 2]], L_); dot([[0, 3], [0, 4]], K) }
+  else if (id === 4) { const o = (spin ? wv * 22.5 + 11 : w * 8) * Math.PI / 180, m = [cx, cy + 2]; for (let i = 0; i < 4; i++) { const n = o + i * Math.PI / 2, p = (r, z) => [m[0] + Math.cos(n + z) * r, m[1] + Math.sin(n + z) * r]; b.part(t => t.poly([m, p(3.9, 0), p(2.8, .8)], 9), i % 2 ? W_ : R_) } b.set(...m, K) }
+  else if (id === 5) { b.part(t => { t.line(cx - 1, cy + 1, cx + 1, cy + 1, 9); for (const j of [2, 3, 4]) t.line(cx - 2, cy + j, cx + 2, cy + j, 9); t.line(cx - 1, cy + 5, cx + 1, cy + 5, 9) }, R_); dot(wv % 2 ? [[0, 2], [0, 3], [-1, 4], [0, 4], [1, 4]] : [[0, 3], [-1, 4], [0, 4], [1, 4]], W_); dot([[-1, 1], [0, 1], [1, 1]], L_) }
+  else { const u = Math.round(w * .6); b.part(t => { t.disc(cx, cy + 1, 1.2, 9); t.disc(cx + u, cy + 5, 2.2, 9) }, W_); dot([[-1, 2], [0, 2], [1, 2]], R_); dot([[u + 1, 6], [u + 2, 5], [u + 1, 7], [u, 7]], L_) }
+}
+/* the same six, larger and in more detail, for the counter at the forge */
+function trinketBig(b, id, x, y, sw, wv, spin) {
   const w = [0, 1, 0, -1][wv], cx = x + sw, cy = y + (sw > 3 || sw < -3 ? 5 : 7);
   if (id < 3) { const c = id === 1 ? R_ : W_, e = [cx + sw * .6 + w, cy + 6]; b.part(t => t.line(x, y, cx, cy - 2, 9, .6), c); b.part(t => t.cap(cx, cy, ...e, 1.3, 2.5, 9), c); b.line(cx - 1, cy, cx + 1, cy, id === 1 ? W_ : R_); b.set(e[0] - 1, e[1] + 1, id === 1 ? D_ : L_); b.set(e[0] + 1, e[1] + 1, id === 1 ? D_ : L_); return }
   b.part(t => t.line(x, y, cx, cy - 2, 9, .5), id === 3 || id === 6 ? R_ : L_);
