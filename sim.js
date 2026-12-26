@@ -263,7 +263,8 @@ const fair = p => { const W = Math.max(p.thr ? 27 : 29, p.W); return { ...p, W, 
 function foeParams(type, lv) { const F = FOES[type]; return fair({ ...F.P, W: Math.round(mix(42, 34, Math.pow(lv, .8))) + (F.id === 'oni' ? 3 : F.dW || 0), rec: Math.round(mix(34, 25, lv)) + (F.dR || 0) }) }
 
 const free0 = st => st === 'idle' || st === 'guard';
-function makeAI(type, lv, rnd = Math.random, mood = null) {
+/* past: what the opponents before this one have learnt about the player (see recall), or null */
+function makeAI(type, lv, rnd = Math.random, mood = null, past = null) {
   if (family(type) === 5) lv *= .82;
   const s = { ...FOES[type].ai }, { L, R, A, G, D } = SIM;
   if (mood) for (const k in mood) s[k] = (s[k] || 0) + mood[k];
@@ -272,26 +273,29 @@ function makeAI(type, lv, rnd = Math.random, mood = null) {
   const chief = !!FOES[type].rage; let hab = 0, mono = 0, mono1 = -1, run = 0, wSid = -1, q = [], seen = -1, at = -1, atSid = -1, kSeen = -1, kAct = 0, guard = 0, back = 0, aSid = -1, pr = 0, idleT = 0, wt = 0, still = 0, mSid = -1;
   /* 突進: someone who dashes in and cuts without looking. From the middle volumes on a dash is met standing still, sword ready; more so each time it is repeated.
      A foe who is set for the cut swings at nothing when it is stopped short (寸止め), but seldom twice */
-  let dSid = -1, since = 99, brace = 0, rush = 0, set = 0, fooled = 0, flee = 0, hSid = -1; const wary = Math.max(0, Math.min(.85, (lv - .12) * 1.5)), heed = () => wary * Math.min(1, .6 + rush * .2);
+  let dSid = -1, since = 99, brace = 0, rush = 0, set = 0, fooled = 0, flee = 0, hSid = -1; const wary = Math.max(0, Math.min(.85, (lv - .12) * 1.5)), P = past || { e: 0, d: 0, g: 0, r: 0, h: 0, w: 0 }, heed = () => Math.max(wary, .85 * P.r) * Math.min(1, .6 + Math.max(rush, 2 * P.r) * .2), walks = () => Math.max(hab, 3 * P.w); let bait = -1;
   const tap = b => q.push([b, 2], [0, 2]);
   const quick = (b, n = 2) => q.push([b, 2], [0, 2], [b, n]);
   /* wt: how often this opponent has knocked my sword away; still: how long they have just been standing there.
      Someone who only waits for the flash gets more 寸止め, held until they have already answered the flash */
-  const lure = () => Math.min(LURE, wt * .14 + (still > 80 ? .1 : 0)) * Math.min(1, .25 + lv * 3);
+  const lure = () => Math.min(LURE + .3 * P.d, wt * .14 + (still > 80 ? .1 : 0) + .5 * P.d) * Math.min(1, .25 + lv * 3);
   let sly = 0, trap = 0;
   const slash = (f, feint) => {
-    sly = !feint && !f.P.pull && rnd() < lure() ? 5 + Math.floor(rnd() * 3) : 0;
+    sly = !feint && !f.P.pull && rnd() < lure() ? 5 + Math.floor(rnd() * 3 * (1 - .7 * P.d)) : 0;
     if (s.delay) f.ext = Math.floor(rnd() * rnd() * s.delay * mix(.5, 1, lv));
     if (s.combo) f.cb = !feint && !sly && rnd() < mix(.15, .75, lv) ? (lv > .6 && rnd() < .5 ? 2 : 1) : 0;
     q = []; tap(A);
     if (feint) { q.push([0, Math.max(3, Math.floor((f.P.W + f.ext - f.P.gl - 5) * mix(.5, 1, rnd())))], [G, 3]);      // 寸止め stops before the flash: whoever waits for the light is never fooled by it
       if (rnd() < .7) { q.push([0, 4]); tap(A) } }
   };
+  /* against someone who hides behind 守: raise the sword, stop it when the guard is up, and run into them */
+  const ram = f => { sly = 0; f.ext = 0; q = []; tap(A); q.push([0, Math.max(3, f.P.W - 14)], [G, 3], [0, f.P.ft - 2]); quick(F0(f), 14) }, F0 = f => f.dir > 0 ? R : L;
   return (S, i) => {
     const f = S.f[i], o = S.f[1 - i], d = Math.abs(f.x - o.x), F = f.dir > 0 ? R : L, B = f.dir > 0 ? L : R;
     if (S.phase !== 'fight') { q = []; at = atSid = kSeen = seen = wSid = aSid = mSid = mono1 = dSid = hSid = -1; brace = 0; since = 99;      // the counts start again with every round: forget them, or the same opening twice is not seen at all
       guard = back = 0; run = 0; idleT = 20 + rnd() * 40 * (1 - lv); return 0 }
     if (S.fz) return 0;
+    if (past && f.st === 'feint' && f.sid !== bait && (o.st === 'def' || f.fr >= f.P.ft - 1)) { bait = f.sid; if (o.st !== 'def') { past.e *= .6; past.d *= .6 } }      // they did not bite: what was heard about them is no longer true
     if (f.st === 'stag' && f.sid !== mSid) { mSid = f.sid; wt = Math.min(3, wt + 1) } if (o.st === 'idle' && o.mv <= 0) still++; else if (o.st === 'wind' || o.st === 'dash') { if (o.fr === 1 && f.st !== 'stag' && f.st !== 'def' && f.st !== 'rec') wt *= .6; still = 0 }
     if (sly && f.st === 'wind' && !f.tw && f.w - f.fr <= sly) { sly = 0; trap = 26; q = []; return G }
     if (trap > 0 && f.st !== 'feint' && f.st !== 'wind') { trap--; if (o.st === 'def' && f.st === 'idle' && d <= f.P.reach + f.P.lunge * 3) { trap = 0; aSid = o.sid; if (rnd() < mix(.7, 1, lv)) { slash(f, 0); sly = 0 } } }
@@ -306,7 +310,7 @@ function makeAI(type, lv, rnd = Math.random, mood = null) {
     if (o.st === 'def' || o.st === 'guard' || o.st === 'feint') { if (o.fr === 1) rush *= .5 }
     const charged = since < 26;
     // or do they step back from every raised sword and cut the miss? Stop the sword short and let them come
-    if (o.st === 'hop' && o.sid !== hSid) { hSid = o.sid; if (f.st === 'wind' && !f.tw) { flee = Math.min(4, flee + 1); if (f.fr < f.w - 5 && rnd() < (chief ? Math.min(.9, .3 + lv) : wary) * Math.min(1, flee * .5)) { q = [[0, f.P.ft + 1]]; quick(F, d < me.reach + 24 ? 4 : 10); q.push([0, 3]); tap(A); sly = 0; brace = 0; return G } } } else if ((o.st === 'def' || o.st === 'guard') && o.fr === 1) flee *= .6;
+    if (o.st === 'hop' && o.sid !== hSid) { hSid = o.sid; if (f.st === 'wind' && !f.tw) { flee = Math.min(4, Math.max(flee, P.h) + 1); if (f.fr < f.w - 5 && rnd() < Math.max(chief ? Math.min(.9, .3 + lv) : wary, .85 * P.h) * Math.min(1, flee * .5)) { q = [[0, f.P.ft + 1]]; quick(F, d < me.reach + 24 ? 4 : 10); q.push([0, 3]); tap(A); sly = 0; brace = 0; return G } } } else if ((o.st === 'def' || o.st === 'guard') && o.fr === 1) flee *= .6;
     // a クナイ on its way
     if (o.kv && o.kn !== kSeen) { kSeen = o.kn; const x = rnd(); kAct = x < c.pd ? D : x < mix(.82, .97, lv) ? G : 0; if (kAct) q = [] }
     if (o.kv && kAct && free0(f.st)) { const eta = (Math.abs(f.x - o.kx) - 10) / SIM.KSPD; if (kAct === G ? eta < 10 : eta < 6) { if (kAct === G) guard = 14; const b = kAct; kAct = 0; q = []; return b } }
@@ -320,7 +324,7 @@ function makeAI(type, lv, rnd = Math.random, mood = null) {
         // both swords are up and the other one falls first: hold back and meet it instead
         else if (f.st === 'wind' && f.fr < f.w - 5 && o.w - o.fr <= f.w - f.fr) { if (rnd() < lv * .5 + read + wise * .45) { q = []; at = Math.max(on, o.fr + 6); atSid = o.sid; return G } }
         else {
-          const x = rnd() - Math.min(.35, hab * .1 + (out ? .1 : 0)) * lv - read - wise * .3;      // the same walk-in over and over is read more and more
+          const x = rnd() - Math.min(.35, walks() * .1 + (out ? .1 : 0)) * lv - read - wise * .3;      // the same walk-in over and over is read more and more
           if (x < c.pd) { at = rnd() < c.jumpy * (1 - read * 1.8) * (1 - wise * .5) ? o.fr + 1 : on; atSid = o.sid; q = [] }
           else if (x < c.pd + c.pg + (me.hook ? .16 : 0)) { guard = o.w - o.fr + 12; q = [] }
           else if (x < c.pd + c.pg + c.pb) { back = 24; q = [] }
@@ -342,23 +346,44 @@ function makeAI(type, lv, rnd = Math.random, mood = null) {
       else if (d < f.P.reach + 34 && rnd() < pr) { q = []; quick(F); q.push([0, 4]); tap(A) }
     }
     // somebody walking straight in: cut so that the blade lands as they arrive
-    if (!out && hab >= 1 && f.st === 'idle' && o.mv > 0 && (o.st === 'idle' || o.st === 'dash') && d > me.reach * .8 && d < me.reach + me.lunge * 3 + o.P.wf * me.W * .75 && rnd() < .06 * hab * lv) { slash(f, 0); return 0 }
+    if (!out && walks() >= 1 && f.st === 'idle' && o.mv > 0 && (o.st === 'idle' || o.st === 'dash') && d > me.reach * .8 && d < me.reach + me.lunge * 3 + o.P.wf * me.W * .75 && rnd() < .06 * walks() * lv) { slash(f, 0); return 0 }
     if (q.length) { const e = q[0]; if (--e[1] <= 0) q.shift(); return e[0] }
     if (!(f.st === 'idle')) return 0;
     if (idleT > 0) { idleT--; return 0 }
     const range = f.P.reach + f.P.lunge * 3, x = rnd();
     if (o.st === 'guard' && me.pull && d < me.reach && x < .5) { slash(f, 0); return 0 }
-    if (o.st === 'guard' && d < 62 && x < .1 + (s.bash || .3) + lure() * .6) { q.push([0, 2]); quick(F, d < 40 ? 6 : 14); return 0 }
+    if (o.st === 'guard' && d < 62 && x < .1 + (s.bash || .3) + lure() * .6 + .4 * P.g) { q.push([0, 2]); quick(F, d < 40 ? 6 : 14); return 0 }
     if (d > range + 6) {
       if (me.thr && !f.kc && d > 66 && x < .35) { slash(f, rnd() < c.pf * .4); return 0 }
       if (s.leap && d > 66 && d < 128 && x < s.leap * c.ag * .5) { slash(f, 0); return 0 }
       if (out && rnd() < .5 * lv) q.push([0, 10]); else if (x < .4) quick(F, 4 + Math.floor(rnd() * 10)); else if (x < .75) q.push([F, 8 + Math.floor(rnd() * 14)]); else if (x < .85) q.push([B, 10]);
       else q.push([0, Math.floor(mix(34, 10, lv) * rnd()) + 4]);
-    } else if (x < c.ag * (out ? 1 - .7 * lv : 1)) slash(f, rnd() < c.pf);
+    } else if (x < c.ag * (out ? 1 - .7 * lv : 1)) if (P.g && d < 60 && rnd() < .65 * P.g) ram(f); else slash(f, rnd() < c.pf + .35 * P.e);
     else if (x < c.ag + .12 + (s.hop || 0) * .4) { if (rnd() < .5) quick(B, 6); else q.push([B, 14 + Math.floor(rnd() * 14)]); q.push([0, 6]) }
     else if (x < c.ag + .2 + (s.hop || 0) * .4) q.push([G, 14 + Math.floor(rnd() * 20)]);
     else q.push([0, Math.floor(mix(40, 12, lv) * rnd()) + 5]);
     return 0;
   };
 }
-if (typeof module !== 'undefined') module.exports = { STAFF, ARM, SIM, FOES, BOSS, family, RANK, foeAt, foeParams, fair, moodAt, makeAI };
+/* ---------- what the opponents remember of the player from one duel to the next ----------
+   e: 弾 before the flash   d: 弾 on the flash   g: 守   h: a step back   (each: share of the cuts that were answered)
+   r: a cut straight out of a dash   w: a cut after walking in   (share of the player's own cuts)
+   Only what was done in earlier duels is used, never the buttons of this moment. */
+const HABIT = ['e', 'd', 'g', 'h', 'r', 'w'];
+function watcher() {
+  const n = { e: 0, d: 0, g: 0, h: 0, r: 0, w: 0, cut: 0 }; let ws = -1, os = -1, open = 0, since = 99, run = 0;
+  const see = S => {
+    if (S.phase !== 'fight') { ws = os = -1; open = 0; since = 99; run = 0; return } if (S.fz) return; const o = S.f[0], f = S.f[1];
+    if (f.st === 'wind' && f.sid !== ws) { ws = f.sid; open = f.tw || Math.abs(f.x - o.x) > f.P.reach + f.P.lunge * 4 + 30 ? 0 : 1 }
+    if (open) { const left = f.st === 'wind' ? f.w - f.fr : 0, k = o.st === 'def' ? left > f.P.gl - 5 ? 'e' : 'd' : o.st === 'hop' ? 'h' : o.st === 'guard' && left < 6 || o.st === 'gstun' ? 'g' : ''; if (k) { n[k]++; open = 0 } else if (f.st !== 'wind' && f.st !== 'act') open = 0 }
+    since = o.st === 'dash' ? 0 : since + 1;
+    if (o.st === 'wind') { if (o.sid !== os) { os = o.sid; if (o.w >= o.P.W - 2 && (free0(f.st) || f.st === 'wind')) { n.cut++; if (since < 26) n.r++; else if (run > 12) n.w++ } } run = 0 } else if (o.mv > 0) run++; else if (o.st !== 'idle') run = 0;
+  };
+  see.n = n; return see;
+}
+/* m: { e..w: 0..1, t: how sure they are }. A win makes the next ones surer, a loss makes them doubt */
+const blank = () => ({ e: 0, d: 0, g: 0, h: 0, r: 0, w: 0, t: .5 });
+function learn(m, n, won) { const q = { ...m }; for (const k of HABIT) { const all = k === 'r' || k === 'w' ? n.cut : n.e + n.d + n.g + n.h, a = Math.min(.5, all * .08); if (all) q[k] = m[k] * (1 - a) + n[k] / all * a } q.t = Math.max(.35, Math.min(1, m.t + (won ? .15 : -.15))); return q }
+/* nothing in the first volume, a little in the second, all of it in the tenth */
+function recall(m, n) { const v = Math.floor((n - 1) / 10); if (v < 1) return null; const k = Math.min(1, .2 + .8 * (v - 1) / 8 + (n % 10 ? 0 : .15)) * m.t, p = {}; for (const h of HABIT) p[h] = k * Math.max(0, Math.min(1, (m[h] - (h === 'e' ? .1 : .3)) / (h === 'e' ? .4 : .5))); return p }
+if (typeof module !== 'undefined') module.exports = { STAFF, ARM, SIM, FOES, BOSS, family, RANK, foeAt, foeParams, fair, moodAt, makeAI, HABIT, watcher, blank, learn, recall };

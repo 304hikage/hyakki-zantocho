@@ -5,7 +5,7 @@ const cv = $('c'), g = cv.getContext('2d'), stage = $('stage'), pad = $('pad'), 
 g.imageSmoothingEnabled = false;
 
 /* ---------- saved data ---------- */
-const SAVE = { n: 1, best: 0, cleared: false, taught: 0, music: true, sfx: true, crt: true, calm: false, flip: false, skin: 0, mon: -1, own: [[0]], eq: [0], met: [], beat: null, log: {}, day: null, days: 0, dp: 0, shop: null, tale: 0, pal: 0, staff: {}, held: [], toba: null, tea: null, forge: null, range: null, blade: null, ring: null, way: null, sewn: null, omoi: [] };
+const SAVE = { n: 1, best: 0, cleared: false, taught: 0, music: true, sfx: true, crt: true, calm: false, flip: false, skin: 0, mon: -1, own: [[0]], eq: [0], met: [], beat: null, log: {}, day: null, days: 0, dp: 0, shop: null, tale: 0, pal: 0, staff: {}, held: [], toba: null, tea: null, forge: null, range: null, blade: null, ring: null, way: null, sewn: null, omoi: [], hab: null };
 try { Object.assign(SAVE, JSON.parse(localStorage.getItem('hyakki1') || '{}')) } catch (e) {}
 const OPT = SAVE;
 const save = () => { try { localStorage.setItem('hyakki1', JSON.stringify(SAVE)) } catch (e) {} };
@@ -19,6 +19,7 @@ if (SAVE.own.length === 3) {
 SAVE.own = GEAR.map((s, i) => [...new Set([0, ...(Array.isArray(SAVE.own[i]) ? SAVE.own[i].filter(n => s.items[n]) : [])])]);
 GEAR[4].items.forEach((it, i) => { if (!it.cost && !it.days && !it.tale && !SAVE.own[4].includes(i)) SAVE.own[4].push(i) });
 if (!SAVE.staff || typeof SAVE.staff !== 'object') SAVE.staff = {}; if (!Array.isArray(SAVE.held)) SAVE.held = []; SAVE.held = SAVE.held.filter(q => Array.isArray(q) && GEAR[q[0]] && GEAR[q[0]].items[q[1]]).slice(-2); SAVE.pal = Math.max(0, SAVE.pal | 0); SAVE.tale = Math.max(0, Math.min(99, SAVE.tale | 0)); SAVE.dp = Math.max(0, Math.min(1099, SAVE.dp | 0)); SAVE.eq = okGear(SAVE.eq); MYGEAR = SAVE.eq;
+{ const h = SAVE.hab, b = blank(); SAVE.hab = {}; for (const k in b) SAVE.hab[k] = h && Number.isFinite(h[k]) ? Math.max(0, Math.min(1, h[k])) : b[k] }
 SAVE.omoi = Array.isArray(SAVE.omoi) ? [...new Set(SAVE.omoi.filter(v => Number.isInteger(v) && v >= 0 && v < 11))] : [];
 if (!Array.isArray(SAVE.met) || !SAVE.met.length) { SAVE.met = []; for (let i = 1; i < Math.min(SAVE.n, 101); i++) meet(foeAt(i).type) }
 /* who has been cut down opens that weapon in 装備. Older saves: count the battles won in the order they had then */
@@ -1162,7 +1163,7 @@ function Omoi(v, next) {
 const viewOf = n => n > 50 && n <= 60 ? { view: 'moon' } : n > 90 ? { view: 'fire', place: 'castle' } : {};
 /* a volume opens on its own land, seen in the dark */
 const land = v => (g, p) => { g.drawImage(scene(VPLACE[v]), 0, 0); if (v === 5) { discB(g, K, 84, 44, 33); discB(g, R_, 84, 44, 31) } for (let y = 0; y < VH; y += 2) for (let x = y % 4 / 2; x < VW; x += 2) rect(g, K, x, y, 1, 1); rect(g, K, 0, 44, VW, 64); rect(g, D_, 0, 44, VW, 1); rect(g, D_, 0, 107, VW, 1) };
-function newStory() { SAVE.n = 1; if (!SAVE.cleared) SAVE.omoi = []; save(); SND.music(null); if (SAVE.cleared) go(pages(AGAIN, () => battle(1), g => openArt(g, 5))); else battle(1) }      // the film before the title has told the rest
+function newStory() { SAVE.n = 1; if (!SAVE.cleared) { SAVE.omoi = []; SAVE.hab = blank() } save(); SND.music(null); if (SAVE.cleared) go(pages(AGAIN, () => battle(1), g => openArt(g, 5))); else battle(1) }      // the film before the title has told the rest
 function battle(n) {
   const v = Math.floor((n - 1) / 10), V = VOLUMES[v];
   if ((n - 1) % 10 === 0 && battle.v !== n) { battle.v = n; SND.music(null); go(pages([[kan(v + 1) + 'の巻', V[0]], [V[1], V[2]], V[3]], () => battle(n), land(v))); return }
@@ -1194,18 +1195,19 @@ function pause() {
 const foeGear = t => FOES[t].id === 'kage' ? [SAVE.eq.slice(), SAVE.eq.slice()] : null;
 function foeP(t, lv) { const p = foeParams(t, lv); if (FOES[t].id !== 'kage') return p; const { W = 0, rec, ...q } = GEAR[0].items[SAVE.eq[0]].p; return fair({ ...p, ...q, W: p.W + W, rec: p.rec + (rec ? rec - 25 : 0) }) }
 /* 本気: how a chief fights after losing a round */
-const rageOf = (t, lv, o) => { const r = FOES[t].rage; if (!r) return o; const { dW = 0, dR = 0, ...P } = r.P; o.rage = { look: r.look, say: r.say, pb: fair({ ...o.pb, ...P, W: o.pb.W + dW, rec: o.pb.rec + dR }), brain: makeAI(t, lv, Math.random, r.ai) }; return o };
+const rageOf = (t, lv, o, past = null) => { const r = FOES[t].rage; if (!r) return o; const { dW = 0, dR = 0, ...P } = r.P; o.rage = { look: r.look, say: r.say, pb: fair({ ...o.pb, ...P, W: o.pb.W + dW, rec: o.pb.rec + dR }), brain: makeAI(t, lv, Math.random, r.ai, past) }; return o };
 /* the first volumes forgive a little: 弾 stays open longer */
 const kind = (p, n) => ({ ...p, dw: (p.dw || 10) + (n <= 10 ? 4 : n <= 20 ? 2 : 0) });
 /* re: chosen from 再戦, so it never moves the story on */
 function storyDuel(n, re) {
-  const f = foeAt(n), F = FOES[f.type], again = re || n < SAVE.n; let res = null;
+  const f = foeAt(n), F = FOES[f.type], again = re || n < SAVE.n, see = watcher(), past = recall(SAVE.hab, n); let res = null;      // each opponent sees how the player fights, and the next one has heard of it
+  const eyes = o => { for (const q of [o, o.rage]) if (q) { const ai = q.brain; q.brain = (S, i) => { see(S); return ai(S, i) } } return o };
   const settle = S => {      // kept the moment the last cut lands; the screens come later
-    if (res) return; const won = S.w[0] > S.w[1], half = again ? 2 : 1;
+    if (res) return; const won = S.w[0] > S.w[1], half = again ? 2 : 1; SAVE.hab = learn(SAVE.hab, see.n, won);
     if (won) { if (!again) { SAVE.n = n + 1; if (n === 100) { SAVE.cleared = true; pickN = 0 } } tea().full = 0; const pay = sweet(Math.ceil(payStory(n, S.w[1] === 0) / half)); SAVE.mon += pay; const it = tally(f.type, d), got = n === 10 && !SAVE.gift ? gift() : it && gained(it, f.type); save(); res = () => Stamp(n, pay, got, again) }
     else { tea().full = 0; const pay = Math.ceil(payLose(S.w[0]) / half); SAVE.mon += pay; save(); const why = S.w[1] > S.w[0] && d.why; res = () => Lost(n, why, pay, re) } };
-  const d = new Duel(rageOf(f.type, f.lv, { looks: ['ronin', F.id], ranks: [0, f.rank], names: ['浪人', fullName(n).length > 6 ? F.name : fullName(n)], place: SCENE_OF[F.id], ...viewOf(n), pa: kind(gearP(SAVE.eq, 24), n), pb: foeP(f.type, f.lv), gear: foeGear(f.type), skip: true, brain: makeAI(f.type, f.lv, Math.random, moodAt(n)),
-    onSet: settle, onOver: S => { settle(S); go(res()) } }));
+  const d = new Duel(eyes(rageOf(f.type, f.lv, { looks: ['ronin', F.id], ranks: [0, f.rank], names: ['浪人', fullName(n).length > 6 ? F.name : fullName(n)], place: SCENE_OF[F.id], ...viewOf(n), pa: kind(gearP(SAVE.eq, 24), n), pb: foeP(f.type, f.lv), gear: foeGear(f.type), skip: true, brain: makeAI(f.type, f.lv, Math.random, moodAt(n), past),
+    onSet: settle, onOver: S => { settle(S); go(res()) } }, past)));
   const s = duelScreen(d, n % 10 === 0 ? F.id : n > 10 ? 'road' + Math.ceil(n / 10) : 'fight'); s.retry = () => storyDuel(n, re); s.leave = () => go(res ? res() : Home()); go(s);
 }
 function Stamp(n, pay = 0, got = null, again = false) {
