@@ -385,18 +385,10 @@ function trinketBig(b, id, x, y, sw, wv, spin) {
   else if (id === 8) { const f = (dx, dy) => { const n = Math.hypot(dx, dy), p = (s, o) => [cx + dx * s + w * .5 * s - dy / n * o, cy + dy * s + dx / n * o]; b.part(t => t.poly([p(.08, 0), p(.3, 1.7), p(.72, 2), p(1.04, 0), p(.72, -2), p(.3, -1.7)], 9), W_); for (const s of [.52, .8]) { b.line(...p(s, 0), ...p(s - .1, 2), D_); b.line(...p(s, 0), ...p(s - .1, -2), D_) } b.line(...p(0, 0), ...p(.9, 0), L_) }; f(3.4, 13); f(-7.4, 10); b.part(t => t.disc(cx, cy - 1, 1.3, 9), R_) }
   else { const u = cx + w * .4; b.part(t => t.disc(u, cy + 7, 3.4, 9), W_); b.part(t => t.disc(cx, cy + 1, 2.2, 9), W_); b.line(cx - 2, cy + 3, cx + 2, cy + 3, R_); for (const [i, j] of [[2, 7], [1, 8], [2, 6], [0, 9], [1, 9]]) b.set(u + i, cy + j, L_); b.set(cx + 1, cy + 1, L_) }
 }
-/* 客の着付け: what お絹 has made for one foe. WORN is [id, cloth] only while a screen that should show it is being drawn, so every other picture keeps its own clothes.
-   The cloth is one number: weave, ground, pattern colour (as clothOf reads it), then the colour of the sash from bit 7 */
-let WORN = null; const garb = {};
-const wornBy = id => WORN && WORN[0] === id ? WORN[1] : -1;
-function bodyOf(id) {
-  const n = wornBy(id), B = BODY_OF[id]; if (n < 0) return B; const k = id + n; if (garb[k]) return garb[k];
-  const [a, b] = clothOf(n & 127), c = b || DYE[n >> 5 & 3]; return garb[k] = { ...B, top: [a, b], leg: ['hak', a, b || (B.skirt ? c : a)], arm: [a, c, Math.max(3.4, B.arm[2] || 0)], plate: 0, ribs: 0, tiger: 0, sash: 0, obi: DYE[n >> 7 & 3], rim: B.rim || (n >> 3 & 3) === 1 };
-}
 function drawFighter(id, pn, wv, rank, alt, G) {
   const own = G; G = G || PLAIN;
   const me = id === 'ronin', cos = me && COSTUME[G[6]], sc = cos ? cos.cape && { c: [R_, R_], len: .9, two: 1 } : me && !(SCARF[G[4]] || {}).neck && SCARF[G[4]], neck = me && !cos && (SCARF[G[4]] || {}).neck, ft = cos ? cos.ft || FEET[0] : me ? FEET[G[5]] : BODY_OF[id].ft || FEET[0];
-  let B = cos ? { ...cos, scarf: sc ? R_ : 0 } : me ? { ...BODY_OF.ronin, top: robeOf(G), arm: robeOf(G), leg: ['hak', hakamaOf(G), hakamaOf(G)], scarf: sc ? sc.c[0] : 0 } : bodyOf(id), H = cos ? cos.head : me && HEAD['g' + G[1]] || HEAD[id], wp = own || me ? GEAR[0].items[G[0]].kind || 'blade' : B.wp || (B.club ? 'club' : B.staff ? 'staff' : 'blade'), q = MOVES[wp] && MOVES[wp][pn] ? { ...POSE[pn], ...MOVES[wp][pn] } : POSE[pn].nh && MOVES[wp] && MOVES[wp].win1 ? { ...POSE[pn], a: 88, h: [POSE[pn].h[0], -27] } : POSE[pn], b = new Pix(216, 134, OX, OY), k = B.k || 1, hue = own || me ? HUE(G) : 0, forged = own || me ? G[7] & ~3 | hue : 0, mt = [W_, R_, D_, L_][hue], seen = own || me ? SHAPE(G) : 0, as = seen && MITATE[G[0]] && MITATE[G[0]][seen - 1] ? MITATE[G[0]][seen - 1][3] : '', Hl = hue ? hue === 3 ? D_ : W_ : L_, Tr = hue === 1 ? W_ : R_;
+  let B = cos ? { ...cos, scarf: sc ? R_ : 0 } : me ? { ...BODY_OF.ronin, top: robeOf(G), arm: robeOf(G), leg: ['hak', hakamaOf(G), hakamaOf(G)], scarf: sc ? sc.c[0] : 0 } : BODY_OF[id], H = cos ? cos.head : me && HEAD['g' + G[1]] || HEAD[id], wp = own || me ? GEAR[0].items[G[0]].kind || 'blade' : B.wp || (B.club ? 'club' : B.staff ? 'staff' : 'blade'), q = MOVES[wp] && MOVES[wp][pn] ? { ...POSE[pn], ...MOVES[wp][pn] } : POSE[pn].nh && MOVES[wp] && MOVES[wp].win1 ? { ...POSE[pn], a: 88, h: [POSE[pn].h[0], -27] } : POSE[pn], b = new Pix(216, 134, OX, OY), k = B.k || 1, hue = own || me ? HUE(G) : 0, forged = own || me ? G[7] & ~3 | hue : 0, mt = [W_, R_, D_, L_][hue], seen = own || me ? SHAPE(G) : 0, as = seen && MITATE[G[0]] && MITATE[G[0]][seen - 1] ? MITATE[G[0]][seen - 1][3] : '', Hl = hue ? hue === 3 ? D_ : W_ : L_, Tr = hue === 1 ? W_ : R_;
   if (B.coffer && /^(act|rec)/.test(pn)) {      // 千両 leaps when it bites: the hips go with the box, one foot lands under it, the other trails. It walks back while it recovers
     const far = foeOf(id).P.reach - 16, x = q.hip[0] + (far - q.hip[0]) * (pn === 'rec0' ? .66 : pn === 'rec1' ? .3 : 1), on = /^act/.test(pn); q = { ...q, hip: [x, on ? -23 : q.hip[1]], ff: x + (on ? 12 : 13), bf: x - (on ? 19 : 14) } }
   const rip = me && !cos && TEAR(G) || [0, 0, 0], mark = (x, y, v) => { if (!v) return;
@@ -493,7 +485,7 @@ function drawFighter(id, pn, wv, rank, alt, G) {
       b.part(t => { t.cap(...a, ...e, 1.9, 1.7, 9); t.cap(...e, ...z, 1.8, 1.7, 9); t.disc(...e, 3, 9); t.disc(...z, 2.6, 9); if (back) for (const i of [-6, -1, 4]) t.cap(z[0], z[1], z[0] + i, -1, 1.2, .9, 9) }, back ? L_ : W_, back ? D_ : L_, .3); return }
     if (B.rock && !lie) { const c = back ? D_ : L_; const up = !back && to[1] < from[1] - 14; for (const u of up ? [.3, .65] : [.45]) rock(from[0] + (to[0] - from[0]) * u + (up ? 5 : 0), from[1] + (to[1] - from[1]) * u + (up ? 0 : 2), 6, up ? 7 : 6, 2, c); rock(to[0] - 1, to[1], 7, 6.5, 5, c); return }
     const [mx, my] = q.el && !back ? s(q.el) : [(from[0] + to[0]) / 2 - (back ? 0 : 1), (from[1] + to[1]) / 2 + 4];
-    b.part(t => { t.cap(from[0], from[1], mx, my, ar, ar, 9); t.cap(mx, my, to[0], to[1], ar, arm[2] ? ar : 3, 9) }, back ? arm[1] : arm[0], arm[2] < 2 || back || B.obi && typeof arm[0] === 'function' ? 0 : arm[1], .3);
+    b.part(t => { t.cap(from[0], from[1], mx, my, ar, ar, 9); t.cap(mx, my, to[0], to[1], ar, arm[2] ? ar : 3, 9) }, back ? arm[1] : arm[0], arm[2] < 2 || back ? 0 : arm[1], .3);
     b.part(t => t.disc(to[0], to[1], 1.8, 9), B.skin); if (!back && !lie) mark(Math.round(mx * .8 + from[0] * .2), Math.round(my * .8 + from[1] * .2), rip[0]);
   };
   /* hand weapons: at = hand, deg = angle, u runs along the weapon, o across it */
@@ -751,7 +743,6 @@ function drawFighter(id, pn, wv, rank, alt, G) {
     for (const i of [-6, -1, 4, 8]) b.line(hip[0] + i, hip[1] - 3, hip[0] + i + 1, hip[1] + 4, K);
   } else if (plain && !B.stone && !B.rock && !B.noh && !B.own && !B.shell && !B.round && !B.belly) { const m = T(.35), n = T(1.1); b.line(n[0] + 3, n[1], m[0] + 2, m[1], alt || top[0] === D_ ? L_ : K) }
   if (plain && !B.stone && !B.asura && !B.hollow && !B.rock && !B.noh && !B.own && !B.dome && !B.tiger && !B.ribs && !B.plate && !B.round && !B.belly) { const c = B.sash || (B.tails ? R_ : 0); across(.08, -5, 5, c || K); across(.18, -5, 5, B.shell ? K : c || D_) }
-  if (B.obi) { const e = u => { const m = T(u), w = 6.2 * k; return [[m[0] - nx * w, m[1] - ny * w], [m[0] + nx * w, m[1] + ny * w]] }, [p, r] = e(.02), [u, v] = e(.3); b.part(t => t.poly([p, r, v, u], 9), B.obi); if (!lie) b.part(t => t.poly([[u[0] - 3, u[1] - 2], [u[0] + 1, u[1]], [p[0] + 1, p[1] + 1], [p[0] - 4, p[1] + 4 + ww * .4]], 9), B.obi) }
   if (!lie && rip[1]) { const m = T(.52); mark(Math.round(m[0] - 2), Math.round(m[1] - 1), rip[1]) }
   if (B.rope) { for (const [u, v] of [[.95, .5], [.6, .2]]) { const m = T(u), n = T(v); b.part(t => t.line(m[0] - 6, m[1], n[0] + 6, n[1], 9, .8), R_) } b.part(t => { t.line(hip[0] - 4, hip[1] - 3, hip[0] - 9, hip[1] + 7 + ww, 9, .8); t.line(hip[0] - 4, hip[1] - 3, hip[0] - 5, hip[1] + 10 + ww, 9, .8) }, R_) }
   if (B.apron && !lie) b.part(t => t.poly([[hip[0] - 2, hip[1] - 2], [hip[0] + 6, hip[1] - 2], [hip[0] + 9 + ww * .4, hip[1] + 9], [hip[0] - 8, hip[1] + 9], [hip[0] - 6, hip[1] - 2]], 9), CHECK(W_, L_));
@@ -951,7 +942,7 @@ let MYGEAR = PLAIN;
 /* returns {c: canvas, ox, oy}; mode 0 normal, 1 all black, 2 all red, 3 all white */
 function sprite(id, pn, wv, dir, rank, alt, mode = 0, G) {
   G = G || (id === 'ronin' ? MYGEAR : null);
-  const key = id + pn + wv + dir + (rank >= 3 ? 'r' : '') + (alt ? 'a' : '') + mode + (G ? G.join() + '+' + CHARM(G) + HUE(G) + SHAPE(G) : '') + (id === 'ronin' ? '/' + (TEAR(G) || '') : WORN ? '&' + wornBy(id) : ''); let s = spr.get(key); if (s) return s;
+  const key = id + pn + wv + dir + (rank >= 3 ? 'r' : '') + (alt ? 'a' : '') + mode + (G ? G.join() + '+' + CHARM(G) + HUE(G) + SHAPE(G) : '') + (id === 'ronin' ? '/' + (TEAR(G) || '') : ''); let s = spr.get(key); if (s) return s;
   const b = drawFighter(id, pn, wv, rank, alt, G), c = b.canvas(mode ? Array(10).fill([0, K, R_, W_][mode]) : null);
   if (dir < 0) { const m = mk(c.width, c.height), g = m.getContext('2d'); g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(c, 0, 0); s = { c: m, ox: c.width - OX - 1, oy: OY } } else s = { c, ox: OX, oy: OY };
   /* whoever floats does so in every picture; they come down only to die */
