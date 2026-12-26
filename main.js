@@ -617,7 +617,7 @@ function Shop(back = () => go(Town(0)), from = null) {
 
 /* ---------- 町: every place where money changes hands ---------- */
 /* one long road. The view follows the ronin; the names below are always all there, so any door is one press away */
-const DOORS = [['六文屋', 174, '六兵衛の　行商。品を　買う。', () => Shop()], ['賭場', 206, '賽を振って　文を　ふやす。', () => Toba()], ['鍛冶屋', 392, '試し斬り。刃を読む。音と姿。', () => Smithy()], ['茶屋', 548, '団子を　食べて　ひと休み。', () => Teahouse()], ['仕立屋', 675, 'お絹の　お題。服の　見本帳。', () => Tailor()]];
+const DOORS = [['六文屋', 174, '六兵衛の　行商。品を　買う。', () => Shop()], ['賭場', 206, '賽を振って　文を　ふやす。', () => Toba()], ['鍛冶屋', 392, '矢弾き。刃を読む。音と姿。', () => Smithy()], ['茶屋', 548, '団子を　食べて　ひと休み。', () => Teahouse()], ['仕立屋', 675, 'お絹の　お題。服の　見本帳。', () => Tailor()]];
 function Town(sel = Town.at || 0) {
   const spot = i => DOORS[i][1], view = v => Math.max(0, Math.min(420, v - 160)); let x = spot(sel), dir = 1, cam = view(x); const quit = () => go(Home()), m = new Menu(DOORS.map(d => ({ t: d[0], go: () => go(d[3]()) })), { sel, back: quit }), key = m.key;
   m.key = k => key.call(m, k === 'left' ? 'up' : k === 'right' ? 'down' : k);
@@ -657,7 +657,7 @@ const ANVIL = {
 };
 const isSword = eq => { const k = GEAR[0].items[eq[0]].kind; return !k || k === 'nito' };
 function forge() { if (!Array.isArray(SAVE.forge) || SAVE.forge.length !== 4) SAVE.forge = [[0], [0], [0], [0]]; return SAVE.forge = SAVE.forge.map(l => [...new Set([0, ...(Array.isArray(l) ? l.filter(i => i > 0 && i < 4) : [])])]) }
-const Smithy = res => counter('鍛冶屋', 2, FORGEROOM, n => res ? res.say : pickOne(ANVIL.hello, n), s => [{ t: '試し斬り', go: () => go(TryOut()) }, { t: '刃を　読んでもらう', go: () => { s.speak(reading(s.reads = s.reads === undefined ? 0 : s.reads + 1)); if (blade().r.length > 4) s.show(bladeCard(s)) } }, { t: '音を　打つ', go: () => go(Chime()) }, { t: '刀の姿を　変える', go: () => go(Forging()) }, { t: '一徹と　話す', go: () => s.speak(pickOne(ANVIL.talk, s.n())) }, { t: '町へ　もどる', go: () => go(Town(2)) }], { y: 29, dy: 16, start(s) {
+const Smithy = res => counter('鍛冶屋', 2, FORGEROOM, n => res ? res.say : pickOne(ANVIL.hello, n), s => [{ t: '矢弾き', go: () => go(TryOut()) }, { t: '刃を　読んでもらう', go: () => { s.speak(reading(s.reads = s.reads === undefined ? 0 : s.reads + 1)); if (blade().r.length > 4) s.show(bladeCard(s)) } }, { t: '音を　打つ', go: () => go(Chime()) }, { t: '刀の姿を　変える', go: () => go(Forging()) }, { t: '一徹と　話す', go: () => s.speak(pickOne(ANVIL.talk, s.n())) }, { t: '町へ　もどる', go: () => go(Town(2)) }], { y: 29, dy: 16, start(s) {
   if (!res || res.n === undefined) { res = null; return } const q = res; res = null; let u = 0; const card = { key() { if (u > 14) s.show(null) }, tick() { if (++u === 16 && q.pay) SND.play('coin') }, draw(g) {
     text(g, q.n + '本', 176, 40, W_, { a: .5, z: 2 }); if (q.top && q.n) text(g, '新記録', 176, 76, R_, { a: .5 }); else text(g, '最高　' + q.best + '本', 176, 76, L_, { a: .5 }); if (u > 16) text(g, q.pay ? q.pay + '文' : '文なし', 176, 98, q.pay ? W_ : L_, { a: .5 });
     if (q.first) { const p = sprite('ronin', 'idle0', Math.floor(T / 9) % 4, 1, 0, 0, 0, [0, SAVE.eq[1], 15, SAVE.eq[3], SAVE.eq[4], SAVE.eq[5], 0, 0, 0, SAVE.eq[9]]); g.save(); g.beginPath(); g.rect(222, 28, 98, 80); g.clip(); discB(g, D_, 272, 72, 28); g.drawImage(p.c, 268 - p.ox, 104 - p.oy); g.restore(); text(g, '矢絣の衣', 270, 108, R_, { a: .5 }) } hit(119, 27, VW - 119, VH - 27, () => card.key());
@@ -710,7 +710,7 @@ function reading(k) {
 }
 const bladeCard = s => { let u = 0; const b = blade(), r = b.r, sum = i => r.reduce((a, q) => a + q[i], 0), by = {}; r.forEach(q => { if (LOSS[q[1]]) by[q[1]] = (by[q[1]] || 0) + 1 }); const top = Object.keys(by).sort((x, y) => by[y] - by[x])[0], won = sum(0), row = (g, y, a, v, c = W_) => { text(g, a, 128, y, L_); text(g, v, 312, y, c, { a: 1 }) };
   const card = { key() { if (u > 14) s.show(null) }, tick() { u++ }, draw(g) { text(g, '近ごろの　' + kan(r.length) + '太刀', 128, 31, W_); row(g, 50, '斬った・斬られた', won + '・' + (r.length - won)); row(g, 68, '弾いた', sum(3) + '/' + sum(2)); row(g, 86, '守った', sum(4) + '回'); row(g, 104, '負け方', top ? LOSS[top] : 'なし', top ? R_ : W_); hit(119, 27, VW - 119, VH - 27, () => card.key()) } }; return card };
-/* ---------- 試し斬り ----------
+/* ---------- 矢弾き ----------
    一徹's doll shoots, the ronin turns the arrows aside. The ronin moves by the very rules of a duel (SIM), always with the plain sword's timing; only 弾 and 退く reach him, and he walks back to his mark by himself.
    An arrow meets him the way a thrown クナイ does in sim.js fly(). Two hits end it. RANGE: [arrows stopped, 文] */
 const RANGE = [[10, 20], [20, 50], [30, 100]], RANGE_FEE = 10, RANGE_DAY = 3, MARK_X = 92, DOLL_X = 254;
@@ -785,7 +785,7 @@ function tryOut(rec) {
     go(Smithy({ say, n, pay, first, top, best: o.best }));
   }), s = duelScreen(d, 'kaji'), on = s.enter; s.enter = () => { on.call(s); SND.fury() }; s.leave = () => d.finish(); go(s);
 }
-const TryOut = () => { const o = range(), s = menuScreen('試し斬り', [{ t: '始める　十文', go: () => tryOut(0) }, ...(o.clear ? [{ t: '記録に挑む　十文', go: () => tryOut(1) }] : []), { t: 'もどる', go: () => go(Smithy()) }], () => go(Smithy()), g => {
+const TryOut = () => { const o = range(), s = menuScreen('矢弾き', [{ t: '始める　十文', go: () => tryOut(0) }, ...(o.clear ? [{ t: '記録に挑む　十文', go: () => tryOut(1) }] : []), { t: 'もどる', go: () => go(Smithy()) }], () => go(Smithy()), g => {
   coins(g, 128, 14); text(g, SAVE.mon + '文', 138, 6, W_); RANGE.forEach(([n, p], i) => { const y = 36 + i * 22, on = o.best >= n; rect(g, on ? R_ : D_, 12, y, 60, 19); text(g, kan(n) + '本', 42, y + 1, W_, { a: .5 }); text(g, p + '文', 134, y + 1, on ? W_ : L_, { a: 1 }) });
   text(g, '最高　' + o.best + '本', 12, 108, W_); text(g, o.paid < RANGE_DAY ? '今日　文が出るのは　あと' + kan(RANGE_DAY - o.paid) + '回' : '今日の文は　もう　出ない', 12, 132, o.paid < RANGE_DAY ? L_ : R_); text(g, o.clear ? '記録に挑むと　矢は　止まらない。' : '三十本　防ぐと　一徹が　衣をくれる。', 12, 154, L_) }, { x: 164, y: 38, w: 150, dy: 24 }); s.enter = () => SND.music('kaji'); return s };
 function Forging() {
@@ -870,7 +870,7 @@ const forSale = (i, n) => goods().some(q => q[0] === i && q[1] === n), shadow = 
 function wayTo(i, n) {
   const it = GEAR[i].items[n], KN = k => k > 20 ? '二十' + (k % 10 ? KNUM[k % 10] : '') : KNUM[k];
   if (it.foe !== undefined) return SAVE.met.includes(it.foe) ? [FOES[it.foe].name + 'を　斬れば', '六文屋に　入荷します。'] : ['まだ　見ぬ　相手を', '斬れば　入荷します。'];
-  if (it.made) return ['自分で　仕立てると', '着られます。']; if (it.shot) return ['鍛冶屋の　試し斬りで', '矢を　三十本　防ぐ。'];
+  if (it.made) return ['自分で　仕立てると', '着られます。']; if (it.shot) return ['鍛冶屋の　矢弾きで', '矢を　三十本　防ぐ。'];
   if (it.days) return ['今日の三番を　すべて', KN(it.days) + '日　勝てば　届く。']; if (it.tale) return ['六兵衛さんの　話を', '聞くこと　' + KN(it.tale) + '回。']; if (it.run) return ['賭場で　続けて', KN(it.run) + '回　勝てば　もらえる。'];
   const who = Object.keys(LOOK).find(k => LOOK[k][0] === n); return [(who ? FOES.find(f => f.id === who).name : '六文屋の者') + 'に　交渉で', KN(it.wins) + '回　勝てば　もらえる。'];
 }

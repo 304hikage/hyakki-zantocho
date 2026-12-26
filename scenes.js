@@ -346,7 +346,7 @@ function stall(g, x, y, t, talk) {
   g.drawImage(tanuki(talk && t % 12 < 6 ? 1 : 0, t % 190 < 7 ? 1 : 0, Math.floor(t / 14) % 4), x, y);
 }
 
-/* ---------- 試し斬り: behind the forge ---------- */
+/* ---------- 矢弾き: behind the forge ---------- */
 /* the back yard: a plank wall, straw bundles behind the ronin, the glow of the furnace behind the doll */
 function yard(g) {
   let c = kept.get('yard'); if (!c) {
