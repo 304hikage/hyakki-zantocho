@@ -44,6 +44,10 @@ const SND = (() => {
     block: t => { noise(sfx, t, .12, .6, 900, 300); tone(sfx, t, 330, .1, .2, 'square', 180) }, smash: t => { noise(sfx, t, .3, .9, 700, 120); tone(sfx, t, 160, .3, .35, 'square', 50) },
     clash: t => { tone(sfx, t, 1100, .35, .18, 'square', 1060); tone(sfx, t, 1370, .3, .14, 'pulse'); noise(sfx, t, .2, .7, 4000, 1500) }, bash: t => { knock(t); noise(sfx, t, .16, .8, 420, 120); tone(sfx, t, 130, .16, .35, 'triangle', 60) },
     pori: t => { noise(sfx, t, .03, .8, 3200, 1400, 2); noise(sfx, t + .045, .05, .7, 2300, 900, 2); tone(sfx, t, 420, .04, .14, 'square', 160) },
+    /* 師匠の思い出: snow at the door, rain, the voice inside the book, and the master's own */
+    wind: t => { noise(sfx, t, 1.6, .16, 380, 900, 1.2); noise(sfx, t + 1.1, 1.4, .12, 800, 320, 1.2) }, rain: t => noise(sfx, t, .95, .1, 5200, 4600, .5),
+    hum: t => { for (const [f, d] of [[92.5, 0], [98, .3], [87.3, .7]]) { tone(sfx, t + d, f, 1.5, .13, 'triangle', f * .97); tone(sfx, t + d, f * 4.02, 1.1, .022, 'square', f * 3.9) } },
+    uta: (t, n, k) => { const f = 146.8 * 2 ** ((n + [.35, -.5, .15, .6, -.3][k % 5]) / 12); tone(sfx, t, f * .94, .09, .1, 'pulse', f); tone(sfx, t + .08, f, .3, .13, 'pulse', f * (k % 3 ? 1.015 : .95)); tone(sfx, t + .08, f * 2, .26, .035, 'square', f * 2.02) },
     rip: t => { noise(sfx, t, .07, .6, 6000, 3200, .8); noise(sfx, t + .07, .16, .55, 4600, 1500, .8) },
     kill: t => { noise(sfx, t, .3, 1, 7000, 600, 1); tone(sfx, t, 1800, .1, .2, 'square', 200) }, blood: t => { noise(sfx, t, .8, .5, 2400, 500, .6); tone(sfx, t, 90, .5, .3, 'triangle', 40) }, fall: t => { knock(t); noise(sfx, t, .2, .7, 240, 80); tone(sfx, t, 80, .2, .4, 'triangle', 40) },
     stamp: t => { knock(t); noise(sfx, t, .1, .9, 300, 100); tone(sfx, t, 120, .14, .4, 'triangle', 50) }, taiko: t => { knock(t); tone(sfx, t, 150, .3, .6, 'triangle', 48); noise(sfx, t, .06, .4, 500, 200) },
@@ -83,6 +87,8 @@ const SND = (() => {
   SONGS.kaji = { bpm: 96, root: 220, v: 'square', vol: .085, lead: S('0 . . . 0 1 0 . 5 . . . . . 1 . 0 . . . 0 1 5 . 7 . . . . . . . 8 . . . 7 . 5 . 7 . . . 5 . 1 . 0 . 1 . 5 . 1 . 0 . . . . . . .'), bass: S('-12 . -12 . . . -12 . -11 . -12 . . . -7 .'), drum: '#.k.#.kk#.k.#kk.', hot: { bpm: 148, bass: S('-12 . -12 -12 . -12 -12 . -11 . -11 -11 . -12 -7 .'), drum: '#ok.#o.k#ok.#okk' } };
   /* 茶屋: a kettle on low heat. Long soft notes, the bright scale again */
   SONGS.chaya = { bpm: 82, root: 349.2, v: 'triangle', vol: .16, lead: S('7 . . 9 12 . . . 9 . 7 . 5 . . . 2 . . 5 7 . . . . . . . . . . . 5 . . 7 9 . . . 12 . 14 . 12 . . . 9 . 7 . 5 . 2 . 0 . . . . . . .'), alt: S('. . . . . . 0 . . . . . . . 5 . . . . . . . 2 . . . . . . . 7 .'), bass: S('-12 . . . . . . . -7 . . . . . . . -10 . . . . . . . -5 . . . . . . .'), drum: 'm.......o.....m.' };
+  /* 師匠の思い出: his song as it should have gone, slow and far away */
+  SONGS.omoi = { bpm: 66, root: 293.7, v: 'triangle', vol: .15, lead: SONGS.title.lead, bass: S('-12 . . . . . . . -5 . . . . . . . -7 . . . . . . . -11 . . . -12 . . .'), drum: '................' };
   /* 仕立屋: a loom in three, and a thread that runs after itself */
   SONGS.shitate = { bpm: 122, root: 392, vol: .08, lag: 3, lead: S('0 5 7 12 7 5 1 5 8 13 8 5 0 5 7 12 . 13 12 . 8 7 . . 5 7 8 12 8 7 5 7 8 . 7 5 1 5 7 8 7 5 1 . 0 . . .'), bass: S('-24 . . -12 . . -23 . . -11 . . -24 . . -12 . . -19 . . -17 . .'), drum: 'm..t.om..t..' };
   /* one theme for each chief, every one faster than the road's own battle tune (132). v: voice of the lead, vol: how loud it is, alt: a second line, lag: the lead comes back that many steps later,

@@ -5,7 +5,7 @@ const cv = $('c'), g = cv.getContext('2d'), stage = $('stage'), pad = $('pad'), 
 g.imageSmoothingEnabled = false;
 
 /* ---------- saved data ---------- */
-const SAVE = { n: 1, best: 0, cleared: false, taught: 0, music: true, sfx: true, crt: true, calm: false, flip: false, skin: 0, mon: -1, own: [[0]], eq: [0], met: [], beat: null, log: {}, day: null, days: 0, dp: 0, shop: null, tale: 0, pal: 0, staff: {}, held: [], toba: null, tea: null, forge: null, range: null, blade: null, ring: null, way: null, sewn: null };
+const SAVE = { n: 1, best: 0, cleared: false, taught: 0, music: true, sfx: true, crt: true, calm: false, flip: false, skin: 0, mon: -1, own: [[0]], eq: [0], met: [], beat: null, log: {}, day: null, days: 0, dp: 0, shop: null, tale: 0, pal: 0, staff: {}, held: [], toba: null, tea: null, forge: null, range: null, blade: null, ring: null, way: null, sewn: null, omoi: [] };
 try { Object.assign(SAVE, JSON.parse(localStorage.getItem('hyakki1') || '{}')) } catch (e) {}
 const OPT = SAVE;
 const save = () => { try { localStorage.setItem('hyakki1', JSON.stringify(SAVE)) } catch (e) {} };
@@ -19,6 +19,7 @@ if (SAVE.own.length === 3) {
 SAVE.own = GEAR.map((s, i) => [...new Set([0, ...(Array.isArray(SAVE.own[i]) ? SAVE.own[i].filter(n => s.items[n]) : [])])]);
 GEAR[4].items.forEach((it, i) => { if (!it.cost && !it.days && !it.tale && !SAVE.own[4].includes(i)) SAVE.own[4].push(i) });
 if (!SAVE.staff || typeof SAVE.staff !== 'object') SAVE.staff = {}; if (!Array.isArray(SAVE.held)) SAVE.held = []; SAVE.held = SAVE.held.filter(q => Array.isArray(q) && GEAR[q[0]] && GEAR[q[0]].items[q[1]]).slice(-2); SAVE.pal = Math.max(0, SAVE.pal | 0); SAVE.tale = Math.max(0, Math.min(99, SAVE.tale | 0)); SAVE.dp = Math.max(0, Math.min(1099, SAVE.dp | 0)); SAVE.eq = okGear(SAVE.eq); MYGEAR = SAVE.eq;
+SAVE.omoi = Array.isArray(SAVE.omoi) ? [...new Set(SAVE.omoi.filter(v => Number.isInteger(v) && v >= 0 && v < 10))] : [];
 if (!Array.isArray(SAVE.met) || !SAVE.met.length) { SAVE.met = []; for (let i = 1; i < Math.min(SAVE.n, 101); i++) meet(foeAt(i).type) }
 /* who has been cut down opens that weapon in 装備. Older saves: count the battles won in the order they had then */
 if (!Array.isArray(SAVE.beat)) { SAVE.beat = []; const F1 = [[0, 0, 6, 1, 2, 3, 4, 0, 6], [7, 1, 8, 2, 6, 3, 7, 4, 8], [9, 0, 10, 7, 3, 8, 9, 2, 10]], A1 = [0, 6, 1, 8, 2, 7, 3, 9, 4, 10], won = SAVE.cleared ? 100 : Math.min(100, SAVE.n - 1); for (let n = 1; n <= won; n++) { const k = (n - 1) % 10, v = Math.floor((n - 1) / 10); beat(k === 9 ? (v % 2 && n < 100 ? 11 : 5) : F1[v] ? F1[v][k] : A1[(k + v * 3) % 10]) } save() }
@@ -71,7 +72,7 @@ const AGAIN = [['百の名は　帖に眠り', '浪人は　守り手となっ�
 /* title, two lines, then where the search for the master's killer stands */
 const VOLUMES = [
   ['荒野', '日の沈む野に', '最初の刃が待っていた。', ['相手は　すでに死んだ者。', '斬るのは　封じるため。']], ['水音', '川のほとりで', '姿の見えぬ　足音が増えていく。', ['師を斬ったのは　誰か。', '悪人どもは　何かを知る。']], ['古戦場', '骨はまだ', '負けたことを知らない。', ['師ほどの者が　一太刀で。', '命の札は　どうしたのか。']], ['竹の闇', '風が鳴る。', '斬られた竹が　後から落ちる。', ['師を斬って　泣いた男。', 'それは　どんな男か。']], ['鳥居道', 'くぐるたびに', '来た道が　消えていた。', ['同じ師に学んだ　兄弟子。', '思い当たるのは　ひとり。']],
-  ['血の月', '帖が　重くなった。', '斬った名の　重さだった。', ['兄弟子は　師が死ぬ前に', 'ふいに　家を出ていた。']], ['面の下', '斬った顔が', '夢の中で　名を呼ぶ。', ['兄弟子は　人を捨てたのか。', '答えは　まだ遠い。']], ['変わり身', '同じ顔が', '同じ手では　来ない。', ['帖の中から　人をあやつる。', 'そんな声が　あったのか。']], ['冥府口', '影が　ひとつ多い。', 'それは　自分の影ではない。', ['この先に　兄弟子がいる。', '師を斬った　男がいる。']], ['夜明け前', '残る名は　あと十。', '鬼の城が　燃えている。', ['師を斬らせた　声の主。', '黒鋼だけは　逃がさない。']]];
+  ['血の月', '帖が　重くなった。', '斬った名の　重さだった。', ['兄弟子は　師が死ぬ前に', 'ふいに　家を出ていた。']], ['面の下', '斬った顔が', '夢の中で　名を呼ぶ。', ['兄弟子は　人を捨てたのか。', '答えは　まだ遠い。']], ['変わり身', '同じ顔が', '同じ手では　来ない。', ['帖の中から　人をあやつる。', 'そんな声が　あったのか。']], ['冥府口', '影が　ひとつ多い。', 'それは　自分の影ではない。', ['この先に　兄弟子がいる。', '聞きたい事が　ひとつある。']], ['夜明け前', '残る名は　あと十。', '鬼の城が　燃えている。', ['師を斬らせた　声の主。', '黒鋼だけは　逃がさない。']]];
 const VPLACE = ['waste', 'river', 'grave', 'bamboo', 'torii', 'grave', 'town', 'camp', 'snow', 'castle'];
 /* what each tenth opponent leaves behind when they fall */
 const LAST = [[['「守り手を　斬ったのは', '俺ではない……。」']], [['「帖の中から　見ていた。', 'ただ一太刀　だったよ。」']], [['「斬った男は', '泣いておったぞ。」']], [['「お前と同じ　構えの男さ。', 'こればかりは　まことよ。」']],
@@ -408,7 +409,7 @@ const Settings = () => {
   const tog = (k, name, a = '入', b = '切') => { const f = d => { OPT[k] = !OPT[k]; save(); applyOpt(); layout() }; return { t: () => name + '　' + (OPT[k] ? a : b), go: f, adj: f, one: 1 } };
   return menuScreen('設定', [tog('music', '音楽'), tog('sfx', '効果音'), tog('crt', '走査線'), tog('calm', '点滅と揺れ', '控えめ', 'ふつう'), tog('flip', '操作ボタン', '左右逆', 'ふつう')], () => go(Home()), g => { if (TOUCH) text(g, '一度押すと　変わります', 60, 6, L_); text(g, TOUCH ? '◀◀　▶▶　二度押しで　素早く動く' : '←→二度で素早く　Z斬 X弾 C守', 12, 158, L_) }, { x: 40, y: 40, w: 230, dy: 22 });
 };
-const Book = () => { const done = SAVE.cleared ? 100 : SAVE.n - 1; let p = done > 50 && done < 100 ? 50 : 0; const flip = () => { p = 50 - p; SND.play('move') }, open = t => { SND.play('ok'); go(Foe(t)) }, lore = () => { SND.play('ok'); go(Lore(done)) }, songs = () => { SND.play('ok'); go(Tunes()) }, foes = () => open(SAVE.met[0] || 0); let at = 0; const lit = i => TOUCH || at === i ? R_ : D_; return {
+const Book = () => { const done = SAVE.cleared ? 100 : SAVE.n - 1; let p = done > 50 && done < 100 ? 50 : 0; const flip = () => { p = 50 - p; SND.play('move') }, open = t => { SND.play('ok'); go(Foe(t)) }, lore = () => { SND.play('ok'); go(Tale(done)) }, songs = () => { SND.play('ok'); go(Tunes()) }, foes = () => open(SAVE.met[0] || 0); let at = 0; const lit = i => TOUCH || at === i ? R_ : D_; return {
   draw(g) {
     rect(g, K, 0, 0, VW, VH); text(g, '斬刀帖', 8, 6, W_); text(g, done + '人', 66, 6, L_); rect(g, lit(0), 118, 3, 124, 21); text(g, '敵を知る　' + SAVE.met.length + '/' + FOES.filter(f => !f.shop).length, 180, 5, W_, { a: .5 }); hit(112, 0, 136, 28, foes); rect(g, R_, 0, 26, VW, 2); cells(g, p, 50, done, 10, 33, 30, 24); backMark(g, () => go(Home()));
     text(g, '◀', 6, 158, W_); text(g, p ? '五十一〜百' : '一〜五十', 70, 158, W_, { a: .5 }); text(g, '▶', 134, 158, W_, { a: 1 }); hit(0, 154, 140, 26, flip); rect(g, lit(1), 144, 157, 76, 20); text(g, '曲を聴く', 182, 158, W_, { a: .5 }); hit(141, 154, 82, 26, songs); rect(g, lit(2), 226, 157, 88, 20); text(g, '帖のいわれ', 270, 158, W_, { a: .5 }); hit(223, 154, 97, 26, lore);
@@ -1106,20 +1107,60 @@ const story = () => SAVE.n > 1 || SAVE.cleared ? go(Resume()) : newStory();
 /* pictures behind the opening: the fallen master, the hundred scattering, the ronin */
 function openArt(g, p) {
   discB(g, R_, 160, 200, 74); const put = (id, pose, x, mode, G, alt = 0) => { const s = sprite(id, pose, Math.floor(T / 9) % 4, x > 160 ? -1 : 1, 0, alt, mode, G); g.drawImage(s.c, x - s.ox, 176 - s.oy) };
-  if (p === 3) put('ronin', 'down0', 150, 0, PLAIN, 1); else if (p === 4) for (const [id, x] of [['tengu', 118], ['oni', 158], ['kitsune', 204]]) put(id, 'idle0', x, 1); else if (p > 4) put('ronin', 'idle0', 150, 0);
+  if (p === 3) put('ronin', 'down0', 150, 0, [0, 5, 0, 0, 9, 0, 0]); else if (p === 4) for (const [id, x] of [['tengu', 118], ['oni', 158], ['kitsune', 204]]) put(id, 'idle0', x, 1); else if (p > 4) put('ronin', 'idle0', 150, 0);
+}
+/* 帖のいわれ: the story told so far, and the films already seen */
+function Tale(done) {
+  const has = v => done >= (v + 1) * 10 || SAVE.omoi.includes(v), back = () => go(Book()); let i = Tale.at || 0; const turn = d => { i = Tale.at = (i + d + 11) % 11; SND.play('move') }, open = () => { if (!i) { SND.play('ok'); go(Lore(done)) } else if (has(i - 1)) { SND.play('ok'); go(Omoi(i - 1, () => { SND.music('title'); go(Tale(done)) })) } else SND.play('no') }, quit = () => { SND.play('no'); back() };
+  return { key(k) { if (k === 'left' || k === 'up') turn(-1); else if (k === 'right' || k === 'down') turn(1); else if (k === 'ok') open(); else if (k === 'back') quit() }, draw(g) {
+    rect(g, K, 0, 0, VW, VH); const ok = !i || has(i - 1), w = 176, h = 77; if (!Tale.c) Tale.c = mk(VW, VH); const q = Tale.c.getContext('2d'); if (!i) titleArt(q, T, 1); else if (ok) FILM.S[i - 1](q, T, OMOI[i - 1][1].length > 2 ? 1 : 0, T % 240);
+    rect(g, W_, 71, 33, w + 2, 100); if (ok) g.drawImage(Tale.c, 72, i ? 14 : 62, w, 98, 72, 34, w, 98); else { rect(g, K, 72, 34, w, 98); text(g, '？', 160, 67, D_, { a: .5, z: 2 }) }
+    text(g, '帖のいわれ　' + (i + 1) + '/11', 12, 6, W_); rect(g, R_, 0, 26, VW, 2); backMark(g, quit); text(g, '◀', 26, 74, R_); text(g, '▶', 294, 74, R_, { a: 1 }); hit(0, 30, 70, 106, () => turn(-1)); hit(250, 30, 70, 106, () => turn(1)); hit(72, 34, w, 142, open);
+    text(g, !i ? done < 10 ? '斬刀帖の　はじまり' : 'はじまりと　親玉の言葉' : ok ? '師の思い出　' + OMOI[i - 1][0] : '？？？', 160, 137, W_, { a: .5 }); text(g, ok ? TOUCH ? '押すと　見られる。' : '決定で　見る。' : fullName(i * 10) + 'を　倒すと　見られる。', 160, 157, L_, { a: .5 });
+  } };
 }
 /* 帖のいわれ: the opening again, and whatever the fallen have told so far */
-const Lore = done => { const list = PROLOGUE.slice(), n0 = list.length; for (let k = 0; k < Math.floor(done / 10); k++) LAST[k].forEach((q, i) => list.push(i ? q : [CHIEF[k], ...q])); return pages(list, () => go(Book()), (g, p) => p < n0 ? openArt(g, p) : discB(g, R_, 160, 214, 74)) };
+const Lore = done => { const list = PROLOGUE.slice(), n0 = list.length; for (let k = 0; k < Math.floor(done / 10); k++) LAST[k].forEach((q, i) => list.push(i ? q : [CHIEF[k], ...q])); return pages(list, () => go(Tale(done)), (g, p) => p < n0 ? openArt(g, p) : discB(g, R_, 160, 214, 74)) };
 /* the last words of a tenth opponent */
 function farewell(n, then) {
   const f = foeAt(n), id = FOES[f.type].id;
   go(pages(LAST[n / 10 - 1], then, (g, p) => { discB(g, R_, 160, 196, 74); const him = n === 90, s = him ? sprite('ronin', 'kneel0', 0, -1, 0, 1, 0, PLAIN) : sprite(id, 'kneel0', 0, -1, f.rank, 0); if (n === 50 && p) return; g.drawImage(s.c, 160 - s.ox, standY(s, LAST[n / 10 - 1][p].length) - s.oy) }));
 }
+/* 師匠の思い出: [title, pairs of lines]. One after each chief, the first time only; 帖のいわれ keeps them */
+const OMOI = [
+  ['棒のない戸', [['師の家の戸には　棒がない。', '冬は　鼻の中まで　凍った。'], ['「閉めたら　帰れんだろう。」', 'だれの事かは　聞かなかった。']]],
+  ['柿の皮一枚', [['柿の　皮一枚で　刀を止めろ。', 'それが　最初の　稽古だった。'], ['「斬るより　止める方が難しい。」', 'ひと月　毎晩　柿を食った。']]],
+  ['下手な歌', [['師は　毎晩　歌った。', 'ひどく　下手だった。'], ['笑いすぎて　泣く者までいた。', 'もう　やめてくれと　頼んだ。'], ['「そのうちな。」', 'その晩は　二曲に　ふえた。']]],
+  ['前の背中', [['構えは　前の背中を　まねた。', '直せと　言われた　癖まで。'], ['師は　二人を見て　笑った。', '「どちらが　影だ。」']]],
+  ['手をつく', [['銭が消え　師に　疑われた。', 'かばったのは　兄弟子だけだ。'], ['銭は　師の袖から　出てきた。', '師は　土間に　手をついた。'], ['「すまん。わしが　間違えた。」', 'お澄には　もう　言えない。']]],
+  ['三つ目のおわん', [['血の　つながらぬ　三人だった。', 'おわんは　いつも　三つ並んだ。'], ['兄弟子が　出ていった　朝も。', '「そのうち　帰る。」'], ['夜　師は　三つ目の　おわんで', '冷めた汁を　だまって　飲んだ。']]],
+  ['歌のない夜', [['一度だけ　師が　熱で寝こんだ。', '歌のない　夜は　長かった。'], ['こげたかゆを　師は残さず食べた。', '帖の番は　兄弟子が　かわった。'], ['朝　兄弟子は　眠そうだった。', '二度　呼んでも　返事がない。']]],
+  ['歌の訳', [['師は　帖に　向かって　歌った。', '人に　聞かせる歌では　ない。'], ['帖の声を　消す歌だった。', '下手なのは　本当だ。']]],
+  ['団子を三本', [['「団子を　三本。急がずともよい。」', 'あの夕方　師は　使いを頼んだ。'], ['家には　もう　二人しかいない。', '師は　赤い布を　していなかった。']]],
+  ['大きな笠', [['初めて　会った日は　雨だった。', '師は　笠を　かぶせてくれた。'], ['前が　見えないと　言うと', '「そのうち　合う。」と　笑った。'], ['師は　ぬれたまま　歌った。', '笠は　今　ちょうどよい。']]],
+];
+/* what is heard: [film, pair (-1: any), first frame, every so many frames (0: once), sound, number] */
+const OMOI_FX = [[0, -1, 20, 210, 'wind'], [1, 0, 78, 0, 'swing'], [1, 0, 78, 0, 'pori'], [1, 0, 104, 0, 'step'], [1, 1, 38, 120, 'pori'], [3, -1, 52, 84, 'swing'], [4, 1, 50, 0, 'coin'], [4, 1, 118, 0, 'fall'], [4, 2, 26, 0, 'stamp'], [5, 2, 120, 0, 'step'], [6, 0, 40, 160, 'bell'], [6, 1, 150, 0, 'glintR'], [6, 2, 20, 0, 'door'], [7, -1, 4, 150, 'hum'], [8, 0, 30, 60, 'step'], [9, -1, 0, 46, 'rain'], [9, 2, 126, 0, 'taiko']];
+/* his song: the tune of the title, never quite on the note */
+const UTA = [12, 8, 7, 5, 7, 8, 7, 5, 1, 0, 0, 1, 5, 7, 8, 12, 13, 12, 8, 7, 5, 1, 0];
+function Omoi(v, next) {
+  const [title, list] = OMOI[v]; let p = 0, u = 0, t = 0, left = false, out = 0; const len = () => list[p].join('').length * 3 + 24, hold = () => len() + 150 + (v === 9 && p === 2 ? 60 : 0), leave = () => { if (!left) { left = true; next() } }, turn = () => { if (p < list.length - 1) { p++; u = 0 } else if (!out) out = 1 };
+  return { enter() { SND.music(v === 6 || v === 7 ? null : 'omoi'); if (!SAVE.omoi.includes(v)) { SAVE.omoi.push(v); save() } }, tick() {
+    if (++t < 8 && t % 2 && list[t >> 1]) FILM.S[v]((Omoi.c = Omoi.c || mk(VW, VH)).getContext('2d'), 60, t >> 1, 60);      // painted while the screen is still black
+    if (out) { if (++out > 34) leave(); return }
+    for (const [a, b, at, each, s] of OMOI_FX) if (a === v && (b < 0 ? t : b === p ? u : -1) >= at && (((b < 0 ? t : u) - at) % (each || 1e9)) === 0) SND.play(s);
+    if ((v === 2 || v === 7 || v === 9 && p !== 1 && !(p === 2 && u > 126)) && t % 26 === 14) SND.play('uta', UTA[Math.floor(t / 26) % UTA.length], Math.floor(t / 26));
+    if (++u > hold()) turn();
+  }, key(k) { if (k === 'back' || k === 'pause') { SND.play('no'); leave() } else if (t > 14 && !out) { SND.play('move'); if (u < len()) u = len(); else turn() } }, draw(g) {
+    FILM.S[v](g, t, p, u); FILM.dark(g, Math.max(1 - t / 20, out / 30)); rect(g, K, 0, 0, VW, 14); rect(g, K, 0, VH - 40, VW, 40); if (t < 130 && !out) text(g, title, 160, 0, L_, { a: .5 });
+    let n = Math.floor((u - 24) / 3); if (!out) list[p].forEach((s, k) => { text(g, s.slice(0, Math.max(0, n)), 160 - s.length * 8, 143 + k * 18, W_); n -= s.length }); text(g, 'SKIP', 314, 3, D_, { a: 1, f: EN }); hit(248, 0, 72, 34, () => { SND.play('no'); leave() });
+  } };
+}
 /* two volumes have a sight of their own, for the eye only: the red moon, and the castle on fire */
 const viewOf = n => n > 50 && n <= 60 ? { view: 'moon' } : n > 90 ? { view: 'fire', place: 'castle' } : {};
 /* a volume opens on its own land, seen in the dark */
 const land = v => (g, p) => { g.drawImage(scene(VPLACE[v]), 0, 0); if (v === 5) { discB(g, K, 84, 44, 33); discB(g, R_, 84, 44, 31) } for (let y = 0; y < VH; y += 2) for (let x = y % 4 / 2; x < VW; x += 2) rect(g, K, x, y, 1, 1); rect(g, K, 0, 44, VW, 64); rect(g, D_, 0, 44, VW, 1); rect(g, D_, 0, 107, VW, 1) };
-function newStory() { SAVE.n = 1; save(); SND.music(null); if (SAVE.cleared) go(pages(AGAIN, () => battle(1), g => openArt(g, 5))); else battle(1) }      // the film before the title has told the rest
+function newStory() { SAVE.n = 1; if (!SAVE.cleared) SAVE.omoi = []; save(); SND.music(null); if (SAVE.cleared) go(pages(AGAIN, () => battle(1), g => openArt(g, 5))); else battle(1) }      // the film before the title has told the rest
 function battle(n) {
   const v = Math.floor((n - 1) / 10), V = VOLUMES[v];
   if ((n - 1) % 10 === 0 && battle.v !== n) { battle.v = n; SND.music(null); go(pages([[kan(v + 1) + 'の巻', V[0]], [V[1], V[2]], V[3]], () => battle(n), land(v))); return }
@@ -1166,7 +1207,7 @@ function storyDuel(n, re) {
 }
 function Stamp(n, pay = 0, got = null, again = false) {
   const v = Math.floor((n - 1) / 10) * 10; let left = false; const keep = !again && n % 10 === 0;      // a chief: 一徹 has a keepsake waiting
-  const next = () => { if (left) return; left = true; if (again && n < 100) go(Resume()); else if (n >= 100) farewell(n, () => { SND.music('dawn'); go(pages(ENDING, () => go(Credits), (g, p) => discB(g, R_, 160, 230 - p * 9, 74))) }); else if (n % 10 === 0) farewell(n, () => battle(n + 1)); else battle(n + 1) };
+  const film = f => { const v = n / 10 - 1; SAVE.omoi.includes(v) ? f() : go(Omoi(v, f)) }, next = () => { if (left) return; left = true; if (again && n < 100) go(Resume()); else if (n >= 100) farewell(n, () => film(() => { SND.music('dawn'); go(pages(ENDING, () => go(Credits), (g, p) => discB(g, R_, 160, 230 - p * 9, 74))) })); else if (n % 10 === 0) farewell(n, () => film(() => battle(n + 1))); else battle(n + 1) };
   return { enter() { SND.music(null) }, tick() { if (T === 34) SND.play('stamp'); if (T === 44) SND.play('win'); if (T === 100 && pay) SND.play('coin'); if (T > (keep && got ? 440 : got || keep ? 330 : 230)) next() }, key(k) { if (k === 'back') { SND.play('no'); go(Home()) } else if (T > 40) next() }, draw(g) {
     rect(g, K, 0, 0, VW, VH); text(g, '斬刀帖', 160, 10, W_, { a: .5, z: 2 }); cells(g, v, 10, T < 34 ? n - 1 : n, 10, 62, 30, 30); const x = 10 + (n - 1 - v) * 30 + 14, z = T < 34 ? 6 - T / 34 * 5 : 1; if (T < 34) text(g, '斬', x, 76 - 9 * z, R_, { a: .5, z: Math.max(1, Math.round(z)) }); else if (T < 40) for (let i = 0; i < 12; i++) rect(g, R_, x + Math.cos(i / 1.9) * (T - 26) * 3, 76 + Math.sin(i / 1.9) * (T - 26) * 3, 2, 2);
     if (T > 44) { text(g, fullName(n) + '　を封じた', 160, 104, W_, { a: .5 }); text(g, n < 100 ? '残り　' + (100 - n) + '人' : '百の名が　戻った', 160, 121, R_, { a: .5 }); const news = keep && (!got || T > 230) ? '一徹が　形見の飾りを　作っている' : got; if (news && T > 100) { rect(g, R_, 0, 42, VW, 18); text(g, news, 160, 42, W_, { a: .5 }) } if (T > 70) text(g, '＋' + pay + '文', 160, 139, W_, { a: .5 }); if (T % 40 < 26) text(g, '▼', 160, 160, W_, { a: .5 }) }
@@ -1333,5 +1374,5 @@ function paint() {
 let lastT = 0, acc = 0;
 function loop(now) { requestAnimationFrame(loop); acc += Math.min(200, now - lastT); lastT = now; let n = 0; while (acc >= 16.6 && n < 8) { tick(); acc -= 16.667; n++ } if (n >= 8) acc = 0; if (n) paint() }
 pad.querySelectorAll('.l .b').forEach((el, i) => { el.dataset.b = i ? 'right' : 'left' });
-if (document.fonts) { document.fonts.addEventListener('loadingdone', clearText); const all = JSON.stringify([String(Tailor), String(Remake), DYES, CUTS, CRESTS.map(q => q[0]), TWIN, LOOK, PALS, CREW, String(haggle), YARN, KEEPSAKE, CUT, ENDTALK, TEASE, SHRUG, String(Shop), String(gossip), String(Toba), String(Town), String(castOf), DEN, PRIZE, ANVIL, THREAD, DEN, TRICKS, String(kabuName), String(Toba), STEAM, DANGO, SWEET, ERRAND, FOLK, String(Folk), FORGE, CLOTH, String(Sewing), String(wayTo), String(Swatch), String(closet), String(nameOf), String(DOORS), String(Smithy), String(Chime), String(Tailor), String(WAYS), String(gained), String(Lessons), JSON.stringify(TONES), CHARMS, HUES, MITATE, String(Craft), String(Hang), CALL, String(Range), String(tryOut), String(Stamp), String(TryOut), String(Forging), String(Tailor), String(Teahouse), GEAR, NOTE, MARK, PROLOGUE, TALE, GUIDE, VOLUMES, ENDING, TRAIT, FOES, RANK, LESSONS, BOAST, WHY, HOWS, CHIEF, TUNES, ADVICE, AGAIN, LAST, CRIME, DAN, HOW, LEARN]) + KNUM + '＝指南書前次へ対刀とりえ素早く斬合「」濡衣であった狐火に倒罪帖のいわれ封戻百鬼斬刀帖ひゃっきざんとうちょう勝負弾相打崩砕構本人（）？＋－…。、　０１２３４５６７８９'; document.fonts.load('16px DotGothic16', all).catch(() => {}); document.fonts.load('8px "Press Start 2P"', 'HIKAGE').catch(() => {}) }
+if (document.fonts) { document.fonts.addEventListener('loadingdone', clearText); const all = JSON.stringify([OMOI, String(Tale), String(Tailor), String(Remake), DYES, CUTS, CRESTS.map(q => q[0]), TWIN, LOOK, PALS, CREW, String(haggle), YARN, KEEPSAKE, CUT, ENDTALK, TEASE, SHRUG, String(Shop), String(gossip), String(Toba), String(Town), String(castOf), DEN, PRIZE, ANVIL, THREAD, DEN, TRICKS, String(kabuName), String(Toba), STEAM, DANGO, SWEET, ERRAND, FOLK, String(Folk), FORGE, CLOTH, String(Sewing), String(wayTo), String(Swatch), String(closet), String(nameOf), String(DOORS), String(Smithy), String(Chime), String(Tailor), String(WAYS), String(gained), String(Lessons), JSON.stringify(TONES), CHARMS, HUES, MITATE, String(Craft), String(Hang), CALL, String(Range), String(tryOut), String(Stamp), String(TryOut), String(Forging), String(Tailor), String(Teahouse), GEAR, NOTE, MARK, PROLOGUE, TALE, GUIDE, VOLUMES, ENDING, TRAIT, FOES, RANK, LESSONS, BOAST, WHY, HOWS, CHIEF, TUNES, ADVICE, AGAIN, LAST, CRIME, DAN, HOW, LEARN]) + KNUM + '＝指南書前次へ対刀とりえ素早く斬合「」濡衣であった狐火に倒罪帖のいわれ封戻百鬼斬刀帖ひゃっきざんとうちょう勝負弾相打崩砕構本人（）？＋－…。、　０１２３４５６７８９'; document.fonts.load('16px DotGothic16', all).catch(() => {}); document.fonts.load('8px "Press Start 2P"', 'HIKAGE').catch(() => {}) }
 applyOpt(); cur = Boot; layout(); Boot.enter(); requestAnimationFrame(t => { lastT = t; loop(t) }); cv.focus({ preventScroll: true });
