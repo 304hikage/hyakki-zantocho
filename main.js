@@ -670,7 +670,7 @@ const Smithy = res => counter('鍛冶屋', 2, FORGEROOM, n => res ? res.say : pi
 /* 見立て: SAVE.shape = { own: [weapon * 10 + which], on: { weapon: which } } */
 { const o = SAVE.shape && typeof SAVE.shape === 'object' ? SAVE.shape : {}, own = [], on = {}; for (const w in MITATE) MITATE[w].forEach((q, i) => { const c = w * 10 + i + 1; if (Array.isArray(o.own) && o.own.includes(c)) { own.push(c); if (o.on && o.on[w] === i + 1) on[w] = i + 1 } }); SAVE.shape = { own, on } }
 SHAPE = G => !G ? 0 : G.other ? G.shape | 0 : SAVE.shape.on[G[0]] | 0;
-const armName = G => { const it = GEAR[0].items[G[0]], q = MITATE[G[0]] && MITATE[G[0]][SHAPE(G) - 1]; return it.name + (q ? '「' + q[0] + '」' : '') };
+const armName = G => { const it = GEAR[0].items[G[0]], q = MITATE[G[0]] && MITATE[G[0]][SHAPE(G) - 1]; return q ? it.name.replace('河童の', '') + '「' + q[0] + '」' : it.name };
 HUE = G => !G ? 0 : G.other ? G[7] & 3 : SAVE.hue[G[0]] | 0;
 CHARM = G => !G ? 0 : G.other ? G.charm | 0 : SAVE.charm.on[G[0]] | 0;
 const Craft = () => counter('鍛冶屋', 2, FORGEROOM, n => [['どこを　こしらえる。', '強さは　変わらんぞ。'], ['武器は　友じゃ。', 'たまには　着飾らせて　やれ。']][n % 2], () => [{ t: '飾りを　付ける', go: () => go(Hang()) }, { t: '色を　変える', go: () => go(Hang(1)) }, { t: '形を　見立てる', go: () => go(Hang(2)) }, { t: '弾く音を　変える', go: () => go(Chime()) }, { t: '刀の　刃文と鍔', go: () => go(Forging()) }, { t: 'もどる', go: () => go(Smithy()) }], { y: 29, dy: 16, quit: () => go(Smithy()) });
