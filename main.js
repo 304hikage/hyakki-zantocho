@@ -5,7 +5,7 @@ const cv = $('c'), g = cv.getContext('2d'), stage = $('stage'), pad = $('pad'), 
 g.imageSmoothingEnabled = false;
 
 /* ---------- saved data ---------- */
-const SAVE = { n: 1, best: 0, cleared: false, taught: 0, music: true, sfx: true, crt: true, calm: false, flip: false, skin: 0, mon: -1, own: [[0]], eq: [0], met: [], beat: null, log: {}, day: null, days: 0, dp: 0, shop: null, tale: 0, pal: 0, staff: {}, held: [], toba: null, tea: null, forge: null, silk: null, range: null, blade: null, ring: null, way: null, rip: null };
+const SAVE = { n: 1, best: 0, cleared: false, taught: 0, music: true, sfx: true, crt: true, calm: false, flip: false, skin: 0, mon: -1, own: [[0]], eq: [0], met: [], beat: null, log: {}, day: null, days: 0, dp: 0, shop: null, tale: 0, pal: 0, staff: {}, held: [], toba: null, tea: null, forge: null, silk: null, range: null, blade: null, ring: null, way: null, rip: null, guest: null };
 try { Object.assign(SAVE, JSON.parse(localStorage.getItem('hyakki1') || '{}')) } catch (e) {}
 const OPT = SAVE;
 const save = () => { try { localStorage.setItem('hyakki1', JSON.stringify(SAVE)) } catch (e) {} };
@@ -617,7 +617,7 @@ function Shop(back = () => go(Town(0)), from = null) {
 
 /* ---------- 町: every place where money changes hands ---------- */
 /* one long road. The view follows the ronin; the names below are always all there, so any door is one press away */
-const DOORS = [['六文屋', 174, '六兵衛の　行商。品を　買う。', () => Shop()], ['賭場', 206, '賽を振って　文を　ふやす。', () => Toba()], ['鍛冶屋', 392, '矢弾き。武器の　飾りと　音。', () => Smithy()], ['茶屋', 548, '団子を　食べて　ひと休み。', () => Teahouse()], ['仕立屋', 675, 'お絹の　お題。服の　見本帳。', () => Tailor()]];
+const DOORS = [['六文屋', 174, '六兵衛の　行商。品を　買う。', () => Shop()], ['賭場', 206, '賽を振って　文を　ふやす。', () => Toba()], ['鍛冶屋', 392, '矢弾き。武器の　飾りと　音。', () => Smithy()], ['茶屋', 548, '団子を　食べて　ひと休み。', () => Teahouse()], ['仕立屋', 675, '客の　着付け。お絹の　お題。', () => Tailor()]];
 function Town(sel = Town.at || 0) {
   const spot = i => DOORS[i][1], view = v => Math.max(0, Math.min(420, v - 160)); let x = spot(sel), dir = 1, cam = view(x); const quit = () => go(Home()), m = new Menu(DOORS.map(d => ({ t: d[0], go: () => go(d[3]()) })), { sel, back: quit }), key = m.key;
   m.key = k => key.call(m, k === 'left' ? 'up' : k === 'right' ? 'down' : k);
@@ -641,12 +641,12 @@ function counter(name, at, art, hello, list, o = {}) {
   const m = new Menu(list(s), { x: 130, y: o.y || 38, dy: o.dy || 24, w: 184, back: quit }); return s;
 }
 /* choosing by looking: the ronin at twice his size, rows of ◀ ▶, a price and a button. rows: [name, () => list, get, set] */
-function fitting(title, back, rows, eq, price, buy, note) {
+function fitting(title, back, rows, eq, price, buy, note, other, who) {
   const turn = (r, d) => { const n = r[1]().length; if (n) r[3]((r[2]() + d + n) % n) }, len = r => Math.max(...r[1]().map(v => v.length), 1), quit = () => back(), P = () => price();
   const items = rows.map(r => ({ t: () => r[0] + '◀' + wide(r[1]()[r[2]()] || '', len(r)) + '▶', adj: d => turn(r, d) })), m = new Menu([...items, { t: () => P()[1], go: () => buy(P()[0]) }], { x: 126, y: 33, dy: 21, w: 190, back: quit });
   return { menu: m, enter() { SND.music(HOUSE[title]) }, draw(g) {
-    rect(g, K, 0, 0, VW, VH); g.save(); g.beginPath(); g.rect(0, 28, 118, 152); g.clip(); discB(g, D_, 58, 98, 50); rect(g, D_, 0, 172, 118, 1); hero(g, 58, 171, eq(), 71); g.restore(); rect(g, W_, 118, 28, 1, 152);
-    text(g, title, 12, 6, W_); coins(g, 128, 14); text(g, SAVE.mon + '文', 138, 6, W_); rect(g, R_, 0, 26, VW, 2); backMark(g, quit); m.draw(g); const p = P()[0]; rect(g, D_, 124, 140, 190, 1); note(p).forEach((l, i) => text(g, l, 126, 144 + i * 17, i ? L_ : W_));
+    rect(g, K, 0, 0, VW, VH); g.save(); g.beginPath(); g.rect(0, 28, 118, 152); g.clip(); discB(g, D_, 58, 98, 50); rect(g, D_, 0, 172, 118, 1); if (other) other(g); else hero(g, 58, 171, eq(), 71); g.restore(); rect(g, W_, 118, 28, 1, 152);
+    text(g, who || title, 12, 6, W_); coins(g, 128, 14); text(g, SAVE.mon + '文', 138, 6, W_); rect(g, R_, 0, 26, VW, 2); backMark(g, quit); m.draw(g); const p = P()[0]; rect(g, D_, 124, 140, 190, 1); note(p).forEach((l, i) => text(g, l, 126, 144 + i * 17, i ? L_ : W_));
   } };
 }
 /* ---------- 鍛冶屋 ---------- */
@@ -816,7 +816,7 @@ function rend() { const eq = SAVE.eq; if (eq[6]) return; const v = rips(eq), at 
 const torn = () => SAVE.eq[6] ? 0 : rips(SAVE.eq).filter(n => n === 1).length;
 function Mending() {
   let k = 0, said = null; const eq = () => { const q = [...SAVE.eq]; q[6] = 0; return q }, state = () => { const v = rips(SAVE.eq), t = v.filter(n => n === 1).length; return [v, t, !t && v.some(n => n > 1 && n !== k + 2)] };
-  const s = fitting('仕立屋', () => go(Tailor()), [['糸　　', () => THREADS, () => k, v => { k = v; said = null }]], eq, () => { const [v, t, other] = state(); return t ? [MEND, MEND + '文で　繕う'] : other ? [MEND, MEND + '文で　糸を替える'] : [0, v.some(n => n) ? 'この糸で　済み' : 'ほころびは　ない'] }, c => {
+  const s = fitting('仕立屋', () => go(Wardrobe()), [['糸　　', () => THREADS, () => k, v => { k = v; said = null }]], eq, () => { const [v, t, other] = state(); return t ? [MEND, MEND + '文で　繕う'] : other ? [MEND, MEND + '文で　糸を替える'] : [0, v.some(n => n) ? 'この糸で　済み' : 'ほころびは　ない'] }, c => {
     if (!c) { SND.play('no'); return } if (SAVE.mon < c) { SND.play('no'); said = ['あと　' + (c - SAVE.mon) + '文　ですわ。', 'お待ち　しております。']; return }
     const [v, t] = state(); SAVE.mon -= c; setRips(SAVE.eq, v.map(n => t ? n === 1 ? k + 2 : n : n && k + 2)); save(); SND.play('coin'); said = ['縫い上がりました。', '縫い目も　柄の　うち。'] },
     c => { const [v, t] = state(); return said || (t ? ['裂け目が　' + kan(t) + 'か所。', '繕うと　縫い目が残る。'] : v.some(n => n) ? ['縫い目が　' + kan(v.filter(n => n).length) + 'か所。', c ? '糸の色を　替えます？' : ''] : ['きれいな　お召し物。', '斬られたら　おいで。']) });
@@ -831,7 +831,7 @@ function manners() {
 /* the first win over 舞姫 or 力士 brings goods to the shop and a 所作 besides */
 const gained = (it, type) => { const w = WAYS.find(q => q[2] && q[2] === FOES[type].id); return w ? it + 'が入荷　所作「' + w[0] + '」を習得' : it + 'を　六文屋が仕入れた' };
 const Lessons = () => {
-  let u = 0, was = -1, said = null, sure = -1; const quit = () => go(Tailor()), has = i => manners().own.includes(i);
+  let u = 0, was = -1, said = null, sure = -1; const quit = () => go(Wardrobe()), has = i => manners().own.includes(i);
   const pick = i => { const q = WAYS[i], old = has(i), w = manners(); if (old) { said = w.on === i ? ['いつもの　所作ですわ。', ''] : ['身に　つきました。', '次の　勝ちで　どうぞ。']; w.on = i; save(); return }
     if (q[2]) { SND.play('no'); return } if (SAVE.mon < q[1]) { SND.play('no'); said = ['あと　' + (q[1] - SAVE.mon) + '文　ですわ。', 'お待ち　しております。']; return }
     if (sure !== i) { sure = i; said = [q[1] + '文　いただきます。', 'もう一度　押すと習う。']; return } SAVE.mon -= q[1]; w.own.push(i); w.on = i; save(); SND.play('coin'); said = ['お上手　ですわ。', '次の　勝ちで　どうぞ。'] };
@@ -849,17 +849,46 @@ const VERDICT = [[['お題と　ちがう　ようですわ。', 'もう一度�
 function silk() {
   const d = dayNo(), q = SAVE.silk; if (q && q.d === d && ODAI[q.k]) return q; const was = q ? q.k : -1, can = n => ODAI.map((o, k) => k).filter(k => k !== was && reach(k, SAVE.own) >= n), L = can(2).length ? can(2) : can(1); let h = Math.imul(d ^ d >>> 9, 0x9E3779B1); h ^= h >>> 15; h = Math.imul(h, 0x85EBCA6B); SAVE.silk = { d, k: L[((h ^ h >>> 13) >>> 0) % L.length], g: 0 }; save(); return SAVE.silk;
 }
-const Tailor = res => counter('仕立屋', 4, SEWROOM, n => res ? pickOne(VERDICT[res.g], n) : torn() ? ['あら　裂け目が　' + kan(torn()) + 'か所。', 'わたくしが　繕いましょう。'] : pickOne(THREAD.hello, n), s => [{ t: 'お絹の　お題', go: () => go(Odai()) }, { t: '自分で　仕立てる', go: () => go(Sewing()) }, { t: 'ほころびを　繕う', go: () => go(Mending()) }, { t: '所作を　習う', go: () => go(Lessons()) }, { t: '見本帳を　見る', go: () => go(Swatch()) }, { t: 'お絹と　話す', go: () => s.speak(pickOne(THREAD.talk, s.n())) }], { y: 29, dy: 16,
-  extra(g, m) { if (SAVE.silk && SAVE.silk.d === dayNo() && SAVE.silk.g) text(g, '今日は' + SHO[SAVE.silk.g], 312, 29, m.sel ? R_ : W_, { a: 1 }) },
-  start(s) { if (!res) return; const { g: n, eq, pay } = res; res = null; let u = 0; SND.play(pay ? 'coin' : n ? 'ok' : 'no'); const end = () => { s.show(null) }, card = { key() { if (u > 12) end() }, tick() { u++ }, draw(g) {
+/* 客の着付け: a yokai of the foes to come is waiting for a kimono. Each says one wish, [two lines, what answers it (weave, both colours, sash)]. Whatever it is given it wears when it is next met, in 勝ち抜き戦 or 百人斬り, and until it is cut */
+const both = (...c) => (w, a, b) => c.every(v => a === v || w && b === v), weave = (n, ...c) => (w, a, b) => w === n && both(...c)(w, a, b);
+const WISH = {
+  nobushi: [['一度で　いいから', '赤い着物が　着たい。'], both(2)], kappa: [['川の　あわの　ような', '水玉が　いいな。'], weave(5)], gasha: [['骨が　目立たぬよう', '白い着物を　たのむ。'], both(0)],
+  tengu: [['背が　高く　見える', '縦縞が　よいぞ。'], weave(2)], kitsune: [['お祭りに　着ていくの。', '赤と白に　して。'], both(0, 2)], oni: [['虎の柄は　もう　あきた', '格子が　着てえ。'], weave(6)],
+  ashigaru: [['殿さまの　ような', '段縞を　着てみたい。'], weave(3)], tsuji: [['夜道で　目立たぬ', '黒い着物が　いる。'], both(1)], neko: [['おさかなの　うろこ！', '鱗の柄に　してニャ。'], weave(4)],
+  yuki: [['白は　もう　あきました', 'ほかの色なら　何でも。'], (w, a, b) => a && !(w && !b)], nyudo: [['目が　回るほどの', '市松を　たのむ。'], weave(1)], musha: [['柄は　まかせる。', '帯だけは　赤だ。'], (w, a, b, o) => o === 2],
+  sohei: [['寺では　着られぬ', '斜縞を　着てみたい。'], weave(7)], shinobi: [['無地。', '……それだけだ。'], weave(0)], okappiki: [['親分と　おそろいの', '格子が　いいや。'], weave(6)],
+  ryukyu: [['島の海の　ような', '段縞が　いいさ。'], weave(3)], kusari: [['ほこりが　目立たぬ', '灰色が　いい。'], both(3)], rokuro: [['着物も　長く　見せたい', '縦縞に　してね。'], weave(2)],
+  tsuchi: [['お絹ねえさまと　同じ', '黒い着物が　いい。'], both(1)], rikishi: [['白星が　ふえるよう', '白い水玉を　たのむ。'], weave(5, 0)], maihime: [['舞台で　はえるのは', '赤と黒の　柄ですわ。'], both(1, 2)],
+  jizo: [['いつも　灰色なので', '赤を　着てみたい。'], both(2)], karakuri: [['ガタ……ゴト……。', 'イチマツ　ガ　スキ。'], weave(1)] };
+/* who waits: the next one on the road already met once; past the last page, one of 百人斬り in turn. Kept only when dressed */
+function guest() {
+  const q = SAVE.guest || (SAVE.guest = { t: -1, g: 0, ok: 0, c: 0 }), can = t => WISH[FOES[t].id] && SAVE.met.includes(t); if (q.t >= 0) return q.t;
+  if (SAVE.n <= 100) { for (let n = SAVE.n; n <= 100; n++) if (can(foeAt(n).type)) return foeAt(n).type } const L = COMMON.filter(can); return L.length ? L[q.c * 7 % L.length] : -1;
+}
+const worn = t => SAVE.guest && SAVE.guest.t === t ? [FOES[t].id, SAVE.guest.g] : null;
+/* the one just cut was wearing it: お絹 speaks of it at the next visit, and then the next customer may come */
+function undress(t) { const q = SAVE.guest; if (!q || q.t !== t) return; q.last = t; q.t = -1; q.c++ }
+const GUESTPAY = [30, 60];
+function Dressing() {
+  const t = guest(), id = FOES[t].id, W = WISH[id], P = [[0, 3, 0, 1], [1, 0, 1, 1]].find(p => !W[1](...p)), quit = () => { SND.play('no'); go(Tailor()) };
+  const set = j => v => { const old = P[j]; P[j] = v; if (j && j < 3 && P[0] && P[1] === P[2]) P[j] = (v + ((v - old + 4) % 4 === 1 ? 1 : 3)) % 4; if (!j && P[1] === P[2]) P[2] = (P[2] + 1) % 4 }, code = () => P[0] | P[1] << 3 | (P[0] ? P[2] : 0) << 5 | P[3] << 7;
+  return fitting('仕立屋', quit, [['柄　　', () => CLOTH[0], () => P[0], set(0)], ['地の色', () => CLOTH[1], () => P[1], set(1)], ['柄の色', () => P[0] ? CLOTH[1] : ['—'], () => P[0] ? P[2] : 0, set(2)], ['帯の色', () => CLOTH[1], () => P[3], set(3)]], null, () => [0, 'これを　着せる'],
+    () => { const ok = W[1](...P) ? 1 : 0, q = SAVE.guest; q.t = t; q.g = code(); q.ok = ok; delete q.last; SAVE.mon += GUESTPAY[ok]; save(); go(Tailor(null, { t, ok })) }, () => ['「' + W[0][0], W[0][1] + '」'], g => {
+      const v = Math.floor(T / 9) % 4, z = 2; WORN = [id, code()]; const s = sprite(id, 'idle0', v, 1); WORN = null;
+      g.drawImage(s.c, 50 - s.ox * z, 171 - s.oy * z, s.c.width * z, s.c.height * z); }, FOES[t].name);
+}
+const Tailor = (res, fit) => counter('仕立屋', 4, SEWROOM, n => { const q = SAVE.guest; if (fit) return [fit.ok ? '「これだ！」と　喜んで　帰りました。' : '首を　かしげて　帰りましたわ。', 'お代は　' + GUESTPAY[fit.ok] + '文。会うのが　楽しみ。']; if (!res && q && q.last !== undefined) { const m = FOES[q.last].name; delete q.last; save(); return [m + 'さん、', q.ok ? '最期まで　似合って　いましたね。' : 'あの柄　気に入って　いたのかしら。'] } return res ? pickOne(VERDICT[res.g], n) : torn() ? ['あら　裂け目が　' + kan(torn()) + 'か所。', 'わたくしが　繕いましょう。'] : pickOne(THREAD.hello, n) }, s => [{ t: '客の　着付け', go: () => { const t = guest(), q = SAVE.guest; if (t < 0) s.speak(['まだ　お客が　おりません。', '一人　斬ってから　おいで下さい。']); else if (q.t >= 0) s.speak([FOES[t].name + 'さんは　もう', '着付けが　済みました。次の　勝負で。']); else go(Dressing()) } }, { t: 'お絹の　お題', go: () => go(Odai()) }, { t: '自分の　服', go: () => go(Wardrobe()) }, { t: 'お絹と　話す', go: () => s.speak(pickOne(THREAD.talk, s.n())) }, { t: '町へ　もどる', go: () => go(Town(4)) }], { y: 32, dy: 18,
+  extra(g, m) { if (SAVE.silk && SAVE.silk.d === dayNo() && SAVE.silk.g) text(g, '今日は' + SHO[SAVE.silk.g], 312, 50, m.sel !== 1 ? R_ : W_, { a: 1 }) },
+  start(s) { if (fit) SND.play('coin'); if (!res) return; const { g: n, eq, pay } = res; res = null; let u = 0; SND.play(pay ? 'coin' : n ? 'ok' : 'no'); const end = () => { s.show(null) }, card = { key() { if (u > 12) end() }, tick() { u++ }, draw(g) {
     g.save(); g.beginPath(); g.rect(119, 28, 201, 98); g.clip(); discB(g, D_, 170, 84, 34); const p = posed('ronin', 1, [0, ...eq.slice(1)]); g.drawImage(p.c, 112 + p.at - p.ox, 122 - p.oy); g.restore();
     if (u > 10) { rect(g, n ? R_ : D_, 236, 40, 44, 44); rect(g, K, 239, 43, 38, 38); rect(g, n ? R_ : D_, 241, 45, 34, 34); const q = textMask(n ? SHO[n] : '？', W_, JP, 16); g.drawImage(q, 258 - q.width, 62 - q.height, q.width * 2, q.height * 2) } text(g, pay ? pay + '文' : n ? 'いただき済み' : 'また　どうぞ', 258, 96, pay ? W_ : L_, { a: .5 }); hit(119, 27, VW - 119, VH - 27, () => card.key());
   } }; s.show(card) } });
+const Wardrobe = () => counter('仕立屋', 4, SEWROOM, n => torn() ? ['あら　裂け目が　' + kan(torn()) + 'か所。', 'わたくしが　繕いましょう。'] : [['どれに　いたしましょう。', '針は　八本　ございます。'], ['ご自分の　服も', 'たまには　見て　あげて。']][n % 2], () => [{ t: '自分で　仕立てる', go: () => go(Sewing()) }, { t: 'ほころびを　繕う', go: () => go(Mending()) }, { t: '所作を　習う', go: () => go(Lessons()) }, { t: '見本帳を　見る', go: () => go(Swatch()) }, { t: 'もどる', go: () => go(Tailor()) }], { y: 32, dy: 18, quit: () => go(Tailor()) });
 function Sewing() {
   const parts = i => { const n = SAVE.eq[8 + i], own = SAVE.own[2 + i].includes([14, 9][i]); return own ? [n & 7, n >> 3 & 3, n >> 5 & 3] : [1, 1, i ? 0 : 2] }, P = [parts(0), parts(1)]; let k = 0, said = ['柄と色を　選んでね。', '強さは　同じですわ。'];
   const code = i => { const [w, a, b] = P[i]; return w | a << 3 | (w ? b : 0) << 5 }, spot = () => [14, 9][k], own = () => SAVE.own[2 + k].includes(spot()), same = () => own() && SAVE.eq[8 + k] === code(k), worn = () => SAVE.eq[2 + k] === spot() && !SAVE.eq[6];
   const set = j => v => { const q = P[k], old = q[j]; q[j] = v; said = null; if (j && q[0] && q[1] === q[2]) { const d = (v - old + 4) % 4 === 1 ? 1 : 3; q[j] = (v + d) % 4 } if (!j && q[1] === q[2]) q[2] = (q[2] + 1) % 4 };
-  return fitting('仕立屋', () => go(Tailor()), [['品　　', () => ['衣', '袴'], () => k, v => { k = v; said = null }], ['柄　　', () => CLOTH[0], () => P[k][0], set(0)], ['地の色', () => CLOTH[1], () => P[k][1], set(1)], ['柄の色', () => P[k][0] ? CLOTH[1] : ['—'], () => P[k][0] ? P[k][2] : 0, set(2)]], () => { const q = [...SAVE.eq]; q[6] = 0; q[2 + k] = spot(); q[8 + k] = code(k); return q },
+  return fitting('仕立屋', () => go(Wardrobe()), [['品　　', () => ['衣', '袴'], () => k, v => { k = v; said = null }], ['柄　　', () => CLOTH[0], () => P[k][0], set(0)], ['地の色', () => CLOTH[1], () => P[k][1], set(1)], ['柄の色', () => P[k][0] ? CLOTH[1] : ['—'], () => P[k][0] ? P[k][2] : 0, set(2)]], () => { const q = [...SAVE.eq]; q[6] = 0; q[2 + k] = spot(); q[8 + k] = code(k); return q },
     () => same() ? [0, worn() ? '着ている' : '身につける'] : [SEWING, SEWING + '文で　仕立てる'], c => {
       if (!c && worn()) { SND.play('no'); return } if (SAVE.mon < c) { SND.play('no'); said = ['あと　' + (c - SAVE.mon) + '文　ですわ。', 'お待ち　しております。']; return }
       SAVE.mon -= c; if (!own()) SAVE.own[2 + k].push(spot()); SAVE.eq[8 + k] = code(k); if (c && SAVE.rip) delete SAVE.rip['ch'[k] + spot()]; putOn(2 + k, spot()); SND.play(c ? 'coin' : 'ok'); said = c ? ['仕立て　上がりました。', '装備でも　着られます。'] : ['よく　お似合いです。', ''] }, c => said || (c ? [own() ? '前の一着は　ほどきます。' : '世に　一着だけの　品です。', SAVE.mon < c ? 'あと　' + (c - SAVE.mon) + '文' : ''] : ['今の　一着です。', '']));
@@ -881,7 +910,7 @@ function wayTo(i, n) {
 function Swatch() {
   stock();
   return closet({ title: '見本帳', from: 1, fresh: 1, count: () => '', list: i => GEAR[i].items.map((it, n) => n), shade: shadow, mark: (i, n) => SAVE.own[i].includes(n) ? W_ : forSale(i, n) ? L_ : D_,
-    name: (i, n) => shadow(i, n) && GEAR[i].items[n].foe !== undefined && !SAVE.met.includes(GEAR[i].items[n].foe) ? '？？？' : GEAR[i].items[n].name, lines: (i, n) => shadow(i, n) ? wayTo(i, n) : SAVE.own[i].includes(n) ? GEAR[i].items[n].say : [GEAR[i].items[n].say[0], SAVE.shop.list.some(q => q[0] === i && q[1] === n) ? '今　六文屋に　あります。' : '六文屋に　並ぶのを待つ。'], back: () => go(Tailor()),
+    name: (i, n) => shadow(i, n) && GEAR[i].items[n].foe !== undefined && !SAVE.met.includes(GEAR[i].items[n].foe) ? '？？？' : GEAR[i].items[n].name, lines: (i, n) => shadow(i, n) ? wayTo(i, n) : SAVE.own[i].includes(n) ? GEAR[i].items[n].say : [GEAR[i].items[n].say[0], SAVE.shop.list.some(q => q[0] === i && q[1] === n) ? '今　六文屋に　あります。' : '六文屋に　並ぶのを待つ。'], back: () => go(Wardrobe()),
     button(i, n) { return [shadow(i, n) ? 'まだ　手に入らない' : !SAVE.own[i].includes(n) ? '六文屋の品　' + GEAR[i].items[n].cost + '文' : SAVE.eq[i] === n && !(i < 6 && SAVE.eq[6]) ? '装備中' : '持っている', 0] }, ok() { SND.play('no') } });
 }
 /* ---------- 茶屋 ----------
@@ -1040,17 +1069,17 @@ const fullName = (n, f = foeAt(n)) => n % 10 === 0 ? CHIEF[n / 10 - 1] : RANK[f.
 function Versus(n, re) {
   const f = foeAt(n), F = FOES[f.type]; meet(f.type); const next = () => storyDuel(n, re); let left = false; const leave = () => { if (!left) { left = true; next() } };
   return { enter() { SND.music(null); SND.play('taiko') }, tick() { if (T === 40) SND.play('taiko'); if (T > 210) leave() }, key: k => k === 'back' ? go(Home()) : T > 14 && leave(), draw(g) {
-    rect(g, K, 0, 0, VW, VH); polyB(g, R_, [[196, 26], [320, 26], [320, 126], [124, 126]]); const u = Math.min(1, T / 14), a = sprite('ronin', 'guard0', Math.floor(T / 9) % 4, 1, 0), b = sprite(F.id, 'guard0', Math.floor(T / 9) % 4, -1, f.rank);
+    rect(g, K, 0, 0, VW, VH); polyB(g, R_, [[196, 26], [320, 26], [320, 126], [124, 126]]); const u = Math.min(1, T / 14), a = sprite('ronin', 'guard0', Math.floor(T / 9) % 4, 1, 0), wear = WORN = worn(f.type), b = sprite(F.id, 'guard0', Math.floor(T / 9) % 4, -1, f.rank);
     const fy = 150 + ({ rokuro: 34, karakasa: 30, umibozu: 24, gantetsu: 26, soju: 14, gensai: 22, hakuzo: 38, shura: 22, enkai: 34, kurogane: 34, ittan: 42 }[F.id] || 0);      // the tall ones stand lower, so their heads stay in the picture
     g.save(); g.beginPath(); g.rect(0, 26, VW, 100); g.clip(); g.drawImage(a.c, 70 - (1 - u) * 160 - a.ox * 2, 140 - a.oy * 2, a.c.width * 2, a.c.height * 2);
-    if (['oni', 'musha', 'neko', 'shinobi', 'kage', 'rokuro', 'karakasa', 'tsuchi', 'maihime', 'gensai', 'sayo', 'shura', 'enkai', 'soju', 'kurogane'].includes(F.id)) { const w = sprite(F.id, 'guard0', Math.floor(T / 9) % 4, -1, 0, 0, 1); for (const [x, y] of [[-3, 0], [3, 0], [0, -3]]) g.drawImage(w.c, 250 + (1 - u) * 160 - b.ox * 2 + x, fy - b.oy * 2 + y, b.c.width * 2, b.c.height * 2) }
-    g.drawImage(b.c, 250 + (1 - u) * 160 - b.ox * 2, fy - b.oy * 2, b.c.width * 2, b.c.height * 2); g.restore();
+    if (['oni', 'musha', 'neko', 'shinobi', 'kage', 'rokuro', 'karakasa', 'tsuchi', 'maihime', 'gensai', 'sayo', 'shura', 'enkai', 'soju', 'kurogane'].includes(F.id) || wear) { const w = sprite(F.id, 'guard0', Math.floor(T / 9) % 4, -1, 0, 0, 1); for (const [x, y] of [[-3, 0], [3, 0], [0, -3]]) g.drawImage(w.c, 250 + (1 - u) * 160 - b.ox * 2 + x, fy - b.oy * 2 + y, b.c.width * 2, b.c.height * 2) }
+    g.drawImage(b.c, 250 + (1 - u) * 160 - b.ox * 2, fy - b.oy * 2, b.c.width * 2, b.c.height * 2); g.restore(); WORN = null;
     rect(g, W_, 0, 25, VW, 1); rect(g, W_, 0, 126, VW, 1); text(g, '第' + kan(n) + '番', 8, 4, W_); text(g, kan(Math.floor((n - 1) / 10) + 1) + 'の巻　' + VOLUMES[Math.floor((n - 1) / 10)][0], 312, 4, L_, { a: 1 });
     const nm = fullName(n); text(g, nm, 160, 126, W_, { a: .5, z: nm.length > 9 ? 1 : 2 });
     const sin = F.id === 'osumi' && SAVE.beat.includes(f.type) ? '濡れ衣であった' : CRIME[F.id]; text(g, '罪', 160 - sin.length * 8 - 12, 161, R_); text(g, sin, 160 - sin.length * 8 + 12, 161, L_);
   } };
 }
-function duelScreen(d, music) { return { duel: d, menu: null, enter() { SND.music(music); arrows(d) }, hold: 0, tick() { if (this.menu && !d.rb) return; if (this.hold > 0) { this.hold--; return } d.tick(this.menu ? 0 : held); if (this.also) this.also() }, draw(g) { d.draw(g); if (this.hold > 0 && !this.menu) text(g, kan(Math.ceil(this.hold / 24)), 160, 50, W_, { a: .5, z: 3, e: K }); if (this.menu) { frame(g, 84, this.menu.y - 11, 152, 22 + this.menu.items.length * this.menu.dy); this.menu.draw(g) } } } }
+function duelScreen(d, music) { return { duel: d, menu: null, enter() { SND.music(music); arrows(d) }, hold: 0, tick() { if (this.menu && !d.rb) return; if (this.hold > 0) { this.hold--; return } d.tick(this.menu ? 0 : held); if (this.also) this.also() }, draw(g) { WORN = d.worn || null; d.draw(g); WORN = null; if (this.hold > 0 && !this.menu) text(g, kan(Math.ceil(this.hold / 24)), 160, 50, W_, { a: .5, z: 3, e: K }); if (this.menu) { frame(g, 84, this.menu.y - 11, 152, 22 + this.menu.items.length * this.menu.dy); this.menu.draw(g) } } } }
 function pause() {
   const s = cur; if (!s || !s.duel || s.menu || nextScr || s.duel.done) return; SND.play('move');
   const items = [{ t: s.duel.rb ? '戦いにもどる' : 'つづける', go: () => { s.menu = null; if (!s.duel.rb && s.duel.S.phase === 'fight') s.hold = 72; layout() } }]; if (s.retry) items.push({ t: 'やり直す', go: s.retry }); if (s.next) items.push({ t: '次の稽古へ', go: s.next }); items.push({ t: s.duel.rb ? '対戦をやめる' : 'やめる', go: s.leave || (() => go(Home())) });
@@ -1068,10 +1097,10 @@ function storyDuel(n, re) {
   const f = foeAt(n), F = FOES[f.type], again = re || n < SAVE.n; let res = null;
   const settle = S => {      // kept the moment the last cut lands; the screens come later
     if (res) return; const won = S.w[0] > S.w[1], half = again ? 2 : 1;
-    if (won) { if (!again) { SAVE.n = n + 1; if (n === 100) { SAVE.cleared = true; pickN = 0 } } tea().full = 0; const pay = sweet(Math.ceil(payStory(n, S.w[1] === 0) / half)); SAVE.mon += pay; const it = tally(f.type, d), got = n === 10 && !SAVE.gift ? gift() : it && gained(it, f.type); save(); res = () => Stamp(n, pay, got, again) }
+    if (won) { undress(f.type); if (!again) { SAVE.n = n + 1; if (n === 100) { SAVE.cleared = true; pickN = 0 } } tea().full = 0; const pay = sweet(Math.ceil(payStory(n, S.w[1] === 0) / half)); SAVE.mon += pay; const it = tally(f.type, d), got = n === 10 && !SAVE.gift ? gift() : it && gained(it, f.type); save(); res = () => Stamp(n, pay, got, again) }
     else { tea().full = 0; const pay = Math.ceil(payLose(S.w[0]) / half); SAVE.mon += pay; save(); const why = S.w[1] > S.w[0] && d.why; res = () => Lost(n, why, pay, re) } };
   const d = new Duel(rageOf(f.type, f.lv, { looks: ['ronin', F.id], ranks: [0, f.rank], names: ['浪人', fullName(n).length > 6 ? F.name : fullName(n)], place: SCENE_OF[F.id], ...viewOf(n), pa: kind(gearP(SAVE.eq, 24), n), pb: foeP(f.type, f.lv), gear: foeGear(f.type), skip: true, brain: makeAI(f.type, f.lv, Math.random, moodAt(n)),
-    onSet: settle, onOver: S => { settle(S); go(res()) } }));
+    onSet: settle, onOver: S => { settle(S); go(res()) } })); d.worn = worn(f.type);
   const s = duelScreen(d, n % 10 === 0 ? F.id : n > 10 ? 'road' + Math.ceil(n / 10) : 'fight'); s.retry = () => storyDuel(n, re); s.leave = () => go(res ? res() : Home()); go(s);
 }
 function Stamp(n, pay = 0, got = null, again = false) {
@@ -1098,11 +1127,11 @@ const Credits = { enter() { SND.music('dawn') }, draw(g) { rect(g, W_, 0, 0, VW,
 const COMMON = FOES.map((f, i) => i).filter(i => !FOES[i].boss && !FOES[i].shop);
 function streak(k, prev = -1) {
   if (!k) { streak.got = []; streak.b0 = SAVE.best; const t = tea(); if (streak.sweet = t.coin > 0) { t.coin--; save() } }
-  const roll = () => COMMON[Math.floor(Math.random() * COMMON.length)]; let type = roll(); while (type === prev || (type === 5 || type === 11 || type === 16 || type === 20 || type === 22 || type === 35) && k < 5) type = roll(); meet(type);
+  const roll = () => COMMON[Math.floor(Math.random() * COMMON.length)]; let type = roll(); while (type === prev || (type === 5 || type === 11 || type === 16 || type === 20 || type === 22 || type === 35) && k < 5) type = roll(); if (k === 2 && SAVE.n > 100 && SAVE.guest && SAVE.guest.t >= 0 && SAVE.guest.t !== prev) type = SAVE.guest.t; meet(type);      // with no road left, the customer comes here
   const lv = Math.min(1, .05 + k / 45), F = FOES[type], rank = Math.min(9, Math.floor(k / 5));
-  const d = new Duel({ looks: ['ronin', F.id], ranks: [0, rank], names: ['浪人', F.name], place: SCENE_OF[F.id], pa: gearP(SAVE.eq, 24), pb: foeP(type, lv), gear: foeGear(type), skip: true, intro: k ? 50 : undefined, brain: makeAI(type, lv), need: 1, end: 132, plain: true, label: () => (d.S.w[0] + k) + '人斬り', onSet: S => { if (!S.w[0]) return; { const pay = payStreak(k + 1) - payStreak(k); SAVE.mon += streak.sweet ? Math.ceil(pay * 1.5) : pay } tea().full = 0; if (k + 1 > SAVE.best) SAVE.best = k + 1; const it = tally(type, d); if (it) streak.got.push(it); save() },      // every single one is kept at once
+  const d = new Duel({ looks: ['ronin', F.id], ranks: [0, rank], names: ['浪人', F.name], place: SCENE_OF[F.id], pa: gearP(SAVE.eq, 24), pb: foeP(type, lv), gear: foeGear(type), skip: true, intro: k ? 50 : undefined, brain: makeAI(type, lv), need: 1, end: 132, plain: true, label: () => (d.S.w[0] + k) + '人斬り', onSet: S => { if (!S.w[0]) return; { const pay = payStreak(k + 1) - payStreak(k); SAVE.mon += streak.sweet ? Math.ceil(pay * 1.5) : pay } tea().full = 0; if (k + 1 > SAVE.best) SAVE.best = k + 1; const it = tally(type, d); if (it) streak.got.push(it); undress(type); save() },      // every single one is kept at once
     onOver: S => { if (S.w[0]) streak(k + 1, type); else go(StreakEnd(k, k > streak.b0, { id: F.id, e: S.lose === 0 ? d.why : null })) } });
-  const s = duelScreen(d, k % 10 > 7 ? 'boss' : 'fight'); s.retry = () => streak(0); s.leave = () => { const c = k + d.S.w[0]; go(c ? StreakEnd(c, c > streak.b0) : Home()) }; go(s);
+  d.worn = worn(type); const s = duelScreen(d, k % 10 > 7 ? 'boss' : 'fight'); s.retry = () => streak(0); s.leave = () => { const c = k + d.S.w[0]; go(c ? StreakEnd(c, c > streak.b0) : Home()) }; go(s);
 }
 const StreakEnd = (k, rec, fell) => { const got = streak.got || [], s = menuScreen(null, [{ t: 'もう一度', go: () => streak(0) }, { t: 'やめる', go: () => go(Home()) }], () => go(Home()), g => { discB(g, R_, 160, 50, 38); if (got.length) text(g, (got.length > 2 ? got.length + 'つの品' : got.join('と')) + 'を　六文屋が仕入れた', 160, 2, W_, { a: .5, e: K }); text(g, String(k), 160, 18, W_, { a: .5, z: 3, e: K }); text(g, '人斬り', 160, 64, W_, { a: .5, e: K }); if (fell) { text(g, reasonOf(fell.id, fell.e), 160, 106, W_, { a: .5 }); if (fell.e) drawTip(g, tipOf(fell.id, fell.e), 123) } text(g, (rec ? '新記録' : '最高　' + SAVE.best + '人') + '　＋' + payStreak(k) + '文', 160, 88, rec ? R_ : L_, { a: .5 }) }, { x: 124, y: 142, w: 84, dy: 19, wait: 40 }); s.enter = () => { SND.music(null); SND.play(rec ? 'win' : 'lose') }; return s };
 
@@ -1243,5 +1272,5 @@ function paint() {
 let lastT = 0, acc = 0;
 function loop(now) { requestAnimationFrame(loop); acc += Math.min(200, now - lastT); lastT = now; let n = 0; while (acc >= 16.6 && n < 8) { tick(); acc -= 16.667; n++ } if (n >= 8) acc = 0; if (n) paint() }
 pad.querySelectorAll('.l .b').forEach((el, i) => { el.dataset.b = i ? 'right' : 'left' });
-if (document.fonts) { document.fonts.addEventListener('loadingdone', clearText); const all = JSON.stringify([TWIN, LOOK, PALS, CREW, String(haggle), YARN, KEEPSAKE, CUT, ENDTALK, TEASE, SHRUG, String(Shop), String(gossip), String(Toba), String(Town), String(castOf), DEN, PRIZE, ANVIL, THREAD, STEAM, DANGO, FORGE, CLOTH, String(Sewing), ODAI, VERDICT, SHO, String(wayTo), String(Swatch), String(Odai), String(closet), String(nameOf), String(DOORS), String(Smithy), String(Chime), String(Tailor), String(Mending), THREADS, String(WAYS), String(gained), String(Lessons), JSON.stringify(TONES), CHARMS, HUES, MITATE, String(Craft), String(Hang), CALL, String(Range), String(tryOut), String(Stamp), String(TryOut), String(Forging), String(Tailor), String(Teahouse), GEAR, NOTE, MARK, PROLOGUE, TALE, GUIDE, VOLUMES, ENDING, TRAIT, FOES, RANK, LESSONS, BOAST, WHY, HOWS, CHIEF, TUNES, ADVICE, AGAIN, LAST, CRIME, DAN, HOW, LEARN]) + KNUM + '＝指南書前次へ対刀とりえ素早く斬合「」濡衣であった狐火に倒罪帖のいわれ封戻百鬼斬刀帖ひゃっきざんとうちょう勝負弾相打崩砕構本人（）？＋－…。、　０１２３４５６７８９'; document.fonts.load('16px DotGothic16', all).catch(() => {}); document.fonts.load('8px "Press Start 2P"', 'HIKAGE').catch(() => {}) }
+if (document.fonts) { document.fonts.addEventListener('loadingdone', clearText); const all = JSON.stringify([WISH, String(Dressing), String(Tailor), String(Wardrobe), TWIN, LOOK, PALS, CREW, String(haggle), YARN, KEEPSAKE, CUT, ENDTALK, TEASE, SHRUG, String(Shop), String(gossip), String(Toba), String(Town), String(castOf), DEN, PRIZE, ANVIL, THREAD, STEAM, DANGO, FORGE, CLOTH, String(Sewing), ODAI, VERDICT, SHO, String(wayTo), String(Swatch), String(Odai), String(closet), String(nameOf), String(DOORS), String(Smithy), String(Chime), String(Tailor), String(Mending), THREADS, String(WAYS), String(gained), String(Lessons), JSON.stringify(TONES), CHARMS, HUES, MITATE, String(Craft), String(Hang), CALL, String(Range), String(tryOut), String(Stamp), String(TryOut), String(Forging), String(Tailor), String(Teahouse), GEAR, NOTE, MARK, PROLOGUE, TALE, GUIDE, VOLUMES, ENDING, TRAIT, FOES, RANK, LESSONS, BOAST, WHY, HOWS, CHIEF, TUNES, ADVICE, AGAIN, LAST, CRIME, DAN, HOW, LEARN]) + KNUM + '＝指南書前次へ対刀とりえ素早く斬合「」濡衣であった狐火に倒罪帖のいわれ封戻百鬼斬刀帖ひゃっきざんとうちょう勝負弾相打崩砕構本人（）？＋－…。、　０１２３４５６７８９'; document.fonts.load('16px DotGothic16', all).catch(() => {}); document.fonts.load('8px "Press Start 2P"', 'HIKAGE').catch(() => {}) }
 applyOpt(); cur = Boot; layout(); Boot.enter(); requestAnimationFrame(t => { lastT = t; loop(t) }); cv.focus({ preventScroll: true });
