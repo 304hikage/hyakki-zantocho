@@ -74,7 +74,7 @@ class Duel {
     if (e.k === 'dusk') { SND.play('taiko'); this.say('日没', 160, 58, R_, 80, 1) }
     if (e.k === 'deflect' && e.i === this.me) this.dfT = this.t;
     if (/^(deflect|block|clash)$/.test(e.k) && (this.kind(0) === 'kyuri' || this.kind(1) === 'kyuri')) { SND.play('pori'); this.spray(mid, 106, 8, [L_, W_, D_], 2.2, 1.2, .14) }
-    if (e.k === 'kill') { if (e.i === this.me) { if (this.t - this.dfT < 110) this.rip++ } else { this.hurt++; this.why = { ...e, how: this.rb ? '' : this.howLost(e) } } if (!this.rb && !this.endless && this.w && this.me === 0) { if (e.i !== this.me) rend() } }
+    if (e.k === 'kill') { if (e.i === this.me) { if (this.t - this.dfT < 110) this.rip++ } else { this.hurt++; this.why = { ...e, how: this.rb ? '' : this.howLost(e) } } }
     if (e.k === 'deflect') {
       SND.play('deflect', e.n, e.i === this.me ? ring().on : 0); this.star = { x: mid, y: 106, t: 0, r: 14 + Math.min(e.n, 6) * 4 }; this.spray(mid, 106, 12 + e.n * 4, [W_, W_, R_, L_], 3.4, .6, .1); this.shake = 4 + Math.min(e.n, 5);
       this.say(e.n > 1 ? kan(e.n) + '合' : '弾', mid, this.tip && TOUCH ? 46 : 28, W_, 20, 2);
