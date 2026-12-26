@@ -645,7 +645,7 @@ function fitting(title, back, rows, eq, price, buy, note) {
   const turn = (r, d) => { const n = r[1]().length; if (n) r[3]((r[2]() + d + n) % n) }, len = r => Math.max(...r[1]().map(v => v.length), 1), quit = () => back(), P = () => price();
   const items = rows.map(r => ({ t: () => r[0] + '◀' + wide(r[1]()[r[2]()] || '', len(r)) + '▶', adj: d => turn(r, d) })), m = new Menu([...items, { t: () => P()[1], go: () => buy(P()[0]) }], { x: 126, y: 33, dy: 21, w: 190, back: quit });
   return { menu: m, enter() { SND.music(HOUSE[title]) }, draw(g) {
-    rect(g, K, 0, 0, VW, VH); g.save(); g.beginPath(); g.rect(0, 28, 118, 152); g.clip(); discB(g, D_, 58, 98, 50); rect(g, D_, 0, 172, 118, 1); hero(g, 58, 171, eq(), 71); g.restore(); rect(g, W_, 118, 28, 1, 152);
+    rect(g, K, 0, 0, VW, VH); g.save(); g.beginPath(); g.rect(0, 28, 118, 152); g.clip(); discB(g, D_, 58, 98, 50); rect(g, D_, 0, 172, 118, 1); const e = eq(); if (SEW(e)[1] === 7 && T % 150 > 84) { const s = sprite('ronin', 'act1', Math.floor(T / 9) % 4, 1, 0, 0, 0, [0, ...e.slice(1)]), b = boxOf(s); g.drawImage(s.c, Math.round(59 - (b[0] + b[1]) / 2) - s.ox, 171 - s.oy) } else hero(g, 58, 171, e, 71); g.restore(); rect(g, W_, 118, 28, 1, 152);      // 裏勝り shows its lining only in the swing
     text(g, title, 12, 6, W_); coins(g, 128, 14); text(g, SAVE.mon + '文', 138, 6, W_); rect(g, R_, 0, 26, VW, 2); backMark(g, quit); m.draw(g); const p = P()[0]; rect(g, D_, 124, 140, 190, 1); note(p).forEach((l, i) => text(g, l, 126, 144 + i * 17, i ? L_ : W_));
   } };
 }

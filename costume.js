@@ -104,3 +104,5 @@ COSTUME.push(
   as('tsukumo', { abacus: 1 }), as('ofumi'),
   /* 目吉 of the 賭場: his robe thrown open over bleached cloth */
   suit({ n: [7, 16], r: ['....LWWWWWWW....', '..LWWWWWWWWWWW..', '.LWWWWWWWWWWWWW.', 'RRWRRRWRRRWRRRW.', 'RRRRWRRRWRRRWRR.', 'R.LWWWKKKKKWWWW.', 'RRLWWKWWRWWKWWW.', 'R.LWWKWRRRWKWWW.', '..LWWKWWRWWKWWW.', '.LLWWWKKKKKWWWW.', 'LLLWWWWWWWWWWWW.', 'LLLWKKKWWWKKKWW.', '.LLWWWKWWWKWWWW.', '.LLWWWWWWWWWWWW.', '..LLWWWWKKKKWW..', '...LLWWWWWWWW...', '.....LLWWW......'] }, D_, K, { top: [(x, y) => x > 1 ? md(y, 3) ? W_ : L_ : DICE(x, y), 0], arm: [W_, L_, 3.2], skin: W_, leg: ['hak', D_, D_], sash: R_ }));
+/* てるてる坊主 */
+COSTUME.push(suit({ n: [8, 16], r: ['.....WWWWWW.....', '...WWWWWWWWWW...', '..WWWWWWWWWWWW..', '.LWWWWWWWWWWWWW.', '.LWWWWWWWWWWWWW.', 'LLWWWWWWWWWWWWWW', 'LLWWWWWKKWWWKKWW', 'LLWWWWWKKWWWKKWW', 'LLWWWWWWWWWWWWWW', 'LLWWWWWWWWWWWWWW', '.LLWWWWKWWWKWWW.', '.LLWWWWWKKKWWWW.', '..LLWWWWWWWWWW..', '...LLWWWWWWWW...', '.....LLWWWW.....', '......LWWW......'] }, W_, L_, { own: 1, teru: 1, leg: ['bare', W_, L_, 2.4], arm: [W_, L_, 3] }));
