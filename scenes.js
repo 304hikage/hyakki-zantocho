@@ -842,6 +842,7 @@ const FILM = (() => {
   const snowNight = (g, t) => { g.drawImage(wide('snow', q => { shade(q, 0, 0, VW, 104, (x, y) => .12 + y / 104 * .3); ridge(q, D_, 92, 7, 13, 110); shade(q, 0, 104, VW, VH, (x, y) => .95 - (y - 104) / 130); rect(q, W_, 0, 104, VW, 1) }), 0, 0) };
   const flakes = (g, t) => { for (let i = 0; i < 60; i++) { const y = (i * 41 + t * (.4 + i % 3 * .15)) % 134 + 8, x = ((i * 67 + Math.sin(t / 40 + i) * 8 - t * .2) % 330 + 330) % 330; rect(g, i % 4 ? W_ : L_, x, y, i % 5 ? 1 : 2, i % 5 ? 1 : 2) } };
   S[10] = (g, t, p, u) => {
+    if (p > 2) { p--; if (p === 2) u += 200 }      // the voice speaks twice over one picture
     if (p === 0 || p === 6) {
       snowNight(g, t); for (const [x, k] of [[4, 0], [276, 2]]) pine(g, x, 107, k); const a = p ? ease(u / 150) : 0, B = 222; if (a) smoke(g, t, B, 136, 34 + a * 84, 40 + a * 8, false);
       put(g, bro(0), B, 132); if (a > .35) { const k = (a - .35) / .65; g.drawImage(wide('eat' + Math.floor(k * 8), q => { const m = Math.floor(k * 8) / 8, c = shadowOf(bro(0), 'bro'), z = c.getContext('2d').getImageData(0, 0, 128, 122).data; for (let y = 0; y < 122; y++) for (let x = 0; x < 128; x++) if (z[(y * 128 + x) * 4 + 3] && y > 122 * (1 - m * 1.1) - dith(x, y) * 16) rect(q, K, B - OX + x, 132 - OY + y, 1, 1) }), 0, 0); if (a > .97 && t % 130 > 6) for (const s of [-1, 1]) for (let i = 0; i < 8; i++) rect(g, W_, B + s * (2 + i), 59 - i * .4 - (i > 1 && i < 6 ? 1 : 0), 1, i > 1 && i < 6 ? 3 : 1) }
