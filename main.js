@@ -879,7 +879,7 @@ function Swatch() {
 /* ---------- 茶屋 ----------
    Every dumpling does a small kindness that the game never explains: coin = the next three wins pay half as much again; shop = the next purchase at 六文屋 is two tenths cheaper;
    luck = one lost throw at the 賭場 is thrown over again; any = one of the three. One plate, then a fight has to come before the next. Nothing here touches a duel */
-const DANGO = [['みたらし団子', 20, 'coin', [L_, L_, L_]], ['草団子', 30, 'shop', [D_, D_, D_]], ['三色団子', 40, 'luck', [R_, W_, L_]], ['きなこ団子', 25, 'any', [W_, W_, W_]]];
+const DANGO = [['みたらし団子', 20, 'coin', 'tare'], ['草団子', 30, 'shop', 'kusa'], ['三色団子', 40, 'luck', 'mikado'], ['きなこ団子', 25, 'any', 'kinako']];
 const STEAM = {
   hello: [['いらっしゃいませ。福と申します。', '「はよ　座れ。団子が　泣くわ。」'], ['お疲れで　ございましょう。', '「血の　においが　するで。」'], ['今日も　よい月で　ございます。', '「月より　団子や。」'], ['どうぞ　ごゆっくり。', '「うしろの　口が　本物や。」']],
   eat: [['お茶も　どうぞ。', '「かまんで　のみこめ！」'], ['お口に　合いますか。', '「合わんなら　うちが　食う。」'], ['ゆっくり　召し上がれ。', '「ひと口　おくれ。」']],
@@ -895,16 +895,15 @@ const Teahouse = () => {
     const t = tea(); if (t.full) { SND.play('no'); return s.speak(STEAM.full) } if (SAVE.mon < d[1]) { SND.play('no'); return s.speak(STEAM.poor) }
     const k = d[2] === 'any' ? ['coin', 'shop', 'luck'][Math.floor(Math.random() * 3)] : d[2]; SAVE.mon -= d[1]; t[k] = k === 'coin' ? 3 : 1; t.full = 1; save(); SND.play('coin'); s.speak(pickOne(STEAM.eat, s.n())); let u = 0;
     const end = () => { s.show(null); s.speak(pickOne(STEAM.end, s.n())) };
-    s.show({ key(q) { if (u > 16) end() }, tick() { u++; if (u === 50 || u === 95 || u === 140) SND.play('move'); if (u > 190) end() }, draw(g) { snack(g, d[3], u); hit(119, 27, VW - 119, VH - 27, () => this.key('ok')) } });
+    s.show({ key(q) { if (u > 16) end() }, tick() { u++; if (bites(d[3], u) !== bites(d[3], u - 1)) SND.play('move'); if (u > 190) end() }, draw(g) { snack(g, d[3], u); hit(119, 27, VW - 119, VH - 27, () => this.key('ok')) } });
   };
-  return counter('茶屋', 3, TEAROOM, n => pickOne(STEAM.hello, n), s => [...DANGO.map(d => ({ t: d[0], go: () => eat(s, d) })), { t: 'お福と　話す', go: () => s.speak(pickOne(STEAM.talk, s.n())) }], { y: 33, dy: 18, back: (say, c) => c / 2 > say[0].length, extra: (g, m) => DANGO.forEach((d, i) => text(g, d[1] + '文', TOUCH && m.sel === i ? 298 : 314, 33 + i * 18, m.sel === i ? W_ : SAVE.mon >= d[1] ? L_ : D_, { a: 1 })) });
+  return counter('茶屋', 3, TEAROOM, n => pickOne(STEAM.hello, n), s => [...DANGO.map(d => ({ t: d[0], go: () => eat(s, d) })), { t: 'お福と　話す', go: () => s.speak(pickOne(STEAM.talk, s.n())) }], { y: 33, dy: 18, back: (say, c) => c / 2 > say[0].length, extra: (g, m) => DANGO.forEach((d, i) => { g.drawImage(morsel(d[3]), 226, 31 + i * 18); text(g, d[1] + '文', TOUCH && m.sel === i ? 298 : 314, 33 + i * 18, m.sel === i ? W_ : SAVE.mon >= d[1] ? L_ : D_, { a: 1 }) }) });
 };
-/* the plate, seen close: three bites */
-function snack(g, col, u) {
-  g.save(); g.beginPath(); g.rect(119, 28, 201, 98); g.clip(); if (!snack.c) { snack.c = mk(201, 98); const q = snack.c.getContext('2d'); shade(q, 0, 0, 201, 98, (x, y) => .04 + Math.max(0, .4 - Math.hypot(x - 160, y - 22) / 120)); discB(q, W_, 166, 24, 13); discB(q, L_, 161, 20, 2); rect(q, R_, 0, 82, 201, 16); rect(q, K, 0, 81, 201, 1) } g.drawImage(snack.c, 119, 28);
-  const left = u < 50 ? 3 : u < 95 ? 2 : u < 140 ? 1 : 0, dy = OPT.calm ? 0 : Math.round(Math.sin(u / 14) * 2), y = 74 + dy; rect(g, K, 140, y - 2, 124, 5); rect(g, L_, 141, y - 1, 122, 3);
-  col.forEach((c, i) => { const x = 238 - i * 30; if (i < 3 - left) return; discB(g, K, x, y, 15); discB(g, c, x, y, 14); if (c !== W_) discB(g, c === R_ ? W_ : W_, x - 4, y - 5, 2); else discB(g, L_, x + 4, y + 5, 3) });
-  rect(g, K, 279, 88, 28, 24); rect(g, W_, 281, 90, 24, 20); rect(g, L_, 281, 94, 24, 2); for (let i = 0; i < 3; i++) { const a = (u * .5 + i * 14) % 42; rect(g, W_, 286 + i * 6 + Math.round(Math.sin(a / 6) * 2), 86 - a, 2, 3) } g.restore();
+/* the plate, seen close: every dumpling goes in two bites, from the tip of the skewer */
+const bites = (kind, u) => { const n = kind === 'tare' ? 4 : 3; return Math.max(0, Math.min(n * 2, Math.floor((u - 44) / (112 / (n * 2))) + 1)) };
+function snack(g, kind, u) {
+  g.save(); g.beginPath(); g.rect(119, 28, 201, 98); g.clip(); g.drawImage(platter(kind, bites(kind, u)), 119, 28);
+  if (!OPT.calm) for (let i = 0; i < 3; i++) { const a = (u * .4 + i * 13) % 39; rect(g, a > 26 ? L_ : W_, 294 + i * 5 + Math.round(Math.sin(a / 6 + i) * 2), 76 - a, 1, 3) } g.restore();
 }
 /* ---------- 賭場: three dice and a bowl, against 目吉 ----------
    Both throw up to three times and keep the first hand that counts; the stronger hand wins, a tie is the house's. The stake is all that can be lost.

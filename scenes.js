@@ -306,11 +306,11 @@ const ofuku = (mouth, blink, wv) => drawn('f' + mouth + blink + wv, (b, P) => {
   else { b.part(t => t.poly([[34, 34], [43, 31], [53, 38], [45, 42], [37, 40]], 9), R_); b.line(36, 36, 51, 38, K); for (const x of [39, 43, 47]) b.set(x, 35 + (x - 39) / 4, W_) }
   /* two locks of hair that serve as hands, with a skewer */
   b.part(t => { t.cap(38, 48, 24, 58 + s, 3.4, 2.6, 9); t.cap(24, 58 + s, 14, 44 + s, 2.6, 1.6, 9) }, D_); b.part(t => { t.cap(34, 24, 20, 16 - s, 3, 2.2, 9); t.cap(20, 16 - s, 10, 24 - s, 2.2, 1.2, 9) }, D_);
-  b.line(6, 48 + s, 30, 30 + s, K, 1); b.line(6, 48 + s, 30, 30 + s, L_); for (const [i, c] of [[0, W_], [1, R_], [2, W_]]) P(t => t.disc(15 + i * 6, 41 - i * 4.5 + s, 4, 9), c, c === W_ ? L_ : 0);
+  b.line(6, 48 + s, 30, 30 + s, K, 1); b.line(6, 48 + s, 30, 30 + s, L_); for (const [i, c] of [[0, L_], [1, W_], [2, R_]]) { const x = 12 + i * 6.6, y = 43.5 - i * 5 + s; P(t => t.disc(x, y, 4.4, 9), c, c === W_ ? L_ : c === L_ ? D_ : 0, .28); b.set(x + 1, y - 3, W_); b.set(x + 2, y - 2, W_) }
   for (const x of [68, 78]) if (blink) b.line(x, 36, x + 4, 36, K); else { b.line(x, 34, x + 4, 34, K); b.poly([[x + 1, 35], [x + 3, 35], [x + 3, 38], [x + 1, 38]], K) } b.set(67, 41, R_); b.set(68, 41, R_); b.set(81, 41, R_); b.set(82, 41, R_);
   if (mouth === 1) b.part(t => t.disc(75, 45, 1.6, 9), R_); else b.line(73, 45, 77, 45, R_);
   /* the tray */
-  P(t => { t.cap(52, 68, 56, 82, 6, 5, 9); t.cap(56, 82, 70, 86, 5, 3.6, 9) }, W_, L_); P(t => { t.cap(94, 68, 98, 80, 6, 5, 9); t.cap(98, 80, 92, 86, 5, 3.6, 9) }, W_, L_); b.part(t => t.poly([[64, 86], [106, 86], [103, 91], [67, 91]], 9), D_); b.part(t => t.poly([[72, 77], [82, 77], [80, 85], [74, 85]], 9), W_); b.line(73, 79, 81, 79, L_); for (const x of [90, 96, 102]) b.part(t => t.disc(x, 82, 2.6, 9), x === 96 ? R_ : W_);
+  P(t => { t.cap(52, 68, 56, 82, 6, 5, 9); t.cap(56, 82, 70, 86, 5, 3.6, 9) }, W_, L_); P(t => { t.cap(94, 68, 98, 80, 6, 5, 9); t.cap(98, 80, 92, 86, 5, 3.6, 9) }, W_, L_); b.part(t => t.poly([[64, 86], [106, 86], [103, 91], [67, 91]], 9), D_); b.part(t => t.poly([[72, 77], [82, 77], [80, 85], [74, 85]], 9), W_); b.line(73, 79, 81, 79, L_); b.line(84, 83, 106, 81, L_); for (const [x, c] of [[89, L_], [95, W_], [101, R_]]) { b.part(t => t.disc(x, 82, 2.8, 9), c); b.set(x + 1, 80, W_) }
 });
 /* お絹 of the 仕立屋, a 絡新婦: six legs that sew while her hands rest */
 const okinu = (mouth, blink, wv) => drawn('k' + mouth + blink + wv, (b, P) => {
@@ -324,6 +324,57 @@ const okinu = (mouth, blink, wv) => drawn('k' + mouth + blink + wv, (b, P) => {
   /* a needle, and the red thread that runs from it */
   const n = Math.sin(wv * Math.PI / 2) * 2; P(t => { t.cap(46, 66, 42, 80, 5, 4.4, 9); t.cap(42, 80, 54, 78, 4, 3, 9) }, K, 0); P(t => { t.cap(72, 66, 78, 78, 5, 4.4, 9); t.cap(78, 78, 70, 72 - n, 4, 3, 9) }, K, 0); b.part(t => { t.disc(56, 77, 2.6, 9); t.disc(69, 71 - n, 2.6, 9) }, W_); b.line(56, 76, 69, 70 - n, R_); b.line(69, 70 - n, 78, 60 - n, W_);
 });
+/* ---------- 団子 ----------
+   one skewer, tip to the right. (x, y) = the first dumpling, r its radius; eaten counts half dumplings.
+   tare: grilled, under a thick glossy sauce. kusa: flecked with mugwort, bean paste on top. mikado: red, white, green. kinako: buried in flour */
+const MESH = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], grain = (x, y, k = 0) => { const v = Math.sin(x * 12.99 + y * 78.23 + k * 37.7) * 43758.55; return v - Math.floor(v) };
+const tone = (v, ramp, x, y) => { const f = Math.max(0, Math.min(.999, v)) * (ramp.length - 1), i = Math.floor(f); return ramp[f - i > (MESH[(y & 3) * 4 + (x & 3)] + .5) / 16 ? i + 1 : i] };
+function dango(b, kind, x0, y0, r, eaten = 0, tail = 30) {
+  const n = kind === 'tare' ? 4 : 3, gap = r * 1.84, tilt = .1, big = r > 9, end = x0 - (n - 1) * gap - r, at = i => [Math.round(x0 - i * gap), Math.round(y0 + i * gap * tilt)], yy = x => y0 + (x0 - x) * tilt;
+  if (big) { b.part(t => t.line(x0 + r + 6, yy(x0 + r + 6), end - tail, yy(end - tail), 9, 1.2), L_); b.line(x0 + r + 5, yy(x0 + r + 5) - 1, end - tail, yy(end - tail) - 1, W_) } else b.line(x0 + r + 2, yy(x0 + r + 2), end - tail, yy(end - tail), L_);
+  for (let k = n - 1; k >= 0; k--) {
+    const [cx, cy] = at(k), left = eaten - k * 2; if (left >= 2) { if (big && kind !== 'mikado') for (let i = 0; i < 5; i++) b.set(cx - 8 + i * 4, yy(cx - 8 + i * 4) - i % 2, kind === 'tare' ? D_ : kind === 'kusa' ? K : W_); continue }
+    const rx = r, ry = r * .93, R = Math.ceil(r), inner = kind === 'kusa' ? L_ : kind === 'mikado' ? [W_, W_, W_][k] : W_, rim = 1 - (big ? 1.5 : 1.3) / r;
+    const cut = (i, j) => left === 1 ? Math.max(r * .56 - Math.hypot(i - r * .86, j + r * .5), r * .56 - Math.hypot(i - r * .8, j - r * .4)) : -99;
+    for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) {
+      const u = i / rx, v = j / ry, d = Math.hypot(u, v); if (d > 1) continue; const q = cut(i, j); if (q > 0) continue; const X = cx + i, Y = cy + j;
+      if (d > rim || q > -1.2) { b.set(X, Y, K); continue } if (q > -r * .3) { b.set(X, Y, grain(i, j, k) > .93 ? L_ : inner); continue }
+      const z = Math.sqrt(1 - d * d), lum = u * .22 - v * .5 + z * .62, g = grain(i, j, k); let c;
+      if (kind === 'mikado') c = tone(lum * .95 + .12, [[K, R_, R_, R_, R_, W_], [D_, L_, W_, W_, W_], [K, D_, L_, L_, L_, W_]][k], X, Y);
+      else if (kind === 'kinako') c = tone(lum * .8 + .12 + (g - .5) * .55, [D_, L_, L_, W_, W_], X, Y);
+      else if (kind === 'kusa') c = big && g > .9 ? K : g > .72 ? D_ : tone(lum * .9 + .02, [K, D_, L_, L_, L_, W_], X, Y);
+      else {
+        const e = .3 + .08 * Math.sin(u * 4.2 + k * 1.7) + (Math.abs(u + .38 - k % 2 * .3) < .14 ? .34 : 0) + (Math.abs(u - .42 - k % 3 * .08) < .1 ? .2 : 0);      // the sauce ends in a wavy line with two runs
+        if (v < e) {
+          const line = v + u * .45 + (k % 2) * .05, burnt = u > -.72 && u < .3 - k % 3 * .12 && (Math.abs(line + .52) < .062 || Math.abs(line + .14) < .062), shine = Math.hypot(u, v) > .56 && Math.hypot(u, v) < .72 && u > .06 && u < .56 && v < -.2;      // the marks of the grill, one long shine
+          c = big && (shine || Math.hypot(u - .72, v + .06) < .07) || !big && j === -3 && (i === 1 || i === 2) ? W_ : burnt && big ? K : v > e - .09 ? D_ : tone(lum * .9 + .1, [D_, D_, L_, L_], X, Y);
+        } else c = tone(lum + .5, [D_, L_, W_, W_], X, Y);
+      }
+      b.set(X, Y, c);
+    }
+    if (kind === 'kusa') for (const [p, o, s] of [[-.6, -.52, .27], [.52, -.56, .25], [-.28, -.78, .32], [.18, -.82, .33], [-.02, -.5, .3]]) {      // bean paste, whole beans and all
+      const X = Math.round(cx + p * r), Y = Math.round(cy + o * r), w = s * r; if (left === 1 && p > .1) continue; b.disc(X, Y, w + (big ? 1 : 0), big ? K : D_); if (!big) b.set(X, Y - 1, p > 0 ? L_ : K); if (big) { b.disc(X, Y, w - 1, D_); b.line(X - 1, Y + 1, X + 2, Y + 2, K); b.set(X + 1, Y - 2, L_); b.set(X + 2, Y - 2, L_); b.set(X - 2, Y, K) }
+    }
+    if (big && kind === 'kinako' && !left) for (let i = 0; i < 16; i++) { const a = -2.7 + i * .15, h = 1 + grain(i, k) * 1.6; b.set(cx + Math.cos(a) * (r + h - 1), cy + Math.sin(a) * (r * .93 + h - 1), W_) }
+  }
+}
+/* the plate from close by: red felt, a cup of tea, the moon */
+const platter = (kind, eaten) => {
+  const key = 'platter' + kind + eaten; let c = kept.get(key); if (c) return c; kept.set(key, c = mk(201, 98)); const q = c.getContext('2d'), b = new Pix(201, 98), pale = kind === 'kusa', oval = (x, y, w, h, f) => { for (let j = -h; j <= h; j++) for (let i = -w; i <= w; i++) { const d = Math.hypot(i / w, j / h); if (d <= 1) { const v = f(d, i, j); if (v) b.set(x + i, y + j, v) } } };
+  shade(q, 0, 0, 201, 34, (x, y) => .05 + Math.max(0, .42 - Math.hypot(x - 178, y - 14) / 110)); discB(q, W_, 180, 14, 8); discB(q, L_, 177, 12, 1); rect(q, K, 0, 25, 201, 1); rect(q, R_, 0, 26, 201, 72);
+  for (let y = 30; y < 98; y += 4) for (let x = (y / 2) % 8; x < 201; x += 8) b.set(x, y, K);      // the weave of the felt
+  oval(80, 66, 77, 29, () => K); oval(80, 62, 78, 30, (d, i, j) => d > .975 ? K : d > .9 ? (j < 0 ? pale ? L_ : D_ : pale ? W_ : L_) : d > .87 ? pale ? L_ : K : pale ? (j < -14 && (i + j & 1) ? L_ : W_) : (j + 40) % 7 === 0 && grain(Math.floor(i / 9), j) > .3 ? D_ : K);      // white ware for the dark ones, black lacquer for the pale ones
+  const x0 = kind === 'tare' ? 122 : 118, r = kind === 'tare' ? 14 : 16.5, y0 = 54;
+  oval(82, 77, 58, 7, (d, i, j) => pale ? (i + j & 1 ? L_ : 0) : 0);
+  if (kind === 'tare') { oval(84, 74, 56, 9, (d, i, j) => d > .93 + .06 * Math.sin(i / 5) ? 0 : d > .84 ? L_ : D_); b.line(48, 80, 66, 81, W_); b.line(98, 79, 106, 78, W_); b.set(110, 77, W_) }
+  if (kind === 'kinako') oval(80, 74, 66, 13, (d, i, j) => grain(i, j) > d * .95 + .02 ? grain(j, i) > .45 ? W_ : L_ : 0);
+  dango(b, kind, x0, y0, r, eaten, 22);
+  if (kind === 'kinako') for (let i = 0; i < 90; i++) { const x = 24 + grain(i, 3) * 112, y = 74 + grain(i, 9) * 7; b.set(x, y, i % 3 ? W_ : L_) }
+  b.part(t => t.poly([[166, 52], [192, 52], [189, 82], [169, 82]], 9), W_, 0); for (let y = 56; y < 82; y++) for (let x = 167; x < 173 + (y - 56) / 6; x++) if (x + y & 1 && x > 167 + (y - 52) / 10) b.set(x, y, L_); b.line(169, 66, 190, 66, R_); b.line(169, 68, 189, 68, R_); oval(179, 52, 14, 4, d => d > .9 ? K : d > .72 ? W_ : D_); b.line(172, 53, 178, 54, L_); b.part(t => t.poly([[164, 83], [194, 83], [190, 88], [168, 88]], 9), D_);
+  q.drawImage(b.canvas(), 0, 0); return c;
+};
+/* the same skewers, small, for the menu */
+const morsel = kind => { const key = 'morsel' + kind; let c = kept.get(key); if (!c) { const b = new Pix(44, 17); dango(b, kind, kind === 'tare' ? 32 : 31, 7, kind === 'tare' ? 5 : 6, 0, 4); kept.set(key, c = b.canvas()) } return c };
 /* each at work: the picture on the left of the shop screen, 118 by 98 */
 const FORGEROOM = (g, x, y, t, talk) => {
   g.drawImage(room('forge', q => { shade(q, 0, 0, 118, 98, (i, j) => .75 - Math.hypot(i - 104, j - 70) / 92); rect(q, K, 82, 30, 36, 50); const f = new Pix(118, 98); f.poly([[84, 78], [86, 54], [93, 62], [98, 38], [105, 58], [111, 46], [117, 60], [117, 78]], R_); f.poly([[94, 78], [97, 62], [102, 68], [106, 60], [111, 78]], W_); q.drawImage(f.canvas(), 0, 0); rect(q, L_, 0, 90, 118, 1) }), x, y);
