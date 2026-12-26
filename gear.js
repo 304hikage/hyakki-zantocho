@@ -166,6 +166,8 @@ const payLose = w => 5 + w * 5;
 const payStreak = k => { let s = 0; for (let i = 0; i < k; i++) s += 6 + Math.floor(i / 5) * 2; return s };
 /* 鍛冶屋: [part, names, prices]. Looks only. Bought once, then free to change. Packed two bits each into place 7 of the gear list */
 const FORGE = [['刃', ['白銀', '紅', '黒', '鋼'], [0, 120, 150, 80]], ['刃文', ['なし', '直刃', '乱れ刃', '炎'], [0, 80, 100, 140]], ['鍔', ['並', '大鍔', '赤鍔', '菊鍔'], [0, 60, 90, 120]], ['房', ['なし', '赤房', '白房', '鈴'], [0, 50, 50, 90]]];
+/* 武器の色: remembered weapon by weapon, bought once for all of them. The steel of a sword, the paper of an umbrella or a fan, the skin of a cucumber. Same places as 刃 in FORGE */
+const HUES = [['元の色', 0, ['生まれたままの　色。', 'これも　悪くない。']], ['紅', 120, ['紅い刃は　よく売れる。', '返り血が　目立たんと。']], ['黒', 150, ['炭で　締めた　黒じゃ。', '夜には　見えんぞ。']], ['鋼', 80, ['磨かぬ　鋼の　色じゃ。', '使うほどに　渋うなる。']]];
 /* 武器の飾り: one trinket hangs from each weapon; looks only. [name, price, 一徹's word on it]. The first three used to be the 房 of a sword */
 const CHARMS = [['なし', 0, ['飾らぬのも　粋じゃ。', '']], ['赤房', 50, ['祭りの　赤じゃ。', '振るたびに　躍る。']], ['白房', 50, ['静かな　白じゃ。', '汚すなよ。']], ['鈴', 90, ['動けば　ちりんと　鳴る。', '……忍には　すすめん。']], ['風車', 120, ['踏み込めば　回る。', '子供だましと　笑うな。']], ['小提灯', 140, ['中の灯が　ゆれる。', '夜道の　供に　せい。']], ['瓢箪', 80, ['中身は　空じゃ。', '酒は　わしが　飲んだ。']]];
 /* a name for every sword he has touched: steel, edge, guard */

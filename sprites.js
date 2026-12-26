@@ -335,6 +335,8 @@ const OX = 104, OY = 122;
 let TEAR = G => null;
 /* 飾り: which trinket hangs from the weapon in G (see CHARMS in gear.js). main.js fills it in */
 let CHARM = G => 0;
+/* 色: 0 as it was made, 1 red, 2 black, 3 bare steel (see HUES in gear.js). main.js fills it in */
+let HUE = G => 0;
 /* where it is tied, measured along the weapon from the hand: at the butt, or under the blade of a pole */
 const TIE = { yari: 29, nagi: 23, jitte: -8, sai: -6, kunai: -7, kusari: -7, gunbai: -7, fan: 0, ikari: -12, jabara: -8 };
 /* the trinket itself, hanging from [x, y]. sw: how far it swings back, wv: which of the four drawings, spin: the wearer is rushing */
@@ -360,7 +362,7 @@ function trinketBig(b, id, x, y, sw, wv, spin) {
 function drawFighter(id, pn, wv, rank, alt, G) {
   const own = G; G = G || PLAIN;
   const me = id === 'ronin', cos = me && COSTUME[G[6]], sc = cos ? cos.cape && { c: [R_, R_], len: .9, two: 1 } : me && !(SCARF[G[4]] || {}).neck && SCARF[G[4]], neck = me && !cos && (SCARF[G[4]] || {}).neck, ft = cos ? cos.ft || FEET[0] : me ? FEET[G[5]] : BODY_OF[id].ft || FEET[0];
-  let B = cos ? { ...cos, scarf: sc ? R_ : 0 } : me ? { ...BODY_OF.ronin, top: robeOf(G), arm: robeOf(G), leg: ['hak', hakamaOf(G), hakamaOf(G)], scarf: sc ? sc.c[0] : 0 } : BODY_OF[id], H = cos ? cos.head : me && HEAD['g' + G[1]] || HEAD[id], wp = own || me ? GEAR[0].items[G[0]].kind || 'blade' : B.wp || (B.club ? 'club' : B.staff ? 'staff' : 'blade'), q = MOVES[wp] && MOVES[wp][pn] ? { ...POSE[pn], ...MOVES[wp][pn] } : POSE[pn].nh && MOVES[wp] && MOVES[wp].win1 ? { ...POSE[pn], a: 88, h: [POSE[pn].h[0], -27] } : POSE[pn], b = new Pix(216, 134, OX, OY), k = B.k || 1, forged = (own || me) && G[7] | 0;
+  let B = cos ? { ...cos, scarf: sc ? R_ : 0 } : me ? { ...BODY_OF.ronin, top: robeOf(G), arm: robeOf(G), leg: ['hak', hakamaOf(G), hakamaOf(G)], scarf: sc ? sc.c[0] : 0 } : BODY_OF[id], H = cos ? cos.head : me && HEAD['g' + G[1]] || HEAD[id], wp = own || me ? GEAR[0].items[G[0]].kind || 'blade' : B.wp || (B.club ? 'club' : B.staff ? 'staff' : 'blade'), q = MOVES[wp] && MOVES[wp][pn] ? { ...POSE[pn], ...MOVES[wp][pn] } : POSE[pn].nh && MOVES[wp] && MOVES[wp].win1 ? { ...POSE[pn], a: 88, h: [POSE[pn].h[0], -27] } : POSE[pn], b = new Pix(216, 134, OX, OY), k = B.k || 1, hue = own || me ? HUE(G) : 0, forged = own || me ? G[7] & ~3 | hue : 0, mt = [W_, R_, D_, L_][hue];
   if (B.coffer && /^(act|rec)/.test(pn)) {      // 千両 leaps when it bites: the hips go with the box, one foot lands under it, the other trails. It walks back while it recovers
     const far = foeOf(id).P.reach - 16, x = q.hip[0] + (far - q.hip[0]) * (pn === 'rec0' ? .66 : pn === 'rec1' ? .3 : 1), on = /^act/.test(pn); q = { ...q, hip: [x, on ? -23 : q.hip[1]], ff: x + (on ? 12 : 13), bf: x - (on ? 19 : 14) } }
   const rip = me && !cos && TEAR(G) || [0, 0, 0], mark = (x, y, v) => { if (!v) return;
@@ -471,10 +473,10 @@ function drawFighter(id, pn, wv, rank, alt, G) {
     b.part(t => { for (let u = 2; u <= len; u += .5) { const c = Math.sin(u / len * Math.PI) * -bow * .8; for (let o = 0; o < w; o++) { if (o && u > len - o * 2) continue; const e = p(u, c + o), last = o === w - 1; t.set(e[0], e[1], !o && st === 2 ? W_ : last && ha === 1 ? lip : last && ha === 2 ? u % 7 < 3.5 ? lip : main : o && ha === 3 && u % 6 < (last ? 3.6 : 1.6) ? main === R_ ? W_ : R_ : last && !ha && u % 9 >= 7 ? lip : main) } } }, W_);
     if (ts === 3) { b.part(t => t.disc(...p(1), 3.6, 9), W_); b.disc(...p(1), 1.2, R_) } else b.part(t => t.line(...p(1, ts ? -4.2 : -2.4), ...p(1, ts ? 4.2 : 2.4), 9, ts ? 1 : .6), ts === 2 ? R_ : L_);
   };
-  const fork = (at, deg) => { const p = from(at, deg); b.part(t => t.line(...p(-6), ...p(0), 9, 1), R_); b.part(t => { t.line(...p(0), ...p(17), 9, .6); for (const o of [-1, 1]) { t.line(...p(1), ...p(2, 4 * o), 9); t.line(...p(2, 4 * o), ...p(7, 5 * o), 9) } }, W_) };
-  const fan = (at, deg) => { const p = from(at, deg), A = [-42, -28, -14, 0, 14, 28, 42].map(z => z * Math.PI / 180); b.part(t => { t.poly([p(0), ...A.map(z => p(Math.cos(z) * 17, Math.sin(z) * 17))], W_); for (let i = 0; i < 6; i++) t.line(...p(Math.cos(A[i]) * 16, Math.sin(A[i]) * 16), ...p(Math.cos(A[i + 1]) * 16, Math.sin(A[i + 1]) * 16), R_, .7); for (const z of [A[1], A[3], A[5]]) t.line(...p(3), ...p(Math.cos(z) * 14, Math.sin(z) * 14), L_) }, W_) };
-  const sickle = (at, deg) => { const p = from(at, deg); b.part(t => t.line(...p(-7), ...p(13), 9, .8), L_); b.part(t => t.poly([p(11, -2), p(16, 0), p(18, 6), p(14, 14), p(13, 7), p(11, 2)], 9), W_) };
-  const links = (x0, y0, x1, y1, sag) => { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0)); for (let i = 0; i <= n; i++) { const u = i / n, x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u + Math.sin(u * Math.PI) * sag; b.set(x, y + 1, K); b.set(x, y - 1, K); b.set(x, y, i % 4 < 2 ? W_ : L_) } };
+  const fork = (at, deg) => { const p = from(at, deg); b.part(t => t.line(...p(-6), ...p(0), 9, 1), hue === 1 ? W_ : R_); b.part(t => { t.line(...p(0), ...p(17), 9, .6); for (const o of [-1, 1]) { t.line(...p(1), ...p(2, 4 * o), 9); t.line(...p(2, 4 * o), ...p(7, 5 * o), 9) } }, mt); if (hue === 2) b.line(...p(3), ...p(16), L_) };
+  const fan = (at, deg) => { const p = from(at, deg), A = [-42, -28, -14, 0, 14, 28, 42].map(z => z * Math.PI / 180); const E = hue === 1 || hue === 3 ? W_ : R_, B2 = [L_, W_, L_, D_][hue]; b.part(t => { t.poly([p(0), ...A.map(z => p(Math.cos(z) * 17, Math.sin(z) * 17))], mt); for (let i = 0; i < 6; i++) t.line(...p(Math.cos(A[i]) * 16, Math.sin(A[i]) * 16), ...p(Math.cos(A[i + 1]) * 16, Math.sin(A[i + 1]) * 16), E, .7); for (const z of [A[1], A[3], A[5]]) t.line(...p(3), ...p(Math.cos(z) * 14, Math.sin(z) * 14), B2) }, mt) };
+  const sickle = (at, deg) => { const p = from(at, deg); b.part(t => t.line(...p(-7), ...p(13), 9, .8), L_); b.part(t => t.poly([p(11, -2), p(16, 0), p(18, 6), p(14, 14), p(13, 7), p(11, 2)], 9), mt); if (hue) { const c = hue === 3 ? D_ : W_; b.line(...p(17, 6), ...p(14.5, 12), c) } };
+  const links = (x0, y0, x1, y1, sag) => { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0)); for (let i = 0; i <= n; i++) { const u = i / n, x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u + Math.sin(u * Math.PI) * sag; b.set(x, y + 1, K); b.set(x, y - 1, K); b.set(x, y, i % 4 < 2 ? [W_, R_, L_, L_][hue] : [L_, W_, D_, D_][hue]) } };
   /* 朱羅: a ring of fire once he is angry; two arms lift the sun and the moon, two pray, two hold the sword */
   const reachUp = (dx, dy, back) => {
     const o = ww * (back ? 1 : -1), a = [sh[0] + (back ? -3 : 3), sh[1] + 1], m = [sh[0] + dx * .8, sh[1] - 3 + o * .5], e = [sh[0] + dx, sh[1] + dy + o], c = back ? arm[1] : arm[0];
@@ -766,7 +768,7 @@ function drawFighter(id, pn, wv, rank, alt, G) {
   const pt = (u, o = 0) => [h[0] + ca * u - sa * o, h[1] + sa * u + ca * o];
   if (wp === 'club' || wp === 'staff') b.part(t => t.line(...pt(-8), ...pt(0), 9, 1), D_);
   if (q.bare && wp === 'kunai') {} else if (wp === 'gunbai') {          // 軍配: an iron war fan shaped like a gourd
-    b.part(t => t.line(...pt(-7), ...pt(6), 9, 1.1), R_); b.part(t => { t.disc(...pt(11), 6.4, 9); t.disc(...pt(20), 7.6, 9) }, W_); b.disc(...pt(11), 4.6, D_); b.disc(...pt(20), 5.8, D_); b.disc(...pt(19.5), 3, R_); b.line(...pt(5), ...pt(27), L_);
+    b.part(t => t.line(...pt(-7), ...pt(6), 9, 1.1), R_); const f = [D_, D_, L_, D_][hue]; b.part(t => { t.disc(...pt(11), 6.4, 9); t.disc(...pt(20), 7.6, 9) }, mt); b.disc(...pt(11), 4.6, f); b.disc(...pt(20), 5.8, f); b.disc(...pt(19.5), 3, hue === 1 ? W_ : R_); b.line(...pt(5), ...pt(27), hue === 2 ? W_ : L_);
   } else if (wp === 'bone') { b.tip = [h[0] + 7, h[1]];          // the arm is the weapon (see oneArm)
   } else if (wp === 'jabara') {          // 蛇腹剣: joints of steel on a wire (see MOVES.jabara)
     const n = 10, J = [], far = (((own ? GEAR[0].items[G[0]].p : foeOf(id).P).reach || 60) + 4) / k;
@@ -779,7 +781,7 @@ function drawFighter(id, pn, wv, rank, alt, G) {
     b.part(t => t.line(...pt(-8), ...pt(0), 9, 1), D_); b.part(t => t.line(...pt(1, -3), ...pt(1, 3), 9, .7), R_);
     for (let i = 0; i < n; i++) {
       const [x0, y0] = J[i], [x1, y1] = J[i + 1], l = Math.hypot(x1 - x0, y1 - y0) || 1, ux = (x1 - x0) / l, uy = (y1 - y0) / l, z = i === n - 1 ? l : Math.min(l - 1, q.j ? 8 : 4), w = 3.4 - i * .16;
-      if (q.j) b.line(x0, y0, x1, y1, R_); b.part(t => t.poly([[x0 - uy * w, y0 + ux * w], [x0 + uy * w, y0 - ux * w], [x0 + ux * z + uy * .6, y0 + uy * z - ux * .6], [x0 + ux * z - uy * .6, y0 + uy * z + ux * .6]], 9), i % 2 ? L_ : W_) }
+      if (q.j) b.line(x0, y0, x1, y1, R_); b.part(t => t.poly([[x0 - uy * w, y0 + ux * w], [x0 + uy * w, y0 - ux * w], [x0 + ux * z + uy * .6, y0 + uy * z - ux * .6], [x0 + ux * z - uy * .6, y0 + uy * z + ux * .6]], 9), (i % 2 ? [L_, W_, R_, D_] : [W_, R_, D_, L_])[hue]) }
     b.tip = J[n];
   } else if (wp === 'bite') {          // 千両 bites (see coffer)
   } else if (wp === 'tenbin') {          // 天秤棒: a springy pole, a red cord at each end
@@ -787,28 +789,28 @@ function drawFighter(id, pn, wv, rank, alt, G) {
   } else if (wp === 'soroban') {          // 算盤: a frame as long as a sword, full of beads
     b.part(t => t.line(...pt(-7), ...pt(2), 9, 1), R_); b.part(t => t.poly([pt(2, -4), pt(38, -4), pt(38, 4), pt(2, 4)], 9), D_); for (const o of [-4, -1.4, 4]) b.line(...pt(2, o), ...pt(38, o), L_); b.line(...pt(38, -4), ...pt(38, 4), L_); for (let u = 5; u < 37; u += 3) { b.set(...pt(u, -2.7), R_); b.set(...pt(u + 1, -2.7), R_); for (const o of (u * 7 % 5 > 2 ? [.4, 2.6] : [1.2, 2.6])) { b.set(...pt(u, o), W_); b.set(...pt(u + 1, o), W_) } }
   } else if (wp === 'kyuri') {          // キュウリ: bumps, stripes, and the flower still on it
-    const c = u => Math.sin(u / 31 * Math.PI) * Math.sign(-bow) * 1.4, z = u => u < 1 ? 2.6 : u > 25 ? 3.4 - (u - 25) * .3 : 3.7; b.part(t => t.line(...pt(-9), ...pt(-5), 9, .8), L_); b.part(t => { for (let u = -5; u <= 28; u += 1) t.disc(...pt(u, c(u)), z(u), 9) }, D_);
-    for (let u = 2; u < 28; u++) { if (u % 10 < 7) b.set(...pt(u, c(u) - 1.6), L_); if ((u + 5) % 10 < 7) b.set(...pt(u, c(u) + 1.4), L_) } for (let u = 3; u < 28; u += 6) { b.set(...pt(u, c(u) - 3), W_); b.set(...pt(u + 3, c(u)), W_); b.set(...pt(u + 1, c(u) + 3), W_) }
+    const c = u => Math.sin(u / 31 * Math.PI) * Math.sign(-bow) * 1.4, z = u => u < 1 ? 2.6 : u > 25 ? 3.4 - (u - 25) * .3 : 3.7; b.part(t => t.line(...pt(-9), ...pt(-5), 9, .8), L_); b.part(t => { for (let u = -5; u <= 28; u += 1) t.disc(...pt(u, c(u)), z(u), 9) }, [D_, R_, D_, L_][hue]); const st = [L_, W_, K, D_][hue], bp = hue === 2 ? R_ : hue === 3 ? K : W_;
+    for (let u = 2; u < 28; u++) { if (u % 10 < 7) b.set(...pt(u, c(u) - 1.6), st); if ((u + 5) % 10 < 7) b.set(...pt(u, c(u) + 1.4), st) } for (let u = 3; u < 28; u += 6) { b.set(...pt(u, c(u) - 3), bp); b.set(...pt(u + 3, c(u)), bp); b.set(...pt(u + 1, c(u) + 3), bp) }
     b.part(t => { for (const o of [-2, 0, 2]) t.disc(...pt(o ? 30 : 32, o), 1.4, 9) }, W_); b.disc(...pt(30), .9, R_);
   } else if (wp === 'kasa') {          // 仕込み傘: a folded umbrella with a blade for a tip
-    b.part(t => t.line(...pt(-9), ...pt(2), 9, .9), D_); b.part(t => t.poly([pt(1, -3.4), pt(3, -4), pt(24, -1), pt(24, 1), pt(3, 4), pt(1, 3.4)], 9), R_); b.line(...pt(2, -1.6), ...pt(23), W_); b.line(...pt(2, 2), ...pt(22, .6), W_); b.part(t => t.poly([pt(24, -1), pt(34), pt(24, 1)], 9), W_);
+    b.part(t => t.line(...pt(-9), ...pt(2), 9, .9), D_); b.part(t => t.poly([pt(1, -3.4), pt(3, -4), pt(24, -1), pt(24, 1), pt(3, 4), pt(1, 3.4)], 9), [R_, W_, D_, L_][hue]); const rb = [W_, R_, L_, D_][hue]; b.line(...pt(2, -1.6), ...pt(23), rb); b.line(...pt(2, 2), ...pt(22, .6), rb); b.part(t => t.poly([pt(24, -1), pt(34), pt(24, 1)], 9), hue === 1 ? R_ : W_);
   } else if (wp === 'beam') {          // 閂: the bar of a castle gate
     b.part(t => t.poly([pt(-9, -2.6), pt(len + 3, -4.4), pt(len + 3, 4.4), pt(-9, 2.6)], 9), L_, 0); for (const u of [8, 22, 36]) b.part(t => t.line(...pt(u, -4), ...pt(u, 4), 9, 1.2), D_); b.line(...pt(11, 0), ...pt(20, 0), D_); b.line(...pt(25, 1), ...pt(34, 1), D_); b.part(t => t.line(...pt(len + 2, -4), ...pt(len + 2, 4), 9, 1.3), R_);
   } else if (wp === 'yari') {          // 槍: a long level shaft, blade only at the far end
     b.part(t => t.line(...pt(-30), ...pt(33), 9, .6), L_);
-    b.part(t => t.poly([pt(33, -2), pt(37, -3), pt(49), pt(37, 3), pt(33, 2)], 9), W_); b.part(t => t.disc(...pt(32), 1.6, 9), R_);
+    b.part(t => t.poly([pt(33, -2), pt(37, -3), pt(49), pt(37, 3), pt(33, 2)], 9), mt); if (hue) b.line(...pt(36), ...pt(46), hue === 3 ? D_ : W_); b.part(t => t.disc(...pt(32), 1.6, 9), hue === 1 ? W_ : R_);
   } else if (wp === 'nagi') {
     b.part(t => t.line(...pt(-26), ...pt(28), 9, .6), L_);
-    b.part(t => t.poly([pt(28, -2), pt(37, -3), pt(48, -9), pt(44, 0), pt(37, 3), pt(28, 2)], 9), W_); b.part(t => t.disc(...pt(27), 1.6, 9), R_);
+    b.part(t => t.poly([pt(28, -2), pt(37, -3), pt(48, -9), pt(44, 0), pt(37, 3), pt(28, 2)], 9), mt); if (hue) { b.line(...pt(31, 1.6), ...pt(37, 2), hue === 3 ? D_ : W_); b.line(...pt(37, 2), ...pt(44, -1), hue === 3 ? D_ : W_) } b.part(t => t.disc(...pt(27), 1.6, 9), hue === 1 ? W_ : R_);
   } else if (wp === 'jitte') {
-    b.part(t => t.line(...pt(-7), ...pt(0), 9, 1), R_); b.part(t => { t.line(...pt(0), ...pt(20), 9, .8); t.line(...pt(2), ...pt(3, 5), 9); t.line(...pt(3, 5), ...pt(9, 5), 9) }, W_); if (!((own || me) && CHARM(G))) b.part(t => t.cap(...pt(-8), pt(-8)[0] - 3, pt(-8)[1] + 6, 1, 1.4, 9), R_);
+    b.part(t => t.line(...pt(-7), ...pt(0), 9, 1), hue === 1 ? W_ : R_); b.part(t => { t.line(...pt(0), ...pt(20), 9, .8); t.line(...pt(2), ...pt(3, 5), 9); t.line(...pt(3, 5), ...pt(9, 5), 9) }, mt); if (hue === 2) b.line(...pt(3, -.8), ...pt(19, -.8), L_); if (!((own || me) && CHARM(G))) b.part(t => t.cap(...pt(-8), pt(-8)[0] - 3, pt(-8)[1] + 6, 1, 1.4, 9), R_);
   } else if (wp === 'sai') fork(h, q.a);
   else if (wp === 'fan') fan(h, q.a);
   else if (wp === 'ikari') {          // 錨: a ship's anchor swung by its shaft
-    b.part(t => { t.line(...pt(-12), ...pt(len), 9, 1.2); t.line(...pt(2, -5), ...pt(2, 5), 9, .8) }, L_); b.part(t => { for (const o of [-1, 1]) { t.cap(...pt(len), ...pt(len - 6, 10 * o), 2.4, 2, 9); t.cap(...pt(len - 6, 10 * o), ...pt(len - 14, 13 * o), 2, .8, 9) } }, W_);
+    b.part(t => { t.line(...pt(-12), ...pt(len), 9, 1.2); t.line(...pt(2, -5), ...pt(2, 5), 9, .8) }, hue === 3 ? D_ : L_); b.part(t => { for (const o of [-1, 1]) { t.cap(...pt(len), ...pt(len - 6, 10 * o), 2.4, 2, 9); t.cap(...pt(len - 6, 10 * o), ...pt(len - 14, 13 * o), 2, .8, 9) } }, mt); if (hue === 2 || hue === 1) for (const o of [-1, 1]) b.line(...pt(len + 1, o), ...pt(len - 5, 11 * o), W_);
   }
   else if (wp === 'kunai') {
-    b.part(t => { t.line(...pt(-5), ...pt(2), 9); t.disc(...pt(-7), 1.4, 9) }, L_); b.part(t => t.poly([pt(2, -1), pt(5, -3), pt(15), pt(5, 3), pt(2, 1)], 9), W_);
+    b.part(t => { t.line(...pt(-5), ...pt(2), 9); t.disc(...pt(-7), 1.4, 9) }, L_); b.part(t => t.poly([pt(2, -1), pt(5, -3), pt(15), pt(5, 3), pt(2, 1)], 9), mt); if (hue) b.line(...pt(4), ...pt(12), hue === 3 ? D_ : W_);
   } else if (wp === 'kusari') {
     if (q.chain) { const dr = pn === 'cr0', wh = q.a % 90 === 0 && h[1] < nk[1] - 8, e = wh ? [h[0] + ca * 19, h[1] - 5 + sa * 5] : pt(q.chain); if (dr) { e[0] = h[0] + 30; e[1] = -5 } links(h[0], h[1], e[0], e[1], dr ? 6 : 0); sickle(e, dr ? 10 : wh ? (ca < -.5 ? 160 : 20) : q.a); b.tip = e }
     else { if (!lie) links(...pt(-7), ...grip, 9); sickle(h, q.a) }
@@ -835,7 +837,7 @@ let MYGEAR = PLAIN;
 /* returns {c: canvas, ox, oy}; mode 0 normal, 1 all black, 2 all red, 3 all white */
 function sprite(id, pn, wv, dir, rank, alt, mode = 0, G) {
   G = G || (id === 'ronin' ? MYGEAR : null);
-  const key = id + pn + wv + dir + (rank >= 3 ? 'r' : '') + (alt ? 'a' : '') + mode + (G ? G.join() + '+' + CHARM(G) : '') + (id === 'ronin' ? '/' + (TEAR(G) || '') : ''); let s = spr.get(key); if (s) return s;
+  const key = id + pn + wv + dir + (rank >= 3 ? 'r' : '') + (alt ? 'a' : '') + mode + (G ? G.join() + '+' + CHARM(G) + HUE(G) : '') + (id === 'ronin' ? '/' + (TEAR(G) || '') : ''); let s = spr.get(key); if (s) return s;
   const b = drawFighter(id, pn, wv, rank, alt, G), c = b.canvas(mode ? Array(10).fill([0, K, R_, W_][mode]) : null);
   if (dir < 0) { const m = mk(c.width, c.height), g = m.getContext('2d'); g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(c, 0, 0); s = { c: m, ox: c.width - OX - 1, oy: OY } } else s = { c, ox: OX, oy: OY };
   /* whoever floats does so in every picture; they come down only to die */
