@@ -168,6 +168,15 @@ const payStreak = k => { let s = 0; for (let i = 0; i < k; i++) s += 6 + Math.fl
 const FORGE = [['刃', ['白銀', '紅', '黒', '鋼'], [0, 120, 150, 80]], ['刃文', ['なし', '直刃', '乱れ刃', '炎'], [0, 80, 100, 140]], ['鍔', ['並', '大鍔', '赤鍔', '菊鍔'], [0, 60, 90, 120]], ['房', ['なし', '赤房', '白房', '鈴'], [0, 50, 50, 90]]];
 /* 武器の色: remembered weapon by weapon, bought once for all of them. The steel of a sword, the paper of an umbrella or a fan, the skin of a cucumber. Same places as 刃 in FORGE */
 const HUES = [['元の色', 0, ['生まれたままの　色。', 'これも　悪くない。']], ['紅', 120, ['紅い刃は　よく売れる。', '返り血が　目立たんと。']], ['黒', 150, ['炭で　締めた　黒じゃ。', '夜には　見えんぞ。']], ['鋼', 80, ['磨かぬ　鋼の　色じゃ。', '使うほどに　渋うなる。']]];
+/* 見立て: another shape for a weapon. Its length, its swing and everything it does stay as they were. { weapon: [[name, price, 一徹's word on it, how it is drawn]] } */
+const MITATE = {
+  0: [['レイピア', 200, ['南蛮の　細剣じゃ。', '中身は　ただの　刀よ。'], 'rapier']],
+  5: [['フォーク', 150, ['飯を　食う　道具じゃと？', '……でかすぎるわ。'], 'fork']],
+  7: [['死神の大鎌', 300, ['死神の　注文品じゃ。', '……取りに　来んかった。'], 'scythe']],
+  4: [['冷凍まぐろ', 300, ['わしに　魚を　打てと？', '……凍っとる　だけじゃ。'], 'tuna']],
+  13: [['フライパン', 150, ['目玉焼きは　おまけじゃ。', '落とすなよ。'], 'pan']],
+  10: [['釣り竿', 200, ['釣れるのは　相手だけ。', '餌は　お前よ。'], 'rod']],
+};
 /* 武器の飾り: one trinket hangs from each weapon; looks only. [name, price, 一徹's word on it]. The first three used to be the 房 of a sword */
 const CHARMS = [['なし', 0, ['飾らぬのも　粋じゃ。', '']], ['赤房', 50, ['祭りの　赤じゃ。', '振るたびに　躍る。']], ['白房', 50, ['静かな　白じゃ。', '汚すなよ。']], ['鈴', 90, ['動けば　ちりんと　鳴る。', '……忍には　すすめん。']], ['風車', 120, ['踏み込めば　回る。', '子供だましと　笑うな。']], ['小提灯', 140, ['中の灯が　ゆれる。', '夜道の　供に　せい。']], ['瓢箪', 80, ['中身は　空じゃ。', '酒は　わしが　飲んだ。']]];
 /* a name for every sword he has touched: steel, edge, guard */

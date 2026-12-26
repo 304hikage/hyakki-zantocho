@@ -178,7 +178,7 @@ class Duel {
   }
   /* before an online match: what each side is carrying */
   card(g) {
-    for (const i of [0, 1]) { const x = i ? 164 : 4, it = GEAR[0].items[this.gear[i][0]], c = i === this.me ? R_ : W_; rect(g, K, x, 26, 152, 62); rect(g, c, x, 26, 152, 1); rect(g, c, x, 87, 152, 1); text(g, it.name, x + 76, 29, W_, { a: .5 }); text(g, it.up, x + 76, 48, W_, { a: .5 }); text(g, it.down, x + 76, 67, L_, { a: .5 }) }
+    for (const i of [0, 1]) { const x = i ? 164 : 4, it = GEAR[0].items[this.gear[i][0]], c = i === this.me ? R_ : W_; rect(g, K, x, 26, 152, 62); rect(g, c, x, 26, 152, 1); rect(g, c, x, 87, 152, 1); text(g, it.name + (SHAPE(this.gear[i]) ? '＝' + MITATE[this.gear[i][0]][SHAPE(this.gear[i]) - 1][0] : ''), x + 76, 29, W_, { a: .5 }); text(g, it.up, x + 76, 48, W_, { a: .5 }); text(g, it.down, x + 76, 67, L_, { a: .5 }) }
   }
   /* 命の札: a paper charm for each life. t < 0 whole; afterwards it tears in two and only the stub stays */
   fuda(g, x, t) {

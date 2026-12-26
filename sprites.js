@@ -337,6 +337,8 @@ let TEAR = G => null;
 let CHARM = G => 0;
 /* 色: 0 as it was made, 1 red, 2 black, 3 bare steel (see HUES in gear.js). main.js fills it in */
 let HUE = G => 0;
+/* 見立て: 0 its own shape, otherwise which of MITATE (gear.js) it is drawn as. main.js fills it in */
+let SHAPE = G => 0;
 /* where it is tied, measured along the weapon from the hand: at the butt, or under the blade of a pole */
 const TIE = { yari: 29, nagi: 23, jitte: -8, sai: -6, kunai: -7, kusari: -7, gunbai: -7, fan: 0, ikari: -12, jabara: -8 };
 /* the trinket itself, hanging from [x, y]. sw: how far it swings back, wv: which of the four drawings, spin: the wearer is rushing */
@@ -362,7 +364,7 @@ function trinketBig(b, id, x, y, sw, wv, spin) {
 function drawFighter(id, pn, wv, rank, alt, G) {
   const own = G; G = G || PLAIN;
   const me = id === 'ronin', cos = me && COSTUME[G[6]], sc = cos ? cos.cape && { c: [R_, R_], len: .9, two: 1 } : me && !(SCARF[G[4]] || {}).neck && SCARF[G[4]], neck = me && !cos && (SCARF[G[4]] || {}).neck, ft = cos ? cos.ft || FEET[0] : me ? FEET[G[5]] : BODY_OF[id].ft || FEET[0];
-  let B = cos ? { ...cos, scarf: sc ? R_ : 0 } : me ? { ...BODY_OF.ronin, top: robeOf(G), arm: robeOf(G), leg: ['hak', hakamaOf(G), hakamaOf(G)], scarf: sc ? sc.c[0] : 0 } : BODY_OF[id], H = cos ? cos.head : me && HEAD['g' + G[1]] || HEAD[id], wp = own || me ? GEAR[0].items[G[0]].kind || 'blade' : B.wp || (B.club ? 'club' : B.staff ? 'staff' : 'blade'), q = MOVES[wp] && MOVES[wp][pn] ? { ...POSE[pn], ...MOVES[wp][pn] } : POSE[pn].nh && MOVES[wp] && MOVES[wp].win1 ? { ...POSE[pn], a: 88, h: [POSE[pn].h[0], -27] } : POSE[pn], b = new Pix(216, 134, OX, OY), k = B.k || 1, hue = own || me ? HUE(G) : 0, forged = own || me ? G[7] & ~3 | hue : 0, mt = [W_, R_, D_, L_][hue];
+  let B = cos ? { ...cos, scarf: sc ? R_ : 0 } : me ? { ...BODY_OF.ronin, top: robeOf(G), arm: robeOf(G), leg: ['hak', hakamaOf(G), hakamaOf(G)], scarf: sc ? sc.c[0] : 0 } : BODY_OF[id], H = cos ? cos.head : me && HEAD['g' + G[1]] || HEAD[id], wp = own || me ? GEAR[0].items[G[0]].kind || 'blade' : B.wp || (B.club ? 'club' : B.staff ? 'staff' : 'blade'), q = MOVES[wp] && MOVES[wp][pn] ? { ...POSE[pn], ...MOVES[wp][pn] } : POSE[pn].nh && MOVES[wp] && MOVES[wp].win1 ? { ...POSE[pn], a: 88, h: [POSE[pn].h[0], -27] } : POSE[pn], b = new Pix(216, 134, OX, OY), k = B.k || 1, hue = own || me ? HUE(G) : 0, forged = own || me ? G[7] & ~3 | hue : 0, mt = [W_, R_, D_, L_][hue], seen = own || me ? SHAPE(G) : 0, as = seen && MITATE[G[0]] && MITATE[G[0]][seen - 1] ? MITATE[G[0]][seen - 1][3] : '';
   if (B.coffer && /^(act|rec)/.test(pn)) {      // 千両 leaps when it bites: the hips go with the box, one foot lands under it, the other trails. It walks back while it recovers
     const far = foeOf(id).P.reach - 16, x = q.hip[0] + (far - q.hip[0]) * (pn === 'rec0' ? .66 : pn === 'rec1' ? .3 : 1), on = /^act/.test(pn); q = { ...q, hip: [x, on ? -23 : q.hip[1]], ff: x + (on ? 12 : 13), bf: x - (on ? 19 : 14) } }
   const rip = me && !cos && TEAR(G) || [0, 0, 0], mark = (x, y, v) => { if (!v) return;
@@ -767,7 +769,26 @@ function drawFighter(id, pn, wv, rank, alt, G) {
   /* sword: hilt, guard, slightly curved blade; then the front arm over the hilt */
   const pt = (u, o = 0) => [h[0] + ca * u - sa * o, h[1] + sa * u + ca * o];
   if (wp === 'club' || wp === 'staff') b.part(t => t.line(...pt(-8), ...pt(0), 9, 1), D_);
-  if (q.bare && wp === 'kunai') {} else if (wp === 'gunbai') {          // 軍配: an iron war fan shaped like a gourd
+  if (q.bare && wp === 'kunai') {} else if (as === 'rapier') {          // レイピア: a needle of a blade behind a cup and a ring
+    b.part(t => { t.line(...pt(-6), ...pt(0), 9, .7); t.disc(...pt(-8), 1.4, 9) }, hue === 1 ? W_ : R_); b.part(t => t.line(...pt(3), ...pt(34), 9, .5), mt); if (hue) b.line(...pt(6), ...pt(30), hue === 3 ? D_ : W_); else b.line(...pt(5), ...pt(14), L_);
+    b.part(t => { t.poly([pt(1, -5), pt(4, -3.4), pt(5, 0), pt(4, 3.4), pt(1, 5)], 9) }, hue === 3 ? D_ : L_); b.line(...pt(1, 5), ...pt(-3, 5.4), W_); b.line(...pt(-3, 5.4), ...pt(-7, 2), W_);
+  } else if (as === 'fork') {          // フォーク: four tines on the shaft of a spear
+    b.part(t => t.line(...pt(-30), ...pt(34), 9, .6), L_); b.part(t => { t.poly([pt(33, -1), pt(36, -5.6), pt(40, -5.6), pt(40, 5.6), pt(36, 5.6), pt(33, 1)], 9); for (const o of [-5, -1.7, 1.7, 5]) t.line(...pt(39, o), ...pt(49, o), 9, .3) }, mt); if (hue) b.line(...pt(37, -4), ...pt(37, 4), hue === 3 ? D_ : W_); else b.line(...pt(37, -4), ...pt(37, 4), L_);
+  } else if (as === 'scythe') {          // 死神の大鎌: the blade stands across the shaft and looks ahead
+    const gp = (u, o = 0) => { const p = pt(u, lie ? -o : o); return [p[0], Math.min(p[1], -1)] }; b.part(t => t.line(...pt(-26), ...pt(44), 9, .7), D_); b.part(t => t.poly([gp(39, -3), gp(45, -3), gp(48, 4), gp(47, 12), gp(43, 19), gp(36, 25), gp(40, 16), gp(41, 9), gp(39, 3)], 9), mt); const c = hue ? hue === 3 ? D_ : W_ : L_; b.line(...gp(41, 3), ...gp(42, 9), c); b.line(...gp(42, 9), ...gp(41, 16), c); b.line(...gp(41, 16), ...gp(38, 22), c); b.part(t => t.disc(...gp(42), 1.8, 9), hue === 1 ? W_ : R_);
+  } else if (as === 'tuna') {          // 冷凍まぐろ: held by the tail, stiff as a plank
+    const back = [D_, R_, D_, L_][hue], belly = [W_, W_, L_, W_][hue], w = u => u < 5 ? 1.4 + u * .16 : u < 24 ? 2.2 + (u - 5) * .19 : Math.max(.6, 5.8 - ((u - 24) / 17) ** 2 * 5.2);
+    b.part(t => t.poly([pt(1, -1), pt(-5, -7), pt(-3, 0), pt(-5, 7), pt(1, 1)], 9), back); b.part(t => { for (let u = 0; u <= 41; u += .5) for (let o = -w(u); o <= w(u); o += .5) t.set(...pt(u, o), o > w(u) * .15 ? belly : back) }, back);
+    b.part(t => { t.poly([pt(22, -5), pt(17, -9), pt(18, -4.6)], 9); t.poly([pt(20, 4.6), pt(14, 8.4), pt(16, 4)], 9) }, back); for (const u of [8, 11, 14]) { b.set(...pt(u, -w(u) - 1), R_); b.set(...pt(u, w(u) + 1), R_) } b.line(...pt(31, -3), ...pt(30, 2.6), K); b.disc(...pt(35, -1), 1, W_); b.set(...pt(35, -1), K); b.line(...pt(10, -1), ...pt(26, -2.4), L_);
+  } else if (as === 'pan') {          // フライパン: with breakfast still in it
+    b.part(t => t.line(...pt(-8), ...pt(10), 9, 1), hue === 1 ? W_ : R_); b.part(t => t.disc(...pt(18.5), 9, 9), [L_, R_, D_, W_][hue]); b.disc(...pt(18.5), 7.4, [D_, D_, K, L_][hue]); b.disc(...pt(17.5, -.6), 3.6, W_); b.disc(...pt(20.6, 2), 2.4, W_); b.disc(...pt(18, 0), 2, R_);
+  } else if (as === 'rod') {          // 釣り竿: the line does what the chain did
+    const loose = !!q.chain, dr = pn === 'cr0', wh = loose && q.a % 90 === 0 && h[1] < nk[1] - 8, a2 = (loose ? wh ? 70 : 38 : qa) * Math.PI / 180, rp = u => [h[0] + Math.cos(a2) * u, h[1] - Math.sin(a2) * u - (u > 12 ? (u - 12) ** 2 * (loose ? -.012 : .006) : 0)], tl = loose ? 27 : 34, tip = rp(tl);
+    b.part(t => t.line(...rp(-8), ...rp(4), 9, .9), hue === 1 ? W_ : R_); b.part(t => { for (let u = 4; u < tl; u += 1) t.line(...rp(u), ...rp(u + 1), 9, u < 14 ? .5 : 0) }, [L_, R_, D_, W_][hue]); b.part(t => t.disc(rp(2)[0], rp(2)[1] + 2, 1.6, 9), W_);
+    const e = loose ? wh ? [h[0] + ca * 19, h[1] - 5 + sa * 5] : pt(q.chain + 15) : [tip[0] + ww * .6, tip[1] + 11]; if (dr) { e[0] = h[0] + 30; e[1] = -5 }
+    const n = Math.ceil(Math.hypot(e[0] - tip[0], e[1] - tip[1])) || 1; for (let i = 0; i <= n; i++) b.set(tip[0] + (e[0] - tip[0]) * i / n, tip[1] + (e[1] - tip[1]) * i / n + (dr ? Math.sin(i / n * Math.PI) * 6 : 0), W_);
+    b.part(t => { t.line(e[0], e[1], e[0], e[1] + 4, 9); t.line(e[0], e[1] + 4, e[0] + 3, e[1] + 4, 9); t.line(e[0] + 3, e[1] + 4, e[0] + 3, e[1] + 2, 9) }, mt); b.part(t => t.disc(e[0], e[1] - 1, 1.4, 9), R_); if (loose) b.tip = e;
+  } else if (wp === 'gunbai') {          // 軍配: an iron war fan shaped like a gourd
     b.part(t => t.line(...pt(-7), ...pt(6), 9, 1.1), R_); const f = [D_, D_, L_, D_][hue]; b.part(t => { t.disc(...pt(11), 6.4, 9); t.disc(...pt(20), 7.6, 9) }, mt); b.disc(...pt(11), 4.6, f); b.disc(...pt(20), 5.8, f); b.disc(...pt(19.5), 3, hue === 1 ? W_ : R_); b.line(...pt(5), ...pt(27), hue === 2 ? W_ : L_);
   } else if (wp === 'bone') { b.tip = [h[0] + 7, h[1]];          // the arm is the weapon (see oneArm)
   } else if (wp === 'jabara') {          // 蛇腹剣: joints of steel on a wire (see MOVES.jabara)
@@ -837,7 +858,7 @@ let MYGEAR = PLAIN;
 /* returns {c: canvas, ox, oy}; mode 0 normal, 1 all black, 2 all red, 3 all white */
 function sprite(id, pn, wv, dir, rank, alt, mode = 0, G) {
   G = G || (id === 'ronin' ? MYGEAR : null);
-  const key = id + pn + wv + dir + (rank >= 3 ? 'r' : '') + (alt ? 'a' : '') + mode + (G ? G.join() + '+' + CHARM(G) + HUE(G) : '') + (id === 'ronin' ? '/' + (TEAR(G) || '') : ''); let s = spr.get(key); if (s) return s;
+  const key = id + pn + wv + dir + (rank >= 3 ? 'r' : '') + (alt ? 'a' : '') + mode + (G ? G.join() + '+' + CHARM(G) + HUE(G) + SHAPE(G) : '') + (id === 'ronin' ? '/' + (TEAR(G) || '') : ''); let s = spr.get(key); if (s) return s;
   const b = drawFighter(id, pn, wv, rank, alt, G), c = b.canvas(mode ? Array(10).fill([0, K, R_, W_][mode]) : null);
   if (dir < 0) { const m = mk(c.width, c.height), g = m.getContext('2d'); g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(c, 0, 0); s = { c: m, ox: c.width - OX - 1, oy: OY } } else s = { c, ox: OX, oy: OY };
   /* whoever floats does so in every picture; they come down only to die */
