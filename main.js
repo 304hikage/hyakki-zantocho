@@ -60,7 +60,9 @@ const GUIDE = [
   ['通信対戦', ['合言葉を作り　友に伝えて　戦う。', 'だれとでも　待っている人と　戦う。', '先に二本取れば　勝ち。', '勝って点をためると　段位が上がる。'], 'net'],
   ['武器と衣装', ['強さが変わるのは　武器だけ。', '武器には　長所と短所がある。', '服を　買えるのは　六文屋だけ。', '持っている品に　装備で　着替える。'], 'wear'],
   ['六文屋', ['町の辻に　荷をひろげる　行商。', '並ぶのは　五つ。三十分で　替わる。', '六兵衛は　話し好き。贈り物も　ある。', '文が　足りねば　勝負で　値引き交渉。'], 'mise'],
-  ['賭場', ['賽三つを三度まで。二つ揃えば残りが目。', '強い目が勝ち　同じなら親　一二三は負け', '四五六二倍　ゾロ目三倍　ピンゾロ五倍', '続けて勝つと　目吉が　何か　くれる。'], 'dice'],
+  ['チンチロ', ['賽三つを三度まで。二つ揃えば残りが目。', '強い目が勝ち　同じなら親　一二三は負け', '四五六二倍　ゾロ目三倍　ピンゾロ五倍', '続けて勝つと　目吉が　何か　くれる。'], 'dice'],
+  ['丁半', ['伏せた　賽二つの　合計を　当てる。', '二で　割り切れれば丁　余れば　半。', '当たれば　賭けた分だけ　ふえる。', '目吉の　顔から　目を　離さぬこと。'], 'chohan'],
+  ['おいちょかぶ', ['札二枚を足した　一の位で　勝負。', '九が　一番強い。十は　零と数える。', '一度だけ　もう一枚　引ける。', '同じなら親の勝ち　九で勝てば　二倍。'], 'kabu'],
   ['文のかせぎ方', ['文は　町で使う　お金。', '勝てば多く　無傷で上乗せ　負けても少し', '今日の三番は　毎日　かわる。', '賭場で　ふやす。団子も　ばかにできぬ。'], 'coin'],
   ['斬刀帖', ['封じた名が　赤く記される。', '敵を知る　相手の癖と　倒し方。', '曲を聴く　聴いた曲を　もう一度。', '帖のいわれ　物語を　読み返す。'], 'book'],
   ['困ったとき', ['音が出ない時は　画面を一度押す。', '音や点滅　ボタンの左右は　設定で。', '勝てない時は　稽古と　敵を知る。', '進み具合は　この端末に残る。'], 'help'],
@@ -359,6 +361,8 @@ const SHOWN = {
   net: g => { man(g, 'ronin', 'guard0', 118, 1); const s = sprite('ronin', 'guard0', 0, -1, 0, 1, 0, PLAIN); g.drawImage(s.c, 202 - s.ox, 92 - s.oy); if (T % 40 < 26) text(g, '対', 160, 44, R_, { a: .5 }) },
   wear: g => [[0, 0, 0, 0, 0, 0, 0], [3, 4, 1, 0, 2, 0, 0], [5, 1, 5, 1, 1, 0, 0], [11, 2, 2, 2, 0, 0, 0]].forEach((q, i) => { const s = sprite('ronin', 'guard0', Math.floor(T / 9) % 4, 1, 0, 0, 0, q); g.drawImage(s.c, 52 + i * 74 - s.ox, 92 - s.oy) }),
   mise: g => { g.save(); g.beginPath(); g.rect(100, 28, 118, 64); g.clip(); stall(g, 100, 18, T, T % 160 < 80); g.restore() },
+  chohan: g => { const u = T % 150, q = [[3, 5], [2, 5], [6, 6], [1, 4]][Math.floor(T / 150) % 4], up = u < 50 ? 0 : Math.min(1, (u - 50) / 16); if (up) q.forEach((n, i) => die(g, 144 + i * 30, 66, n)); cup(g, 159 + (u < 30 ? Math.sin(u) * 5 : 0) + up * 74, 74 - Math.sin(up * Math.PI / 2) * 6); if (u > 70) text(g, (q[0] + q[1]) % 2 ? '半' : '丁', 70, 40, (q[0] + q[1]) % 2 ? W_ : R_, { a: .5, z: 2 }) },
+  kabu: g => { const q = [[4, 5], [10, 8], [7, 6], [3, 10, 6]][Math.floor(T / 130) % 4], u = T % 130; q.forEach((n, i) => u > i * 14 && card(g, 84 + i * 36, 26, n)); if (u > 50) text(g, kabuName(kabu(q)), 232, 40, kabu(q) === 9 ? R_ : W_, { a: .5, z: 2 }) },
   dice: g => { const L = [[4, 5, 6], [2, 2, 2], [1, 1, 1], [3, 3, 5], [1, 2, 3]], u = T % 110, q = L[Math.floor(T / 110) % 5]; q.forEach((n, i) => die(g, 96 + i * 30, 60 - (u < 24 ? Math.abs(Math.sin(u / 8 + i)) * 12 * (1 - u / 24) : 0), u < 24 ? 1 + (Math.floor(u / 3) + i * 2) % 6 : n)); if (u > 30) text(g, castOf(q).name, 236, 52, castOf(q).r === 100 ? R_ : W_, { a: .5 }) },
   coin: g => { for (let i = 0; i < 9; i++) coins(g, 72 + i * 22, 60 - Math.abs(Math.sin(T / 16 - i * .5)) * 16) },
   book: g => cells(g, 0, 10, Math.floor(T / 24) % 12, 10, 44, 30, 24),
@@ -368,7 +372,7 @@ function man(g, id, pose, x, dir, dark) { const s = sprite(id, pose, Math.floor(
 const Guide = (back = Home, sel = 0) => {
   const quit = () => go(back()), n = GUIDE.length, half = Math.ceil(n / 2), m = new Menu(GUIDE.map((q, i) => ({ t: q[0], go: () => go(Chapter(i, back)) })), { back: quit, sel }), key = m.key;
   m.key = k => { if (k === 'left' || k === 'right') { m.armed = -1; m.sel = m.sel < half ? Math.min(n - 1, m.sel + half) : m.sel - half; SND.play('move') } else key.call(m, k) };
-  m.draw = g => m.items.forEach((it, i) => { const x = i < half ? 8 : 164, y = 32 + i % half * 18.3, on = i === m.sel; if (on) rect(g, R_, x - 2, y - 1, i < half ? 153 : 156, 18); text(g, kan(i + 1), x + (i < 10 ? 16 : 0), y, on ? W_ : R_); text(g, it.t, x + 38, y, on ? W_ : L_); hit(x - 4, y - 2, 154, 18.3, () => m.tap(i)) });
+  m.draw = g => m.items.forEach((it, i) => { const x = i < half ? 8 : 164, y = Math.round(30 + i % half * 16.5), on = i === m.sel; if (on) rect(g, R_, x - 2, y, i < half ? 153 : 156, 16); text(g, kan(i + 1), x + (i < 10 ? 16 : 0), y, on ? W_ : R_); text(g, it.t, x + 38, y, on ? W_ : L_); hit(x - 4, y, 154, 16.5, () => m.tap(i)) });
   return { menu: m, draw(g) { rect(g, K, 0, 0, VW, VH); text(g, '指南書', 12, 6, W_); rect(g, R_, 0, 26, VW, 2); m.draw(g); backMark(g, quit) } };
 };
 function Chapter(i, back, out) {
@@ -617,7 +621,7 @@ function Shop(back = () => go(Town(0)), from = null) {
 
 /* ---------- 町: every place where money changes hands ---------- */
 /* one long road. The view follows the ronin; the names below are always all there, so any door is one press away */
-const DOORS = [['六文屋', 174, '六兵衛の　行商。品を　買う。', () => Shop()], ['賭場', 206, '賽を振って　文を　ふやす。', () => Toba()], ['鍛冶屋', 392, '矢弾き。武器の　飾りと　音。', () => Smithy()], ['茶屋', 548, '団子と　町の人の話。所作も。', () => teaDoor()], ['仕立屋', 675, '持っている服を　作り変える。', () => Tailor()]];
+const DOORS = [['六文屋', 174, '六兵衛の　行商。品を　買う。', () => Shop()], ['賭場', 206, '賽と　札で　文を　ふやす。', () => Toba()], ['鍛冶屋', 392, '矢弾き。武器の　飾りと　音。', () => Smithy()], ['茶屋', 548, '団子と　町の人の話。所作も。', () => teaDoor()], ['仕立屋', 675, '持っている服を　作り変える。', () => Tailor()]];
 function Town(sel = Town.at || 0) {
   const spot = i => DOORS[i][1], view = v => Math.max(0, Math.min(420, v - 160)); let x = spot(sel), dir = 1, cam = view(x); const quit = () => go(Home()), m = new Menu(DOORS.map(d => ({ t: d[0], go: () => go(d[3]()) })), { sel, back: quit }), key = m.key;
   m.key = k => key.call(m, k === 'left' ? 'up' : k === 'right' ? 'down' : k);
@@ -980,40 +984,77 @@ const DEN = {
   win: [['ちっ　お前さんの　勝ちだ。', '持ってけ。'], ['やるじゃねえか。', '目が　冴えてるねえ。'], ['負けた　負けた。', 'もう一番　どうだ。']],
   big: [['うおっ　そいつは　でけえ！', '目玉が　飛び出らあ！'], ['おいおい　勘弁してくれ。', '三つとも　涙目だぜ。']],
   lose: [['わりいな　親の　勝ちだ。', '次が　あらあな。'], ['惜しい　惜しい。', '熱く　なるんじゃねえぞ。'], ['目は　気まぐれよ。', '無理は　するなよ。']],
+  cho: [['張った　張った！', '丁か　半か。'], ['壺は　伏せた。', 'さあ　どっちだ。'], ['二つに　一つだ。', '腹を　くくりな。']], read: [['おい　お前さん……', 'おいらの　目を　見てたな？'], ['ちえっ　また　この目だ。', '隠し事が　できやしねえ。']],
+  deal: [['札を　配るぜ。', '一枚は　見せといてやらあ。'], ['九が　カブ。十は　零だ。', '忘れるなよ。']], ask: [['もう一枚　引くかい。', 'それとも　止めるか。'], ['欲を　かくなよ。', '引くか　止めるか。']], nine: ['カブで　勝つたあ　粋だねえ。', '二倍　持ってけ。'], pig: ['ブタじゃあ　話に　ならねえ。', '十は　零なんだよ。'], flee: ['賭けたら　逃げは　なしだ。', 'どっちか　選びな。'], what: [['何で　遊ぶ？', '賽でも　札でも　あるぜ。'], ['今夜は　どれに　する。', '好きなのを　選びな。']],
   same: ['同じ強さは　親の　勝ち。', 'それが　賭場の　決まりだ。'], bad: ['一二三か。そいつは　だめだ。', '一番　弱い目よ。'], cut: ['おっと　連勝は　ここまでだ。', 'また　いちから　数えな。'], twin: ['おや　おいらが　もう一人？', '目が　六つに　なっちまった。'], poor: ['銭が　足りねえよ。', '勝負で　かせいで　きな。'],
 };
+/* 丁半: two dice under the cup, even or odd, for as much again. The two lower eyes of 目吉 wander as they please; the third cannot help it, and now and then glances at the side that will win.
+   The more is at stake the better he holds it: PEEK [how often, for how long]. Nobody is told; he only grumbles when he has been read */
+const PEEK = [[.4, 32], [.25, 24], [.1, 17]];
+/* おいちょかぶ: the last figure of the sum, nine is best, ties are the house's, a nine pays double. 目吉 draws a third card at three or less. Played well this wins 45.7% and gains about 5% of the stake */
+const kabu = l => l.reduce((a, b) => a + b, 0) % 10, kabuName = n => n === 9 ? 'カブ' : n ? kan(n) : 'ブタ';
+const TRICKS = [['チンチロ', 'toba'], ['丁半', 'chohan'], ['おいちょかぶ', 'kabu']];
 /* what the house remembers: wins in a row, the best of them, and whether the two have met */
-function tab() { const o = SAVE.toba && typeof SAVE.toba === 'object' ? SAVE.toba : {}; return SAVE.toba = { run: Math.max(0, o.run | 0), best: Math.max(0, o.best | 0), met: o.met ? 1 : 0 } }
-function Toba() {
-  const ROLL = 40, HOLD = 16; let say = ['', ''], c = 0, m = null, B = null, mon = SAVE.mon, run = tab().run, keep = 1, n = Math.floor(Math.random() * 60);
+function tab() { const o = SAVE.toba && typeof SAVE.toba === 'object' ? SAVE.toba : {}; return SAVE.toba = { run: Math.max(0, o.run | 0), best: Math.max(0, o.best | 0), met: o.met ? 1 : 0, game: [0, 1, 2].includes(o.game) ? o.game : 0 } }
+function Toba(at) {
+  const ROLL = 40, HOLD = 16; let say = ['', ''], c = 0, m = null, B = null, mon = SAVE.mon, run = tab().run, keep = 1, n = Math.floor(Math.random() * 60), game = at === undefined ? tab().game : at;
   const speak = l => { say = l; c = 0; $('say').textContent = l.join('') }, full = () => say[0].length + say[1].length, quit = () => go(Town(1)), throwDice = () => [0, 0, 0].map(() => 1 + Math.floor(Math.random() * 6));
   const cast = () => { const l = []; do l.push(throwDice()); while (l.length < 3 && castOf(l[l.length - 1]).r === 0); return l };
-  const table = () => { B = null; mon = SAVE.mon; run = tab().run; m = new Menu([...STAKES.map((s, i) => ({ t: kan(s) + '文　賭ける', go: () => { keep = i; bet(s) } })), { t: '決まりを見る', go: () => go(Chapter(GUIDE.findIndex(q => q[0] === '賭場'), Home, () => go(Toba()))) }], { x: 130, y: 36, dy: 22, w: 184, back: quit, sel: keep }) };
+  /* first the game, then the stake. After a round the same stakes come back at once */
+  const games = () => { B = null; mon = SAVE.mon; run = tab().run; m = new Menu(TRICKS.map((q, i) => ({ t: q[0], go: () => { game = tab().game = i; save(); table() } })), { x: 130, y: 41, dy: 27, w: 108, back: quit, sel: game }); m.games = true };
+  const table = () => { B = null; mon = SAVE.mon; run = tab().run; m = new Menu([...STAKES.map((s, i) => ({ t: kan(s) + '文　賭ける', go: () => { keep = i; [bet, shake, deal][game](s) } })), { t: '決まりを見る', go: () => { const g = game; go(Chapter(GUIDE.findIndex(q => q[0] === TRICKS[g][0]), Home, () => go(Toba(g)))) } }], { x: 130, y: 36, dy: 22, w: 184, back: () => { games(); speak(pickOne(DEN.what, n++)) }, sel: keep }) };
+  const settle = (won, gifts) => { const P = tab(); P.best = Math.max(P.best, P.run); if (won) for (const [k, slot, i, words] of PRIZE) if (P.run >= k && !SAVE.own[slot].includes(i)) { SAVE.own[slot].push(i); gifts.push(words, [GEAR[slot].items[i].name + 'を　もらった！', '装備の所で　身につけられる。']); break } save() };
   /* the whole round is settled and saved the moment the money is down; the dice only show it. Leaving or reloading changes nothing */
   const bet = s => {
     const P = tab(); if (SAVE.mon < s) { SND.play('no'); return speak(DEN.poor) }
     let his = cast(), yours = cast(); const best = l => castOf(l[l.length - 1]), lucky = tea(); if (lucky.luck && best(yours).r <= best(his).r) { lucky.luck = 0; his = cast(); yours = cast() } const a = best(his), b = best(yours), won = b.r > a.r, pay = won ? s * b.x : -s, gifts = [], broke = won ? 0 : P.run;
-    SAVE.mon += pay; P.run = won ? P.run + 1 : 0; P.best = Math.max(P.best, P.run); for (const [k, slot, i, words] of PRIZE) if (P.run >= k && !SAVE.own[slot].includes(i)) { SAVE.own[slot].push(i); gifts.push(words, [GEAR[slot].items[i].name + 'を　もらった！', '装備の所で　身につけられる。']); break }
-    save(); B = { gifts, broke, s, side: 0, k: 0, t: 0, casts: [his, yours], a, b, won, pay, wait: false, over: false }; m = null; SND.play('dice'); speak([kan(s) + '文だな。いくぜ。', '親から　振るぞ。']);
+    SAVE.mon += pay; P.run = won ? P.run + 1 : 0; settle(won, gifts); B = { gifts, broke, s, side: 0, k: 0, t: 0, casts: [his, yours], a, b, won, pay, wait: false, over: false }; m = null; SND.play('dice'); speak([kan(s) + '文だな。いくぜ。', '親から　振るぞ。']);
   };
+  /* in the other two the player still has to choose, so the stake is handed over first and comes back with the winnings: walking out is losing it */
+  const down = s => { const P = tab(); if (SAVE.mon < s) { SND.play('no'); speak(DEN.poor); return null } const broke = P.run; SAVE.mon -= s; P.run = 0; save(); mon = SAVE.mon; m = null; return { s, broke, gifts: [], t: 0, pick: 0, over: false, wait: false } };
+  const finish = (won, x = 1) => { const P = tab(); B.won = won; B.pay = won ? B.s * x : -B.s; if (won) { SAVE.mon += B.s * (x + 1); P.run = B.broke + 1; B.broke = 0 } settle(won, B.gifts) };
+  const over = l => { B.over = true; B.t = 0; mon = SAVE.mon; run = SAVE.toba.run; n++; SND.play(B.won ? 'cut' : 'no'); if (B.won) SND.play('coin'); speak(l) };
+  const shake = s => { if (!(B = down(s))) return; const [often, long] = PEEK[STAKES.indexOf(s)]; Object.assign(B, { game: 1, st: 'shake', dice: throwDice().slice(0, 2), peek: Math.random() < often ? 34 + Math.floor(Math.random() * 70) : 0, long, idle: [0, 0, 0, 0, 0, 0].map(() => Math.floor(Math.random() * 3) - 1) }); SND.play('dice'); speak([kan(s) + '文だな。いくぜ。', '入ります。']) };
+  const odd = () => (B.dice[0] + B.dice[1]) % 2;
+  const call = i => { B.pick = i; const lucky = tea(); if (odd() !== i && lucky.luck && !B.peek) { lucky.luck = 0; B.dice = throwDice().slice(0, 2) } B.seen = B.peek && B.t > B.peek; finish(odd() === i); B.st = 'open'; B.t = 0; B.wait = false; SND.play('ok'); speak([(i ? '半' : '丁') + 'だな。', '勝負！']) };
+  const look = () => { if (!B || B.game !== 1 || B.st !== 'ask') return null; const t = B.t; return [B.idle[Math.floor(t / 34) % 6], B.peek && t >= B.peek && t < B.peek + B.long ? odd() ? 1 : -1 : 0] };
+  const deal = s => { if (!(B = down(s))) return; const d = []; for (let i = 0; i < 40; i++) d.push(1 + i % 10); for (let i = 39; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]] } Object.assign(B, { game: 2, st: 'deal', deck: d, his: [d.pop(), d.pop()], mine: [d.pop(), d.pop()] }); SND.play('move'); speak(pickOne(DEN.deal, n++)) };
+  const draw = i => { const L = B.deck; if (!i) B.mine.push(L.pop()); const his = () => { const h = [B.his[0], B.his[1]]; if (kabu(h) <= 3) h.push(L.pop()); return h }, y = kabu(B.mine), lucky = tea(); let h = his(); if (y <= kabu(h) && lucky.luck) { lucky.luck = 0; B.his[1] = L.pop(); h = his() } B.his = h; B.drew = !i; finish(y > kabu(h), y === 9 ? 2 : 1); B.st = i ? 'open' : 'draw'; B.t = 0; B.wait = false; SND.play(i ? 'ok' : 'move') };
+  const choose = i => B.game === 1 ? call(i) : draw(i);
+  const step2 = () => { const t = B.t; if (B.game === 1) { if (B.st === 'shake' && t >= ROLL) { B.st = 'ask'; B.t = 0; B.wait = true; SND.play('step'); speak(pickOne(DEN.cho, n++)) } else if (B.st === 'open' && t >= 34) over(B.won ? B.seen ? pickOne(DEN.read, n) : pickOne(DEN.win, n) : B.broke > 1 ? DEN.cut : pickOne(DEN.lose, n)) }
+    else if (B.st === 'deal') { if (t === 10 || t === 20 || t === 30) SND.play('move'); if (t >= 44) { B.st = 'ask'; B.t = 0; B.wait = true; speak(pickOne(DEN.ask, n++)) } } else if (B.st === 'draw' && t >= 34) { B.st = 'open'; B.t = 0 } else if (B.st === 'open') { if (t === 14 || t === 40 && B.his[2]) SND.play('move'); if (t >= (B.his[2] ? 66 : 40)) { const y = kabu(B.mine), h = kabu(B.his); over(B.won ? y === 9 ? DEN.nine : pickOne(DEN.win, n) : B.broke > 1 ? DEN.cut : y === 0 ? DEN.pig : y === h ? DEN.same : pickOne(DEN.lose, n)) } } };
   const end = () => { B.over = true; B.t = 0; B.side = 1; B.k = B.casts[1].length - 1; mon = SAVE.mon; run = SAVE.toba.run; const { a, b, won } = B; n++; SND.play(won ? 'cut' : 'no'); if (won) SND.play('coin'); speak(won ? pickOne(b.x > 1 ? DEN.big : DEN.win, n) : B.broke > 1 ? DEN.cut : b.r === a.r ? DEN.same : b.r < 0 ? DEN.bad : pickOne(DEN.lose, n)) };
   const next = () => { const L = B.casts[B.side]; B.t = 0; if (B.k + 1 < L.length) { B.k++; if (B.side) { B.wait = true; speak(pickOne(DEN.again, n++)) } else SND.play('dice') } else if (!B.side) { B.side = 1; B.k = 0; B.wait = true; speak(pickOne(DEN.mine, n++)) } else end() };
-  const act = k => { if (!B) return; if (B.over) { if (B.t > 24) { if (B.gifts.length) { if (B.told === undefined) SND.play('win'); else SND.play('coin'); B.told = 1; B.t = 0; speak(B.gifts.shift()) } else { SND.play('ok'); table() } } return } if (k === 'back') return end(); if (B.wait) { B.wait = false; B.t = 0; SND.play('dice') } else if (B.t > 8 && B.t < ROLL) B.t = ROLL };
-  const s = { get menu() { return m }, enter() { SND.music('toba'); const P = tab(), first = !P.met; P.met = 1; save(); table(); speak(first ? DEN.first : SAVE.eq[6] === 34 ? DEN.twin : pickOne(DEN.hello, n)) },
-    key: act, tick() { if (c < full() * 2) { c++; if (c % 7 === 0) SND.play('step') } if (B && !B.wait) { B.t++; if (!B.over && B.t >= ROLL + HOLD) next() } }, draw(g) {
-      rect(g, K, 0, 0, VW, VH); text(g, '賭場', 12, 6, W_); coins(g, 58, 14); text(g, mon + '文', 67, 6, W_); text(g, '連勝', 134, 6, run ? W_ : L_); if (run > 5) text(g, String(run), 174, 6, R_); else for (let i = 0; i < 5; i++) { discB(g, i < run ? R_ : L_, 178 + i * 13, 14, 4); if (i >= run) discB(g, K, 178 + i * 13, 14, 3) } rect(g, R_, 0, 26, VW, 2); backMark(g, B ? () => act('back') : quit);
-      const talking = c < full() * 2; den(g, 0, 28, T, talking, B && !B.side && !B.over && B.t < 22); rect(g, W_, 118, 28, 1, 98);
-      if (B) {
+  const act = k => { if (!B) return; if (B.over) { if (B.t > 24) { if (B.gifts.length) { if (B.told === undefined) SND.play('win'); else SND.play('coin'); B.told = 1; B.t = 0; speak(B.gifts.shift()) } else { SND.play('ok'); table() } } return }
+    if (B.game) { if (k === 'back' || k === 'pause') { if (B.st === 'ask') { SND.play('no'); speak(DEN.flee) } } else if (B.st === 'ask') { if (k === 'left' || k === 'right') { const i = k === 'right' ? 1 : 0; if (i !== B.pick) { B.pick = i; SND.play('move') } } else if (k === 'ok' && B.t > 10) choose(B.pick) } return }
+    if (k === 'back') return end(); if (B.wait) { B.wait = false; B.t = 0; SND.play('dice') } else if (B.t > 8 && B.t < ROLL) B.t = ROLL };
+  /* the two answers under the table: one touch on a phone */
+  const answers = (g, l) => l.forEach((w, i) => { const x = 122 + i * 99, on = B.pick === i; rect(g, on ? R_ : L_, x, 103, 97, 21); rect(g, on ? R_ : K, x + 1, 104, 95, 19); text(g, w, x + 48, 105, W_, { a: .5 }); hit(x - 2, 96, 100, 31, () => { if (B && B.st === 'ask' && B.t > 10) choose(i) }) });
+  const bar = (g, i, w, s, hot) => { const x = 122 + i * 99; rect(g, hot ? R_ : K, x, 30, 97, 18); text(g, w, x + 3, 30, hot ? W_ : R_); text(g, s, x + 58, 30, W_, { a: .5 }) };
+  const chohan = g => { const { st, t, dice } = B, u = B.over ? 1 : st === 'open' ? Math.min(1, Math.max(0, t - 10) / 12) : 0, o = odd(); shade(g, 119, 50, 320, 101, (x, y) => .34 - Math.hypot((x - 219) / 2.2, y - 82) / 90);
+    if (u) dice.forEach((f, i) => die(g, 204 + i * 30, 82, f)); const w = st === 'shake' ? 1 - Math.max(0, t - 30) / 10 : 0; cup(g, 219 + Math.sin(t * .9) * 16 * w + u * 70, 91 - Math.abs(Math.sin(t * .9)) * 8 * w - Math.sin(u * 1.57) * 6);
+    if (B.over || st === 'open' && t > 24) { text(g, o ? '半' : '丁', 146, 58, B.won ? R_ : W_, { a: .5, z: 2 }); rect(g, B.won ? R_ : D_, 170, 30, 98, 18); text(g, (dice[0] + dice[1] === 2 ? 'ピンゾロ' : kan(Math.max(...dice)) + kan(Math.min(...dice))) + 'の' + (o ? '半' : '丁'), 219, 30, W_, { a: .5 }) } else text(g, kan(B.s) + '文', 219, 30, L_, { a: .5 });
+    if (st === 'ask') answers(g, ['丁', '半']); else if (st === 'open' || B.over) text(g, (B.pick ? '半' : '丁') + 'に　賭けた', 219, 105, L_, { a: .5 }) };
+  const cards = g => { const { st, t, his, mine } = B, shown = B.over || st === 'open' && t > 14, third = B.over || st === 'open' && t > 40, put = (side, i, n, u, flip = 1) => { if (u <= 0) return; const k = Math.min(1, u), x = 123 + side * 99 + i * 32, y = 52 - (1 - k) * 30; if (flip >= 1) card(g, x, y, n); else { const h = Math.abs(1 - flip * 2), c = mk(30, 46), q = c.getContext('2d'); card(q, 0, 0, flip < .5 ? 0 : n); g.drawImage(c, x + 15 - 15 * h, y, Math.max(1, 30 * h), 46) } };
+    g.save(); g.beginPath(); g.rect(119, 49, 201, 77); g.clip(); const d = st === 'deal'; put(1, 0, mine[0], d ? t / 8 : 1); put(0, 0, his[0], d ? (t - 10) / 8 : 1); put(1, 1, mine[1], d ? (t - 20) / 8 : 1); put(0, 1, shown ? his[1] : 0, d ? (t - 30) / 8 : 1, st === 'open' && t < 14 ? 1 : st === 'open' && t < 26 ? .5 + (t - 14) / 24 : 1); if (B.drew) put(1, 2, mine[2], st === 'draw' ? t / 8 : 1); if (his[2] && third) put(0, 2, his[2], st === 'open' ? (t - 40) / 8 : 1); g.restore();
+    const mineNow = st === 'deal' ? t > 28 : st !== 'draw' || t > 8, hisNow = B.over || shown && (!his[2] || t > 48), my = st === 'draw' && t <= 8 ? kabu(mine.slice(0, 2)) : kabu(mine); bar(g, 0, '親', hisNow ? kabuName(kabu(his)) : '？', B.over && !B.won); bar(g, 1, '子', mineNow || st === 'draw' ? kabuName(my) : '－', B.over && B.won); if (st === 'ask') answers(g, ['引く', '止める']) };
+  const s = { get menu() { return m }, enter() { SND.music('toba'); const P = tab(), first = !P.met; P.met = 1; save(); if (at === undefined) games(); else table(); speak(first ? DEN.first : at !== undefined ? pickOne(DEN.what, n) : SAVE.eq[6] === 34 ? DEN.twin : pickOne(DEN.hello, n)) },
+    key: act, tick() { if (c < full() * 2) { c++; if (c % 7 === 0) SND.play('step') } if (B && B.game) { B.t++; if (!B.over) step2() } else if (B && !B.wait) { B.t++; if (!B.over && B.t >= ROLL + HOLD) next() } }, draw(g) {
+      rect(g, K, 0, 0, VW, VH); text(g, '賭場', 12, 6, W_); coins(g, 58, 14); text(g, mon + '文', 67, 6, W_); text(g, '連勝', 134, 6, run ? W_ : L_); if (run > 5) text(g, String(run), 174, 6, R_); else for (let i = 0; i < 5; i++) { discB(g, i < run ? R_ : L_, 178 + i * 13, 14, 4); if (i >= run) discB(g, K, 178 + i * 13, 14, 3) } rect(g, R_, 0, 26, VW, 2); backMark(g, B ? () => act('back') : () => m.back());
+      const talking = c < full() * 2; den(g, 0, 28, T, talking, B && (B.game === 1 ? B.st === 'shake' : !B.game && !B.side && !B.over && B.t < 22), look()); rect(g, W_, 118, 28, 1, 98);
+      if (B && B.game) { hit(0, 27, VW, VH - 27, () => { if (B && B.over) act('ok') }); (B.game === 1 ? chohan : cards)(g); if (B.over && B.won && B.t < 14) slash(g) }
+      else if (B) {
         const L = B.casts[B.side], d = L[B.k], roll = !B.over && !B.wait && B.t < ROLL, seen = i => B.over || i < B.side || i === B.side && B.k === B.casts[i].length - 1 && !B.wait && !roll, u = B.t / ROLL;
         bowl(g, 219, 86); if (!(B.wait && B.k === 0)) { const q = B.wait ? L[B.k - 1] : d; [[-30, 3], [1, -7], [30, 5]].map(([x, y], i) => roll ? [x * u + Math.cos(u * 9 + i * 2.1) * 34 * (1 - u), y * u + Math.sin(u * 9 + i * 2.1) * 13 * (1 - u) - Math.abs(Math.sin(u * 10 + i)) * 22 * (1 - u) ** 2, 1 + (Math.floor(B.t / 4) * 5 + i * 2) % 6] : [x, y, q[i]]).sort((p, q) => p[1] - q[1]).forEach(([x, y, f]) => die(g, 219 + x, 85 + y, f)) }
         [['親', B.a, 0], ['子', B.b, 1]].forEach(([w, r, i]) => { const x = 122 + i * 99, now = B.side === i && !B.over, best = B.over && B.won === !!i; rect(g, best ? R_ : now ? D_ : K, x, 30, 97, 18); text(g, w, x + 3, 30, best ? W_ : R_); text(g, seen(i) ? r.name : now && !B.wait && !roll ? '目なし' : now ? ['一', '二', '三'][B.k] + '投目' : '－', x + 58, 30, W_, { a: .5 }) });
         if (B.wait && T % 50 < 36) { const y = B.k ? 104 : 76; rect(g, K, 177, y - 1, 84, 22); rect(g, R_, 178, y, 82, 20); text(g, B.k ? 'もう一度' : '賽を振る', 219, y + 1, W_, { a: .5 }) }
-        if (B.over) { if (B.won && B.t < 14) { const w = Math.min(1, B.t / 5) * 190; for (let i = 0; i < w; i++) { const h = Math.sin(i / 190 * Math.PI) * 5 * (1 - B.t / 16); rect(g, R_, 124 + i, 112 - i * .24 - h / 2, 1, Math.max(1, h)) } } }
+        if (B.over && B.won && B.t < 14) slash(g);
         hit(0, 27, VW, VH - 27, () => act('ok'));
-      } else if (m) { m.draw(g); STAKES.forEach((v, i) => { if (mon < v) { const on = m.sel === i; rect(g, on ? R_ : K, 130, 36 + i * 22, 100, 17); text(g, kan(v) + '文　賭ける', 130, 36 + i * 22, on ? L_ : D_) } }) }
+      } else if (m) { m.draw(g); if (m.games) { const k = m.sel; shade(g, 222, 28, 320, 126, (x, y) => .4 - Math.hypot(x - 272, y - 78) / 130); if (!k) [[272, 58, 1], [257, 86, 4], [287, 86, 6]].forEach(q => die(g, ...q)); else if (k === 1) { die(g, 254, 92, 3); die(g, 296, 98, 2); cup(g, 274, 94) } else { card(g, 240, 60, 4); card(g, 273, 50, 5) } } else STAKES.forEach((v, i) => { if (mon < v) { const on = m.sel === i; rect(g, on ? R_ : K, 130, 36 + i * 22, 100, 17); text(g, kan(v) + '文　賭ける', 130, 36 + i * 22, on ? L_ : D_) } }) }
       rect(g, K, 0, 126, VW, 54); rect(g, W_, 0, 126, VW, 1); frame(g, 2, 129, 316, 49); let left = Math.floor(c / 2); say.forEach((l, i) => { text(g, l.slice(0, Math.max(0, left)), 14, 134 + i * 19, W_); left -= l.length });
       if (B && B.over) { if (B.t > 8) text(g, (B.pay > 0 ? '＋' : '－') + Math.abs(B.pay) + '文', 308, 134, B.won ? R_ : L_, { a: 1 }); if (B.t > 24 && T % 40 < 26) text(g, '▼', 308, 157, R_, { a: 1 }) }
     } };
+  function slash(g) { const w = Math.min(1, B.t / 5) * 190; for (let i = 0; i < w; i++) { const h = Math.sin(i / 190 * Math.PI) * 5 * (1 - B.t / 16); rect(g, R_, 124 + i, 112 - i * .24 - h / 2, 1, Math.max(1, h)) } }
   return s;
 }
 
@@ -1292,5 +1333,5 @@ function paint() {
 let lastT = 0, acc = 0;
 function loop(now) { requestAnimationFrame(loop); acc += Math.min(200, now - lastT); lastT = now; let n = 0; while (acc >= 16.6 && n < 8) { tick(); acc -= 16.667; n++ } if (n >= 8) acc = 0; if (n) paint() }
 pad.querySelectorAll('.l .b').forEach((el, i) => { el.dataset.b = i ? 'right' : 'left' });
-if (document.fonts) { document.fonts.addEventListener('loadingdone', clearText); const all = JSON.stringify([String(Tailor), String(Remake), DYES, CUTS, CRESTS.map(q => q[0]), TWIN, LOOK, PALS, CREW, String(haggle), YARN, KEEPSAKE, CUT, ENDTALK, TEASE, SHRUG, String(Shop), String(gossip), String(Toba), String(Town), String(castOf), DEN, PRIZE, ANVIL, THREAD, STEAM, DANGO, SWEET, ERRAND, FOLK, String(Folk), FORGE, CLOTH, String(Sewing), String(wayTo), String(Swatch), String(closet), String(nameOf), String(DOORS), String(Smithy), String(Chime), String(Tailor), String(WAYS), String(gained), String(Lessons), JSON.stringify(TONES), CHARMS, HUES, MITATE, String(Craft), String(Hang), CALL, String(Range), String(tryOut), String(Stamp), String(TryOut), String(Forging), String(Tailor), String(Teahouse), GEAR, NOTE, MARK, PROLOGUE, TALE, GUIDE, VOLUMES, ENDING, TRAIT, FOES, RANK, LESSONS, BOAST, WHY, HOWS, CHIEF, TUNES, ADVICE, AGAIN, LAST, CRIME, DAN, HOW, LEARN]) + KNUM + '＝指南書前次へ対刀とりえ素早く斬合「」濡衣であった狐火に倒罪帖のいわれ封戻百鬼斬刀帖ひゃっきざんとうちょう勝負弾相打崩砕構本人（）？＋－…。、　０１２３４５６７８９'; document.fonts.load('16px DotGothic16', all).catch(() => {}); document.fonts.load('8px "Press Start 2P"', 'HIKAGE').catch(() => {}) }
+if (document.fonts) { document.fonts.addEventListener('loadingdone', clearText); const all = JSON.stringify([String(Tailor), String(Remake), DYES, CUTS, CRESTS.map(q => q[0]), TWIN, LOOK, PALS, CREW, String(haggle), YARN, KEEPSAKE, CUT, ENDTALK, TEASE, SHRUG, String(Shop), String(gossip), String(Toba), String(Town), String(castOf), DEN, PRIZE, ANVIL, THREAD, DEN, TRICKS, String(kabuName), String(Toba), STEAM, DANGO, SWEET, ERRAND, FOLK, String(Folk), FORGE, CLOTH, String(Sewing), String(wayTo), String(Swatch), String(closet), String(nameOf), String(DOORS), String(Smithy), String(Chime), String(Tailor), String(WAYS), String(gained), String(Lessons), JSON.stringify(TONES), CHARMS, HUES, MITATE, String(Craft), String(Hang), CALL, String(Range), String(tryOut), String(Stamp), String(TryOut), String(Forging), String(Tailor), String(Teahouse), GEAR, NOTE, MARK, PROLOGUE, TALE, GUIDE, VOLUMES, ENDING, TRAIT, FOES, RANK, LESSONS, BOAST, WHY, HOWS, CHIEF, TUNES, ADVICE, AGAIN, LAST, CRIME, DAN, HOW, LEARN]) + KNUM + '＝指南書前次へ対刀とりえ素早く斬合「」濡衣であった狐火に倒罪帖のいわれ封戻百鬼斬刀帖ひゃっきざんとうちょう勝負弾相打崩砕構本人（）？＋－…。、　０１２３４５６７８９'; document.fonts.load('16px DotGothic16', all).catch(() => {}); document.fonts.load('8px "Press Start 2P"', 'HIKAGE').catch(() => {}) }
 applyOpt(); cur = Boot; layout(); Boot.enter(); requestAnimationFrame(t => { lastT = t; loop(t) }); cv.focus({ preventScroll: true });

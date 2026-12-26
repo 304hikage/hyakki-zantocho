@@ -191,8 +191,9 @@ function tanuki(mouth, blink, wv) {
 }
 /* 目吉, who keeps the bowl at the 賭場: three eyes, one for each die. blink; mouth 0/1; up: the hand that has just thrown */
 const gambler = { f: new Map() };
-function mekichi(mouth, blink, up) {
-  const key = mouth + '' + blink + up; let c = gambler.f.get(key); if (c) return c;
+/* lo, hi: which way the two lower eyes and the third one look, -1 left, 1 right */
+function mekichi(mouth, blink, up, lo = 0, hi = 0) {
+  const key = [mouth, blink, up, lo, hi].join(); let c = gambler.f.get(key); if (c) return c;
   const b = new Pix(118, 98), P = (fn, c, z, a) => b.part(fn, c, z || 0, a || .3);
   /* sitting with one knee up; a dark robe with dice sewn on it, thrown off one shoulder */
   P(t => { t.poly([[18, 97], [26, 80], [46, 72], [78, 72], [98, 82], [104, 97]], 9) }, D_, K, .2);
@@ -210,17 +211,40 @@ function mekichi(mouth, blink, up) {
   P(t => { t.cap(56, 24, 62, 24, 18, 18, 9); t.cap(54, 36, 64, 36, 14, 14, 9) }, W_, L_, .12);
   P(t => t.poly([[41, 13], [59, 9], [78, 13], [80, 18], [59, 14], [39, 18]], 9), R_); for (let x = 43; x < 78; x += 5) b.line(x, 17 - (x > 48 && x < 70 ? 3 : 0), x + 2, 11, K); b.part(t => { t.poly([[78, 12], [87, 6], [86, 13]], 9); t.poly([[79, 15], [89, 16], [84, 20]], 9) }, R_);
   /* the third eye is the big one, and red */
-  b.disc(60, 22, 5.4, K); b.disc(60, 22, 4.4, W_); if (blink) { b.disc(60, 22, 4.4, W_); b.line(56, 22, 64, 22, K) } else { b.disc(60, 22, 2.6, R_); b.set(60, 22, K); b.set(61, 22, K); b.set(60, 23, K); b.set(61, 23, K) }
-  for (const x of [51, 69]) { b.line(x - 5, 28 + (x < 60 ? 0 : 1), x + 4, 29 - (x < 60 ? -1 : 1), K, 1); if (blink) b.line(x - 4, 34, x + 4, 34, K); else { b.disc(x, 34, 3.4, K); b.disc(x, 34, 2.4, W_); b.set(x, 34, K); b.set(x + 1, 34, K); b.set(x, 35, K); b.set(x + 1, 35, K) } }
+  b.disc(60, 22, 5.4, K); b.disc(60, 22, 4.4, W_); if (blink) { b.disc(60, 22, 4.4, W_); b.line(56, 22, 64, 22, K) } else { const x = 60 + hi * 3; for (let j = -3; j < 4; j++) for (let i = -3; i < 4; i++) if (i * i + j * j < 8 && Math.hypot(x + i - 60, j) < 4.8) b.set(x + i, 22 + j, R_); b.set(x, 22, K); b.set(x + 1, 22, K); b.set(x, 23, K); b.set(x + 1, 23, K) }
+  for (const x of [51, 69]) { b.line(x - 5, 28 + (x < 60 ? 0 : 1), x + 4, 29 - (x < 60 ? -1 : 1), K, 1); if (blink) b.line(x - 4, 34, x + 4, 34, K); else { b.disc(x, 34, 3.4, K); b.disc(x, 34, 2.4, W_); const u = x + lo * 2; b.set(u, 34, K); b.set(u + 1, 34, K); b.set(u, 35, K); b.set(u + 1, 35, K) } }
   b.line(60, 36, 62, 40, L_); b.line(59, 41, 63, 41, D_);
   if (mouth) { b.poly([[53, 44], [68, 43], [65, 49], [56, 49]], K); b.line(55, 45, 66, 44, W_) } else { b.line(53, 45, 66, 45, K); b.line(66, 45, 69, 43, K); b.line(66, 46, 77, 50, D_); b.line(77, 50, 79, 49, R_) }
   c = b.canvas(); gambler.f.set(key, c); return c;
 }
 /* the back room: a paper lantern, a wooden wall, a mat */
-function den(g, x, y, t, talk, up) {
+function den(g, x, y, t, talk, up, look) {
   if (!gambler.bg) { const c = gambler.bg = mk(118, 98), q = c.getContext('2d'); shade(q, 0, 0, 118, 98, (i, j) => Math.max(.04, .5 - Math.hypot(i - 16, (j - 24) * 1.1) / 120)); q.fillStyle = PAL[K]; for (const a of [32, 64, 96]) q.fillRect(a, 0, 1, 76); q.fillRect(0, 76, 118, 1); rect(q, L_, 0, 77, 118, 1) }
   g.drawImage(gambler.bg, x, y); const s = OPT.calm ? 0 : Math.round(Math.sin(t / 60)); rect(g, L_, x + 14, y, 1, 8); rect(g, K, x + 4 + s, y + 7, 21, 30); rect(g, R_, x + 5 + s, y + 8, 19, 3); rect(g, W_, x + 5 + s, y + 11, 19, 22); rect(g, R_, x + 5 + s, y + 33, 19, 3); text(g, '賽', x + 7 + s, y + 14, K);
-  g.drawImage(mekichi(talk && t % 12 < 6 ? 1 : 0, t % 170 < 7 ? 1 : 0, up ? 1 : 0), x, y);
+  g.drawImage(mekichi(talk && t % 12 < 6 ? 1 : 0, !look && t % 170 < 7 ? 1 : 0, up ? 1 : 0, look ? look[0] : 0, look ? look[1] : 0), x, y);
+}
+/* the woven cup of 丁半, mouth down; tilt lifts one side */
+function cup(g, x, y) { const k = 'cup'; let c = kept.get(k); if (!c) { const b = new Pix(60, 52); const half = j => j < 14 ? 9 + Math.sqrt(Math.max(0, 1 - ((14 - j) / 11) ** 2)) * 9 : 18 + (j - 14) * .22;      // a deep round cup of split bamboo: the rings run round it, the light slides down the right
+      b.part(t => { for (let j = 3; j < 46; j++) for (let i = 0; i < 60; i++) if (Math.abs(i - 29.5) <= half(j)) t.set(i, j, 9) }, (i, j) => { const u = (i - 29.5) / half(j), ring = Math.round(j + (1 - u * u) * 3) % 4 === 0, v = u < -.62 ? 0 : u < -.18 ? 1 : u < .42 ? 2 : u < .72 ? 3 : 2, d = (u > -.7 && u < -.62 || u > -.28 && u < -.18 || u > .34 && u < .42) && i + j & 1 ? 1 : 0; return [K, D_, L_, W_][Math.max(0, Math.min(3, v + d - (ring ? 1 : 0)))] });
+      for (const j of [9, 41]) for (let i = 0; i < 60; i++) { const u = (i - 29.5) / half(j); if (Math.abs(u) <= 1) for (const k of [0, 1, 2]) b.set(i, j + k + (1 - u * u) * 3, k === 0 && u > .1 && u < .7 ? W_ : R_) } kept.set(k, c = b.canvas()) } g.drawImage(c, Math.round(x - 30), Math.round(y - 47)) }
+/* the ten cards of おいちょかぶ, 30 by 46. Each picture has its number in it: one eye, two swords, three dumplings, a four-pointed star, five petals, six coins, seven stars, eight legs, nine tails; ten counts for nothing, a black night with a hat in it. 0 = the back */
+function card(g, x, y, n) {
+  const key = 'card' + n; let c = kept.get(key); if (!c) {
+    const b = new Pix(32, 48), dark = n === 10; b.part(t => t.poly([[2, 1], [29, 1], [30, 2], [30, 45], [29, 46], [2, 46], [1, 45], [1, 2]], 9), dark ? K : W_); const X = 15.5, Y = 32, ring = (px, py, r, col) => { for (let a = 0; a < 40; a++) b.set(px + Math.cos(a * .157) * r, py + Math.sin(a * .157) * r, col) };
+    for (let i = 3; i < 29; i++) { b.set(i, 3, dark ? D_ : L_); b.set(i, 44, dark ? D_ : L_) } for (let j = 3; j < 45; j++) { b.set(3, j, dark ? D_ : L_); b.set(28, j, dark ? D_ : L_) }
+    if (!n) { for (let j = 4; j < 44; j++) for (let i = 4; i < 28; i++) b.set(i, j, (i + j) % 6 < 1 || (i - j + 90) % 6 < 1 ? K : R_); b.part(t => t.disc(X, 24, 7, 9), W_); b.part(t => t.disc(X, 24, 4, 9), R_); b.set(15, 24, K); b.set(16, 24, K) }
+    if (n === 1) { b.part(t => t.poly([[5, Y], [11, Y - 6], [20, Y - 6], [26, Y], [20, Y + 6], [11, Y + 6]], 9), W_); b.disc(X, Y, 4.6, R_); b.disc(X, Y, 2, K); b.set(17, Y - 2, W_) }
+    if (n === 2) for (const s of [-1, 1]) { b.line(X - s * 8, Y + 9, X + s * 8, Y - 9, K, 1.4); b.line(X - s * 4, Y + 4.5, X + s * 8, Y - 9, L_, .5); b.line(X - s * 8, Y + 9, X - s * 5, Y + 5.6, R_, 1.2) }
+    if (n === 3) { b.line(X, Y - 11, X, Y + 11, K); [[-7, R_], [0, L_], [7, D_]].forEach(([d, q]) => { b.part(t => t.disc(X, Y + d, 3.6, 9), q); b.set(17, Y + d - 2, W_) }) }
+    if (n === 4) { b.part(t => { for (let k = 0; k < 4; k++) { const a = k * 1.571 - 1.571; t.poly([[X + Math.cos(a) * 11, Y + Math.sin(a) * 11], [X + Math.cos(a + .785) * 4, Y + Math.sin(a + .785) * 4], [X, Y], [X + Math.cos(a - .785) * 4, Y + Math.sin(a - .785) * 4]], 9) } }, (i, j) => (i - X) * (j - Y) > 0 ? D_ : L_); b.disc(X, Y, 2, R_) }
+    if (n === 5) { for (let k = 0; k < 5; k++) { const a = k * 1.257 - 1.571; b.part(t => t.disc(X + Math.cos(a) * 6.4, Y + Math.sin(a) * 6.4, 4, 9), R_) } b.disc(X, Y, 2.6, W_); b.disc(X, Y, 1, K) }
+    if (n === 6) for (let k = 0; k < 6; k++) { const px = 9 + k % 3 * 6.7, py = Y - 5 + Math.floor(k / 3) * 9; b.disc(px, py, 3, D_); b.disc(px, py, 2, L_); b.set(px, py, K) }
+    if (n === 7) { const s = [[6, 23], [11, 24], [15, 28], [18, 32], [17, 38], [24, 40], [26, 33]]; s.slice(1).forEach(([px, py], k) => b.line(s[k][0], s[k][1], px, py, L_)); s.forEach(([px, py], k) => { b.disc(px, py, 1.7, k === 3 ? R_ : K) }) }
+    if (n === 8) { for (const s of [-1, 1]) for (const [ky, ey, fy] of [[-2, -8, -4], [-1, -4, 1], [1, 2, 7], [2, 6, 11]]) { b.line(X + s * 2, Y + ky, X + s * 8, Y + ey, K); b.line(X + s * 8, Y + ey, X + s * 11, Y + fy, K) } b.disc(X, Y + 2, 4.4, K); b.disc(X, Y - 4, 2.4, K); b.line(X - 1, Y + 1, X + 1, Y + 1, R_); b.line(X, Y, X, Y + 4, R_); b.set(14, Y - 5, R_); b.set(17, Y - 5, R_) }
+    if (n === 9) { for (let k = 0; k < 9; k++) { const a = -Math.PI + .1 + k * .368; b.line(X, Y + 4, X + Math.cos(a) * 9, Y + 4 + Math.sin(a) * 13, K, 1.5); b.line(X, Y + 4, X + Math.cos(a) * 9, Y + 4 + Math.sin(a) * 13, L_, .5); b.disc(X + Math.cos(a) * 9, Y + 4 + Math.sin(a) * 13, 1.2, R_) } b.part(t => { t.poly([[X - 5, Y], [X - 5, Y - 5], [X - 1, Y - 1], [X + 1, Y - 1], [X + 5, Y - 5], [X + 5, Y], [X, Y + 10]], 9) }, W_); b.set(13, Y + 3, K); b.set(18, Y + 3, K); b.set(15, Y + 9, K); b.set(16, Y + 9, K) }
+    if (dark) { b.disc(21, 26, 4, R_); b.part(t => t.poly([[5, Y + 5], [13, Y - 3], [16, Y - 3], [24, Y + 5]], 9), W_); b.line(8, Y + 4, 13, Y - 1, L_); b.line(12, Y + 9, 6, Y + 10, R_, 1); b.line(12, Y + 9, 19, Y + 9, D_, 1.2) }
+    c = b.canvas(); kept.set(key, c) }
+  g.drawImage(c, Math.round(x) - 1, Math.round(y) - 1); if (n) text(g, kan(n), Math.round(x) + 15, Math.round(y) + 3, n === 10 ? W_ : K, { a: .5 });
 }
 /* one die, 21 wide, seen a little from above. The single pip is the red one */
 const PIPS = [[], [[0, 0]], [[-5, -5], [5, 5]], [[-5, -5], [0, 0], [5, 5]], [[-5, -5], [5, -5], [-5, 5], [5, 5]], [[-5, -5], [5, -5], [0, 0], [-5, 5], [5, 5]], [[-5, -6], [5, -6], [-5, 0], [5, 0], [-5, 6], [5, 6]]];
