@@ -341,12 +341,30 @@ let HUE = G => 0;
 let SHAPE = G => 0;
 /* where it is tied, measured along the weapon from the hand: at the butt, or under the blade of a pole */
 const TIE = { yari: 29, nagi: 23, jitte: -8, sai: -6, kunai: -7, kusari: -7, gunbai: -7, fan: 0, ikari: -12, jabara: -8 };
+/* keepsakes of the ten chiefs, dot by dot: [on the weapon, enlarged at the forge] */
+const KEEP = {
+  9: [['..LLL..', '.LWLLD.', 'WWWWWWW', 'LDWDWDD', '.DDDDD.'], ['....LLLLL....', '..LLWWLLLDD..', '.LWWLLLLLDDD.', '.LWLLLLLLLDD.', 'RWWWRWWWRWWWR', 'DWWWDWWWDWWWD', 'LDWDDDWDDDWDD', 'LLWWDDWWDDWWD', '.LDWDDDWDDDW.', '..DDDDDDDDD..']],
+  10: [['.WWWW..', 'WWL....', 'WW...R.', 'WWL..W.', '.WWWWL.'], ['....WWWW.....', '..WWWL.......', '.WWWL........', '.WWL....RR...', 'WWWL...RRRR..', 'WWWL...RRRR..', 'WWWWL...RR.W.', '.WWWWL....WW.', '.LWWWWWWWWWL.', '..LWWWWWWWL..', '....LLLLL....']],
+  11: [['.WWWWW.', 'WWWWWWL', 'WKKWKKL', 'WWWKWWL', '.WKWKW.'], ['...WWWWWWW...', '.WWWWWWWWWWL.', '.WWWWWWWWWWL.', 'WWWWWWWWWWWLL', 'WWKKKWWKKKWLL', 'WWKRKWWKRKWLL', 'WWKKKWWKKKWL.', '.WWWWKKWWWWL.', '..WWWWWWWWL..', '..WKWKWKWKL..', '..WWWWWWWWL..']],
+  12: [['...R...', '.R.RR..', '.RRRRR.', 'RRWWRRR', 'RWWWWRR', '.RWWRR.'], ['......R......', '.....RR......', '..R..RRR..R..', '..RR.RRRR.RR.', '.RRRRRRWRRRR.', '.RRRRWWWRRRR.', 'RRRWWWWWWRRRR', 'RRWWWLWWWWRRR', 'RRWWLLLWWWRR.', '.RRWWLWWWRRR.', '..RRRWWRRRR..', '....RRRRR....']],
+  13: [['W..W..W', '.W.W.W.', '..WWW..', 'WWWRWWW', '..WWW..', '.W.W.W.', 'W..W..W'], ['......W......', '.W..W.W.W..W.', '..W..WWW..W..', '...W..W..W...', '.W..W.W.W..W.', '..W..WWW..W..', 'WWWWWWRWWWWWW', '..W..WWW..W..', '.W..W.W.W..W.', '...W..W..W...', '..W..WWW..W..', '.W..W.W.W..W.', '......W......']],
+  14: [['.R.R.R.', 'RRWWWRR', '.W...W.', 'RW...WR', '.W...W.', 'RRWWWRR', '.R.R.R.'], ['...R..R..R...', '..RR.RRR.RR..', 'R..RRRWRRR..R', 'RRRRW...WRRRR', '.RRW.....WRR.', '.RW.......WR.', 'RRW.......WRR', '.RW.......WR.', '.RRW.....WRR.', 'RRRRW...WRRRR', 'R..RRRWRRR..R', '..RR.RRR.RR..', '...R..R..R...']],
+  15: [['..WLW..', '.L...L.', 'W.....W', '.L...L.', '..WRW..', '...R...'], ['....WW.LL....', '....WW.LL....', '.LL.......WW.', '.LL.......WW.', 'WW.........LL', 'WW.........LL', '.LL.......WW.', '.LL.......WW.', '....WWRLL....', '....WRRRL....', '......R......', '.....RRR.....', '.....R.R.....']],
+  16: [['.KKKKK.', 'KWWWWWK', 'WKKWKKW', 'WWWWWWL', '.WRRWL.', '..WWL..'], ['..KKKKKKKKK..', '.KKWWWWWWWKK.', '.KWWWWWWWWWK.', '.WWDDWWWDDWW.', '.WWWWWWWWWWW.', '.WKKKWWWKKKL.', '.WWWWWLWWWWL.', '.WWWWWLWWWWL.', '..WWWRRRWWL..', '..WWWWRWWWL..', '...WWWWWWL...', '....WWWWL....']],
+  17: [['..WWW..', '.WWRWW.', '.WKKWW.', '.WKKKW.', '.WWKWL.', '.WLLLL.'], ['....WWWWW....', '..WWWWRWWWW..', '..WWWWWWWWL..', '..WWKWWWWWL..', '..WWKKKKWWL..', '..WKKKKKKWL..', '..WWKKKKKWL..', '..WWKKKKWWL..', '..WWWKKKKWL..', '..WWWWWKWWL..', '..WWWWWKWWL..', '..LLLLLLLLL..']],
+  18: [['W..R..W', 'WW.D.WW', '.WDDDW.', '.DLDLD.', 'RRRRRRR', 'D.K.K.D'], ['W...........W', 'WW....R....WW', 'WWW..RRR..WWW', '.WWW.DDD.WWW.', '..WWWDDDWWW..', '...DDWWWDD...', '..DDLDDDLDD..', '..DLDDDDDLD..', '.RRRRRRRRRRR.', '.LDDDDDDDDDL.', 'DDLDKRKRKDLDD', 'DD..KKKKK..DD']],
+};
+function keepsake(b, rows, x, y, flip) {
+  const C = { W: W_, R: R_, D: D_, L: L_, K }, each = f => rows.forEach((r, j) => [...r].forEach((c, i) => { if (c !== '.') f(x + (flip ? 1 : -1) * ((r.length >> 1) - i), y + j, C[c]) }));
+  b.part(t => each((i, j) => t.set(i, j, 9)), W_); each((i, j, c) => b.set(i, j, c));
+}
 /* the trinket itself, hanging from [x, y]. sw: how far it swings back, wv: which of the four drawings, spin: the wearer is rushing */
 function trinket(b, id, x, y, sw, wv, spin) {
   x = Math.round(x); y = Math.round(y); const w = [0, 1, 0, -1][wv], far = sw > 3 || sw < -3, cx = x + Math.round(far ? sw * .7 : sw), cy = y + (far ? 3 : 4), dot = (l, c) => l.forEach(([i, j]) => b.set(cx + i, cy + j, c));
   if (id < 3) { const c = id === 1 ? R_ : W_, u = far ? Math.sign(sw) * 2 : w; b.part(t => { t.line(x, y, cx, cy, 9); t.cap(cx, cy + 1, cx + u, cy + 4, .9, 1.4, 9) }, c); b.set(cx, cy, id === 1 ? W_ : R_); b.set(cx + u, cy + 5, id === 1 ? D_ : L_); return }
   b.line(x, y, cx, cy, id === 5 ? L_ : R_);
-  if (id === 3) { b.part(t => t.disc(cx, cy + 2, 2.2, 9), W_); dot([[-2, 2], [-1, 2], [0, 2], [1, 2], [2, 2]], L_); dot([[0, 3], [0, 4]], K) }
+  if (KEEP[id]) keepsake(b, KEEP[id][0], cx + Math.round(w * .6), cy, id === 12 && wv % 2);
+  else if (id === 3) { b.part(t => t.disc(cx, cy + 2, 2.2, 9), W_); dot([[-2, 2], [-1, 2], [0, 2], [1, 2], [2, 2]], L_); dot([[0, 3], [0, 4]], K) }
   else if (id === 4) { const o = (spin ? wv * 22.5 + 11 : w * 8) * Math.PI / 180, m = [cx, cy + 2]; for (let i = 0; i < 4; i++) { const n = o + i * Math.PI / 2, p = (r, z) => [m[0] + Math.cos(n + z) * r, m[1] + Math.sin(n + z) * r]; b.part(t => t.poly([m, p(3.9, 0), p(2.8, .8)], 9), i % 2 ? W_ : R_) } b.set(...m, K) }
   else if (id === 5) { b.part(t => { t.line(cx - 1, cy + 1, cx + 1, cy + 1, 9); for (const j of [2, 3, 4]) t.line(cx - 2, cy + j, cx + 2, cy + j, 9); t.line(cx - 1, cy + 5, cx + 1, cy + 5, 9) }, R_); dot(wv % 2 ? [[0, 2], [0, 3], [-1, 4], [0, 4], [1, 4]] : [[0, 3], [-1, 4], [0, 4], [1, 4]], W_); dot([[-1, 1], [0, 1], [1, 1]], L_) }
   else if (id === 7) { const u = Math.round(w * .5), l = [cx - 3 + u, cy + 5], r = [cx + 3 + u, cy + 5]; b.part(t => { t.line(cx, cy, ...l, 9); t.line(cx, cy, ...r, 9) }, L_); b.part(t => t.poly([[r[0] - 1, r[1]], [r[0] + 1, r[1] - 1], [r[0] + 2, r[1] + 3]], 9), W_); b.set(l[0], l[1], R_); b.set(l[0] - 1, l[1], R_); b.set(l[0] - 1, l[1] + 1, R_); b.set(l[0] + 1, l[1] - 1, R_) }
@@ -358,7 +376,8 @@ function trinketBig(b, id, x, y, sw, wv, spin) {
   const w = [0, 1, 0, -1][wv], cx = x + sw, cy = y + (sw > 3 || sw < -3 ? 5 : 7);
   if (id < 3) { const c = id === 1 ? R_ : W_, e = [cx + sw * .6 + w, cy + 6]; b.part(t => t.line(x, y, cx, cy - 2, 9, .6), c); b.part(t => t.cap(cx, cy, ...e, 1.3, 2.5, 9), c); b.line(cx - 1, cy, cx + 1, cy, id === 1 ? W_ : R_); b.set(e[0] - 1, e[1] + 1, id === 1 ? D_ : L_); b.set(e[0] + 1, e[1] + 1, id === 1 ? D_ : L_); return }
   b.part(t => t.line(x, y, cx, cy - 2, 9, .5), id === 3 || id === 6 ? R_ : L_);
-  if (id === 3) { b.part(t => t.disc(cx, cy + 2, 3.1, 9), W_); b.line(cx - 3, cy + 2, cx + 3, cy + 2, L_); b.set(cx, cy + 3, K); b.set(cx, cy + 4, K); b.set(cx - 1, cy + 3, K); b.set(cx + 1, cy + 3, K) }
+  if (KEEP[id]) keepsake(b, KEEP[id][1], cx + Math.round(w * .6), cy - 1, id === 12 && wv % 2);
+  else if (id === 3) { b.part(t => t.disc(cx, cy + 2, 3.1, 9), W_); b.line(cx - 3, cy + 2, cx + 3, cy + 2, L_); b.set(cx, cy + 3, K); b.set(cx, cy + 4, K); b.set(cx - 1, cy + 3, K); b.set(cx + 1, cy + 3, K) }
   else if (id === 4) { const o = (spin ? wv * 22.5 + 11 : w * 8) * Math.PI / 180, m = [cx, cy + 3]; for (let i = 0; i < 4; i++) { const a = o + i * Math.PI / 2, p = (r, z) => [m[0] + Math.cos(a + z) * r, m[1] + Math.sin(a + z) * r]; b.part(t => t.poly([m, p(6, 0), p(4.6, .75)], 9), i % 2 ? W_ : R_) } b.disc(m[0], m[1], .8, K) }
   else if (id === 5) { const on = wv % 2; b.part(t => t.poly([[cx - 2, cy - 1], [cx + 2, cy - 1], [cx + 4, cy + 2], [cx + 4, cy + 5], [cx + 2, cy + 8], [cx - 2, cy + 8], [cx - 4, cy + 5], [cx - 4, cy + 2]], 9), R_); for (const j of [1, 6]) b.line(cx - 4, cy + j, cx + 4, cy + j, D_); b.set(cx + (on ? 1 : 0), cy + 2, W_); for (const j of [3, 4]) b.line(cx - 1, cy + j, cx + 1, cy + j, W_); b.line(cx - 2, cy - 1, cx + 2, cy - 1, L_); b.line(cx - 2, cy + 8, cx + 2, cy + 8, L_) }
   else if (id === 7) { const u = w * .5, l = [cx - 6 + u, cy + 9], r = [cx + 5 + u, cy + 8]; b.part(t => t.line(cx, cy, ...l, 9, .5), L_); b.part(t => t.line(cx, cy, ...r, 9, .5), L_); b.line(cx - 1, cy - 2, cx, cy, W_); b.line(cx + 2, cy - 1, cx, cy, W_);
