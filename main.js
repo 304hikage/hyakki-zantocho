@@ -645,7 +645,7 @@ function fitting(title, back, rows, eq, price, buy, note) {
   const turn = (r, d) => { const n = r[1]().length; if (n) r[3]((r[2]() + d + n) % n) }, len = r => Math.max(...r[1]().map(v => v.length), 1), quit = () => back(), P = () => price();
   const items = rows.map(r => ({ t: () => r[0] + '◀' + wide(r[1]()[r[2]()] || '', len(r)) + '▶', adj: d => turn(r, d) })), m = new Menu([...items, { t: () => P()[1], go: () => buy(P()[0]) }], { x: 126, y: 33, dy: 21, w: 190, back: quit });
   return { menu: m, enter() { SND.music(HOUSE[title]) }, draw(g) {
-    rect(g, K, 0, 0, VW, VH); g.save(); g.beginPath(); g.rect(0, 28, 118, 152); g.clip(); discB(g, D_, 58, 98, 50); rect(g, D_, 0, 172, 118, 1); const e = eq(); if (SEW(e)[1] === 7 && T % 150 > 84) { const s = sprite('ronin', 'act1', Math.floor(T / 9) % 4, 1, 0, 0, 0, [0, ...e.slice(1)]), b = boxOf(s); g.drawImage(s.c, Math.round(59 - (b[0] + b[1]) / 2) - s.ox, 171 - s.oy) } else hero(g, 58, 171, e, 71); g.restore(); rect(g, W_, 118, 28, 1, 152);      // 裏勝り shows its lining only in the swing
+    rect(g, K, 0, 0, VW, VH); g.save(); g.beginPath(); g.rect(0, 28, 118, 152); g.clip(); discB(g, D_, 58, 98, 50); rect(g, D_, 0, 172, 118, 1); const e = eq(); const cu = SEW(e)[1]; if (cu === 11) BLOOD = Math.floor(T / 70) % 3; if ((cu === 7 || cu === 10) && T % 150 > 84) { const s = sprite('ronin', cu === 7 || T % 150 < 106 ? 'act1' : 'rec0', Math.floor(T / 9) % 4, 1, 0, 0, 0, [0, ...e.slice(1)]), b = boxOf(s); g.drawImage(s.c, Math.round(59 - (b[0] + b[1]) / 2) - s.ox, 171 - s.oy) } else hero(g, 58, 171, e, 71); BLOOD = 0; g.restore(); rect(g, W_, 118, 28, 1, 152);      // 裏勝り and 桜吹雪 show themselves only in the swing, 返り血染め round by round
     text(g, title, 12, 6, W_); coins(g, 128, 14); text(g, SAVE.mon + '文', 138, 6, W_); rect(g, R_, 0, 26, VW, 2); backMark(g, quit); m.draw(g); const p = P()[0]; rect(g, D_, 124, 140, 190, 1); note(p).forEach((l, i) => text(g, l, 126, 144 + i * 17, i ? L_ : W_));
   } };
 }
@@ -812,9 +812,11 @@ const SEWS = k => [['d', DYES], ['ab'[k], CUTS[k]], ['m', CRESTS]];
 let fittingOn = null;      // [robe or hakama, its number, what is being tried on]; 1 while clothes are shown as they were first sewn
 const trying = (s, f) => { const draw = s.draw; s.draw = g => { fittingOn = f(); try { draw(g) } finally { fittingOn = null } }; return s };
 const sewOf = (k, n) => fittingOn && fittingOn[0] === k && fittingOn[1] === n ? fittingOn[2] : SAVE.sewn.on['ch'[k] + n] || [0, 0, 0];
-SEW = G => !G || G[6] || fittingOn === 1 ? UNSEWN : G.other ? G.sew || UNSEWN : [...sewOf(0, G[2]), ...sewOf(1, G[3])];
+SEW = G => !G || G[6] || fittingOn === 1 ? UNSEWN : G.other ? G.sew || UNSEWN : [...sewOf(0, G[2]), ...sewOf(1, G[3]), grown(sewOf(0, G[2])[1])];
+/* two cuts grow with the road: 名入りの衣 gains half a line for every five cut down, 月の衣 a step for every volume */
+const grown = c => { const done = SAVE.cleared ? 100 : Math.max(0, SAVE.n - 1); return c === 12 ? Math.ceil(done / 5) : c === 13 ? Math.floor(done / 10) : 0 };
 /* what the other side of 通信対戦 says it wears: only numbers that exist */
-const okSew = v => [0, 1, 2, 3, 4, 5].map(i => { const n = Array.isArray(v) && Number.isInteger(v[i]) ? v[i] : 0; return SEWS(i > 2 ? 1 : 0)[i % 3][1][n] ? n : 0 });
+const okSew = v => [0, 1, 2, 3, 4, 5, 6].map(i => { const n = Array.isArray(v) && Number.isInteger(v[i]) ? v[i] : 0; if (i > 5) return Math.max(0, Math.min(20, n)); return SEWS(i > 2 ? 1 : 0)[i % 3][1][n] ? n : 0 });
 function Remake() {
   const all = [0, 1].flatMap(k => [...SAVE.own[2 + k]].sort((a, b) => a - b).map(n => [k, n])); let at = Math.max(0, all.findIndex(q => !q[0] && q[1] === SAVE.eq[2])), P, said = null, last = 0;
   const kind = () => all[at][0], num = () => all[at][1], now = () => SAVE.sewn.on['ch'[kind()] + num()] || [0, 0, 0], load = () => { P = [...now()] }, eq = () => { const q = [...SAVE.eq]; q[6] = 0; q[2 + kind()] = num(); return q };
