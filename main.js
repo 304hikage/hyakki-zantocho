@@ -658,9 +658,13 @@ const ANVIL = {
 const isSword = eq => { const k = GEAR[0].items[eq[0]].kind; return !k || k === 'nito' };
 function forge() { if (!Array.isArray(SAVE.forge) || SAVE.forge.length !== 4) SAVE.forge = [[0], [0], [0], [0]]; return SAVE.forge = SAVE.forge.map(l => [...new Set([0, ...(Array.isArray(l) ? l.filter(i => i > 0 && i < 4) : [])])]) }
 const Smithy = res => counter('鍛冶屋', 2, FORGEROOM, n => res ? res.say : pickOne(ANVIL.hello, n), s => [{ t: '矢弾き', go: () => go(TryOut()) }, { t: '武器を　こしらえる', go: () => go(Craft()) }, { t: '一徹と　話す', go: () => s.speak(pickOne(ANVIL.talk, s.n())) }, { t: '町へ　もどる', go: () => go(Town(2)) }], { y: 38, dy: 20, start(s) {
-  if (!res || res.n === undefined) { res = null; return } const q = res; res = null; let u = 0; const card = { key() { if (u > 14) s.show(null) }, tick() { if (++u === 16 && q.pay) SND.play('coin') }, draw(g) {
-    text(g, q.n + '本', 176, 40, W_, { a: .5, z: 2 }); if (q.top && q.n) text(g, '新記録', 176, 76, R_, { a: .5 }); else text(g, '最高　' + q.best + '本', 176, 76, L_, { a: .5 }); if (u > 16) text(g, q.pay ? q.pay + '文' : '文なし', 176, 98, q.pay ? W_ : L_, { a: .5 });
-    if (q.first) { const p = sprite('ronin', 'idle0', Math.floor(T / 9) % 4, 1, 0, 0, 0, [0, SAVE.eq[1], 15, SAVE.eq[3], SAVE.eq[4], SAVE.eq[5], 0, 0, 0, SAVE.eq[9]]); g.save(); g.beginPath(); g.rect(222, 28, 98, 80); g.clip(); discB(g, D_, 272, 72, 28); g.drawImage(p.c, 268 - p.ox, 104 - p.oy); g.restore(); text(g, '矢絣の衣', 270, 108, R_, { a: .5 }) } hit(119, 27, VW - 119, VH - 27, () => card.key());
+  let q = res; res = null; if (!q || q.n === undefined) { const gifts = q ? [] : arrowGifts(); if (!gifts.length) return; s.speak(['前に　弾いた　矢でな、', 'こんな物を　作ったぞ。']); q = { gifts } }
+  const G9 = [...(q.first ? [0] : []), ...(q.gifts || [])], big = {}; let u = 0, at = 0; const card = { key() { if (u > 14) { if (at < G9.length - 1) { if (!at++ && q.first) s.speak(['弾いた矢で　飾りも　作った。', '武器に　付けて　みい。']); u = 17; SND.play('ok') } else s.show(null) } }, tick() { if (++u === 16 && q.pay) SND.play('coin') }, draw(g) {
+    if (q.n !== undefined) {
+    text(g, q.n + '本', 176, 40, W_, { a: .5, z: 2 }); if (q.top && q.n) text(g, '新記録', 176, 76, R_, { a: .5 }); else text(g, '最高　' + q.best + '本', 176, 76, L_, { a: .5 }); if (u > 16) text(g, q.pay ? q.pay + '文' : '文なし', 176, 98, q.pay ? W_ : L_, { a: .5 }) } const mid = q.n === undefined ? 219 : 270;
+    if (at < G9.length - 1) text(g, '▶', 316, 60, W_, { a: 1 });
+    if (G9[at]) { const k = G9[at], v = Math.floor(T / 9) % 4; if (!big[k * 4 + v]) { const b = new Pix(26, 24, 13, 2); trinketBig(b, k, 0, 0, [0, 1, 0, -1][v], v, 0); big[k * 4 + v] = b.canvas() } discB(g, D_, mid, 66, 30); g.drawImage(big[k * 4 + v], mid - 26, 42, 52, 48); text(g, CHARMS[k][0], mid, 100, R_, { a: .5 }) }
+    else if (q.first) { const p = sprite('ronin', 'idle0', Math.floor(T / 9) % 4, 1, 0, 0, 0, [0, SAVE.eq[1], 15, SAVE.eq[3], SAVE.eq[4], SAVE.eq[5], 0, 0, 0, SAVE.eq[9]]); g.save(); g.beginPath(); g.rect(222, 28, 98, 80); g.clip(); discB(g, D_, 272, 72, 28); g.drawImage(p.c, 268 - p.ox, 104 - p.oy); g.restore(); text(g, '矢絣の衣', 270, 108, R_, { a: .5 }) } hit(119, 27, VW - 119, VH - 27, () => card.key());
   } }; s.show(card) } });
 /* ---------- 武器をこしらえる ----------
    What hangs from each weapon is remembered weapon by weapon: SAVE.charm = { own: [bought once, good for all], on: { weapon: trinket } } */
@@ -680,10 +684,10 @@ function Hang(mode = 0) {
   const start = cast && !MITATE[SAVE.eq[0]] ? arms.findIndex(has) : arms.indexOf(SAVE.eq[0]); let w = Math.max(0, start), k = C.on[arms[w]] | 0, said = null;
   const ware = () => cast ? [['元の形', 0, ['生まれたままの　形。', 'これも　悪くない。']], ...MITATE[arms[w]]] : dye ? HUES : CHARMS, long = cast ? 5 : 3, code = () => cast ? arms[w] * 10 + k : k, owns = () => !k || C.own.includes(code()), on = () => C.on[arms[w]] | 0, quit = () => { SND.play('no'); go(Craft()) };
   const turn = (r, d) => { const n = ware().length; if (r) k = (k + d + n) % n; else { w = (w + d + arms.length) % arms.length; k = on(); if (cast && !k) k = 1 } said = null; if (!mode && k === 3 && r) SND.play('bell') }; if (cast && !k) k = 1;
-  const put = () => { const q = ware()[k], c = owns() ? 0 : q[1]; if (k === on()) return SND.play('no'); if (!has(arms[w])) { SND.play('no'); said = ['まず　元の　武器じゃ。', '六文屋を　のぞいて　みい。']; return } if (SAVE.mon < c) { SND.play('no'); said = ['あと　' + (c - SAVE.mon) + '文　足りん。', '斬って　かせいで　こい。']; return }
+  const put = () => { const q = ware()[k], c = owns() ? 0 : q[1]; if (k === on()) return SND.play('no'); if (!mode && !owns() && q[3]) { SND.play('no'); said = ['売り物では　ない。', '矢弾きで　腕を　見せい。']; return } if (!has(arms[w])) { SND.play('no'); said = ['まず　元の　武器じゃ。', '六文屋を　のぞいて　みい。']; return } if (SAVE.mon < c) { SND.play('no'); said = ['あと　' + (c - SAVE.mon) + '文　足りん。', '斬って　かせいで　こい。']; return }
     SAVE.mon -= c; if (c) C.own.push(code()); if (k) C.on[arms[w]] = k; else delete C.on[arms[w]]; save(); SND.play(c ? 'coin' : 'ok'); if (mode) SND.play('clash'); else if (k === 3) SND.play('bell');
     said = cast ? c ? ['……出来て　しもうた。', '斬れ味は　元の　ままよ。'] : ['打ち直したぞ。', ''] : c ? [dye ? 'よい色に　上がった。' : '付けて　やったぞ。', 'ほかの武器にも　使える。'] : [dye ? '塗り替えたぞ。' : k ? '付け替えたぞ。' : '外して　おいた。', ''] };
-  const say = () => { const q = ware()[k]; return cast ? k === on() ? '今の形' : !has(arms[w]) ? '武器を　持っていない' : owns() ? 'この形に　する' : q[1] + '文で　作る' : dye ? k === on() ? '今の色' : owns() ? 'この色に　する' : q[1] + '文で　色を替える' : k === on() ? k ? '付けて　ある' : '飾りは　ない' : !k ? '外す' : owns() ? '付ける' : q[1] + '文で　付ける' };
+  const say = () => { const q = ware()[k]; return cast ? k === on() ? '今の形' : !has(arms[w]) ? '武器を　持っていない' : owns() ? 'この形に　する' : q[1] + '文で　作る' : dye ? k === on() ? '今の色' : owns() ? 'この色に　する' : q[1] + '文で　色を替える' : k === on() ? k ? '付けて　ある' : '飾りは　ない' : !k ? '外す' : owns() ? '付ける' : q[3] ? '矢弾き　' + kan(q[3]) + '本でもらえる' : q[1] + '文で　付ける' };
   const m = new Menu([{ t: () => '武器◀' + wide(GEAR[0].items[arms[w]].name, longest) + '▶', adj: d => turn(0, d) }, { t: () => ['飾り◀', '色　◀', '形　◀'][mode] + wide(ware()[k][0], long) + '▶', adj: d => turn(1, d) }, { t: say, go: put }], { x: 126, y: 33, dy: 21, w: 190, back: quit, sel: 1 });
   return { menu: m, enter() { SND.music('kaji') }, draw(g) {
     rect(g, K, 0, 0, VW, VH); g.save(); g.beginPath(); g.rect(0, 28, 118, 152); g.clip(); discB(g, D_, 58, 104, 46); rect(g, D_, 0, 164, 118, 1);
@@ -772,17 +776,19 @@ class Range extends Duel {
   }
 }
 /* the fee is taken as it starts; what was reached is settled the moment it ends */
+/* 折れ矢 and 矢羽根: whatever the best run has earned and he has not handed over yet */
+const arrowGifts = () => { const b = range().best, got = CHARMS.map((q, i) => i).filter(i => CHARMS[i][3] && b >= CHARMS[i][3] && !SAVE.charm.own.includes(i)); if (got.length) { SAVE.charm.own.push(...got); save() } return got };
 function tryOut(rec) {
   if (SAVE.mon < RANGE_FEE) { SND.play('no'); return go(Smithy({ say: ['あと　' + (RANGE_FEE - SAVE.mon) + '文　足りん。', '矢も　ただでは　ないぞ。'] })) } SAVE.mon -= RANGE_FEE; range(); save(); SND.play('coin');
   const d = new Range(rec, n => {
-    const o = range(), got = RANGE.filter(q => n >= q[0]).pop(), full = o.paid >= RANGE_DAY, pay = got && !full ? got[1] : 0, first = n >= 30 && !o.clear, top = n > o.best; if (pay) { o.paid++; SAVE.mon += pay } if (top) o.best = n; if (first) { o.clear = 1; if (!SAVE.own[2].includes(15)) SAVE.own[2].push(15) } save();
-    const say = first ? ['三十本か。……見事じゃ。', 'この衣を　持って行け。'] : got && full ? ['よい腕じゃ。じゃが　今日はもう', '払う文が　ないわい。'] : n >= 30 ? ['矢が　先に　尽きるわ。', '人形に　詫びて　やれ。'] : n >= 20 ? ['ほう。刃が　よう見えとる。', '赤い矢は　慌てず　退け。'] : n >= 10 ? ['筋は　悪くない。', '光るまで　待てるように　なれ。'] : ['矢は　音より　光で　読め。', 'ほれ　薬草じゃ。塗っておけ。'];
-    go(Smithy({ say, n, pay, first, top, best: o.best }));
+    const o = range(), got = RANGE.filter(q => n >= q[0]).pop(), full = o.paid >= RANGE_DAY, pay = got && !full ? got[1] : 0, first = n >= 30 && !o.clear, top = n > o.best; if (pay) { o.paid++; SAVE.mon += pay } if (top) o.best = n; if (first) { o.clear = 1; if (!SAVE.own[2].includes(15)) SAVE.own[2].push(15) } const gifts = arrowGifts(); save();
+    const say = first ? ['三十本か。……見事じゃ。', 'この衣を　持って行け。'] : gifts.length ? [gifts.includes(8) ? '二十本か。やるのう。' : '十本か。筋が　よい。', '弾いた矢で　飾りを　作った。'] : got && full ? ['よい腕じゃ。じゃが　今日はもう', '払う文が　ないわい。'] : n >= 30 ? ['矢が　先に　尽きるわ。', '人形に　詫びて　やれ。'] : n >= 20 ? ['ほう。刃が　よう見えとる。', '赤い矢は　慌てず　退け。'] : n >= 10 ? ['筋は　悪くない。', '光るまで　待てるように　なれ。'] : ['矢は　音より　光で　読め。', 'ほれ　薬草じゃ。塗っておけ。'];
+    go(Smithy({ say, n, pay, first, gifts, top, best: o.best }));
   }), s = duelScreen(d, 'kaji'), on = s.enter; s.enter = () => { on.call(s); SND.fury() }; s.leave = () => d.finish(); go(s);
 }
 const TryOut = () => { const o = range(), s = menuScreen('矢弾き', [{ t: '始める　十文', go: () => tryOut(0) }, ...(o.clear ? [{ t: '記録に挑む　十文', go: () => tryOut(1) }] : []), { t: 'もどる', go: () => go(Smithy()) }], () => go(Smithy()), g => {
   coins(g, 128, 14); text(g, SAVE.mon + '文', 138, 6, W_); RANGE.forEach(([n, p], i) => { const y = 36 + i * 22, on = o.best >= n; rect(g, on ? R_ : D_, 12, y, 60, 19); text(g, kan(n) + '本', 42, y + 1, W_, { a: .5 }); text(g, p + '文', 134, y + 1, on ? W_ : L_, { a: 1 }) });
-  text(g, '最高　' + o.best + '本', 12, 108, W_); text(g, o.paid < RANGE_DAY ? '今日　文が出るのは　あと' + kan(RANGE_DAY - o.paid) + '回' : '今日の文は　もう　出ない', 12, 132, o.paid < RANGE_DAY ? L_ : R_); text(g, o.clear ? '記録に挑むと　矢は　止まらない。' : '三十本　防ぐと　一徹が　衣をくれる。', 12, 154, L_) }, { x: 164, y: 38, w: 150, dy: 24 }); s.enter = () => SND.music('kaji'); return s };
+  text(g, '最高　' + o.best + '本', 12, 108, W_); text(g, o.paid < RANGE_DAY ? '今日　文が出るのは　あと' + kan(RANGE_DAY - o.paid) + '回' : '今日の文は　もう　出ない', 12, 132, o.paid < RANGE_DAY ? L_ : R_); text(g, o.clear ? '記録に挑むと　矢は　止まらない。' : (o.best < 10 ? '十本　防ぐと　折れ矢の　飾り。' : o.best < 20 ? '二十本　防ぐと　矢羽根の　飾り。' : '三十本　防ぐと　一徹が　衣をくれる。'), 12, 154, L_) }, { x: 164, y: 38, w: 150, dy: 24 }); s.enter = () => SND.music('kaji'); return s };
 function Forging() {
   const own = forge(), at = [0, SAVE.eq[7] >> 2 & 3, SAVE.eq[7] >> 4 & 3], code = () => at[1] << 2 | at[2] << 4, full = () => { const q = SAVE.eq; return code() | HUE(isSword(q) ? q : [0]) }; let said = isSword(SAVE.eq) ? ['切れ味は　変わらぬ。', '見た目だけを　打ち直す。'] : ['槍や扇には　つけられぬ。', '刀と　二刀流で　映える。'];
   const price = () => { const c = at.reduce((a, v, i) => a + (own[i].includes(v) ? 0 : FORGE[i][2][v]), 0), same = code() === SAVE.eq[7]; return [c, same ? '今の　姿' : c ? c + '文で　打つ' : '付け替える'] };
