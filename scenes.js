@@ -842,7 +842,7 @@ const FILM = (() => {
   const snowNight = (g, t) => { g.drawImage(wide('snow', q => { shade(q, 0, 0, VW, 104, (x, y) => .12 + y / 104 * .3); ridge(q, D_, 92, 7, 13, 110); shade(q, 0, 104, VW, VH, (x, y) => .95 - (y - 104) / 130); rect(q, W_, 0, 104, VW, 1) }), 0, 0) };
   const flakes = (g, t) => { for (let i = 0; i < 60; i++) { const y = (i * 41 + t * (.4 + i % 3 * .15)) % 134 + 8, x = ((i * 67 + Math.sin(t / 40 + i) * 8 - t * .2) % 330 + 330) % 330; rect(g, i % 4 ? W_ : L_, x, y, i % 5 ? 1 : 2, i % 5 ? 1 : 2) } };
   S[10] = (g, t, p, u) => {
-    if (p > 2) { p--; if (p === 2) u += 200 }      // the voice speaks twice over one picture
+    const k = p - 5; if (p > 2) { if (p === 3) u += 200; p = p < 5 ? p - 1 : p < 9 ? 4 : p - 4 }      // the voice speaks twice over one picture; four pairs on the paper wall
     if (p === 0 || p === 6) {
       snowNight(g, t); for (const [x, k] of [[4, 0], [276, 2]]) pine(g, x, 107, k); const a = p ? ease(u / 150) : 0, B = 222; if (a) smoke(g, t, B, 136, 34 + a * 84, 40 + a * 8, false);
       put(g, bro(0), B, 132); if (a > .35) { const k = (a - .35) / .65; g.drawImage(wide('eat' + Math.floor(k * 8), q => { const m = Math.floor(k * 8) / 8, c = shadowOf(bro(0), 'bro'), z = c.getContext('2d').getImageData(0, 0, 128, 122).data; for (let y = 0; y < 122; y++) for (let x = 0; x < 128; x++) if (z[(y * 128 + x) * 4 + 3] && y > 122 * (1 - m * 1.1) - dith(x, y) * 16) rect(q, K, B - OX + x, 132 - OY + y, 1, 1) }), 0, 0); if (a > .97 && t % 130 > 6) for (const s of [-1, 1]) for (let i = 0; i < 8; i++) rect(g, W_, B + s * (2 + i), 59 - i * .4 - (i > 1 && i < 6 ? 1 : 0), 1, i > 1 && i < 6 ? 3 : 1) }
@@ -856,7 +856,18 @@ const FILM = (() => {
       g.drawImage(wide('void', q => shade(q, 0, 0, VW, VH, (x, y) => .5 - Math.hypot(x - 160, (y - 82) * 1.2) / 260)), 0, 0); smoke(g, t, 62, 140, 118, 60, true); put(g, fig('watchfalse', (b, P) => stand(b, P, BOY, { st: 5, near: [-5, -24], nb: 2, far: [9, -24], fb: -2, head: boy({ m: 0 }) })), 244, 131, true); put(g, bro(1), 220 - 46 * ease(u / 24), 133); return }
     if (p === 4) {      // shadows on the paper
       g.drawImage(wide('paperwall', q => { rect(q, K, 0, 0, VW, VH); for (let i = 0; i < 4; i++) { const x = i * 80; shade(q, x + 3, 22, x + 78, 118, (a, b) => 1.04 - Math.hypot(a - 160, b - 90) / 420); for (let k = 1; k < 4; k++) rect(q, L_, x + 3 + k * 19, 22, 1, 96); for (let k = 1; k < 6; k++) rect(q, L_, x + 3, 22 + k * 16, 75, 1); rect(q, D_, x + 3, 120, 75, 14) } }), 0, 0);
-      const cut = u - 110; if (cut < 4) { put(g, shadowOf(fig('wait', (b, P) => sit(b, P, OLD, { near: [14, -16], far: [18, -14], head: old() })), 'wait'), 116, 120); put(g, shadowOf(stopper(false), 'raise'), 204 - 8 * ease(u / 80), 122) } for (const x of [0, 80, 160, 240]) rect(g, K, x - 2, 14, 5, 124); rect(g, K, 0, 118, VW, 2);
+      /* k: 0 he raises his sword, weeping; 1 the master is faster, and stops; 2 the master throws his own sword down; 3 the pupil cannot stop */
+      const cut = k === 3 ? u - 96 : -1, M = 124, B = 204, up = k === 1 ? ease((u - 14) / 16) : k > 1 ? 1 : 0;
+      if (cut < 4) {
+        const drop = k < 2 ? 0 : k === 2 ? ease((u - 44) / 20) : 1;
+        put(g, shadowOf(up ? fig('risen' + (k > 1 && drop > 0), (b, P) => stand(b, P, OLD, { st: 10, near: k > 1 && drop > 0 ? [8, -32] : [24, -58], nb: 4, far: k > 1 && drop > 0 ? [14, -34] : [27, -58], neck: 1, head: old() })) : fig('wait', (b, P) => sit(b, P, OLD, { near: [14, -16], far: [18, -14], head: old() })), up ? 'risen' + (k > 1 && drop > 0) : 'wait'), M, 120);
+        put(g, shadowOf(stopper(false), 'raise'), B - (k ? 0 : 8 * (1 - ease(u / 60)) - 8) - 8, 122);
+        if (up && !drop) { const L = 34 * up; for (let i = 0; i < L; i++) rect(g, K, M + 24 + i, 62 - i * .1, 1, i < 10 ? 5 : i > L - 3 ? 1 : 3); if (k === 1 && u > 34 && u < 44) for (let i = -9; i < 10; i++) { rect(g, K, M + 58 + i, 59, 1, 1); rect(g, K, M + 58, 59 + i, 1, 1) } }
+        if (drop) { const y = 62 + 52 * drop * drop, s = (1 - drop) * .7; for (let i = 0; i < 44; i++) rect(g, K, M + 18 + i, y + i * s - 10 * s, 1, i < 10 ? 4 : 2) }
+        if (k !== 1) for (let i = 0; i < 3; i++) { const q = (t + i * 24) % 72; if (q < 44) { const y = 50 + q * q * .034, x = B - 25 - i * 3; rect(g, K, x, y, 2, 4); rect(g, K, x - 1, y + 2, 4, 2) } }      // tears
+        if (k === 3) { for (let i = 0; i < 2; i++) for (let y = 14; y < 118; y++) { const w = (30 + Math.sin(y / 9 + t / 12) * 5) * ease(u / 60); if (w > 1) rect(g, K, i ? VW - w : 0, y, w, 1) } if (u > 30 && t % 130 > 6) for (const s of [-1, 1]) for (let i = 0; i < 8; i++) rect(g, W_, VW - 15 + s * (3 + i), 56 - i * .4, 1, i > 1 && i < 6 ? 3 : 1) }
+      }
+      for (const x of [0, 80, 160, 240]) rect(g, K, x - 2, 14, 5, 124); rect(g, K, 0, 118, VW, 2);
       if (cut > 0) { if (cut < 8) for (let i = 0; i < 280 * lim((cut + 2) / 4); i++) { const h = Math.max(1, Math.sin(i / 280 * Math.PI) * 6 * (1 - cut / 10)); rect(g, K, 20 + i, 30 + i * .26 - h / 2, 1, h) } dark(g, ease((cut - 2) / 16) * .88) } return }
     /* the book bursts open */
     g.drawImage(wide('burst', q => { shade(q, 0, 0, VW, VH, (x, y) => .12 + Math.max(0, .75 - Math.hypot(x - 160, (y - 104)) / 170)); ridge(q, K, 126, 4, 23, VH) }), 0, 0);
