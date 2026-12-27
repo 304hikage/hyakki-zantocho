@@ -517,6 +517,8 @@ function drawFighter(id, pn, wv, rank, alt, G) {
   const sew = me && !cos ? SEW(G) : UNSEWN, gr = me && !cos ? G : PLAIN, rc = sew[1], hc = sew[4] || [6, 7, 6, 8, 6, 3, 6][gr[3] - 10] || 0, rb = rc || gr[2] < 16 ? 0 : gr[2] - 15, lv = sew[6] | 0, bare = rc === 1 || rc === 2 || rc === 4,      // no sleeve to put a crest on
      crest = (x, y, v) => { if (!v) return; b.disc(x, y, 3.4, K); b.stamp(CRESTS[v][2], x - 2, y - 2) };
   const put = saya && PUT[pn]; if (put) { const o = put.out || 0; q = { ...q, ...put, nh: put.nh || POSE[pn].nh, h2: 0, a: 200, h: [q.hip[0] + 9 + o * .94, q.hip[1] - o * .34] }; if (o) q.fh = [q.hip[0] + 8, q.hip[1]] } else if (pn === 'win1' && !saya && wp === 'blade') q = { ...POSE.win0, a: -30 };
+  /* 二刀流: at rest one blade stays in its 鞘 and the other is held like any sword; both are out only to guard and to cut */
+  const tuck = saya && !put && !q.lie && (own || me) && wp === 'nito' && !/^(guard|gstun|wind|act|xw|xa|rec|feint|bash|stag)/.test(pn); if (tuck) q = POSE[pn];
   /* an arm has one length: a hand that would be farther away than that comes nearer, and the weapon with it */
   if (!q.lie && !put && !/^(act|xa|ct|cr|rec0|thr)/.test(pn) && !(B.rock || B.giant || B.sutra || B.hollow || B.husk || B.mirror || B.dome || B.toad || B.coffer || B.longneck || B.cloth || q.j)) { const near = p => { const x = q.nk[0] - 1, y = q.nk[1] + 5, d = Math.hypot(p[0] - x, p[1] - y) / 24; return d > 1 ? [x + (p[0] - x) / d, y + (p[1] - y) / d] : p }; q = { ...q, h: near(q.h) }; if (q.nh) q.nh = near(q.nh) }
   if (/^tate/.test(pn)) { const L = wp === 'blade' ? [34, 27, 45, 35, 41][G[0]] : { jitte: 20, sai: 17, kunai: 15, fan: 17, gunbai: 27, kasa: 33, ikari: 38, kyuri: 31, nito: 29, kusari: 18 }[wp]; if (L) { const y = -L + (pn === 'tate1' ? 2 : -9), x = L < 25 ? 16 : 20; q = { ...q, nk: L < 25 ? [6, -38] : q.nk, h: [x, y], nh: [x - 2, y - 2] } } }      // the point just enters the ground, whatever its length
@@ -550,7 +552,7 @@ function drawFighter(id, pn, wv, rank, alt, G) {
   if (rb === 3) { arm = [R_, D_, 3.3]; B = { ...B, sash: R_ } } if (rb === 4) { arm = [arm[0], arm[1], 4]; B = { ...B, sash: R_ } } if (rb === 5) B = { ...B, sash: K, skin: D_ }; if (rb === 6) B = { ...B, sash: K }; if (rb === 7) { arm = [W_, L_, 3]; B = { ...B, sash: W_ } } if (rb === 8) { arm = [arm[0], arm[1], 4]; B = { ...B, sash: R_ } }
   if (alt) { top = [D_, D_]; arm = [D_, D_, arm[2]]; leg = [leg[0], L_, D_, leg[3]] }      // second player wearing the same skin
   const outer = top, inner = top[0] === W_ ? D_ : W_; if ((rc === 3 || rc === 4) && !lie) { top = [inner, inner === W_ ? L_ : D_]; if (rc === 4) arm = [top[0], top[1], arm[2]] }
-  const fast = pn.startsWith('dash') || /^(act|thr|xa|ct)/.test(pn), pole = wp === 'yari' || wp === 'nagi' || wp === 'tenbin', pair = wp === 'nito' || wp === 'sai' || wp === 'fan';
+  const fast = pn.startsWith('dash') || /^(act|thr|xa|ct)/.test(pn), pole = wp === 'yari' || wp === 'nagi' || wp === 'tenbin', pair = wp === 'nito' && !tuck || wp === 'sai' || wp === 'fan';
   const sh = [nk[0] - 1, nk[1] + 4 * k], ww = [0, 1, 0, -1][wv], ang = Math.atan2(nk[1] - hip[1], nk[0] - hip[0]);
   const nx = -Math.sin(ang), ny = Math.cos(ang);                       // across the torso
   /* behind the body */
@@ -638,7 +640,7 @@ function drawFighter(id, pn, wv, rank, alt, G) {
     if (B.stripes) for (const v of [.3, .5, .7]) { const X = kx + (hx - kx) * (1 - v * 1.6), Y2 = ky + (hip[1] - ky) * (1 - v * 1.6); b.line(X - 4, Y2, X - 1, Y2 + 1, B.stripes) }
   };
   /* arms: both hands on the hilt */
-  const held = wp === 'blade' && !as && !B.longneck, gd = pole ? 14 : held ? 7.5 * k : 5, solo = wp === 'jitte' || wp === 'kunai' || q.chain || q.j, grip = q.fh ? s(q.fh) : q.nh ? h : !lie && (q.h2 || pair) ? s(q.h2 || [q.h[0] - 7, q.h[1] + 9]) : solo && !lie ? [sh[0] + 9 * k, sh[1] + 15 * k] : [h[0] - Math.cos(q.a * Math.PI / 180) * gd, h[1] + Math.sin(q.a * Math.PI / 180) * gd], ar = arm[2] || 3.6;
+  const held = (wp === 'blade' || tuck) && !as && !B.longneck, gd = pole ? 14 : held ? 7.5 * k : 5, solo = wp === 'jitte' || wp === 'kunai' || q.chain || q.j, grip = q.fh ? s(q.fh) : q.nh ? h : !lie && (q.h2 || pair) ? s(q.h2 || [q.h[0] - 7, q.h[1] + 9]) : solo && !lie ? [sh[0] + 9 * k, sh[1] + 15 * k] : [h[0] - Math.cos(q.a * Math.PI / 180) * gd, h[1] + Math.sin(q.a * Math.PI / 180) * gd], ar = arm[2] || 3.6;
   /* a hand closed round a hilt that lies along deg: the fingers go across it */
   const DIM = v => v === W_ ? L_ : v === L_ ? D_ : K, fist = (x, y, deg) => { const c = Math.cos(deg * Math.PI / 180), z = -Math.sin(deg * Math.PI / 180), p = (u, o) => [x + c * u - z * o, y + z * u + c * o]; b.part(t => { t.disc(x, y, 1.8, 9); t.cap(...p(-1, 1), ...p(1.2, 1), 1.5, 1.4, 9); t.disc(...p(1, -1.2), 1, 9) }, B.skin); const m = typeof B.skin === 'number' ? DIM(B.skin) : D_; for (const u of [-.9, 1]) { b.set(...p(u, .6), m); b.set(...p(u, 1.8), m) } };
   const oneArm = (from, to, back) => {
@@ -709,7 +711,7 @@ function drawFighter(id, pn, wv, rank, alt, G) {
   /* 鞘: worn at the far hip, the blade in it or not */
   if (saya) for (let i = wp === 'nito' ? 1 : 0; i >= 0; i--) {
     const L = wp === 'nito' ? 29 * k : own || me ? [34, 27, 45, 35, 41][G[0]] || 34 : B.blade || 34, x0 = hip[0] + 9 * k - i * 2, y0 = hip[1] + (lie ? -4 : i * 3), z = Math.min(Math.sin((lie ? 3 : fast ? 10 : 20 - i * 8) * Math.PI / 180), Math.max(0, (-3 - y0) / L)), w = Math.sqrt(1 - z * z), P = (u, o = 0) => [x0 - w * u + z * o, y0 + z * u + w * o + (B.straight || as === 'knight' || as === 'rapier' ? 0 : Math.sin(Math.max(0, u) / L * Math.PI) * 1.6)], red = G[0] === 3 && (own || me), c = red ? R_ : D_, out = q.out || 0;
-    if (put) { if (out) b.part(t => t.line(...P(-out), ...P(0), 9, .6), mt); b.part(t => t.line(...P(-out - 2), ...P(-out - 10), 9, 1), D_); for (const u of [4, 7]) b.set(...P(-out - u), L_); b.part(t => t.line(...P(-out - 1, -2.4), ...P(-out - 1, 2.4), 9, .6), hue ? Tr : L_) }
+    if (put || tuck && i) { if (out) b.part(t => t.line(...P(-out), ...P(0), 9, .6), mt); b.part(t => t.line(...P(-out - 2), ...P(-out - 10), 9, 1), D_); for (const u of [4, 7]) b.set(...P(-out - u), L_); b.part(t => t.line(...P(-out - 1, -2.4), ...P(-out - 1, 2.4), 9, .6), hue ? Tr : L_) }
     b.part(t => { for (let u = 0; u < L - 2; u += .5) { t.set(...P(u, -.8), 9); t.set(...P(u, .2), 9); t.set(...P(u, 1.2), 9) } }, c); for (let u = 3; u < L - 5; u++) b.set(...P(u, -.8), red ? D_ : L_); b.part(t => t.line(...P(0, -1), ...P(0, 1), 9, .5), W_); b.part(t => t.line(...P(L - 3, -.6), ...P(L - 3, .8), 9, .6), L_);
     if (!lie && !i) b.part(t => { const e = P(15 * k); t.line(e[0], e[1], e[0] - 1 + (fast ? -4 : ww * .7), Math.min(-1, e[1] + 7), 9, .6) }, red ? W_ : R_);
   }
