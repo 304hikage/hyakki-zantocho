@@ -139,3 +139,54 @@ HEAD.g18 = { n: [7, 17], r: ['.KDDD...........', '.KDDDD..........', '.KDDDD....
 HEAD.g19 = { n: [7, 19], r: ['.........RR.....', '.......RRRR.....', '......RRRKR.....', '.....RRRKRR.....', '.....RRKRR......', '......KRR.......', ...HAIR.slice(1)] };      // 化け狸の葉
 HEAD.g20 = { n: [7, 13], r: HAIR.map((r, i) => i === 3 ? '..DDDDDDDDD.RR..' : i === 4 ? 'R.DDDDDKDDDDR...' : i === 5 ? 'RRWRRRWRRRWRRRR.' : i === 6 ? '.RRWRRRWRRRWR.R.' : r) };      // ねじり鉢巻
 HEAD.g12 = { n: HEAD.rikishi.n, r: HEAD.rikishi.r }; HEAD.g13 = { n: HEAD.maihime.n, r: HEAD.maihime.r };
+
+/* what each foe wears over his cloth. n: 0 behind the body, 1 on the trunk, 2 over the near arm (left out while that arm is raised) */
+const KIKKO = (a, b) => (x, y) => { const u = md(x + (md(y / 5, 2) ? 4 : 0), 8), v = md(y, 5); return v === 1 && u > 0 && u < 4 || (v === 0 || v === 2) && u === 2 ? b : a };      // small flowers, scattered
+function TRIM(n, B, { b, hip, sh, nk, k, ww, fast, lie, pn, T, nx, ny }) {
+  const w = B.trim, [hx, hy] = hip, u = fast ? -5 : ww * .7, P = (p, c, z = 0, f = .3) => b.part(t => t.poly(p, 9), c, z, f), spine = (v, o) => { const m = T(v); return [m[0] + nx * o, m[1] + ny * o] };
+  /* 草摺: the plates that hang from the waist */
+  const kusa = (list, c, lace) => { if (lie) return; for (const [x, l] of list) { const X = hx + x * k, y = hy - 2, o = u * .4 * (x < 0 ? 1.4 : .6); P([[X - 2.6 * k, y], [X + 2.6 * k, y], [X + 3 * k + o, y + l], [X - 3 * k + o, y + l]], c); for (let j = 3; j < l; j += 3) { b.line(X - 2 * k + o * j / l, y + j, X + 2 * k + o * j / l, y + j, K); b.set(X - k + o * j / l, y + j - 1, lace); b.set(X + k + o * j / l, y + j - 1, lace) } } };
+  const crestAt = (p, r = 2.2) => { b.disc(...p, r, W_); b.set(...p, K) };
+  if (w === 'nobushi') {
+    if (n === 1 && !lie) kusa([[-5, 7], [1, 7], [6, 6]], D_, W_);
+    if (n === 2 && !/^(miz|uki)/.test(pn)) { const X = hx + 7, Y = hy + 4 + ww * .4; b.part(t => t.line(X - 2, hy - 3, X, Y - 2, 9, .4), R_); b.part(t => { t.disc(X, Y, 1.7, 9); t.disc(X, Y + 5, 3, 9) }, L_); b.set(X - 1, Y + 4, W_); b.line(X - 1, Y + 2, X + 1, Y + 2, R_) }
+  } else if (w === 'kappa') {
+    if (n === 1 && !lie) { const p = [[hx - 6, hy - 3], [hx + 6, hy - 3]]; for (let i = 8; i >= -10; i -= 3) p.push([hx + i + u * .4, hy + 7], [hx + i - 1.5 + u * .4, hy + 4]); P(p, L_, D_); for (let i = -6; i < 7; i += 3) b.line(hx + i * .7, hy - 1, hx + i + u * .3, hy + 5, i % 2 ? K : D_); b.line(hx - 5, hy - 3, hx + 5, hy - 3, W_) }
+  } else if (w === 'gasha') {
+    if (n === 0 && !lie) { const [x, y] = [sh[0] - 3, sh[1] + 7]; b.part(t => t.line(x, y, x - 14, y - 9, 9, .4), L_); for (const i of [0, 2, 4]) b.part(t => t.line(x - 11 - i, y - 7 - i * .65, x - 12 - i, y - 11 - i * .65, 9, .3), i === 2 ? R_ : W_) }
+    if (n === 1) kusa([[-4, 10], [2, 5], [6, 8]], D_, R_);
+  } else if (w === 'tengu') {
+    if (n === 0 && !lie) P([[hx - 6, hy - 4], [hx, hy - 3], [hx - 3, hy + 9], [hx - 5, hy + 7], [hx - 7 + u * .4, hy + 11], [hx - 9 + u * .5, hy + 7], [hx - 12 + u * .6, hy + 9], [hx - 9, hy]], D_, K);      // the skin he sits on
+    if (n === 1) { const a = spine(1.05, 4), z = spine(.1, -5); b.part(t => t.line(...a, ...z, 9, 1.3), D_); for (const v of [.2, .55, .9]) b.set(a[0] + (z[0] - a[0]) * v, a[1] + (z[1] - a[1]) * v, W_); for (const v of [.3, .75]) b.part(t => t.disc(a[0] + (z[0] - a[0]) * v, a[1] + (z[1] - a[1]) * v, 1.7, 9), R_) }
+  } else if (w === 'kitsune') {
+    if (n === 1) { const a = spine(.85, -5), z = spine(.35, -5); for (const v of [0, .5, 1]) b.set(a[0] + (z[0] - a[0]) * v + 2, a[1] + (z[1] - a[1]) * v, R_); if (!lie) { b.part(t => { t.line(hx + 3, hy - 2, hx + 5 + u * .3, hy + 7, 9, .4); t.line(hx + 3, hy - 2, hx + 2 + u * .3, hy + 9, 9, .4) }, W_) } }
+  } else if (w === 'ashigaru') {
+    if (n === 1) { kusa([[-5, 8], [1, 8], [6, 7]], D_, W_); const m = spine(.55, -1); b.part(t => t.disc(...m, 2.6, 9), R_); b.set(...m, W_) }
+  } else if (w === 'tsuji') {
+    if (n === 1) { if (!lie) P([[hx - 6, hy - 5], [hx, hy - 5], [hx - 1, hy + 12], [hx - 11 + u, hy + 11]], D_, K, .3); crestAt(spine(.78, -2)) }
+    if (n === 2) crestAt([sh[0] + 1, sh[1] + 5], 1.6);
+  } else if (w === 'neko') {
+    if (n === 2) { b.part(t => t.cap(nk[0] - 4, nk[1] + 1, nk[0] + 4, nk[1] + 2, 1, 1, 9), W_); b.part(t => t.disc(nk[0] + 3, nk[1] + 5, 2, 9), L_); b.line(nk[0] + 2, nk[1] + 6, nk[0] + 4, nk[1] + 6, K); b.set(nk[0] + 2, nk[1] + 4, W_) }
+  } else if (w === 'nyudo' || w === 'sohei') {
+    const c = w === 'nyudo' ? L_ : D_, e = w === 'nyudo' ? D_ : L_;      // 袈裟: patches sewn into one cloth, from the far shoulder to the waist
+    if (n === 1) { const a = spine(1.02, 5), z = spine(.02, -6), q = [spine(1.05, 1), spine(1, 6), spine(.12, 0), spine(-.05, -7), spine(.3, -7)]; P(q, c, 0); for (const v of [.25, .5, .75]) { const m = [a[0] + (z[0] - a[0]) * v, a[1] + (z[1] - a[1]) * v]; b.line(m[0] - 2, m[1] - 2, m[0] + 2, m[1] + 1, e) } if (!lie && w === 'sohei') kusa([[-5, 7], [1, 7], [6, 6]], D_, R_) }
+  } else if (w === 'musha') {
+    if (n === 1) kusa([[-6, 10], [0, 11], [6, 9]], D_, R_);
+    if (n === 2) { const [x, y] = [sh[0] - 1, sh[1] - 1]; P([[x - 5, y - 2], [x + 5, y - 2], [x + 6, y + 11], [x - 6, y + 11]], R_); for (const j of [1, 4, 7, 10]) { b.line(x - 5, y + j, x + 5, y + j, K); for (const i of [-4, -1, 2, 5]) b.set(x + i, y + j - 1, W_) } b.line(x - 4, y - 2, x + 4, y - 2, L_) }
+  } else if (w === 'shinobi') {
+    if (n === 1) for (let j = 0; j < 4; j++) for (let i = -3; i < 4; i++) if (i + j & 1) { const m = spine(1.02 - j * .055, i); b.set(...m, L_) }      // mail at the neck
+    if (n === 0 && !lie) b.part(t => { t.cap(hx - 5, hy - 2, hx - 11 + u, hy + 6, 1, 1.4, 9); t.cap(hx - 5, hy - 2, hx - 8 + u, hy + 9, 1, 1.4, 9) }, R_);
+  } else if (w === 'okappiki') {
+    if (n === 1 && !lie) { P([[hx - 6, hy - 1], [hx + 6, hy - 1], [hx + 7, hy + 4], [hx, hy + 3], [hx - 9 + u * .3, hy + 8], [hx - 9, hy + 3]], B.top[0]); if (!/^(yo|una|war)/.test(pn)) { const X = hx - 4, Y = hy + 2; b.part(t => { t.cap(X - 2, Y, X + 2, Y, 3, 3, 9) }, L_); b.line(X - 2, Y, X + 2, Y, K); for (const i of [-4, -1, 2]) { b.line(X + i, Y - 1, X + i + 1, Y - 3, W_); b.line(X + i + 1, Y + 1, X + i + 2, Y + 3, W_) } } }
+  } else if (w === 'rokuro') {
+    if (n === 0 && !lie) { b.part(t => { t.disc(hx - 8, hy - 7, 3.4, 9); t.disc(hx - 8, hy - 1, 3.2, 9); t.cap(hx - 7, hy, hx - 9 + u * .5, hy + 9, 1.4, 1.8, 9) }, W_, L_, .4); b.set(hx - 6, hy - 4, R_) }
+  } else if (w === 'tsuchi') {
+    if (n === 1 && !lie) { const m = spine(.95, 4); for (const [i, j] of [[-9, 1], [-9, 7], [-5, 12]]) b.line(m[0], m[1], m[0] + i, m[1] + j, L_); for (const r of [.45, .8]) { b.line(m[0] - 9 * r, m[1] + r, m[0] - 9 * r + 1, m[1] + 7 * r, L_); b.line(m[0] - 9 * r + 1, m[1] + 7 * r, m[0] - 5 * r, m[1] + 12 * r, L_) } }
+  }
+}
+for (const [id, o] of Object.entries({
+  nobushi: { trim: 'nobushi', arm: [GRID(L_, D_), D_] }, kappa: { trim: 'kappa' }, gasha: { trim: 'gasha' }, tengu: { trim: 'tengu', cuff: R_ }, kitsune: { trim: 'kitsune', cuff: R_, hem: [W_, 'scale'] }, oni: { bangle: D_ },
+  ashigaru: { trim: 'ashigaru', gaiter: D_ }, tsuji: { trim: 'tsuji' }, neko: { trim: 'neko', stripes: D_, top: [KIKKO(R_, W_), 0] }, yuki: { arm: [KIKKO(W_, L_), L_], hem: [D_, 'snow'] }, nyudo: { trim: 'nyudo' }, musha: { trim: 'musha', lace: W_ },
+  sohei: { trim: 'sohei', ft: { c: W_, geta: 1 } }, shinobi: { trim: 'shinobi', wrap: L_ }, okappiki: { trim: 'okappiki' }, ryukyu: { top: [KIKKO(L_, R_), D_], wrap: R_, gaiter: D_ }, kusari: { wrap: D_ },
+  rokuro: { trim: 'rokuro', arm: [KIKKO(R_, W_), D_], hem: [W_, 'flower'], cuff: W_ }, tsuchi: { trim: 'tsuchi', hem: [L_, 'scale'], cuff: W_ }, maihime: { cuff: W_ },
+})) Object.assign(BODY_OF[id], o);
