@@ -3,6 +3,54 @@
 const KNUM = '〇一二三四五六七八九';
 const kan = n => n >= 100 ? '百' : n >= 10 ? (n >= 20 ? KNUM[Math.floor(n / 10)] : '') + '十' + (n % 10 ? KNUM[n % 10] : '') : KNUM[n];
 
+/* 決着の見せ場: the cut that decides a match is shown once more as a picture, in the second the screen used to stay black.
+   Nothing to choose and nothing to press; the five take turns, and the sixth is kept for chiefs. t: 0..58, the blood comes at 31 */
+let finNext = Math.floor(Math.random() * 5);
+const finEase = (t, n) => { const u = Math.max(0, Math.min(1, t / n)); return 1 - (1 - u) ** 3 };
+const FINALE = [
+  /* 墨絵: one stroke of a wide brush across white paper, and a red seal */
+  { se: 'paper', draw(d, g, t, l, dir) {
+    rect(g, W_, -4, -4, VW + 8, VH + 8); const n = finEase(t + 2, 16) * 300;
+    for (let i = 0; i < n; i++) { const u = i / 300, x = dir > 0 ? 10 + i : 310 - i, y = 48 + u * 74 + Math.sin(u * 5) * 5, w = 15 + Math.sin(u * 3.1) * 9 - (u > .9 ? (u - .9) * 130 : 0) - Math.max(0, 9 - i) ** 2 * .16; for (let j = 0; j < w * 2; j += 2) if (u < .5 || ((j * 7 + 3) % 13) / 13 > (u - .5) * 1.5) rect(g, L_, x, y - w + j, 1, 2) }
+    for (let i = 0; i < 16; i++) if (n > i * 18) discB(g, L_, Math.round(dir > 0 ? 24 + i * 18 : 296 - i * 18), Math.round(48 + i * 4.4 + (i % 2 ? 34 : -30) + i * 7 % 11), i * 5 % 3);
+    for (let x = 0; x < VW; x++) rect(g, K, x, GROUND + 1 + (x * 13 % 7 < 2 ? 1 : 0), 1, 1 + (Math.sin(x / 23) > .1 ? 2 : x * 7 % 5 < 3 ? 1 : 0));
+    d.both(g, 1); d.gore(g); if (t >= 31) { const x = dir > 0 ? 24 : 278; rect(g, R_, x, 118, 19, 20); text(g, '斬', x + 2, 120, W_) } } },
+  /* 影絵: two shadows on a paper screen, and what flies against it */
+  { se: 'tsuke', draw(d, g, t, l, dir) {
+    rect(g, W_, -4, -4, VW + 8, VH + 8); for (let y = 20; y < GROUND; y += 2) for (let x = y / 2 % 2 * 2; x < VW; x += 4) { const q = Math.hypot((x - 160) / 1.7, y - 96); if (q > 74) rect(g, L_, x, y, q > 88 ? 3 : 2, q > 88 ? 2 : 1) }
+    d.both(g, 1);
+    if (t >= 31) for (let i = 0; i < 40; i++) { const u = finEase(t - 31 - i % 4, 7), a = -2.9 + i * .618 % 1 * 2.9, r = (6 + i * i * 7 % 61) * u; if (!u) continue; const x = l.x + dir * (4 + Math.abs(Math.cos(a)) * r), y = 104 + Math.sin(a) * r * .8, k = 1 + i * 5 % 4; discB(g, R_, Math.round(x), Math.round(y), k); if (i % 5 === 0) rect(g, R_, x, y, 2, Math.max(0, t - 36) * (.5 + i % 3 * .3)) }
+    for (let x = 0; x <= VW; x += 40) rect(g, K, x - (x % 160 ? 1 : 3), 20, x % 160 ? 2 : 6, 132); for (let y = 46; y < GROUND; y += 26) rect(g, K, 0, y, VW, 2); rect(g, K, 0, 0, VW, 26); rect(g, K, 0, GROUND, VW, 34); rect(g, D_, 0, GROUND + 5, VW, 2) } },
+  /* 稲妻: rain, and one bolt behind them; it strikes again with the blood */
+  { se: 'thunder', draw(d, g, t, l, dir) {
+    const lit = !OPT.calm && (t < 5 || t >= 31 && t < 36), old = t < 31 ? t : t - 31, c = lit ? W_ : K; rect(g, c, -4, -4, VW + 8, VH + 8);
+    if (old < 24) { let x = l.x - dir * (t < 31 ? 66 : -26), y = 18; const bx = x; for (let i = 0; y < GROUND; i++) { const s = (i * 7 + (t < 31 ? 0 : 3)) % 5 - 2, w = lit ? 5 : old < 13 ? 3 : 1; for (let j = 0; j < 12 && y < GROUND; j++) { rect(g, lit ? R_ : old < 13 ? W_ : L_, x - w / 2, y, w, 1); x += s * .75; y++ } if (i % 3 === 1) { let q = x; for (let j = 0; j < 20 && y + j < GROUND; j++) { q += (i % 2 ? 1 : -1) * 1.1; rect(g, lit ? K : L_, q, y + j, 1, 1) } } x += (bx - x) * .2 } }
+    for (let i = 0; i < 70; i++) { const y = (i * 47 + t * 11) % 190 - 10, x = (i * 71 - t * 2 + 640) % 330; rect(g, lit ? L_ : D_, x, y, 1, 9) }
+    rect(g, lit ? K : L_, -4, GROUND + 1, VW + 8, 1); d.both(g, lit ? 1 : 0); d.gore(g) } },
+  /* 遠景: seen from far away, two small figures on a hill, grass, and the birds going up */
+  { se: 'wind', draw(d, g, t, l, dir) {
+    rect(g, L_, -4, -4, VW + 8, VH + 8); discB(g, W_, 160, 98, 58); for (const [x, y, w] of [[18, 48, 92], [196, 62, 110], [60, 82, 70], [232, 92, 84]]) { rect(g, W_, x + t * .12, y, w, 2); rect(g, W_, x + 14 + t * .12, y + 3, w * .5, 1) }
+    const c = d.small || (d.small = document.createElement('canvas')); c.width = VW; c.height = VH; const q = c.getContext('2d'); d.both(q, 1); d.gore(q); g.imageSmoothingEnabled = false; g.drawImage(c, 0, 20, VW, 160, 160 - Math.round((d.S.f[0].x + d.S.f[1].x) / 4), 62, 160, 80);
+    const hill = x => 126 + (x - 160) ** 2 / 900; for (let x = -4; x < VW + 4; x++) { rect(g, D_, x, hill(x), 1, 60); rect(g, K, x, hill(x), 1, 5 + x * 7 % 4) }
+    if (t >= 31) for (let i = 0; i < 11; i++) { const u = t - 31 - i % 3, x = 160 + (i - 5) * (12 + u * 1.7), y = 112 - i * 5 % 17 - u * (1.5 + i % 4 * .35), f = (u + i * 2) % 8 < 4 ? -2 : 1; if (u < 0) continue; rect(g, K, x - 3, y + f, 3, 1); rect(g, K, x, y, 2, 2); rect(g, K, x + 2, y + f, 3, 1) }
+    for (let i = 0; i < 64; i++) { const x = i * 5.1, h = 20 + i * 13 % 26 - Math.abs(x - 160) * -.09, b = OPT.calm ? 5 : 5 + Math.sin(t / 7 + i * .4) * 4, y0 = 182; for (let j = 0; j < h; j++) rect(g, K, x + b * (j / h) ** 2, y0 - j, 1, 1); for (let j = 0; j < 9; j++) rect(g, i % 3 ? L_ : W_, x + b + j * .5, y0 - h - 3 + j, 3 - j % 2, 1) } } },
+  /* 断ち割り: the picture itself is cut in two and slips along the cut */
+  { se: 'clash', draw(d, g, t, l, dir) {
+    const c = d.small || (d.small = document.createElement('canvas')); c.width = VW; c.height = VH; const q = c.getContext('2d'); q.drawImage(scene(d.place, d.view === 'moon' && d.place !== 'waste'), 0, 0); d.both(q, 0); d.gore(q);
+    const s = finEase(t - 5, 13) * 28, m = .5 * dir, y = x => Math.round(Math.max(0, Math.min(VH, 104 + (x - l.x) * m))), dx = Math.round(s * dir), dy = Math.round(s * .5 - Math.min(5, s * .4)); rect(g, K, -4, -4, VW + 8, VH + 8); g.imageSmoothingEnabled = false;
+    for (let x = 0; x < VW; x++) { const h = y(x); if (h < VH) g.drawImage(c, x, h, 1, VH - h, x, h, 1, VH - h) } for (let x = 0; x < VW; x++) { const h = y(x) - 1, X = x + dx; if (h > 0 && X >= 0 && X < VW) { g.drawImage(c, x, 0, 1, h, X, dy, 1, h) } }
+    const w = t < 5 ? 3 : 2; for (let x = 0; x < VW; x++) { const h = 104 + (x - l.x) * m; rect(g, t < 5 ? W_ : R_, x, h - w, 1, w) } } },
+  /* 月断ち, for chiefs: a red moon is cut together with them */
+  { se: 'gong', draw(d, g, t, l, dir) {
+    rect(g, K, -4, -4, VW + 8, VH + 8); for (let i = 0; i < 30; i++) rect(g, i % 4 ? D_ : L_, i * 97 % 320, 22 + i * 41 % 90, 1, 1);
+    const cx = Math.max(66, Math.min(254, Math.round((d.S.f[0].x + d.S.f[1].x) / 2))), cy = 86, R = 62, s = finEase(t - 8, 22) * 13, m = .5 * dir, sx = Math.round(s * dir), sy = Math.round(s * .5); g.fillStyle = PAL[R_]; const on = d.moonOn = (x, y) => (x - cx) ** 2 + (y - cy) ** 2 < R * R;
+    for (let x = -R; x <= R; x++) { const h = Math.sqrt(R * R - x * x), k = x * m, a = Math.min(h, k - 1), b = Math.max(-h, k + 1); if (a > -h) rect(g, R_, cx + x + sx, cy - h + sy - Math.min(4, s), 1, a + h); if (b < h) rect(g, R_, cx + x - sx, cy + b - sy + Math.min(4, s), 1, h - b) }
+    for (const [x, y, w] of [[-86, 24, 70], [22, 38, 84], [-40, 50, 60]]) { rect(g, K, cx + x + t * .2, cy + y, w, 3); rect(g, K, cx + x + 12 + t * .2, cy + y - 2, w * .5, 2) }
+    if (t < 12) for (let i = 0; i <= 240; i++) { const h = Math.sin(i / 240 * Math.PI) * 5 * (1 - t / 13); rect(g, W_, cx - 120 + i, cy + (i - 120) * m - h / 2, 1, Math.max(1, h)) }
+    rect(g, K, -4, GROUND + 1, VW + 8, 40); rect(g, L_, -4, GROUND + 1, VW + 8, 1); d.both(g, 4);
+    for (const b of d.bits) rect(g, b.c === R_ && on(b.x, b.y) ? W_ : b.c, b.x, b.y, b.rest ? b.s + 1 : b.s, b.rest ? 1 : b.s) } },
+];
+
 class Duel {
   /* o: looks [idA,idB], ranks, names, place, need, pa/pb params, brain(S,i)->bits, endless, net, onEvent, onOver, label, tip */
   constructor(o) {
@@ -88,9 +136,15 @@ class Duel {
     if (e.k === 'smash') { const f = S.f[1 - e.i]; SND.play('smash'); this.star = { x: mid, y: 108, t: 0, r: 22 }; this.spray(mid, 108, 22, [R_, W_], 3.4, .5); this.shake = 10; this.say('砕けた', f.x, 78, W_, 44) }
     if (e.k === 'draw') { SND.play('no'); this.say('引き分け', 160, 58, W_, 90, 2) }
   }
+  /* both fighters in one tone; 4 = as they are, with a pale edge */
+  both(g, mode) { const first = this.S.lose === 0 ? 0 : 1; this.gleam = []; for (const i of [first, 1 - first]) if (mode === 4) { for (const [x, y] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) { g.save(); g.translate(x, y); this.drawFighter(g, i, 3); g.restore() } this.drawFighter(g, i, 0) } else this.drawFighter(g, i, mode) }
+  gore(g) { for (const b of this.bits) rect(g, b.c, b.x, b.y, b.rest ? b.s + 1 : b.s, b.rest ? 1 : b.s) }
+  /* only the cut that wins the whole match for whoever is playing here */
+  finale(S) { if (this.soft || this.plain || this.endless || S.lose === this.me || S.w[this.me] < S.need) return null; if (this.rage) return 5; finNext = (finNext + 1) % 5; return finNext }
   killing(S) {
     const f = S.f[S.lose], once = (n, at, fn) => { if (this.stage === n && S.pt >= at) { this.stage = n + 1; fn() } };
-    once(0, 0, () => { this.fade = 0; SND.play('kill'); this.words = []; this.arcs = []; this.star = null });
+    once(0, 0, () => { this.fade = 0; SND.play('kill'); this.words = []; this.arcs = []; this.star = null; this.fin = this.finale(S); this.finS = 0 });
+    if (this.fin != null && !this.finS && S.pt >= 15) { this.finS = 1; SND.play(FINALE[this.fin].se) }
     if (this.soft) once(1, 46, () => { SND.play('bash'); this.shake = 5; this.dust(f.x, 10, -f.dir) });
     const w = 1 - S.lose, way = MANNER_SE[w === this.me && this.looks[w] === 'ronin' ? manners().on : 0]; if (way) { const [r, n] = this.heard || [-1, 0], k = r === S.round ? n : 0, e = way[k]; if (e && S.pt >= 96 + e[0]) { this.heard = [S.round, k + 1]; if (e[1] !== 'noto' || hasSaya(this.looks[w], this.gear && this.gear[w] || (this.looks[w] === 'ronin' ? MYGEAR : null))) SND.play(e[1]); if (e[1] === 'stamp' || e[1] === 'tsuke' && !k) { this.shake = 4; this.dust(S.f[w].x + 18 * S.f[w].dir, 12, S.f[w].dir); this.dust(S.f[w].x - 8, 6, -S.f[w].dir) } } }      // the sounds of 所作
     once(1, 46, () => { SND.play('blood'); this.shake = 5; for (let i = 0; i < 90; i++) this.bits.push({ x: f.x - f.dir * 2, y: 112 + Math.random() * 6, vx: -f.dir * (Math.random() * 2.6) + (Math.random() - .5) * .8, vy: -Math.random() * 3.6, g: .13, n: 200, c: R_, s: Math.random() < .5 ? 2 : 1, stay: GROUND + 1 + Math.random() * 6 }) });
@@ -147,6 +201,7 @@ class Duel {
       const n = Math.min(1, (pt + 2) / 5), x0 = l.x + w.dir * -70, y0 = 72, x1 = l.x + w.dir * 78, y1 = 152; for (let i = 0; i <= 120 * n; i++) { const u = i / 120, th = Math.sin(u * Math.PI) * 5 * (1 - pt / 22); rect(g, R_, x0 + (x1 - x0) * u, y0 + (y1 - y0) * u - th / 2, 2, Math.max(1, th)) }
       g.restore(); return;
     }
+    if (still && this.fin != null) { const l = S.f[S.lose]; FINALE[this.fin].draw(this, g, pt - 15, l, S.f[1 - S.lose].dir); g.restore(); rect(g, K, 0, 0, VW, 20); return }
     if (still) { rect(g, K, -4, -4, VW + 8, VH + 8); rect(g, D_, 0, GROUND + 1, VW, 1) }
     else { g.drawImage(scene(this.place, this.view === 'moon' && this.place !== 'waste'), 0, 0); sceneLife(g, this.place, this.t, 0) }
     if (!still && this.view === 'moon') { for (let y = 22; y < 110; y += 3) for (let x = y % 2 * 2; x < VW; x += 6) rect(g, R_, x, y, 1, 1); }

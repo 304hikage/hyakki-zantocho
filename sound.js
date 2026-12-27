@@ -50,6 +50,8 @@ const SND = (() => {
     uta: (t, n, k) => { const f = 146.8 * 2 ** ((n + [.35, -.5, .15, .6, -.3][k % 5]) / 12); tone(sfx, t, f * .94, .09, .1, 'pulse', f); tone(sfx, t + .08, f, .3, .13, 'pulse', f * (k % 3 ? 1.015 : .95)); tone(sfx, t + .08, f * 2, .26, .035, 'square', f * 2.02) },
     rip: t => { noise(sfx, t, .07, .6, 6000, 3200, .8); noise(sfx, t + .07, .16, .55, 4600, 1500, .8) },
     kill: t => { noise(sfx, t, .3, 1, 7000, 600, 1); tone(sfx, t, 1800, .1, .2, 'square', 200) }, blood: t => { noise(sfx, t, .8, .5, 2400, 500, .6); tone(sfx, t, 90, .5, .3, 'triangle', 40) }, fall: t => { knock(t); noise(sfx, t, .2, .7, 240, 80); tone(sfx, t, 80, .2, .4, 'triangle', 40) },
+    /* 決着の見せ場 */
+    thunder: t => { noise(sfx, t, .09, .8, 5200, 1400, .7); noise(sfx, t + .07, .95, .55, 900, 130, .7); tone(sfx, t + .05, 120, .6, .2, 'triangle', 42) }, gong: t => { for (const [f, v, n] of [[196, .22, 1.3], [293, .13, 1], [471, .08, .7], [742, .04, .4]]) tone(sfx, t, f, n, v, 'triangle', f * .985); knock(t) },
     noto: t => { noise(sfx, t, .03, .3, 3800, 2200, 2); tone(sfx, t + .015, 2480, .12, .07, 'triangle', 2440) },
     tsuke: t => { for (const d of [0, .055]) { noise(sfx, t + d, .03, .8, 3600, 1500, 1.5); tone(sfx, t + d, 1150, .04, .2, 'square', 760) } }, puff: t => { knock(t); noise(sfx, t, .45, .6, 900, 220, .7) }, paper: t => { noise(sfx, t, .05, .2, 5600, 4200); noise(sfx, t + .08, .09, .14, 4800, 3000) },
     stamp: t => { knock(t); noise(sfx, t, .1, .9, 300, 100); tone(sfx, t, 120, .14, .4, 'triangle', 50) }, taiko: t => { knock(t); tone(sfx, t, 150, .3, .6, 'triangle', 48); noise(sfx, t, .06, .4, 500, 200) },
