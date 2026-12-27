@@ -529,7 +529,8 @@ function drawFighter(id, pn, wv, rank, alt, G) {
   if (B.longneck && !lie) {
     const far = foeOf(id).P.reach + 4 - 24 - 11; ww0 = [0, 1, 0, -1][wv];
     hd = pn === 'wind0' ? [nk[0] + 2, nk[1] - 23] : pn === 'wind1' ? [nk[0] - 6, nk[1] - 26] : pn === 'wind2' ? [nk[0] - 12, nk[1] - 24] : /^act/.test(pn) ? [far, -31] : pn === 'rec0' ? [far * .6, -33] : pn === 'rec1' ? [nk[0] + 10, nk[1] - 13] : /^(hit|kneel)/.test(pn) ? [nk[0] + 6, nk[1] - 8] : [nk[0] + 5 + ww0, nk[1] - 19 + ww0 - (neckOut ? neckOut[1] * 5 : 0)];
-    qa = pn.startsWith('wind') ? 28 : /^act/.test(pn) ? 0 : pn === 'guard0' || pn.startsWith('def') ? 70 : -14; h[0] = hd[0] + 11; h[1] = hd[1] - 2;
+    if (q.np) hd = q.np[q.np.length - 1];
+    qa = q.np ? q.qa : pn.startsWith('wind') ? 28 : /^act/.test(pn) ? 0 : pn === 'guard0' || pn.startsWith('def') ? 70 : -14; h[0] = hd[0] + 11; h[1] = hd[1] - 2;
   }
   /* 大蝦蟇: low and wide. The blade is held by the tongue, so the mouth is where the hand would be */
   const mouth = [hip[0] + (pn.startsWith('act') ? 19 : 15), pn === 'kneel0' ? -13 : -22];
@@ -692,7 +693,7 @@ function drawFighter(id, pn, wv, rank, alt, G) {
     b.part(t => { for (const [a, c, e] of [[-5, -13, -22], [-1, -8, -14], [-7, -17, -30]]) { t.cap(nk[0] + a, nk[1] - 7, sh[0] + c + u * .5, sh[1] + 14, 4, 4, 9); t.cap(sh[0] + c + u * .5, sh[1] + 14, hip[0] + e + u, -8, 4, 1, 9) } }, W_, L_, .4);
   }
   /* 玄斎: the crescent he carries */
-  if (B.moon && !lie) { const c = [sh[0] - 9, sh[1] - 4 + ww * .5]; b.part(t => { for (let j = -28; j <= 28; j++) for (let i = -28; i <= 28; i++) if (i * i + j * j <= 720 && (i - 9) * (i - 9) + (j + 9) * (j + 9) > 520) t.set(c[0] + i, c[1] + j, 9) }, B.moon > 1 ? R_ : W_, B.moon > 1 ? D_ : L_, .25) }
+  if (B.moon && !lie) { const c = [sh[0] - 9, sh[1] - 4 + ww * .5]; b.part(t => { for (let j = -28; j <= 28; j++) for (let i = -28; i <= 28; i++) if (i * i + j * j <= 720 && (i - 9 - (q.mo || 0) * 34) ** 2 + (j + 9 + (q.mo || 0) * 34) ** 2 > 520) t.set(c[0] + i, c[1] + j, 9) }, B.moon > 1 ? R_ : W_, B.moon > 1 ? D_ : L_, .25); if (q.mo >= 1) for (const [i, j, r] of [[-13, -12, 3.4], [8, -17, 2.6], [-17, 5, 2.4], [16, -4, 3]]) b.disc(c[0] + i, c[1] + j, r, B.moon > 1 ? D_ : L_) }
   /* 鞘: worn at the far hip, the blade in it or not */
   if (saya) for (let i = wp === 'nito' ? 1 : 0; i >= 0; i--) {
     const L = wp === 'nito' ? 29 * k : own || me ? [34, 27, 45, 35, 41][G[0]] || 34 : B.blade || 34, x0 = hip[0] + 9 * k - i * 2, y0 = hip[1] + (lie ? -4 : i * 3), z = Math.min(Math.sin((lie ? 3 : fast ? 10 : 20 - i * 8) * Math.PI / 180), Math.max(0, (-3 - y0) / L)), w = Math.sqrt(1 - z * z), P = (u, o = 0) => [x0 - w * u + z * o, y0 + z * u + w * o + (B.straight || as === 'knight' || as === 'rapier' ? 0 : Math.sin(Math.max(0, u) / L * Math.PI) * 1.6)], red = G[0] === 3 && (own || me), c = red ? R_ : D_, out = q.out || 0;
@@ -776,7 +777,7 @@ function drawFighter(id, pn, wv, rank, alt, G) {
     b.part(t => { for (const [x, w] of [[-26, 5], [-15, 8], [-2, 9], [11, 8], [22, 5]]) t.poly([[hip[0] + x - w, 0], [hip[0] + x - w * .5, -w * .8], [hip[0] + x + w * .4, -w * .9], [hip[0] + x + w, 0]], 9) }, D_, K, .2); for (const x of [-19, 6, 19]) { b.part(t => t.cap(hip[0] + x - 3, -3, hip[0] + x + 3, -5, 1, 1, 9), W_) }
   };
   /* 円海: the scripture he stole is written on him, and it has not stopped growing */
-  const script = (x, y, y2, c) => { for (let v = y, i = 0; v < y2; v += 4, i++) { const z = (Math.round(x) * 3 + i * 5 & 3); b.line(x - 1, v, x + 1, v, c); if (z !== 1) b.set(x, v + 1, c); b.set(x + (z & 1 ? 1 : -1), v + 2, c); if (z > 1) b.set(x, v + 2, c) } };
+  const script = (x, y, y2, c) => { for (let v = y, i = 0; v < y2; v += 4, i++) { if (q.ink != null) c = v > q.ink ? R_ : K; const z = (Math.round(x) * 3 + i * 5 & 3); b.line(x - 1, v, x + 1, v, c); if (z !== 1) b.set(x, v + 1, c); b.set(x + (z & 1 ? 1 : -1), v + 2, c); if (z > 1) b.set(x, v + 2, c) } };
   const bead = (x, y, i) => { b.part(t => t.disc(x, y, 3.5, 9), i % 3 ? D_ : R_); b.set(x - 1, y - 1, i % 3 ? L_ : W_) };
   const monk = () => {
     const wrath = B.sutra > 1, ink = wrath ? R_ : K, head = (x, y) => {
@@ -985,7 +986,7 @@ function drawFighter(id, pn, wv, rank, alt, G) {
     for (let y = 1; y < 12; y++) for (let x = -90; x < 90; x++) b.set(x, y, 0);
   }
   if (B.neckup && !lie) b.part(t => t.cap(nk[0], nk[1], hd[0], hd[1], 2.8, 2.6, 9), W_);
-  if (B.longneck && !lie) b.part(t => { const m = [(nk[0] + hd[0]) / 2 - (hd[0] > 25 ? 0 : 9), Math.min(nk[1], hd[1]) + (hd[0] > 25 ? -12 : 8)]; let o = nk; for (let i = 1; i <= 12; i++) { const u = i / 12, v = 1 - u, e = [v * v * nk[0] + 2 * u * v * m[0] + u * u * hd[0], v * v * nk[1] + 2 * u * v * m[1] + u * u * (hd[1] + 1)]; t.cap(o[0], o[1], e[0], e[1], 2.6, 2.6, 9); o = e } }, W_);
+  if (B.longneck && q.np) b.part(t => { q.np.forEach((p, i) => t.cap(...(q.np[i - 1] || nk), ...p, 2.6, 2.6, 9)) }, W_, L_, .25); else if (B.longneck && !lie) b.part(t => { const m = [(nk[0] + hd[0]) / 2 - (hd[0] > 25 ? 0 : 9), Math.min(nk[1], hd[1]) + (hd[0] > 25 ? -12 : 8)]; let o = nk; for (let i = 1; i <= 12; i++) { const u = i / 12, v = 1 - u, e = [v * v * nk[0] + 2 * u * v * m[0] + u * u * hd[0], v * v * nk[1] + 2 * u * v * m[1] + u * u * (hd[1] + 1)]; t.cap(o[0], o[1], e[0], e[1], 2.6, 2.6, 9); o = e } }, W_);
   if (lie) {
     const r = H.r, w = Math.max(...r.map(z => z.length)), rot = [];
     for (let i = w - 1; i >= 0; i--) { let z = ''; for (let j = r.length - 1; j >= 0; j--) z += r[j][i] || '.'; rot.push(z) }
