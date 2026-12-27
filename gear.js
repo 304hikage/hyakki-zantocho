@@ -35,6 +35,18 @@ const SAY = {
   "珊瑚と貝の　冠。|長い髭も　ついてくる。",
   "雲のような　白い帽子。|高いほど　腕がよい。"
  ],
+ 面: [
+  "面は　つけない。|顔に　風が　あたる。",
+  "祭りの夜店で買った面。|外し方を　忘れた。",
+  "鬼を斬るため鬼となる。|子どもには　泣かれる。",
+  "のぞいた者の　顔が映る。|自分では　見えない。",
+  "月の夜に　拾った面。|耳もとで　月がささやく。",
+  "とがった口で　火を吹く。|左右の目が　ちがう。",
+  "ふっくら頬の　福の面。|斬る時も　ほほえむ。",
+  "長い鼻が　じまんの面。|せまい道は　横を向く。",
+  "白い髭の　めでたい面。|あごだけ　別に動く。",
+  "鼻から下を守る　鉄の面。|笠と　よく似合う。"
+ ],
  衣: [
   "洗いざらしの　白い衣。|旅立ちの　一枚。",
   "墨で染めた　黒い衣。|汚れが　目立たない。",
@@ -181,14 +193,20 @@ const GEAR = [
   wear('足', '足元', [['草鞋', 0], ['赤足袋', 40], ['黒足袋', 40], ['鉄下駄', 90], ['赤下駄', 100], ['白脚絆', 60], ['赤脚絆', 70], ['黒脚絆', 60], ['革の長靴', 80], ['木の義足', 110], ['丸まり靴', 90]]),
   wear('化', 'なりきり', [["着ない",0],["河童の着ぐるみ",200],["天狗なりきり",200],["妖狐の着ぐるみ",200],["鬼の着ぐるみ",200],["猫又の着ぐるみ",200],["骸骨なりきり",220],["雪女なりきり",220],["一つ目なりきり",220],["鎧武者なりきり",240],["達磨の着ぐるみ",180],["雪だるま",180],["唐傘おばけ",180],["提灯おばけ",180],["恐竜の着ぐるみ",260],["大熊猫の着ぐるみ",260],["海老天の着ぐるみ",260],["からくり兵",300],["月旅の衣",300],["西洋の騎士",300],["赤服の翁",240],["ろくろ首なりきり",240],["土蜘蛛なりきり",260],["力士の着ぐるみ",240],["海坊主の着ぐるみ",240],["舞姫なりきり",260],["死神なりきり",280],["大蝦蟇の着ぐるみ",240],["からくり人形",260],["阿修羅なりきり",300,29],["首なし鎧なりきり",300,32],["千両の着ぐるみ",0],["九十九なりきり",0],["お文なりきり",0],["目吉なりきり",0],["てるてる坊主",220],["黒子なりきり",200],["飛脚なりきり",220],["案山子なりきり",240]]),
 ];
+/* 面: a place of its own, worn together with whatever is on the head. It came last, so it sits behind the smith's and the tailor's numbers, at 10 */
+GEAR[10] = wear('面', '面', [['素顔', 0], ['狐面', 120], ['鬼の面', 160], ['鏡の面', 160], ['満月の面', 180, 25], ['ひょっとこ', 120], ['おかめ', 120], ['天狗の面', 160], ['翁の面', 140], ['面頬', 150]]);
+/* four masks used to be headgear: [their old number, their new one]. The old numbers stay empty */
+const WASHEAD = { 2: 1, 7: 2, 15: 3, 16: 4 }; for (const n in WASHEAD) delete GEAR[1].items[n];
+/* what covers the body or the face; a なりきり covers all of it */
+const isCloth = i => i > 0 && i < 6 || i === 10, SLOTS = [0, 1, 10, 2, 3, 4, 5, 6];
 GEAR[4].items[10].days = 7;      // not for sale: given for seven days of 今日の三番
 GEAR[4].items[14].tale = 8; GEAR[1].items[19].tale = 24; [3, 2, 1].forEach((k, i) => { GEAR[6].items[31 + i].wins = k }); GEAR[1].items[20].run = 3; GEAR[2].items[13].run = 4; GEAR[6].items[34].run = 5; GEAR[2].items[14].made = GEAR[3].items[9].made = 1; GEAR[2].items[15].shot = 1;      // sewn to order; given by 一徹 for thirty arrows
       // given by 六兵衛 to whoever hears that many of his talks; and by his people, to whoever beats them that often
 /* only whole, known numbers are accepted (the other player's list arrives over the network) */
-/* after the seven places come three numbers that only change looks: what the smith did to the sword, the cloth of the made robe, the cloth of the made hakama */
-const okGear = g => [...GEAR.map((s, i) => Array.isArray(g) && Number.isInteger(g[i]) && s.items[g[i]] ? g[i] : 0), ...[7, 8, 9].map(i => Array.isArray(g) && Number.isInteger(g[i]) && g[i] >= 0 && g[i] < 256 ? g[i] : 0)];
+/* after the seven places come three numbers that only change looks: what the smith did to the sword, the cloth of the made robe, the cloth of the made hakama. Then the mask */
+const okGear = g => Array.from({ length: 11 }, (_, i) => Array.isArray(g) && Number.isInteger(g[i]) && (GEAR[i] ? GEAR[i].items[g[i]] : g[i] >= 0 && g[i] < 256) ? g[i] : 0);
 /* do two players look the same? then one of them is given other colours */
-const looksOf = g => g[6] ? 'c' + g[6] : [...g.slice(1, 6), g[2] === 14 ? g[8] : 0, g[3] === 9 ? g[9] : 0].join();
+const looksOf = g => g[6] ? 'c' + g[6] : [...g.slice(1, 6), g[10] | 0, g[2] === 14 ? g[8] : 0, g[3] === 9 ? g[9] : 0].join();
 function gearP(g, W) { const { W: d = 0, ...p } = GEAR[0].items[okGear(g)[0]].p; return { ...p, W: W + d } }
 /* 文: what each win pays */
 const payStory = (n, clean) => 20 + Math.floor((n - 1) / 10) * 4 + (n % 10 ? 0 : 40) + (clean ? 10 : 0);

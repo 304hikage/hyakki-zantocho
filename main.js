@@ -16,6 +16,10 @@ if (SAVE.own.length === 3) {
   const [s, h, f] = SAVE.own, e = SAVE.eq; for (const i of h) SAVE.mon += [0, 150, 250, 300][i] || 0; for (const i of f) SAVE.mon += [0, 120, 150, 250][i] || 0;
   SAVE.own = [s, h, [0], [0], [0], f]; SAVE.eq = [e[0], e[1], 0, 0, 0, e[2]]; save();
 }
+/* four masks used to be worn as headgear. They move to the new place, and whoever had one also gets the bare head it used to show */
+{ const o = SAVE.own, was = Array.isArray(o[1]) ? o[1].filter(n => WASHEAD[n]) : [], move = q => Array.isArray(q) && q[0] === 1 && WASHEAD[q[1]] ? [10, WASHEAD[q[1]]] : q;
+  if (was.length) { o[10] = [...new Set([...(Array.isArray(o[10]) ? o[10] : [0]), ...was.map(n => WASHEAD[n])])]; o[1] = [...o[1].filter(n => !WASHEAD[n]), 5]; if (WASHEAD[SAVE.eq[1]]) { SAVE.eq[10] = WASHEAD[SAVE.eq[1]]; SAVE.eq[1] = 5 } }
+  if (Array.isArray(SAVE.held)) SAVE.held = SAVE.held.map(move); if (SAVE.shop && Array.isArray(SAVE.shop.list)) SAVE.shop.list = SAVE.shop.list.map(move) }
 SAVE.own = GEAR.map((s, i) => [...new Set([0, ...(Array.isArray(SAVE.own[i]) ? SAVE.own[i].filter(n => s.items[n]) : [])])]);
 GEAR[4].items.forEach((it, i) => { if (!it.cost && !it.days && !it.tale && !SAVE.own[4].includes(i)) SAVE.own[4].push(i) });
 if (!SAVE.staff || typeof SAVE.staff !== 'object') SAVE.staff = {}; if (!Array.isArray(SAVE.held)) SAVE.held = []; SAVE.held = SAVE.held.filter(q => Array.isArray(q) && GEAR[q[0]] && GEAR[q[0]].items[q[1]]).slice(-2); SAVE.pal = Math.max(0, SAVE.pal | 0); SAVE.tale = Math.max(0, Math.min(99, SAVE.tale | 0)); SAVE.dp = Math.max(0, Math.min(1099, SAVE.dp | 0)); SAVE.eq = okGear(SAVE.eq); MYGEAR = SAVE.eq;
@@ -632,7 +636,7 @@ function Shop(back = () => go(Town(0)), from = null) {
       g.save(); g.beginPath(); g.rect(119, 28, 98, 98); g.clip(); discB(g, R_, 168, 92, 32); const s = sprite(foe.id, 'guard0', Math.floor(T / 9) % 4, -1, 0); g.drawImage(s.c, 172 - s.ox, 121 - s.oy); g.restore(); text(g, foe.name, 316, 31, W_, { a: 1, e: K }); const cost = Math.ceil(GEAR[look[0]].items[look[1]].cost * (10 - Math.min(9, cutOf(look) + foe.shop + tea().shop * 2)) / 10), can = SAVE.mon >= cost; text(g, kan(foe.shop) + '割引で' + (String(cost).length < 4 ? ' ' : '') + cost, 316, 50, R_, { a: 1, e: K }); if (!can && performance.now() - t0 > 3200 && !foe.told) { foe = { ...foe, told: 1 }; speak('勝って　値が下がっても', 'あと　' + (cost - SAVE.mon) + '文　足らんで。') }
     } else if (look) {
       /* clothes are shown whole; a weapon closer up, with what it gives and takes written above */
-      const [i, n] = look, arm = i === 0, it = GEAR[i].items[n], eq = SAVE.eq.map((v, s) => s === i ? n : s === 6 && i > 0 && i < 6 ? 0 : v), own = gone(look); g.save(); g.beginPath(); g.rect(119, 28, 98, 98); g.clip(); discB(g, D_, 160, arm ? 112 : 90, 32); const s = sprite('ronin', 'guard0', Math.floor(T / 9) % 4, 1, 0, 0, 0, eq); g.drawImage(s.c, 156 - s.ox, (arm ? 148 : 124) - s.oy); g.restore();
+      const [i, n] = look, arm = i === 0, it = GEAR[i].items[n], eq = SAVE.eq.map((v, s) => s === i ? n : s === 6 && isCloth(i) ? 0 : v), own = gone(look); g.save(); g.beginPath(); g.rect(119, 28, 98, 98); g.clip(); discB(g, D_, 160, arm ? 112 : 90, 32); const s = sprite('ronin', 'guard0', Math.floor(T / 9) % 4, 1, 0, 0, 0, eq); g.drawImage(s.c, 156 - s.ox, (arm ? 148 : 124) - s.oy); g.restore();
       if (arm) { rect(g, K, 119, 28, 201, 50); text(g, it.name, 123, 29, W_); text(g, '長所　' + it.up, 123, 45, W_); text(g, '短所　' + it.down, 123, 61, L_) } else text(g, it.name, 316, 31, W_, { a: 1, e: K });
       const y = arm ? 29 : 50, now = priceOf(look) + '文'; text(g, own ? '買った品' : now, 316, y, own ? L_ : R_, { a: 1, e: K });
       if (!own && cutOf(look) && (!arm || it.name.length < 6)) { const was = it.cost + '文', x = 316 - textMask(now, R_, JP, 16).width - 6, w = textMask(was, D_, JP, 16).width; text(g, was, x, y, L_, { a: 1 }); rect(g, R_, x - w, y + 8, w, 1) }
@@ -692,7 +696,7 @@ const Smithy = res => counter('鍛冶屋', 2, FORGEROOM, n => res ? res.say : pi
     if (many) { const c = Math.min(6, Math.ceil(G9.length / 2)); G9.forEach((k, i) => g.drawImage(pic(k), Math.round(219 - c * 16 + i % c * 32 + 3), 38 + Math.floor(i / c) * 36)); hit(119, 27, VW - 119, VH - 27, () => card.key()); return }
     if (at < G9.length - 1) text(g, '▶', 316, 60, W_, { a: 1 });
     if (G9[at]) { const k = G9[at]; discB(g, D_, mid, 66, 30); g.drawImage(pic(k), mid - 26, 42, 52, 48); text(g, CHARMS[k][0], mid, 100, R_, { a: .5 }) }
-    else if (q.first) { const p = sprite('ronin', 'idle0', Math.floor(T / 9) % 4, 1, 0, 0, 0, [0, SAVE.eq[1], 15, SAVE.eq[3], SAVE.eq[4], SAVE.eq[5], 0, 0, 0, SAVE.eq[9]]); g.save(); g.beginPath(); g.rect(222, 28, 98, 80); g.clip(); discB(g, D_, 272, 72, 28); g.drawImage(p.c, 268 - p.ox, 104 - p.oy); g.restore(); text(g, '矢絣の衣', 270, 108, R_, { a: .5 }) } hit(119, 27, VW - 119, VH - 27, () => card.key());
+    else if (q.first) { const p = sprite('ronin', 'idle0', Math.floor(T / 9) % 4, 1, 0, 0, 0, [0, SAVE.eq[1], 15, SAVE.eq[3], SAVE.eq[4], SAVE.eq[5], 0, 0, 0, SAVE.eq[9], SAVE.eq[10]]); g.save(); g.beginPath(); g.rect(222, 28, 98, 80); g.clip(); discB(g, D_, 272, 72, 28); g.drawImage(p.c, 268 - p.ox, 104 - p.oy); g.restore(); text(g, '矢絣の衣', 270, 108, R_, { a: .5 }) } hit(119, 27, VW - 119, VH - 27, () => card.key());
   } }; s.show(card) } });
 /* ---------- 武器をこしらえる ----------
    What hangs from each weapon is remembered weapon by weapon: SAVE.charm = { own: [bought once, good for all], on: { weapon: trinket } } */
@@ -906,9 +910,9 @@ function wayTo(i, n) {
 }
 function Swatch() {
   stock();
-  return trying(closet({ title: '見本帳', from: 1, fresh: 1, count: () => '', list: i => GEAR[i].items.map((it, n) => n), shade: shadow, mark: (i, n) => SAVE.own[i].includes(n) ? W_ : forSale(i, n) ? L_ : D_,
+  return trying(closet({ title: '見本帳', from: 1, fresh: 1, count: () => '', list: i => Object.keys(GEAR[i].items).map(Number), shade: shadow, mark: (i, n) => SAVE.own[i].includes(n) ? W_ : forSale(i, n) ? L_ : D_,
     name: (i, n) => shadow(i, n) && GEAR[i].items[n].foe !== undefined && !SAVE.met.includes(GEAR[i].items[n].foe) ? '？？？' : GEAR[i].items[n].name, lines: (i, n) => shadow(i, n) ? wayTo(i, n) : SAVE.own[i].includes(n) ? GEAR[i].items[n].say : [GEAR[i].items[n].say[0], SAVE.shop.list.some(q => q[0] === i && q[1] === n) ? '今　六文屋に　あります。' : '六文屋に　並ぶのを待つ。'], back: () => go(Tailor()),
-    button(i, n) { return [shadow(i, n) ? 'まだ　手に入らない' : !SAVE.own[i].includes(n) ? '六文屋の品　' + GEAR[i].items[n].cost + '文' : SAVE.eq[i] === n && !(i < 6 && SAVE.eq[6]) ? '装備中' : '持っている', 0] }, ok() { SND.play('no') } }), () => 1);
+    button(i, n) { return [shadow(i, n) ? 'まだ　手に入らない' : !SAVE.own[i].includes(n) ? '六文屋の品　' + GEAR[i].items[n].cost + '文' : SAVE.eq[i] === n && !(isCloth(i) && SAVE.eq[6]) ? '装備中' : '持っている', 0] }, ok() { SND.play('no') } }), () => 1);
 }
 /* ---------- 茶屋 ----------
    Every dumpling does a small kindness that the game never explains: coin = the next three wins pay half as much again; shop = the next purchase at 六文屋 is two tenths cheaper;
@@ -1090,30 +1094,30 @@ function Toba(at) {
 
 /* ---------- 装備: up/down picks the place, left/right the piece among those owned, 決定 puts it on ---------- */
 /* a costume covers everything, so picking clothes takes it off */
-function putOn(slot, n) { SAVE.eq[slot] = n; if (slot > 0 && slot < 6) SAVE.eq[6] = 0; save() }
+function putOn(slot, n) { SAVE.eq[slot] = n; if (isCloth(slot)) SAVE.eq[6] = 0; save() }
 const fits = q => { const k = q.join() + SEW(q); if (k in fits.kept) return fits.kept[k]; const b = [0, 1, 2, 3].map(w => boxOf(sprite('ronin', 'guard0', w, 1, 0, 0, 0, q))), l = Math.min(...b.map(x => x[0])), r = Math.max(...b.map(x => x[1])), t = Math.min(...b.map(x => x[2])); return fits.kept[k] = r - l <= 57 && t >= -66 ? [l, r] : null }; fits.kept = {};
 const coins = (g, x, y) => { discB(g, W_, x, y, 5); rect(g, K, x - 1, y - 1, 3, 3) };
 /* one place at a time, ◀ ▶ through its pieces, the ronin wearing them on the left. o: title, from (first place), list, lines, button, ok, back; shade, mark, name, fresh as needed */
 function closet(o) {
-  let at = [...SAVE.eq], slot = o.from || 0; const tabs = GEAR.slice(slot), step = 199.5 / tabs.length, f0 = slot, near = k => k > 0 && k < 6;
+  let at = [...SAVE.eq], slot = o.from || 0; const tabs = SLOTS.filter(i => i >= slot), step = 199.5 / tabs.length, f0 = slot, near = isCloth;
   const pick = i => { slot = i; if (o.fresh) at = [...SAVE.eq]; SND.play('move') }, go1 = n => { at[slot] = n; SND.play('move') }, turn = d => { const L = o.list(slot); go1(L[(Math.max(0, L.indexOf(at[slot])) + d + L.length) % L.length]) };
   const seen = () => near(slot) ? at.map((v, i) => i === 6 ? 0 : v) : at, ok = () => o.ok(slot, at[slot], at, seen()), quit = () => { SND.play('no'); o.back() };
-  return { enter() { if (f0) SND.music('shitate') }, key(k) { if (k === 'up' || k === 'down') pick(f0 + (slot - f0 + (k === 'up' ? tabs.length - 1 : 1)) % tabs.length); else if (k === 'left' || k === 'right') turn(k === 'left' ? -1 : 1); else if (k === 'ok') ok(); else if (k === 'back') quit() }, draw(g) {
+  return { enter() { if (f0) SND.music('shitate') }, key(k) { if (k === 'up' || k === 'down') pick(tabs[(tabs.indexOf(slot) + (k === 'up' ? tabs.length - 1 : 1)) % tabs.length]); else if (k === 'left' || k === 'right') turn(k === 'left' ? -1 : 1); else if (k === 'ok') ok(); else if (k === 'back') quit() }, draw(g) {
     const n = at[slot], dark = o.shade && o.shade(slot, n) ? 1 : 0; rect(g, K, 0, 0, VW, VH); rect(g, D_, 0, 164, 116, 1); g.save(); g.beginPath(); g.rect(0, 28, 116, 152); g.clip(); if (dark) rect(g, D_, 0, 28, 116, 137); discB(g, dark ? L_ : D_, 58, 98, 46);
     /* a weapon is shown whole and in motion; clothes closer up, with the plain sword, so nothing leaves the frame */
     const eq = seen(), box = slot > 0 && fits([0, ...eq.slice(1)]);
     if (box) { const s = sprite('ronin', 'guard0', Math.floor(T / 9) % 4, 1, 0, 0, dark, [0, ...eq.slice(1)]), [l, r] = box; g.drawImage(s.c, Math.round(57 - (l + r)) - s.ox * 2, 162 - s.oy * 2, s.c.width * 2, s.c.height * 2) } else { const s = posed('ronin', !dark, slot ? [0, ...eq.slice(1)] : eq); g.drawImage(s.c, s.at - 1 - s.ox, 162 - s.oy) } g.restore(); rect(g, K, 116, 28, 204, 152);
     text(g, o.title, 12, 6, W_); text(g, o.count(), 52, 6, f0 ? R_ : L_); coins(g, 128, 14); text(g, SAVE.mon + '文', 138, 6, W_); rect(g, R_, 0, 26, VW, 2); backMark(g, quit);
-    tabs.forEach((G, j) => { const i = j + f0, x = Math.round(118 + j * step), on = i === slot; rect(g, on ? R_ : D_, x, 34, Math.floor(step) - 2, 22); text(g, G.slot, x + (step - 18) / 2, 36, on ? W_ : L_); hit(x - 1, 28, step, 30, () => pick(i)) });
+    tabs.forEach((i, j) => { const G = GEAR[i], x = Math.round(118 + j * step), on = i === slot; rect(g, on ? R_ : D_, x, 34, Math.floor(step) - 2, 22); text(g, G.slot, x + (step - 18) / 2, 36, on ? W_ : L_); hit(x - 1, 28, step, 30, () => pick(i)) });
     const L = o.list(slot), it = GEAR[slot].items[n]; if (L.length > 1) { text(g, '◀', 122, 66, W_); text(g, '▶', 312, 66, W_, { a: 1 }) } text(g, o.name ? o.name(slot, n, at) : it.name, 217, 66, W_, { a: .5 }); hit(116, 58, 74, 40, () => turn(-1)); hit(244, 58, 76, 40, () => turn(1));
     const w = Math.min(12, Math.floor(180 / L.length)); if (L.length > 1) L.forEach((q, i) => rect(g, q === n ? R_ : o.mark ? o.mark(slot, q) : W_, 217 - L.length * w / 2 + i * w, q === n ? 89 : 90, w - (w < 6 ? 2 : 3), q === n ? 6 : 4)); else text(g, 'ほかの品は　まだ　ない', 217, 83, L_, { a: .5 });
     const [a, b] = o.lines(slot, n); text(g, a, 122, 102, W_); text(g, b, 122, 121, L_);
     const [say, on] = o.button(slot, n); rect(g, on ? W_ : L_, 118, 146, 198, 26); rect(g, on ? R_ : K, 119, 147, 196, 24); text(g, say, 217, 150, on ? W_ : L_, { a: .5 }); hit(118, 146, 198, 28, ok);
   } };
 }
-const Outfit = (back = () => go(Home())) => closet({ title: '装備', back, list: i => [...SAVE.own[i]].sort((a, b) => a - b), count: () => SAVE.own.reduce((a, o) => a + o.length, 0) + '/' + GEAR.reduce((a, s) => a + s.items.length, 0),
+const Outfit = (back = () => go(Home())) => closet({ title: '装備', back, list: i => [...SAVE.own[i]].sort((a, b) => a - b), count: () => SAVE.own.reduce((a, o) => a + o.length, 0) + '/' + GEAR.reduce((a, s) => a + Object.keys(s.items).length, 0),
   name: (i, n, at) => { const it = GEAR[i].items[n]; return i === 0 && SHAPE([n]) ? armName([n]) : i === 0 && (at[7] || HUE([n])) && !it.kind ? it.name + '「' + nameOf(at[7] & 60 | HUE([n])) + '」' : it.name }, lines: (i, n) => { const it = GEAR[i].items[n]; return it.up ? ['長所　' + it.up, '短所　' + it.down] : it.say },
-  button: (i, n) => SAVE.eq[i] === n && !(i > 0 && i < 6 && SAVE.eq[6]) ? ['装備中', 0] : [i ? '身につける' : '手に持つ', 1], ok(i, n, at) { putOn(i, n); if (i > 0 && i < 6) at[6] = 0; SND.play('ok') } });
+  button: (i, n) => SAVE.eq[i] === n && !(isCloth(i) && SAVE.eq[6]) ? ['装備中', 0] : [i ? '身につける' : '手に持つ', 1], ok(i, n, at) { putOn(i, n); if (isCloth(i)) at[6] = 0; SND.play('ok') } });
 
 /* ---------- story ---------- */
 /* pages of text, typed out a character at a time */

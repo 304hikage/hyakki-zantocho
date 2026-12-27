@@ -196,3 +196,26 @@ for (const [id, o] of Object.entries({
   sohei: { trim: 'sohei', ft: { c: W_, geta: 1 } }, shinobi: { trim: 'shinobi', wrap: L_ }, okappiki: { trim: 'okappiki' }, ryukyu: { top: [KIKKO(L_, R_), D_], wrap: R_, gaiter: D_ }, kusari: { wrap: D_ },
   rokuro: { trim: 'rokuro', arm: [KIKKO(R_, W_), D_], hem: [W_, 'flower'], cuff: W_ }, kage: { trim: 'kage' }, tsuchi: { trim: 'tsuchi', hem: [L_, 'scale'], cuff: W_ }, maihime: { cuff: W_ },
 })) Object.assign(BODY_OF[id], o);
+
+/* ---------- 面 ---------- every mask is drawn once, as it sits on the face (n: the neck, as in HEAD), and goes under whatever is on the head */
+const MASKS = [null,
+  { n: [7, 12], low: 1, r: ['...W.......W....', '..WRW.....WRW...', '..WRRW...WRRW...', '...WWWWWWWWWW...', '...WWWRWWRWWW...', '...WWWWWWWWWWW..', '...RKKWWWRKKW...', '...WRRWWWWRRWW..', '...WWWWWWWWWWWW.', '...LWRWWWWWWWKK.', '....LWRWWWKKKW..', '.....LLWWWWW....'] },
+  { n: [7, 12], low: 2, r: ['...W.......W....', '...WW.....WW....', '....WW...WW.....', '....RRRRRRRRR...', '...RRRRRRRRRR...', '...RKKRRRRKKRR..', '...RRWKRRRWKRR..', '...RRRRRKRRRRR..', '...RRKKKKKKKRR..', '...RWWKWKWKWWR..', '....RRKKKKKRR...', '.....RRRRRR.....'] },
+  { n: [8, 14], low: 2, r: HEAD.g15.r, under: { n: [8, 6], r: ['DWLLLLWWLLLLLLWD', 'DWLLKKLLLLKKLLWD', 'DWLLKKLLLLKKLLWD', 'DWLWWLLLLLLLLLWD', '.DWWLLLKKKLLLWD.', '.DWLLLLLLLLLLWD.', '..DWWLLLLLLWWD..', '...DDWWWWWWDD...'] } },
+  { n: [8, 14], low: 2, r: HEAD.g16.r.map(r => r.replace(/^(\.*)DD/, '$1.D')), under: { n: [8, 6], r: ['..DWWWWWWWWWWWWW', '..DWWKKKWWWKKKWW', '..DWKWWWKWKWWWKW', '..DWWWWWWWWWWLLW', '...DWWKWWWKWLLW.', '...DWWWKKKWWWWW.', '....DWWWWWWWWW..', '.....WWWWWWWW...'] } },
+  { n: [7, 12], low: 0, r: ['................', '................', '................', '...WRWWRWWRWW...', '..RWWWRWWRWWWR..', '...DDDDDDDDDD...', '...WDDWWWWDDD...', '...WKWWWWWKKW...', '...LWWWWWWWWWW..', '...RRWWWWWLRRRK.', '...RWWWWWWLRRRK.', '....LWWWWWWLL...', '.....LLWWWW.....'] },
+  { n: [7, 12], low: 0, r: ['................', '................', '....KKKKKKKK....', '...KKWWWWWWKK...', '...KWWWWWWWWKK..', '...WDDWWWWDDW...', '...WWWWWWWWWW...', '..WWKKWWWWKKWW..', '..WWWWWWLWWWWW..', '..WRRWWWWWRRWW..', '..WWWWWRRWWWWW..', '...LWWWWWWWWL...', '.....LWWWWL.....'] },
+  { n: [7, 12], low: 0, r: ['................', '................', '................', '....RRRRRRRR....', '...RRRRRRRRRR...', '...RRRRRRRRRR...', '...KKKKRRKKKK...', '...RWKKRRRWKK......', '...RRRRRRRRRRRRRRR.', '...RRRRRRRRRRRRRRRR', '...RRWWWWWWRR......', '....RRKKKKKR....', '.....RRRRRR.....'] },
+  { n: [7, 12], low: 0, r: ['................', '................', '................', '....WWWWWWWW....', '...WDDWWWWDDW...', '...DDDDWWDDDD...', '...WWWWWWWWWW...', '...WWKKWWWKKW...', '...WKWWKWKWWK...', '...LWWWWLWWWW...', '...LWWRRRRWWW...', '....KKKKKKKK....', '....LWWWWWWW....', '.....WLWWLW.....', '......WLWLW.....', '......WWWW......', '.......WW.......'] },
+  { n: [7, 12], low: 0, half: 1, r: ['', '', '', '', '', '', '', '', '', '...DDLDDDDLDDD..', '...DDDWWWWWWWD..', '...DDRKWKWKWRD..', '...DDDRRRRRRD...', '....DDDDDDDD....', '....LDLDLDLD....'] }];
+/* low: how far a mask slides down under a brim, so its eyes stay in sight; under: a lower drawing for the big round ones */
+/* the lowest row of each headgear that stays in front of a mask, counted from the neck; the rest leave the whole face free */
+const BRIM = { 0: -6, 1: -6, 3: -6, 4: -6, 6: -10, 8: -7, 9: -8, 10: -9, 11: -9, 12: -9, 13: -8, 14: -7, 17: -8, 18: -7, 20: -7, 21: -6, 22: -6, 23: -6, 24: -8, 25: -6, 26: -6, 27: -6, 28: -6 };
+function masked(h, m) {
+  const key = h + '/' + m; if (masked.kept[key]) return masked.kept[key];
+  const H = HEAD['g' + h] || HEAD.ronin, brim = h in BRIM ? BRIM[h] : -99, low = brim > -8, M = low && MASKS[m].under || MASKS[m], dy = low && !MASKS[m].under ? M.low : 0, P = 12, w = Math.max(...H.r.map(r => r.length)) + P * 2, a = Array.from({ length: H.r.length + P * 2 }, (_, j) => [...((H.r[j - P] ? '.'.repeat(P) + H.r[j - P] : '').padEnd(w, '.'))]), nx = H.n[0] + P, ny = H.n[1] + P;
+  if (!M.half) for (let y = Math.max(brim + 1, -8); y <= 0; y++) for (let x = -3; x < 9; x++) if ('WLK'.includes(a[ny + y][nx + x])) a[ny + y][nx + x] = '.';      // the face behind it
+  M.r.forEach((r, j) => { const y = j - M.n[1] + dy; if (y > brim) [...r].forEach((c, i) => { if (c !== '.') a[ny + y][nx + i - M.n[0]] = c }) });
+  return masked.kept[key] = { n: [nx, ny], r: a.map(r => r.join('')) };
+}
+masked.kept = {};
