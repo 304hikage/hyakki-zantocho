@@ -85,6 +85,7 @@ const ENDING = [['百の名が　帖に戻った。'], ['だが　錠がなけ�
 const TRAIT = { ofumi: '一打目を弾いても　二打目が来る', tsukumo: '寸止めで誘い　弾きの隙を斬る', senryo: '固く守り　開いた時に　かみつく', nobushi: 'まっすぐ斬ってくる。基本の相手', kappa: 'すばやく寄り　守りを崩しにくる', gasha: '刀が長く　斬る間をずらしてくる', tengu: '遠くから　跳んで斬りかかる', kitsune: '寸止めで誘う。早まって弾くな', oni: '金棒は　防げない。よく見て弾け', ashigaru: '槍は　体が触れるほど寄れば届かない', tsuji: '構えが短い。先に手を出すな', neko: '跳び回り　短い爪刀で襲う', yuki: 'すべるように退き　拍子を外す', nyudo: '弾いても　すぐ立て直す', musha: '二刀使い。二の太刀まで　気を抜くな', sohei: '薙刀が広い。退いても届く', shinobi: 'クナイを投げる。守りながら寄れ', okappiki: '十手が刀をからめ取る。崩せ', ryukyu: '弾きが得意。寸止めで誘え', kusari: '守ると鎖で引かれる。弾け', kage: '見覚えのある　構えをしている', rokuro: '首が伸びて　遠くから斬ってくる', karakasa: '一本足で　軽々と跳んで斬る', tsuchi: '二の太刀まで　すばやく続く', rikishi: '守れば　体ごとぶつかってくる', umibozu: '錨は　防げない。遅いが重い', maihime: '扇で弾き　舞うように斬り返す', gantetsu: '門の閂は　防げない。よく見て弾け', gensai: '二つの月が　続けて落ちてくる', hakuzo: '骨の腕が　遠くまで伸びてくる', sayo: '離れれば狐火　寄れば惑わす', osumi: 'おのれからは　ほとんど斬らない', shura: '四本の腕で　続けて砕きにくる', enkai: '経を身にまとい　広く薙ぎ払う', soju: '一本取ると　面も武器も変わる', kurogane: '帖の主。守りごと　喰い破る', ittan: '宙を漂い　ふわりと寄って斬る', jizo: '石のように　守りが固い。崩せ', gama: '守ると　舌で引かれる。弾け', karakuri: '拍子が　読めない。光を待て', ungai: '弾いて返す。寸止めで　誘え' };
 /* 図鑑: 間合い, 足の速さ, 振りの速さ (1..5), how it fights, how to beat it */
 const NOTE = {
+  senryo: [2, 2, 2, '守りが固く　体当たりで　崩してくる。', '守るな。振りの後の　長い隙を斬れ。'], tsukumo: [3, 3, 3, '寸止めで　弾くのを　誘ってくる。', '光るまで　待って弾け。'], ofumi: [4, 4, 3, '天秤棒の　両端で　二度打ってくる。', '二打とも　弾いて斬れ。'],
   nobushi: [3, 3, 3, '真正面から　斬ってくる。', '光ったら弾いて　斬り返せ。'], kappa: [2, 4, 3, '近い間合いで　体ごと崩しに来る。', '守らず　寄る所を斬れ。'],
   gasha: [4, 2, 2, '長い刀を　ためてから振る。', '光るまで　弾くのを待て。'], tengu: [3, 4, 3, '遠い間合いから　跳んで斬る。', '跳んだら　着地に合わせて弾け。'],
   kitsune: [3, 4, 3, '寸止めで　弾きを誘う。', '光を見てから　弾け。'], oni: [4, 3, 2, '守りを砕き　続けて振り下ろす。', '守るな。一撃ずつ弾け。'],
@@ -101,6 +102,8 @@ const NOTE = {
   enkai: [5, 2, 2, '広く薙ぎ　本気で守りも砕く。', '退くな。光ったら弾け。'], soju: [3, 3, 3, '二刀から　鎖鎌に持ち替える。', '二本目からは　守るな。'], kurogane: [5, 3, 2, '守りを砕き　本気で跳び込む。', '光を待ち　一撃ずつ弾け。'], ittan: [3, 4, 3, '宙を漂い　拍子を外して斬る。', '布に惑うな。光ったら弾け。'],
   jizo: [4, 1, 2, '石の体で　守りを固める。', '体で崩せ。起きるのは遅い。'], gama: [5, 2, 1, '刀を握った舌で　引き寄せる。', '守るな。舌を弾いて　寄れ。'],
   karakuri: [3, 3, 3, '止まっては動き　拍子を外す。', '動きを見ず　光を見て弾け。'], ungai: [3, 4, 3, '弾いて　そのまま返してくる。', '寸止めで　弾きを誘え。'] };
+/* the people of 六文屋 are no villains: they stand after the hundred, with their work in place of a crime, and are known once fought */
+const WORK = { senryo: '六文屋の　金庫番', tsukumo: '六文屋の　番頭', ofumi: '六兵衛の　娘' }, knows = t => FOES[t].shop ? FOES[t].id in SAVE.staff : SAVE.met.includes(t);
 /* every tenth opponent has a name of their own */
 const CHIEF = ['門守りの岩鉄', '二つ月の玄斎', '百年の白蔵', '惑い火の小夜', '細雪のお澄', '血吸いの朱羅', '経読みの円海', '面隠しの宗十', '名無しの影', '夜喰いの黒鋼'];
 /* what to do about the way you just lost. Anything not listed is answered with the opponent's own weak point */
@@ -424,24 +427,24 @@ function posed(id, met, G) {
 }
 posed.kept = {};
 /* one page per opponent; those not met yet stay a shadow */
-const PAGE = [0, 6, 1, 2, 3, 4, 7, 14, 8, 12, 13, 9, 16, 10, 15, 19, 34, 21, 35, 18, 36, 23, 37, 20, 22, 5, 33, 11, ...BOSS];
+const PAGE = [0, 6, 1, 2, 3, 4, 7, 14, 8, 12, 13, 9, 16, 10, 15, 19, 34, 21, 35, 18, 36, 23, 37, 20, 22, 5, 33, 11, ...BOSS, ...[...STAFF].reverse()], VILLAINS = PAGE.length - STAFF.length;
 function Foe(t) {
   let i = Math.max(0, PAGE.indexOf(t)); const turn = d => { i = (i + d + PAGE.length) % PAGE.length; SND.play('move') }, quit = () => { SND.play('no'); go(Book()) }, see = () => { SND.play('ok'); go(Moves(PAGE[i])) };
-  return { key(k) { if (k === 'left' || k === 'up') turn(-1); else if (k === 'ok' && SAVE.met.includes(PAGE[i])) see(); else if (k === 'right' || k === 'down' || k === 'ok') turn(1); else if (k === 'back') quit() }, draw(g) {
-    const F = FOES[PAGE[i]], met = SAVE.met.includes(PAGE[i]), N = NOTE[F.id], s = posed(F.id, met);
+  return { key(k) { if (k === 'left' || k === 'up') turn(-1); else if (k === 'ok' && knows(PAGE[i])) see(); else if (k === 'right' || k === 'down' || k === 'ok') turn(1); else if (k === 'back') quit() }, draw(g) {
+    const F = FOES[PAGE[i]], met = knows(PAGE[i]), shop = i >= VILLAINS, N = NOTE[F.id], s = posed(F.id, met);
     rect(g, K, 0, 0, VW, VH); g.save(); g.beginPath(); g.rect(0, 28, 118, 100); g.clip(); g.drawImage(scene(SCENE_OF[F.id]), -100, -28); g.drawImage(s.c, s.at - s.ox, 124 - s.oy); g.restore(); if (met) { rect(g, K, 9, 30, 100, 20); rect(g, R_, 10, 31, 98, 18); text(g, '動きを見る', 59, 32, W_, { a: .5 }); hit(0, 28, 117, 100, see) } rect(g, W_, 118, 28, 1, 100); rect(g, W_, 0, 128, VW, 1);
-    text(g, '敵' + (i + 1) + '/' + PAGE.length + '　記録', 12, 6, W_); rect(g, R_, 0, 26, VW, 2); backMark(g, quit);
-    text(g, met ? F.name : '？？？', 219, 32, W_, { a: .5 }); if (met) { const l = SAVE.log[PAGE[i]] || [0, 0, 0]; text(g, '斬' + l[0], 146, 6, W_); [['無', l[1]], ['弾', l[2]]].forEach(([s, on], k) => { rect(g, on ? R_ : D_, 196 + k * 22, 5, 20, 18); text(g, s, 198 + k * 22, 5, on ? W_ : K) }) }
+    text(g, shop ? '六文屋' + (i - VILLAINS + 1) + '/' + STAFF.length : '敵' + (i + 1) + '/' + VILLAINS + '　記録', 12, 6, W_); rect(g, R_, 0, 26, VW, 2); backMark(g, quit);
+    text(g, met ? F.name : '？？？', 219, 32, W_, { a: .5 }); if (met && shop) text(g, '勝ち　' + (SAVE.staff[F.id] || 0), 110, 6, W_); else if (met) { const l = SAVE.log[PAGE[i]] || [0, 0, 0]; text(g, '斬' + l[0], 146, 6, W_); [['無', l[1]], ['弾', l[2]]].forEach(([s, on], k) => { rect(g, on ? R_ : D_, 196 + k * 22, 5, 20, 18); text(g, s, 198 + k * 22, 5, on ? W_ : K) }) }
     text(g, '◀', 124, 32, R_); text(g, '▶', 314, 32, R_, { a: 1 }); hit(118, 28, 80, 30, () => turn(-1)); hit(240, 28, 80, 30, () => turn(1));
-    text(g, '罪', 128, 107, met ? R_ : D_); text(g, met ? F.id === 'osumi' && SAVE.beat.includes(PAGE[i]) ? '濡れ衣であった' : CRIME[F.id] : '？？？', 152, 107, met ? W_ : D_);
+    text(g, shop ? '役' : '罪', 128, 107, met ? R_ : D_); text(g, met ? shop ? WORK[F.id] : F.id === 'osumi' && SAVE.beat.includes(PAGE[i]) ? '濡れ衣であった' : CRIME[F.id] : '？？？', 152, 107, met ? W_ : D_);
     ['間合い', '足', '振り'].forEach((n, k) => { const y = 52 + k * 18; text(g, n, 128, y, L_); for (let j = 0; j < 5; j++) { rect(g, W_, 186 + j * 24, y + 3, 20, 11); rect(g, met && j < N[k] ? R_ : K, 187 + j * 24, y + 4, 18, 9) } });
-    if (met) { text(g, N[3], 10, 134, W_); text(g, '策', 10, 156, R_); text(g, N[4], 34, 156, W_) } else text(g, 'まだ　出会っていない。', 10, 134, L_);
+    if (met) { text(g, N[3], 10, 134, W_); text(g, '策', 10, 156, R_); text(g, N[4], 34, 156, W_) } else { text(g, 'まだ　出会っていない。', 10, 134, L_); if (shop) text(g, '六文屋の　値引き交渉で　会える。', 10, 156, L_) }
   } };
 }
 /* 動きを見る: a foe that has been met goes through everything it can do, alone, as in a real duel; the last page is its 所作.
    Heard once, then it repeats without a sound */
 function Moves(type) {
-  const F = FOES[type], { L, R, A, G, D } = SIM, hot = F.rage && SAVE.beat.includes(type), tap = (b, ...at) => v => at.some(t => v >= t && v < t + 3) ? b : 0, cut = F.P.thr ? [tap(A, 8, 92), 190] : [tap(A, 8), 118];
+  const F = FOES[type], { L, R, A, G, D } = SIM, hot = F.rage && (F.shop ? SAVE.staff[F.id] > 0 : SAVE.beat.includes(type)), tap = (b, ...at) => v => at.some(t => v >= t && v < t + 3) ? b : 0, cut = F.P.thr ? [tap(A, 8, 92), 190] : [tap(A, 8), 118];
   const list = [['構え', () => 0, 110], ['足運び', v => v < 6 ? 0 : v < 46 ? L : v < 54 ? 0 : v < 94 ? R : 0, 104], ['斬る', ...cut], ...(F.ai.pf > 0 || F.ai.feint ? [['寸止め', v => v >= 8 && v < 11 ? A : v >= 19 && v < 23 ? G : 0, 80]] : []), ['弾く', tap(D, 8), 76], ['守る', v => v >= 6 && v < 60 ? G : 0, 80], ...(hot ? [['本気で斬る', ...cut, 1]] : []), ['所作', null, (FOEWAY_OF[F.id][1] || MANNER_LEN[FOEWAY[F.id].way]) + 34]];
   let m = 0, d, v = 0, loud = true; const hush = (f, on) => { const p = SND.play; if (!on) SND.play = () => {}; try { f() } finally { SND.play = p } };
   const set = () => { const q = list[m], pb = foeP(type, .35), o = q[3] ? rageOf(type, .35, { pb }).rage : null; v = 0; d = new Duel({ looks: ['ronin', o && o.look || F.id], names: ['', ''], place: SCENE_OF[F.id], pa: {}, pb: o ? o.pb : pb, gear: foeGear(type), endless: true, timed: false, intro: 1, plain: true, view: 1, brain: S => { if (!q[1]) return 0; if (v === 7 && F.ai.combo && /斬/.test(q[0])) S.f[1].cb = 1; return q[1](v) } }); d.hud = () => {};
@@ -1400,5 +1403,5 @@ function paint() {
 let lastT = 0, acc = 0;
 function loop(now) { requestAnimationFrame(loop); acc += Math.min(200, now - lastT); lastT = now; let n = 0; while (acc >= 16.6 && n < 8) { tick(); acc -= 16.667; n++ } if (n >= 8) acc = 0; if (n) paint() }
 pad.querySelectorAll('.l .b').forEach((el, i) => { el.dataset.b = i ? 'right' : 'left' });
-if (document.fonts) { document.fonts.addEventListener('loadingdone', clearText); const all = JSON.stringify(['御用南無阿弥陀仏えいおうハこれまで人斬り', FOEWAY_OF, String(Moves), OMOI, String(Tale), String(Tailor), String(Remake), DYES, CUTS, CRESTS.map(q => q[0]), TWIN, LOOK, PALS, CREW, String(haggle), YARN, KEEPSAKE, CUT, ENDTALK, TEASE, SHRUG, String(Shop), String(gossip), String(Toba), String(Town), String(castOf), DEN, PRIZE, ANVIL, THREAD, DEN, TRICKS, String(kabuName), String(Toba), STEAM, DANGO, SWEET, ERRAND, FOLK, String(Folk), FORGE, CLOTH, String(Sewing), String(wayTo), String(Swatch), String(closet), String(nameOf), String(DOORS), String(Smithy), String(Chime), String(Tailor), String(WAYS), String(gained), String(Lessons), JSON.stringify(TONES), CHARMS, HUES, MITATE, String(Craft), String(Hang), CALL, String(Range), String(tryOut), String(Stamp), String(TryOut), String(Forging), String(Tailor), String(Teahouse), GEAR, NOTE, MARK, PROLOGUE, TALE, GUIDE, VOLUMES, ENDING, TRAIT, FOES, RANK, LESSONS, BOAST, WHY, HOWS, CHIEF, TUNES, ADVICE, AGAIN, LAST, CRIME, DAN, HOW, LEARN]) + KNUM + '＝指南書前次へ対刀とりえ素早く斬合「」濡衣であった狐火に倒罪帖のいわれ封戻百鬼斬刀帖ひゃっきざんとうちょう勝負弾相打崩砕構本人（）？＋－…。、　０１２３４５６７８９'; document.fonts.load('16px DotGothic16', all).catch(() => {}); document.fonts.load('8px "Press Start 2P"', 'HIKAGE').catch(() => {}) }
+if (document.fonts) { document.fonts.addEventListener('loadingdone', clearText); const all = JSON.stringify(['御用南無阿弥陀仏えいおうハこれまで人斬り', FOEWAY_OF, String(Moves), OMOI, String(Tale), String(Tailor), String(Remake), DYES, CUTS, CRESTS.map(q => q[0]), TWIN, LOOK, PALS, CREW, String(haggle), YARN, KEEPSAKE, CUT, ENDTALK, TEASE, SHRUG, String(Shop), String(gossip), String(Toba), String(Town), String(castOf), DEN, PRIZE, ANVIL, THREAD, DEN, TRICKS, String(kabuName), String(Toba), STEAM, DANGO, SWEET, ERRAND, WORK, NOTE, String(Foe), FOLK, String(Folk), FORGE, CLOTH, String(Sewing), String(wayTo), String(Swatch), String(closet), String(nameOf), String(DOORS), String(Smithy), String(Chime), String(Tailor), String(WAYS), String(gained), String(Lessons), JSON.stringify(TONES), CHARMS, HUES, MITATE, String(Craft), String(Hang), CALL, String(Range), String(tryOut), String(Stamp), String(TryOut), String(Forging), String(Tailor), String(Teahouse), GEAR, NOTE, MARK, PROLOGUE, TALE, GUIDE, VOLUMES, ENDING, TRAIT, FOES, RANK, LESSONS, BOAST, WHY, HOWS, CHIEF, TUNES, ADVICE, AGAIN, LAST, CRIME, DAN, HOW, LEARN]) + KNUM + '＝指南書前次へ対刀とりえ素早く斬合「」濡衣であった狐火に倒罪帖のいわれ封戻百鬼斬刀帖ひゃっきざんとうちょう勝負弾相打崩砕構本人（）？＋－…。、　０１２３４５６７８９'; document.fonts.load('16px DotGothic16', all).catch(() => {}); document.fonts.load('8px "Press Start 2P"', 'HIKAGE').catch(() => {}) }
 applyOpt(); cur = Boot; layout(); Boot.enter(); requestAnimationFrame(t => { lastT = t; loop(t) }); cv.focus({ preventScroll: true });
