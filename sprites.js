@@ -267,6 +267,11 @@ Object.assign(POSE, {
   mie0: { hip: [-2, -24], nk: [-3, -42], ff: 7, bf: -8, ffy: -5, h: [-13, -40], a: 150, nh: [10, -54] }, mie1: { hip: [-3, -16], nk: [-4, -33], ff: 24, bf: -17, h: [-13, -49], a: 118, nh: [23, -37], palm: 1 }, mie2: { hip: [-4, -14], nk: [-6, -31], ff: 25, bf: -18, h: [-14, -48], a: 126, nh: [22, -37], palm: 1 },
   in0: { hip: [-1, -22], nk: [1, -39], ff: 9, bf: -9, h: [-10, -20], a: 205, nh: [13, -37], seal: 1 },
   noto0: { hip: [-1, -25], nk: [1, -42], ff: 7, bf: -8, h: [8, -24], a: 200, nh: [23, -31] },
+  mawa0: { hip: [-1, -24], nk: [0, -42], ff: 9, bf: -8, h: [19, -38], a: 40 },
+  tate0: { hip: [-1, -25], nk: [1, -43], ff: 10, bf: -9, h: [19, -47], a: -90, nh: [17, -49] }, tate1: { hip: [-1, -24], nk: [2, -41], ff: 11, bf: -10, h: [21, -32], a: -90, nh: [18, -34] },
+  kaka0: { hip: [0, -24], nk: [1, -42], ff: 10, bf: -9, h: [12, -45], a: 74 }, kaka1: { hip: [0, -25], nk: [0, -43], ff: 11, bf: -9, h: [7, -60], a: 84 },
+  nigi0: { hip: [-4, -9], nk: [-1, -26], ff: 13, bf: -13, h: [-12, -9], a: 190, nh: [14, -20] }, nigi1: { hip: [-4, -9], nk: [1, -25], ff: 13, bf: -13, h: [-12, -9], a: 190, nh: [11, -28] },
+  kito0: { hip: [-1, -25], nk: [0, -43], ff: 7, bf: -7, h: [-11, -22], a: 205, nh: [18, -47] },
   shiko0: { hip: [0, -16], nk: [2, -33], ff: 16, bf: -15, h: [-13, -20], a: 200, nh: [14, -17] }, shiko1: { hip: [-5, -23], nk: [-12, -39], ff: 23, ffy: -15, kn: [14, -29], bf: -5, h: [-16, -23], a: 206, nh: [12, -33] },
 });
 /* what the winner does, u frames after lowering the blade: [pose, turned round?, steps walked]. 0 is plain 納刀 */
@@ -281,16 +286,27 @@ const MANNER = [
   u => [u < 8 ? 'win0' : u < 18 ? 'nug0' : u < 32 ? 'nug1' : u < 54 ? 'nug2' : u < 63 ? 'noto0' : 'win1', 0, 0],
   u => [u < 8 ? 'win0' : u < 24 ? 'mie0' : u < 30 ? 'mie1' : 'mie2', 0, 0],
   u => [u < 4 ? 'win0' : u < 11 ? 'noto0' : u < 24 ? 'in0' : '', 0, 0],
+  u => [u < 6 ? 'win0' : u < 38 ? 'mawa' + Math.floor((u - 6) / 2) % 8 : u < 44 ? 'win0' : u < 54 ? 'noto0' : 'win1', 0, 0],
+  u => [u < 6 ? 'win0' : u < 16 ? 'kaka0' : 'kaka1', 0, 0],
+  u => [u < 6 ? 'win0' : u < 18 ? 'tate0' : 'tate1', 0, 0],
+  u => [u < 4 ? 'win0' : u < 11 ? 'noto0' : u < 20 || u < 64 && (u - 20) % 14 > 6 || u >= 64 ? 'nigi0' : 'nigi1', 0, 0],
+  u => [u < 4 ? 'win0' : u < 11 ? 'noto0' : 'kito0', 0, 0],
 ];
 /* what is heard with it: [frame, sound] */
-const MANNER_SE = { 0: [[30, 'noto']], 1: [[15, 'noto']], 2: [[14, 'noto']], 4: [[11, 'noto'], [38, 'stamp']], 5: [[16, 'swing'], [50, 'noto']], 7: [[32, 'paper'], [63, 'noto']], 8: [[24, 'tsuke'], [30, 'tsuke']], 9: [[11, 'noto'], [20, 'puff']] };
+const MANNER_SE = { 0: [[30, 'noto']], 1: [[15, 'noto']], 2: [[14, 'noto']], 4: [[11, 'noto'], [38, 'stamp']], 5: [[16, 'swing'], [50, 'noto']], 7: [[32, 'paper'], [63, 'noto']], 8: [[24, 'tsuke'], [30, 'tsuke']], 9: [[11, 'noto'], [20, 'puff']], 10: [[8, 'swing'], [22, 'swing'], [54, 'noto']], 11: [[20, 'glint']], 12: [[18, 'stamp']], 13: [[11, 'noto'], [22, 'pori'], [36, 'pori'], [50, 'pori']], 14: [[11, 'noto'], [18, 'puff'], [30, 'bell']] };
 /* the sword is in its 鞘 (only for those who wear one). nh: the near hand, fh: the far one (else it holds the mouth of the 鞘), out: how much of the blade still shows */
-const PUT = { win1: { nh: [4, -20] }, noto0: { out: 10 }, hat0: {}, hat1: {}, in0: { fh: [9, -36] }, shiko0: { nh: [14, -15], fh: [-11, -14] }, shiko1: { fh: [-12, -20] }, road0: { nh: [9, -22] }, road1: { nh: [4, -20] }, road2: { nh: [-4, -22] }, road3: { nh: [4, -20] } };
-const MANNER_POSES = [['win0', 'win1'], ['win0', 'hat0', 'hat1'], ['win0', 'win1'], ['mai0', 'mai1', 'mai2'], ['shiko0', 'shiko1'], ['win0', 'chi0'], ['win0', 'kata0', 'kata1'], ['win0', 'nug1', 'nug2'], ['mie0', 'mie1'], ['win0', 'in0']];
+const PUT = { win1: { nh: [4, -20] }, noto0: { out: 10 }, hat0: {}, hat1: {}, in0: { fh: [9, -36] }, shiko0: { nh: [14, -15], fh: [-11, -14] }, shiko1: { fh: [-12, -20] }, nigi0: { fh: [6, -11] }, nigi1: { fh: [6, -11] }, kito0: {}, road0: { nh: [9, -22] }, road1: { nh: [4, -20] }, road2: { nh: [-4, -22] }, road3: { nh: [4, -20] } };
+const MANNER_POSES = [['win0', 'win1'], ['win0', 'hat0', 'hat1'], ['win0', 'win1'], ['mai0', 'mai1', 'mai2'], ['shiko0', 'shiko1'], ['win0', 'chi0'], ['win0', 'kata0', 'kata1'], ['win0', 'nug1', 'nug2'], ['mie0', 'mie1'], ['win0', 'in0'], ['win0', 'mawa0', 'mawa2'], ['win0', 'kaka1'], ['win0', 'tate0'], ['win0', 'nigi0'], ['win0', 'kito0']];
 /* petals about a dancer; the same u always gives the same picture */
 function petals(g, x, y, u) { if (u > 8 && u < 110) for (let i = 0; i < 16; i++) { const t = u - 8 - i * 2.4; if (t < 0 || t > 60) continue; const a = i * 2.4 + t * .05, r = 12 + t * .5 + i % 4 * 4, X = Math.round(x + Math.cos(a) * r), Y = Math.round(y - 62 + i % 5 * 7 + t * .85 + Math.sin(a) * 5); if (Y < y) { rect(g, i % 3 ? R_ : W_, X, Y, 2, 2); if (Math.floor(t / 6 + i) % 2) rect(g, i % 3 ? R_ : W_, X + 2, Y - 1, 1, 1) } } }
 /* what flies about besides the body. d: the way the winner faces */
-function flourish(g, way, x, y, u, d) {
+function flourish(g, way, x, y, u, d, tip) {
+  if (way === 11 && tip && u >= 20 && u < 44) { const r = Math.round([3, 6, 9, 11, 10, 8, 6, 5, 4, 3, 2, 1][Math.floor((u - 20) / 2)]), X = x + tip[0], Y = y + tip[1]; rect(g, K, X - r - 1, Y - 1, r * 2 + 3, 3); rect(g, K, X - 1, Y - r - 1, 3, r * 2 + 3); rect(g, W_, X - r, Y, r * 2 + 1, 1); rect(g, W_, X, Y - r, 1, r * 2 + 1); if (r > 4) rect(g, R_, X - 1, Y - 1, 3, 3) }
+  if (way === 13 && u >= 11 && u < 64) {      // a rice ball, one bite smaller each time
+    const n = u < 24 ? 0 : u < 38 ? 1 : u < 52 ? 2 : 3, up = u >= 20 && (u - 20) % 14 <= 6, X = Math.round(x + d * (up ? 14 : 18)), Y = y - (up ? 31 : 23); if (n < 3) for (const o of [1, 0]) for (let i = 0; i < 8; i++) { const w = Math.min(5, 1 + i * .7); for (let q = -Math.round(w); q <= w; q++) if (!(n && (q * -d + 5) * .8 + (7 - i) * .5 > 11 - n * 3.2)) rect(g, o || i > 4 && Math.abs(q) < 3 ? K : W_, X + q - o, Y - 4 + i - o, 1 + o * 2, 1 + o * 2) } }
+  if (way === 14 && u >= 18) for (let i = 0; i < 5; i++) {      // fox fires come one by one and circle
+    const t = u - 18 - i * 6; if (t < 0) continue; const a = i * 1.257 + u * .05, k = Math.min(1, t / 10), X = Math.round(x + Math.cos(a) * 32 * k), Y = Math.round(y - 40 + Math.sin(a) * 20 * k), h = (7 + (Math.floor(u / 4) + i) % 3 * 2) * k, w = 4 * k;
+    discB(g, K, X, Y, Math.round(w + 1)); for (let j = 0; j < h; j++) { const q = w * (1 - j / h); rect(g, R_, X - q + Math.sin(j / 2 + u / 4 + i), Y - 1 - j, Math.max(1, q * 2), 1) } discB(g, R_, X, Y, Math.round(w)); discB(g, W_, X, Y + 1, Math.round(w * .45)) }
   if (way === 3) return petals(g, x, y, u);
   if (way === 5 && u >= 16) for (let i = 0; i < 26; i++) {      // the blood leaves the blade in one arc and stays where it falls
     const t = (u - 16) * 1.5, vx = 1 + i % 9 * .42 + (i * 7 % 5) * .1, vy = -2.1 + i % 7 * .42, f = 1 + i * 5 % 4, y0 = -38 + i % 6 * 4, land = (-vy + Math.sqrt(vy * vy - .4 * (y0 - f))) / .2, q = Math.min(t, land);
@@ -302,6 +318,7 @@ function flourish(g, way, x, y, u, d) {
     const t = u - 20 - i % 4, a = i * 2.4; if (t < 0) continue; const r = (t < 7 ? 4 + t * 1.4 : 13.8 - (t - 7) * .32) * (.7 + i % 3 * .16) ; if (r < 3) continue; const z = r + (c === K ? 1 : c === W_ ? -3 : 0), v = i % 3 ? 1 : .35;
     const s = Math.min(1, t / 9); discB(g, c, Math.round(x + Math.cos(a) * 15 * s * v + (c === W_ ? 1 : 0)), Math.min(y - Math.round(z), Math.round(y - 27 + Math.sin(a) * 20 * s * v - t * (.2 + i % 5 * .1))), Math.round(z)) }
 }
+for (let i = 7; i >= 0; i--) POSE['mawa' + i] = { ...POSE.mawa0, a: 40 - i * 45 };        // the blade turns once round in the hand every sixteen frames
 for (const i of [0, 1, 2, 3]) POSE['road' + i] = { ...POSE['walk' + i], h: [11, -23], a: -50 };        // on the road: the blade hangs low, nobody to face
 for (const i of [1, 2, 3]) POSE['cw' + i] = { ...POSE.cw0, a: -90 * i };                             // 鎖鎌: the sickle circles overhead
 for (const i of [0, 1, 2]) POSE['ct' + i] = { hip: [4, -20], nk: [11, -36], ff: 20, bf: -15, h: [23, -33], a: 0, chain: [14, 30, 44][i] };
@@ -309,7 +326,7 @@ for (const i of [0, 1, 2]) POSE['ct' + i] = { hip: [4, -20], nk: [11, -36], ff: 
 const every = (names, o) => Object.fromEntries(names.split(' ').map(n => [n, o]));
 const STAND = 'idle0 idle1 walk0 walk1 walk2 walk3', REST = { ...every('win0 win1 road0 road1 road2 road3', { h: [13, -27], a: 88 }), hit0: { a: -8 }, kneel0: { h: [14, -14], a: 8 } };
 /* long weapons in the newer 所作: shaken level, laid on the shoulder, wiped along the shaft */
-const POLISH = { chi0: { a: 100, h: [3, -46] }, chi1: { a: -4, h: [20, -27] }, kata0: { a: 152, h: [12, -36] }, kata1: { a: 160, h: [11, -33] }, nug0: { a: 12 }, nug1: { a: 12 }, nug2: { a: 60, h: [4, -30] }, mie0: { a: 150 }, mie1: { a: 140, h: [-10, -40] }, mie2: { a: 146, h: [-11, -39] } };
+const POLISH = { chi0: { a: 100, h: [3, -46] }, chi1: { a: -4, h: [20, -27] }, kata0: { a: 152, h: [12, -36] }, kata1: { a: 160, h: [11, -33] }, nug0: { a: 12 }, nug1: { a: 12 }, nug2: { a: 60, h: [4, -30] }, mie0: { a: 150 }, mie1: { a: 140, h: [-10, -40] }, mie2: { a: 146, h: [-11, -39] }, ...every('mawa0 mawa1 mawa2 mawa3 mawa4 mawa5 mawa6 mawa7', { h: [9, -59] }), tate0: { a: 88, h: [18, -34], nh: [18, -42] }, tate1: { a: 88, h: [19, -27], nh: [19, -36] }, kaka0: { a: 70 }, kaka1: { a: 82, h: [8, -58] } };
 const MOVES = {
   yari: { ...every(STAND, { h: [12, -30], a: 9 }), dash0: { h: [8, -27], a: 6 }, hop0: { a: 20 }, ...REST, wind0: { h: [5, -31], a: 5 }, wind1: { h: [-2, -32], a: 1, nk: [-5, -40] }, wind2: { h: [-8, -32], a: 0, hip: [-5, -21], nk: [-7, -39] },
     act0: { h: [27, -32], a: 0 }, act1: { h: [27, -31], a: 0 }, rec0: { h: [20, -30], a: -3 }, rec1: { h: [13, -30], a: 5 }, feint0: { h: [4, -31], a: 6 }, bash0: { h: [12, -26], a: 70 } },
@@ -440,6 +457,7 @@ function drawFighter(id, pn, wv, rank, alt, G) {
   const put = saya && PUT[pn]; if (put) { const o = put.out || 0; q = { ...q, ...put, nh: put.nh || POSE[pn].nh, h2: 0, a: 200, h: [q.hip[0] + 9 + o * .94, q.hip[1] - o * .34] }; if (o) q.fh = [q.hip[0] + 8, q.hip[1]] } else if (pn === 'win1' && !saya && wp === 'blade') q = { ...POSE.win0, a: -30 };
   /* an arm has one length: a hand that would be farther away than that comes nearer, and the weapon with it */
   if (!q.lie && !put && !/^(act|xa|ct|cr|rec0|thr)/.test(pn) && !(B.rock || B.giant || B.sutra || B.hollow || B.husk || B.mirror || B.dome || B.toad || B.coffer || B.longneck || B.cloth || q.j)) { const near = p => { const x = q.nk[0] - 1, y = q.nk[1] + 5, d = Math.hypot(p[0] - x, p[1] - y) / 24; return d > 1 ? [x + (p[0] - x) / d, y + (p[1] - y) / d] : p }; q = { ...q, h: near(q.h) }; if (q.nh) q.nh = near(q.nh) }
+  if (/^tate/.test(pn)) { const L = wp === 'blade' ? [34, 27, 45, 35, 41][G[0]] : { jitte: 20, sai: 17, kunai: 15, fan: 17, gunbai: 27, kasa: 33, ikari: 38, kyuri: 31, nito: 29, kusari: 18 }[wp]; if (L) { const y = -L + (pn === 'tate1' ? 2 : -9), x = L < 25 ? 16 : 20; q = { ...q, nk: L < 25 ? [6, -38] : q.nk, h: [x, y], nh: [x - 2, y - 2] } } }      // the point just enters the ground, whatever its length
   const s = p => [p[0] * k, p[1] * k], hip = s(q.hip), nk = s(q.nk), h = s(q.h), lie = q.lie;
   /* the point of a landed swing is drawn where it really reaches */
   if (/^(act|xa|rec0)/.test(pn) && !q.chain && !q.j && !lie && !B.longneck) { const L = { tenbin: 31, soroban: 38, bite: 24, yari: 49, nagi: 48, jitte: 20, sai: 17, kunai: 15, fan: 17, gunbai: 27, kasa: 33, ikari: 38, kyuri: 31, nito: 29 * k }[wp] || (own && !B.staff && wp !== 'club' ? [34, 27, 45, 35, 41][G[0]] || 34 : (B.blade || [34, 27, 45, 35, 41][G[0]]) + (wp === 'staff' ? 11 : 0)), far = ((own ? GEAR[0].items[G[0]].p : (foeOf(id) || { P: {} }).P).reach || 46) + (pn === 'rec0' ? -2 : 4); h[0] += Math.max(-13, Math.min(pn === 'rec0' ? 0 : 7, far - h[0] - Math.cos(q.a * Math.PI / 180) * L)) }
