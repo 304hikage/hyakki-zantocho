@@ -92,7 +92,7 @@ class Duel {
     const f = S.f[S.lose], once = (n, at, fn) => { if (this.stage === n && S.pt >= at) { this.stage = n + 1; fn() } };
     once(0, 0, () => { this.fade = 0; SND.play('kill'); this.words = []; this.arcs = []; this.star = null });
     if (this.soft) once(1, 46, () => { SND.play('bash'); this.shake = 5; this.dust(f.x, 10, -f.dir) });
-    const w = 1 - S.lose; if (w === this.me && this.looks[w] === 'ronin' && manners().on === 4 && S.pt >= 134 && this.stomp !== S.round) { this.stomp = S.round; SND.play('stamp'); this.shake = 4; this.dust(S.f[w].x + 18 * S.f[w].dir, 12, S.f[w].dir); this.dust(S.f[w].x - 8, 6, -S.f[w].dir) }      // 四股
+    const w = 1 - S.lose; if (w === this.me && this.looks[w] === 'ronin' && MANNER_SE[manners().on]) { const [r, n] = this.heard || [-1, 0], k = r === S.round ? n : 0, e = MANNER_SE[manners().on][k]; if (e && S.pt >= 96 + e[0]) { this.heard = [S.round, k + 1]; SND.play(e[1]); if (e[1] === 'stamp' || e[1] === 'tsuke' && !k) { this.shake = 4; this.dust(S.f[w].x + 18 * S.f[w].dir, 12, S.f[w].dir); this.dust(S.f[w].x - 8, 6, -S.f[w].dir) } } }      // the sounds of 所作
     once(1, 46, () => { SND.play('blood'); this.shake = 5; for (let i = 0; i < 90; i++) this.bits.push({ x: f.x - f.dir * 2, y: 112 + Math.random() * 6, vx: -f.dir * (Math.random() * 2.6) + (Math.random() - .5) * .8, vy: -Math.random() * 3.6, g: .13, n: 200, c: R_, s: Math.random() < .5 ? 2 : 1, stay: GROUND + 1 + Math.random() * 6 }) });
     if (!this.soft && S.pt > 46 && S.pt < 72 && this.t % 2) this.bits.push({ x: f.x - f.dir * 2, y: 116, vx: -f.dir * Math.random() * 1.6, vy: -1.4 - Math.random(), g: .13, n: 200, c: R_, s: 2, stay: GROUND + 2 + Math.random() * 5 });
     once(2, 74, () => { SND.play('fall'); this.dust(f.x + 16, 7, 1); this.dust(f.x - 16, 7, -1); this.onCut && this.onCut(S) });
@@ -106,7 +106,7 @@ class Duel {
     else pn = poseOf(f, this.t, 0);
     /* one's own way of ending it (所作): only a picture, the body in the fight stays where it is */
     const won = id === 'ronin' && i === this.me && S.lose === 1 - i && (S.phase === 'over' || pt >= 96) && manners().on, u = S.phase === 'over' ? S.endT - 96 + S.pt : pt - 96;
-    if (won) { const m = MANNER[won](u), room = Math.max(0, (dir > 0 ? f.x : VW - f.x) - 26); pn = m[0]; if (m[1]) dir = -dir; dx = Math.min(m[2], room) * dir; if (m[2] > room) pn = 'win1' }
+    if (won) { const m = MANNER[won](u), room = Math.max(0, (dir > 0 ? f.x : VW - f.x) - 26); pn = m[0]; if (m[1]) dir = -dir; dx = Math.min(m[2], room) * dir; if (m[2] > room) pn = 'win1'; if (!pn) { if (!mode) flourish(g, won, Math.round(f.x), GROUND, u, dir); return } }
     if (f.lp && S.phase === 'fight' && (f.st === 'wind' && f.w - f.fr < 14)) dy = -Math.sin((14 - f.w + f.fr) / 15 * Math.PI) * 26;
     if (f.st === 'hop' && S.phase === 'fight') dy = -Math.sin(f.fr / 9 * Math.PI) * 5;
     if (id === 'kitsune' && f.st === 'dash' && this.t % 2) return;
@@ -116,7 +116,7 @@ class Duel {
     BLOOD = Math.min(2, S.w[i]); const s = sprite(id, pn, wv, dir, this.ranks[i], this.alt[i], mode, this.gear && this.gear[i]); BLOOD = 0;
     if (!mode && this.ranks[i] >= 6 && S.phase !== 'end' && Math.floor(this.t / 4) % 2) { const r = sprite(id, pn, wv, f.dir, 0, 0, 2, this.gear && this.gear[i]); for (const [ax, ay] of [[-2, 0], [2, 0], [0, -2]]) g.drawImage(r.c, x - r.ox + ax, y - r.oy + ay) }
     if ((BODY_OF[id].rim || id === 'ronin' && (COSTUME[(this.gear && this.gear[i] || MYGEAR)[6]] || {}).rim) && !mode && S.phase !== 'end') { const r = sprite(id, pn, wv, f.dir, 0, 0, 3, this.gear && this.gear[i]); for (const [ax, ay] of [[-1, 0], [1, 0], [0, -1]]) g.drawImage(r.c, x - r.ox + ax, y - r.oy + ay) }      // a pale rim, or nobody could see it at night
-    g.drawImage(s.c, x - s.ox, y - s.oy); if (won === 3 && !mode) petals(g, x, GROUND, u);
+    g.drawImage(s.c, x - s.ox, y - s.oy); if (won && !mode) flourish(g, won, x, GROUND, u, dir);
     if (mode === 0 && S.phase === 'end' && S.lose === i && this.fade) g.restore();
     /* the blade flashes shortly before it falls (P.gl frames, shorter in later battles): seeing it is the cue to deflect. Red = cannot be guarded. */
     if (!mode && f.st === 'wind') {
