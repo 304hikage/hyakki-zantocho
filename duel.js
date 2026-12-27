@@ -84,6 +84,7 @@ class Duel {
     if (!this.rb && !this.set && !this.endless && S.phase === 'end' && Math.max(...S.w) >= S.need) { this.set = true; this.onSet && this.onSet(S) }      // decided: keep the result now, whatever happens to the page next
     /* the winner's 所作 is always seen to its end before the next round or the next foe. (Online the length is fixed: both machines must agree) */
     if (!this.rb && !this.drill && !this.view && S.phase === 'end' && this.lenR !== S.round) { this.lenR = S.round; this.len0 = this.len0 || S.endT; const w = 1 - S.lose, fw = S.lose >= 0 && this.foeWay(w); S.skip = false; S.endT = S.lose < 0 ? this.len0 : Math.max(this.tally ? 132 : 150, 108 + (fw ? FOEWAY_OF[this.looks[w].replace(/2$/, '')][1] || MANNER_LEN[fw.way] : MANNER_LEN[w === this.me && this.looks[w] === 'ronin' ? manners().on : 0])) }
+    if (this.tally && S.phase === 'end') S.skip = S.pt >= 102;      // 百人斬り: 斬 moves on to the next foe, but only once the 所作 has begun, so that hammering the button does not lose it
     if (S.phase === 'end' && S.lose >= 0 && this.certain) this.killing(S);
     for (const b of this.bits) { if (b.rest) continue; b.x += b.vx; b.y += b.vy; b.vy += b.g; b.n--; if (b.stay && b.y >= b.stay) { b.rest = 1; b.y = b.stay } }
     this.bits = this.bits.filter(b => b.rest || b.n > 0); if (this.bits.length > 420) this.bits.splice(0, this.bits.length - 420);
