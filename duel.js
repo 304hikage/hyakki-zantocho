@@ -82,6 +82,8 @@ class Duel {
       else if (f.st === 'feint') { SND.play('feint'); this.say('寸止め', f.x, 50, W_, 26) } else if (f.st === 'dash') { SND.play('step'); this.dust(f.x - f.dir * 12, 6, -f.dir) } else if (f.st === 'hop') { SND.play('step'); this.dust(f.x + f.dir * 10, 6, f.dir) }
     });
     if (!this.rb && !this.set && !this.endless && S.phase === 'end' && Math.max(...S.w) >= S.need) { this.set = true; this.onSet && this.onSet(S) }      // decided: keep the result now, whatever happens to the page next
+    /* the winner's 所作 is always seen to its end before the next round or the next foe. (Online the length is fixed: both machines must agree) */
+    if (!this.rb && !this.drill && !this.view && S.phase === 'end' && this.lenR !== S.round) { this.lenR = S.round; this.len0 = this.len0 || S.endT; const w = 1 - S.lose, fw = S.lose >= 0 && this.foeWay(w); S.skip = false; S.endT = S.lose < 0 ? this.len0 : Math.max(this.tally ? 132 : 150, 108 + (fw ? FOEWAY_OF[this.looks[w].replace(/2$/, '')][1] || MANNER_LEN[fw.way] : MANNER_LEN[w === this.me && this.looks[w] === 'ronin' ? manners().on : 0])) }
     if (S.phase === 'end' && S.lose >= 0 && this.certain) this.killing(S);
     for (const b of this.bits) { if (b.rest) continue; b.x += b.vx; b.y += b.vy; b.vy += b.g; b.n--; if (b.stay && b.y >= b.stay) { b.rest = 1; b.y = b.stay } }
     this.bits = this.bits.filter(b => b.rest || b.n > 0); if (this.bits.length > 420) this.bits.splice(0, this.bits.length - 420);
@@ -154,14 +156,14 @@ class Duel {
     if (!this.soft && !['ronin', 'nobushi', 'ashigaru', 'tsuji', 'musha', 'sohei', 'shinobi', 'okappiki', 'ryukyu', 'kusari', 'rikishi', 'maihime', 'gensai', 'gensai2', 'enkai', 'enkai2', 'ittan'].includes(this.looks[S.lose]) && S.pt > 100) { this.fade = Math.min(1, (S.pt - 100) / 36); if (S.pt < 130) for (let i = 0; i < 3; i++) this.bits.push({ x: f.x + (Math.random() - .3) * 44 * f.dir, y: 142 + Math.random() * 8, vx: (Math.random() - .5) * .5, vy: -.5 - Math.random() * .9, g: 0, n: 26, c: [K, D_, W_][i], s: 2 }) } else this.fade = 0;
   }
   /* a foe that has cut the player down ends it in its own way */
-  foeWay(i) { const S = this.S, id = this.looks[i]; return i !== this.me && S.lose === this.me && !this.soft && id !== 'ronin' && FOEWAY[id.replace(/2$/, '')] || 0 }
+  foeWay(i) { const S = this.S, id = this.looks[i]; return i !== this.me && S.lose === this.me && !this.drill && id !== 'ronin' && FOEWAY[id.replace(/2$/, '')] || 0 }
   drawFighter(g, i, mode = 0) {
     const S = this.S, f = S.f[i], id = this.looks[i], sure = this.certain, pt = sure ? S.pt : 0; let pn, dy = 0, dir = f.dir, dx = 0;
     if (S.phase === 'over') pn = S.lose === i ? 'down0' : 'win1';
     else if (S.phase === 'end') pn = S.lose === i ? poseOf({ st: 'dead' }, 0, pt) : S.lose < 0 ? 'idle0' : pt < 96 ? 'act1' : pt < 116 ? 'win0' : pt < 126 ? 'noto0' : 'win1';
     else pn = poseOf(f, this.t, 0);
     /* one's own way of ending it (所作): only a picture, the body in the fight stays where it is */
-    const won = id === 'ronin' && i === this.me && S.lose === 1 - i && (S.phase === 'over' || pt >= 96) && manners().on, u = S.phase === 'over' ? S.endT - 96 + S.pt : pt - 96;
+    const won = id === 'ronin' && !this.drill && i === this.me && S.lose === 1 - i && (S.phase === 'over' || pt >= 96) && manners().on, u = S.phase === 'over' ? S.endT - 96 + S.pt : pt - 96;
     if (won) { const m = MANNER[won](u), room = Math.max(0, (dir > 0 ? f.x : VW - f.x) - 26); pn = m[0]; dy = -(m[3] || 0); if (m[1]) dir = -dir; dx = Math.min(m[2], room) * dir; if (m[2] > room) pn = 'win1'; if (!pn) { if (!mode) flourish(g, won, Math.round(f.x), GROUND, u, dir, 0); return } }
     const fw = !mode && !won && (S.phase === 'over' || S.phase === 'end' && pt >= 96) && this.foeWay(i), fo = fw && { fx: Math.round(S.f[1 - i].x), id, up: 0 };
     if (fw) { const m = (fw.way ? MANNER[fw.way] : fw.at)(u), room = Math.max(0, (dir > 0 ? VW - f.x : f.x) - 26); pn = m[0]; fo.up = m[3] || 0; dy = -fo.up; if (m[1]) dir = -dir; dx = Math.max(-room, Math.min(m[2] || 0, room)) * dir; if (!pn) { flourish(g, fw.way, Math.round(f.x), GROUND, u, dir, 0); return } }
@@ -218,6 +220,9 @@ class Duel {
     else if (!still && S.sq > 0) for (const s of [0, 1]) { const w = S.sq + 6; rect(g, K, s ? VW - w : 0, 22, w, VH); for (let y = 22; y < VH; y += 3) rect(g, y % 2 ? R_ : K, s ? VW - w - 2 : w, y, 2, 2) }
     for (const b of this.bits) if (b.rest) rect(g, b.c, b.x, b.y, b.s + 1, 1);
     const first = S.lose === 0 || S.f[1].st === 'act' ? 0 : 1;
+    /* the word stands in the middle, behind the two: nothing the winner does is hidden by it */
+    if (kill && !this.view && pt >= 84 && pt < 166) { if (this.wy === undefined || this.wr !== S.round) { this.wr = S.round; const w = 1 - S.lose, top = Math.min(...['act1', 'win0', 'win1'].map(p => boxOf(sprite(this.looks[w], p, 0, S.f[w].dir, this.ranks[w], this.alt[w], 0, this.gear && this.gear[w]))[2])); this.wy = this.tip && TOUCH ? 46 : Math.max(23, Math.min(46, GROUND + top - 47)) }      // above the head of whoever still stands
+      text(g, S.lose === this.me ? '無念' : '斬', 160, this.wy, W_, { a: .5, z: 3, e: K }) }
     this.gleam = []; this.drawFighter(g, first); this.drawFighter(g, 1 - first);
     for (const a of this.arcs) if (!still) this.arc(g, a);
     if (S.phase === 'fight') for (const [i, f] of S.f.entries()) if (f.kv) { const x = Math.round(f.kx), y = 110, v = f.kv; if (BODY_OF[this.looks[i]].fire) { const w = Math.floor(this.t / 3) % 3; for (let j = 3; j > 0; j--) discB(g, j % 2 ? R_ : D_, x - v * j * 7, y - j % 2 * 3 + w, 4 - j); discB(g, R_, x, y, 6); discB(g, W_, x + v, y + 1, 3); rect(g, R_, x - 2, y - 9 - w, 2, 4); continue } const G9 = this.gear && this.gear[i] || (this.looks[i] === 'ronin' ? MYGEAR : null), pen = G9 && G9[0] === 9 && SHAPE(G9) === 1; rect(g, K, x - 9, y - 2, 18, 5); rect(g, pen ? R_ : L_, x - v * 6 - 2, y, 5, 1); rect(g, W_, x - 2, y - 1, 5, 3); rect(g, W_, x + (v > 0 ? 3 : -7), y, 5, 1); rect(g, R_, x - v * 8 - 1, y - 1, 2, 3); for (let i = 1; i < 4; i++) rect(g, L_, x - v * (12 + i * 5), y, 3, 1) }
@@ -230,9 +235,8 @@ class Duel {
     for (const [a, b, r, c] of this.gleam) { const x = a + jx, y = b + jy; rect(g, K, x - r - 2, y - 2, r * 2 + 5, 5); rect(g, K, x - 2, y - r - 2, 5, r * 2 + 5); rect(g, c, x - r, y, r * 2 + 1, 1); rect(g, c, x, y - r, 1, r * 2 + 1); rect(g, W_, x - 1, y - 1, 3, 3) }      // in front of everyone and every word, with a black edge: the cue must never be lost
     this.hud(g, S);
     if (S.phase === 'intro' && this.introT(S) < 0) this.card(g); else if (S.phase === 'intro') { if (this.introT(S) < 40) text(g, this.endless || this.plain ? 'いざ' : this.last ? '最後の一太刀' : kan(S.round) + '本目', 160, 54, this.last ? R_ : W_, { a: .5, z: 2, e: K }); else text(g, '構え', 160, 54, W_, { a: .5, z: 2, e: K }) }
-    if (kill && pt >= 84 && pt < 166) { if (this.wy === undefined || this.wr !== S.round) { this.wr = S.round; const w = 1 - S.lose, top = Math.min(...['act1', 'win0', 'win1', ...(w === this.me && this.looks[w] === 'ronin' ? MANNER_POSES[manners().on] : [])].map(p => boxOf(sprite(this.looks[w], p, 0, S.f[w].dir, this.ranks[w], this.alt[w], 0, this.gear && this.gear[w]))[2])); this.wy = this.tip && TOUCH ? 46 : Math.max(23, Math.min(46, GROUND + top - 47)) }      // above the head of whoever still stands
-      const wf = S.f[1 - S.lose], over = S.lose !== this.me && this.looks[this.me] === 'ronin' && [11, 15, 16, 18, 21, 22].includes(manners().on);      // when something goes on above the winner's head, the word stands over the fallen
-      text(g, S.lose === this.me ? '無念' : '斬', this.foeWay(1 - S.lose) ? Math.max(54, Math.min(VW - 54, wf.x + wf.dir * 92)) : over ? Math.max(40, Math.min(280, wf.x + wf.dir * 78)) : 160, this.wy, W_, { a: .5, z: 3, e: K }) }
+    /* 百人斬り: how many so far, large, until the next one comes */
+    if (kill && pt >= 84 && this.tally) { const n = this.tally(); if (n) { const s = String(n), w = s.length * 24, x = 160 - (w + 118) / 2, z = pt < 92 ? 2 : 0; rect(g, K, 0, 153, VW, 27); rect(g, this.record && this.record(n) ? R_ : W_, 0, 153, VW, 1); text(g, 'これまで', x, 159, W_); text(g, s, x + 68, 156 - z, this.record && this.record(n) ? R_ : W_, { f: EN, z: 3 }); text(g, '人斬り', x + 72 + w, 159, W_) } }
   }
   /* the burning castle: columns of fire at the very edge, where nobody can stand; they only come nearer at 日没 */
   flames(g, sq) {

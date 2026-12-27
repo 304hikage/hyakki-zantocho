@@ -66,7 +66,7 @@ const GUIDE = [
   ['丁半', ['伏せた　賽二つの　合計を　当てる。', '二で　割り切れれば丁　余れば　半。', '当たれば　賭けた分だけ　ふえる。', '目吉の　顔から　目を　離さぬこと。'], 'chohan'],
   ['おいちょかぶ', ['札二枚を足した　一の位で　勝負。', '九が　一番強い。十は　零と数える。', '一度だけ　もう一枚　引ける。', '同じなら親の勝ち　九で勝てば　二倍。'], 'kabu'],
   ['文のかせぎ方', ['文は　町で使う　お金。', '勝てば多く　無傷で上乗せ　負けても少し', '今日の三番は　毎日　かわる。', '賭場で　ふやす。団子も　ばかにできぬ。'], 'coin'],
-  ['斬刀帖', ['封じた名が　赤く記される。', '敵を知る　相手の癖と　倒し方。', '曲を聴く　聴いた曲を　もう一度。', '帖のいわれ　物語を　読み返す。'], 'book'],
+  ['斬刀帖', ['封じた名が　赤く記される。', '敵を知る　癖と　倒し方　動きと　所作。', '曲を聴く　聴いた曲を　もう一度。', '帖のいわれ　物語を　読み返す。'], 'book'],
   ['困ったとき', ['音が出ない時は　画面を一度押す。', '音や点滅　ボタンの左右は　設定で。', '勝てない時は　稽古と　敵を知る。', '進み具合は　この端末に残る。'], 'help'],
 ];
 const AGAIN = [['百の名は　帖に眠り', '浪人は　守り手となった。'], ['だが　ある夜', '黒鋼が　内から錠を破った。'], ['悪人が　また町へ散る。', '刀を取れ　守り手よ。']];
@@ -426,16 +426,30 @@ posed.kept = {};
 /* one page per opponent; those not met yet stay a shadow */
 const PAGE = [0, 6, 1, 2, 3, 4, 7, 14, 8, 12, 13, 9, 16, 10, 15, 19, 34, 21, 35, 18, 36, 23, 37, 20, 22, 5, 33, 11, ...BOSS];
 function Foe(t) {
-  let i = Math.max(0, PAGE.indexOf(t)); const turn = d => { i = (i + d + PAGE.length) % PAGE.length; SND.play('move') }, quit = () => { SND.play('no'); go(Book()) };
-  return { key(k) { if (k === 'left' || k === 'up') turn(-1); else if (k === 'right' || k === 'down' || k === 'ok') turn(1); else if (k === 'back') quit() }, draw(g) {
+  let i = Math.max(0, PAGE.indexOf(t)); const turn = d => { i = (i + d + PAGE.length) % PAGE.length; SND.play('move') }, quit = () => { SND.play('no'); go(Book()) }, see = () => { SND.play('ok'); go(Moves(PAGE[i])) };
+  return { key(k) { if (k === 'left' || k === 'up') turn(-1); else if (k === 'ok' && SAVE.met.includes(PAGE[i])) see(); else if (k === 'right' || k === 'down' || k === 'ok') turn(1); else if (k === 'back') quit() }, draw(g) {
     const F = FOES[PAGE[i]], met = SAVE.met.includes(PAGE[i]), N = NOTE[F.id], s = posed(F.id, met);
-    rect(g, K, 0, 0, VW, VH); g.save(); g.beginPath(); g.rect(0, 28, 118, 100); g.clip(); g.drawImage(scene(SCENE_OF[F.id]), -100, -28); g.drawImage(s.c, s.at - s.ox, 124 - s.oy); g.restore(); rect(g, W_, 118, 28, 1, 100); rect(g, W_, 0, 128, VW, 1);
+    rect(g, K, 0, 0, VW, VH); g.save(); g.beginPath(); g.rect(0, 28, 118, 100); g.clip(); g.drawImage(scene(SCENE_OF[F.id]), -100, -28); g.drawImage(s.c, s.at - s.ox, 124 - s.oy); g.restore(); if (met) { rect(g, K, 9, 30, 100, 20); rect(g, R_, 10, 31, 98, 18); text(g, '動きを見る', 59, 32, W_, { a: .5 }); hit(0, 28, 117, 100, see) } rect(g, W_, 118, 28, 1, 100); rect(g, W_, 0, 128, VW, 1);
     text(g, '敵' + (i + 1) + '/' + PAGE.length + '　記録', 12, 6, W_); rect(g, R_, 0, 26, VW, 2); backMark(g, quit);
     text(g, met ? F.name : '？？？', 219, 32, W_, { a: .5 }); if (met) { const l = SAVE.log[PAGE[i]] || [0, 0, 0]; text(g, '斬' + l[0], 146, 6, W_); [['無', l[1]], ['弾', l[2]]].forEach(([s, on], k) => { rect(g, on ? R_ : D_, 196 + k * 22, 5, 20, 18); text(g, s, 198 + k * 22, 5, on ? W_ : K) }) }
     text(g, '◀', 124, 32, R_); text(g, '▶', 314, 32, R_, { a: 1 }); hit(118, 28, 80, 30, () => turn(-1)); hit(240, 28, 80, 30, () => turn(1));
     text(g, '罪', 128, 107, met ? R_ : D_); text(g, met ? F.id === 'osumi' && SAVE.beat.includes(PAGE[i]) ? '濡れ衣であった' : CRIME[F.id] : '？？？', 152, 107, met ? W_ : D_);
     ['間合い', '足', '振り'].forEach((n, k) => { const y = 52 + k * 18; text(g, n, 128, y, L_); for (let j = 0; j < 5; j++) { rect(g, W_, 186 + j * 24, y + 3, 20, 11); rect(g, met && j < N[k] ? R_ : K, 187 + j * 24, y + 4, 18, 9) } });
     if (met) { text(g, N[3], 10, 134, W_); text(g, '策', 10, 156, R_); text(g, N[4], 34, 156, W_) } else text(g, 'まだ　出会っていない。', 10, 134, L_);
+  } };
+}
+/* 動きを見る: a foe that has been met goes through everything it can do, alone, as in a real duel; the last page is its 所作.
+   Heard once, then it repeats without a sound */
+function Moves(type) {
+  const F = FOES[type], { L, R, A, G, D } = SIM, hot = F.rage && SAVE.beat.includes(type), tap = (b, ...at) => v => at.some(t => v >= t && v < t + 3) ? b : 0, cut = F.P.thr ? [tap(A, 8, 92), 190] : [tap(A, 8), 118];
+  const list = [['構え', () => 0, 110], ['足運び', v => v < 6 ? 0 : v < 46 ? L : v < 54 ? 0 : v < 94 ? R : 0, 104], ['斬る', ...cut], ...(F.ai.pf > 0 || F.ai.feint ? [['寸止め', v => v >= 8 && v < 11 ? A : v >= 19 && v < 23 ? G : 0, 80]] : []), ['弾く', tap(D, 8), 76], ['守る', v => v >= 6 && v < 60 ? G : 0, 80], ...(hot ? [['本気で斬る', ...cut, 1]] : []), ['所作', null, (FOEWAY_OF[F.id][1] || MANNER_LEN[FOEWAY[F.id].way]) + 34]];
+  let m = 0, d, v = 0, loud = true; const hush = (f, on) => { const p = SND.play; if (!on) SND.play = () => {}; try { f() } finally { SND.play = p } };
+  const set = () => { const q = list[m], pb = foeP(type, .35), o = q[3] ? rageOf(type, .35, { pb }).rage : null; v = 0; d = new Duel({ looks: ['ronin', o && o.look || F.id], names: ['', ''], place: SCENE_OF[F.id], pa: {}, pb: o ? o.pb : pb, gear: foeGear(type), endless: true, timed: false, intro: 1, plain: true, view: 1, brain: S => { if (!q[1]) return 0; if (v === 7 && F.ai.combo && /斬/.test(q[0])) S.f[1].cb = 1; return q[1](v) } }); d.hud = () => {};
+    hush(() => { for (let i = 0; i < 3; i++) d.tick(0) }); const S = d.S; if (q[1]) { S.f[0].x = 20; S.f[1].x = 214; d.drawFighter = function (g, i, k) { if (i) Duel.prototype.drawFighter.call(this, g, i, k) } } else { S.f[1].x = 184; S.f[0].x = 138; S.phase = 'end'; S.lose = 0; S.pt = 88; S.w[1] = 1; S.endT = 9999; d.stage = 9 } d.words = []; v = 0 };
+  const turn = n => { m = (m + n + list.length) % list.length; loud = true; SND.play('move'); set() }, again = () => { loud = true; set() }, quit = () => { SND.play('no'); go(Foe(type)) }; set();
+  return { tick() { hush(() => d.tick(0), loud); v++; const f = d.S.f[1]; if (list[m][1] && f.kv && f.kx < 70) f.kv = 0; if (v >= list[m][2] || list[m][1] && d.S.phase === 'end') { loud = false; set() } }, key(k) { if (k === 'left' || k === 'up') turn(-1); else if (k === 'right' || k === 'down') turn(1); else if (k === 'ok') again(); else if (k === 'back') quit() }, draw(g) {
+    d.draw(g); rect(g, K, 0, 0, VW, 26); rect(g, R_, 0, 26, VW, 2); text(g, F.name + 'の動き　' + (m + 1) + '/' + list.length, 12, 6, W_); backMark(g, quit); rect(g, K, 0, 155, VW, 25); rect(g, W_, 0, 155, VW, 1);
+    text(g, list[m][1] ? list[m][0] : '所作　' + FOEWAY_OF[F.id][0], 160, 159, W_, { a: .5 }); text(g, '◀', 12, 159, R_); text(g, '▶', 308, 159, R_, { a: 1 }); hit(0, 30, 106, 150, () => turn(-1)); hit(214, 30, 106, 150, () => turn(1)); hit(106, 30, 108, 150, again);
   } };
 }
 /* 曲を聴く: the road's songs open as each volume is reached, the chiefs' once each is cut down, the song of the dawn after the hundredth */
@@ -1243,7 +1257,7 @@ function streak(k, prev = -1) {
   if (!k) { streak.got = []; streak.b0 = SAVE.best; const t = tea(); if (streak.sweet = t.coin > 0) { t.coin--; save() } }
   const roll = () => COMMON[Math.floor(Math.random() * COMMON.length)]; let type = roll(); while (type === prev || (type === 5 || type === 11 || type === 16 || type === 20 || type === 22 || type === 35) && k < 5) type = roll(); meet(type);
   const lv = Math.min(1, .05 + k / 45), F = FOES[type], rank = Math.min(9, Math.floor(k / 5));
-  const d = new Duel({ looks: ['ronin', F.id], ranks: [0, rank], names: ['浪人', F.name], place: SCENE_OF[F.id], pa: gearP(SAVE.eq, 24), pb: foeP(type, lv), gear: foeGear(type), skip: true, intro: k ? 50 : undefined, brain: makeAI(type, lv), need: 1, end: 132, plain: true, label: () => (d.S.w[0] + k) + '人斬り', onSet: S => { if (!S.w[0]) return; { const pay = payStreak(k + 1) - payStreak(k); SAVE.mon += streak.sweet ? Math.ceil(pay * 1.5) : pay } tea().full = 0; if (k + 1 > SAVE.best) SAVE.best = k + 1; const it = tally(type, d); if (it) streak.got.push(it); save() },      // every single one is kept at once
+  const d = new Duel({ looks: ['ronin', F.id], ranks: [0, rank], names: ['浪人', F.name], place: SCENE_OF[F.id], pa: gearP(SAVE.eq, 24), pb: foeP(type, lv), gear: foeGear(type), skip: true, intro: k ? 50 : undefined, brain: makeAI(type, lv), need: 1, end: 132, plain: true, label: () => (d.S.w[0] + k) + '人斬り', tally: () => d.S.w[0] + k, record: n => n > streak.b0, onSet: S => { if (!S.w[0]) return; { const pay = payStreak(k + 1) - payStreak(k); SAVE.mon += streak.sweet ? Math.ceil(pay * 1.5) : pay } tea().full = 0; if (k + 1 > SAVE.best) SAVE.best = k + 1; const it = tally(type, d); if (it) streak.got.push(it); save() },      // every single one is kept at once
     onOver: S => { if (S.w[0]) streak(k + 1, type); else go(StreakEnd(k, k > streak.b0, { id: F.id, e: S.lose === 0 ? d.why : null })) } });
   const s = duelScreen(d, k % 10 > 7 ? 'boss' : 'fight'); s.retry = () => streak(0); s.leave = () => { const c = k + d.S.w[0]; go(c ? StreakEnd(c, c > streak.b0) : Home()) }; go(s);
 }
@@ -1287,7 +1301,7 @@ const Practice = () => menuScreen('稽古', [...LESSONS.map((l, i) => ({ t: kan(
 function lesson(i) {
   const L = LESSONS[i], m = { t: 0, block: -999, deflect: -999, bash: -999, feint: -999 }; let left = L.need, end = 0;
   go(pages([['其の' + kan(i + 1), L.name], L.say], () => {
-    const d = new Duel({ looks: ['ronin', 'nobushi'], names: ['浪人', '稽古相手'], place: 'dojo', gear: [[0, ...SAVE.eq.slice(1)], null], pa: { dw: 14 }, pb: { W: 40, rec: 38, gl: 22 }, brain: L.brain(), endless: true, timed: false, end: 108, label: () => 'あと' + kan(Math.max(0, left)), tip: () => end ? '会得した' : L.tip(left), onEvent: e => seen(e) });
+    const d = new Duel({ looks: ['ronin', 'nobushi'], names: ['浪人', '稽古相手'], place: 'dojo', gear: [[0, ...SAVE.eq.slice(1)], null], pa: { dw: 14 }, pb: { W: 40, rec: 38, gl: 22 }, brain: L.brain(), endless: true, timed: false, end: 108, drill: 1, label: () => 'あと' + kan(Math.max(0, left)), tip: () => end ? '会得した' : L.tip(left), onEvent: e => seen(e) });
     let sid = 0; const seen = e => { if (e.k === 'deflect') m.deflect = m.t; if (e.k === 'bash') m.bash = m.t; if (e.k === 'block' && e.i === 0) m.block = m.t; if (left > 0 && L.ok(e, m, left)) { if (--left === 0) end = 1; else if (left === L.red) { d.S.pb = { ...d.S.pb, heavy: 1, sm: 0 }; d.S.f[1].P = { ...d.S.f[1].P, heavy: 1, sm: 0 } } else if (e.k === 'dash' || e.k === 'hop') SND.play('coin') } };
     const missed = missNote(d), s = duelScreen(d, null); s.also = () => { m.t++; const f = d.S.f[0]; if (f.st === 'feint') m.feint = m.t; if (f.sid !== sid) { sid = f.sid; if (f.st === 'dash' || f.st === 'hop') seen({ k: f.st }) } missed(); if (end && ++end === 96) { SND.play('win') } if (end === 170) { if (i + 1 < LESSONS.length) lesson(i + 1); else go(menuScreen('皆伝', [{ t: '勝ち抜き戦へ', go: story }, { t: '稽古にもどる', go: () => go(Practice()) }], () => go(Home()), g => text(g, '七つの稽古を　終えた。', 40, 54, W_), { x: 40, y: 96, w: 170, dy: 26 })) } };
     s.leave = () => go(Practice()); s.retry = () => lesson(i); if (i + 1 < LESSONS.length) s.next = () => lesson(i + 1); go(s);
@@ -1335,7 +1349,7 @@ function join(code, how) {
     N.m = m; const side = NET.id < N.peer ? 0 : 1, eq = side ? [N.eq, SAVE.eq] : [SAVE.eq, N.eq], [pa, pb] = eq.map(e => gearP(e, 26));
     const foe = danOf(N.dp), tags = ['あなた ' + DAN[danOf(SAVE.dp)], '相手 ' + DAN[foe]];
     N.heard = false;
-    N.rb = new Rollback(side, SIM.create(pa, pb, { intro: 264 }), q => L.send({ ...q, m })); if (m === 0) L.goDirect(N.peer, side === 0);
+    N.rb = new Rollback(side, SIM.create(pa, pb, { intro: 264, end: 196 }), q => L.send({ ...q, m })); if (m === 0) L.goDirect(N.peer, side === 0);
     const d = new Duel({ looks: ['ronin', 'ronin'], alt: [false, looksOf(eq[0]) + SEW(eq[0]) === looksOf(eq[1]) + SEW(eq[1])], names: side ? tags.reverse() : tags, place: ['waste', 'bamboo', 'torii', 'grave', 'river', 'castle'][(m + (parseInt(code, 36) || 0)) % 6], gear: eq, pa, pb, me: side, onOver: S => { const won = S.w[side] - S.w[1 - side]; const pay = won > 0 ? 30 : 10; SAVE.mon += pay; go(After(won, S, side, pay, rankUp(won, foe))) } }); d.rb = N.rb; d.S = N.rb.S;
     const s = duelScreen(d, 'fight'); s.also = beat; s.leave = () => { if (d.S.phase !== 'over') rankUp(-1, foe); go(NetMenu()) }; d.tip = () => N.clock - N.last > 60 ? '相手の返事を　待っています' : null; go(s);
   }
@@ -1386,5 +1400,5 @@ function paint() {
 let lastT = 0, acc = 0;
 function loop(now) { requestAnimationFrame(loop); acc += Math.min(200, now - lastT); lastT = now; let n = 0; while (acc >= 16.6 && n < 8) { tick(); acc -= 16.667; n++ } if (n >= 8) acc = 0; if (n) paint() }
 pad.querySelectorAll('.l .b').forEach((el, i) => { el.dataset.b = i ? 'right' : 'left' });
-if (document.fonts) { document.fonts.addEventListener('loadingdone', clearText); const all = JSON.stringify(['御用南無阿弥陀仏えいおうハ', OMOI, String(Tale), String(Tailor), String(Remake), DYES, CUTS, CRESTS.map(q => q[0]), TWIN, LOOK, PALS, CREW, String(haggle), YARN, KEEPSAKE, CUT, ENDTALK, TEASE, SHRUG, String(Shop), String(gossip), String(Toba), String(Town), String(castOf), DEN, PRIZE, ANVIL, THREAD, DEN, TRICKS, String(kabuName), String(Toba), STEAM, DANGO, SWEET, ERRAND, FOLK, String(Folk), FORGE, CLOTH, String(Sewing), String(wayTo), String(Swatch), String(closet), String(nameOf), String(DOORS), String(Smithy), String(Chime), String(Tailor), String(WAYS), String(gained), String(Lessons), JSON.stringify(TONES), CHARMS, HUES, MITATE, String(Craft), String(Hang), CALL, String(Range), String(tryOut), String(Stamp), String(TryOut), String(Forging), String(Tailor), String(Teahouse), GEAR, NOTE, MARK, PROLOGUE, TALE, GUIDE, VOLUMES, ENDING, TRAIT, FOES, RANK, LESSONS, BOAST, WHY, HOWS, CHIEF, TUNES, ADVICE, AGAIN, LAST, CRIME, DAN, HOW, LEARN]) + KNUM + '＝指南書前次へ対刀とりえ素早く斬合「」濡衣であった狐火に倒罪帖のいわれ封戻百鬼斬刀帖ひゃっきざんとうちょう勝負弾相打崩砕構本人（）？＋－…。、　０１２３４５６７８９'; document.fonts.load('16px DotGothic16', all).catch(() => {}); document.fonts.load('8px "Press Start 2P"', 'HIKAGE').catch(() => {}) }
+if (document.fonts) { document.fonts.addEventListener('loadingdone', clearText); const all = JSON.stringify(['御用南無阿弥陀仏えいおうハこれまで人斬り', FOEWAY_OF, String(Moves), OMOI, String(Tale), String(Tailor), String(Remake), DYES, CUTS, CRESTS.map(q => q[0]), TWIN, LOOK, PALS, CREW, String(haggle), YARN, KEEPSAKE, CUT, ENDTALK, TEASE, SHRUG, String(Shop), String(gossip), String(Toba), String(Town), String(castOf), DEN, PRIZE, ANVIL, THREAD, DEN, TRICKS, String(kabuName), String(Toba), STEAM, DANGO, SWEET, ERRAND, FOLK, String(Folk), FORGE, CLOTH, String(Sewing), String(wayTo), String(Swatch), String(closet), String(nameOf), String(DOORS), String(Smithy), String(Chime), String(Tailor), String(WAYS), String(gained), String(Lessons), JSON.stringify(TONES), CHARMS, HUES, MITATE, String(Craft), String(Hang), CALL, String(Range), String(tryOut), String(Stamp), String(TryOut), String(Forging), String(Tailor), String(Teahouse), GEAR, NOTE, MARK, PROLOGUE, TALE, GUIDE, VOLUMES, ENDING, TRAIT, FOES, RANK, LESSONS, BOAST, WHY, HOWS, CHIEF, TUNES, ADVICE, AGAIN, LAST, CRIME, DAN, HOW, LEARN]) + KNUM + '＝指南書前次へ対刀とりえ素早く斬合「」濡衣であった狐火に倒罪帖のいわれ封戻百鬼斬刀帖ひゃっきざんとうちょう勝負弾相打崩砕構本人（）？＋－…。、　０１２３４５６７８９'; document.fonts.load('16px DotGothic16', all).catch(() => {}); document.fonts.load('8px "Press Start 2P"', 'HIKAGE').catch(() => {}) }
 applyOpt(); cur = Boot; layout(); Boot.enter(); requestAnimationFrame(t => { lastT = t; loop(t) }); cv.focus({ preventScroll: true });
