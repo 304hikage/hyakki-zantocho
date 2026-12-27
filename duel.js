@@ -146,13 +146,15 @@ class Duel {
     once(0, 0, () => { this.fade = 0; SND.play('kill'); this.words = []; this.arcs = []; this.star = null; this.fin = this.finale(S); this.finS = 0 });
     if (this.fin != null && !this.finS && S.pt >= 15) { this.finS = 1; SND.play(FINALE[this.fin].se) }
     if (this.soft) once(1, 46, () => { SND.play('bash'); this.shake = 5; this.dust(f.x, 10, -f.dir) });
-    const w = 1 - S.lose, way = MANNER_SE[w === this.me && this.looks[w] === 'ronin' ? manners().on : 0]; if (way) { const [r, n] = this.heard || [-1, 0], k = r === S.round ? n : 0, e = way[k]; if (e && S.pt >= 96 + e[0]) { this.heard = [S.round, k + 1]; if (e[1] !== 'noto' || hasSaya(this.looks[w], this.gear && this.gear[w] || (this.looks[w] === 'ronin' ? MYGEAR : null))) SND.play(e[1]); if (e[1] === 'stamp' || e[1] === 'tsuke' && !k) { this.shake = 4; this.dust(S.f[w].x + 18 * S.f[w].dir, 12, S.f[w].dir); this.dust(S.f[w].x - 8, 6, -S.f[w].dir) } } }      // the sounds of 所作
+    const w = 1 - S.lose, fw = this.foeWay(w), way = fw ? fw.se || MANNER_SE[fw.way] : MANNER_SE[w === this.me && this.looks[w] === 'ronin' ? manners().on : 0]; if (way) { const [r, n] = this.heard || [-1, 0], k = r === S.round ? n : 0, e = way[k]; if (e && S.pt >= 96 + e[0]) { this.heard = [S.round, k + 1]; if (e[1] !== 'noto' || hasSaya(this.looks[w], this.gear && this.gear[w] || (this.looks[w] === 'ronin' ? MYGEAR : null))) SND.play(e[1]); if (e[2]) this.shake = e[2]; if (!fw && e[1] === 'stamp' || fw && fw.way === 4 && e[1] === 'stamp' || e[1] === 'tsuke' && !k) { this.shake = 4; this.dust(S.f[w].x + 18 * S.f[w].dir, 12, S.f[w].dir); this.dust(S.f[w].x - 8, 6, -S.f[w].dir) } } }      // the sounds of 所作
     once(1, 46, () => { SND.play('blood'); this.shake = 5; for (let i = 0; i < 90; i++) this.bits.push({ x: f.x - f.dir * 2, y: 112 + Math.random() * 6, vx: -f.dir * (Math.random() * 2.6) + (Math.random() - .5) * .8, vy: -Math.random() * 3.6, g: .13, n: 200, c: R_, s: Math.random() < .5 ? 2 : 1, stay: GROUND + 1 + Math.random() * 6 }) });
     if (!this.soft && S.pt > 46 && S.pt < 72 && this.t % 2) this.bits.push({ x: f.x - f.dir * 2, y: 116, vx: -f.dir * Math.random() * 1.6, vy: -1.4 - Math.random(), g: .13, n: 200, c: R_, s: 2, stay: GROUND + 2 + Math.random() * 5 });
     once(2, 74, () => { SND.play('fall'); this.dust(f.x + 16, 7, 1); this.dust(f.x - 16, 7, -1); this.onCut && this.onCut(S) });
     if (!this.plain && !this.endless) once(3, 84, () => SND.play('rip'));
     if (!this.soft && !['ronin', 'nobushi', 'ashigaru', 'tsuji', 'musha', 'sohei', 'shinobi', 'okappiki', 'ryukyu', 'kusari', 'rikishi', 'maihime', 'gensai', 'gensai2', 'enkai', 'enkai2', 'ittan'].includes(this.looks[S.lose]) && S.pt > 100) { this.fade = Math.min(1, (S.pt - 100) / 36); if (S.pt < 130) for (let i = 0; i < 3; i++) this.bits.push({ x: f.x + (Math.random() - .3) * 44 * f.dir, y: 142 + Math.random() * 8, vx: (Math.random() - .5) * .5, vy: -.5 - Math.random() * .9, g: 0, n: 26, c: [K, D_, W_][i], s: 2 }) } else this.fade = 0;
   }
+  /* a foe that has cut the player down ends it in its own way */
+  foeWay(i) { const S = this.S, id = this.looks[i]; return i !== this.me && S.lose === this.me && !this.soft && id !== 'ronin' && FOEWAY[id.replace(/2$/, '')] || 0 }
   drawFighter(g, i, mode = 0) {
     const S = this.S, f = S.f[i], id = this.looks[i], sure = this.certain, pt = sure ? S.pt : 0; let pn, dy = 0, dir = f.dir, dx = 0;
     if (S.phase === 'over') pn = S.lose === i ? 'down0' : 'win1';
@@ -161,6 +163,8 @@ class Duel {
     /* one's own way of ending it (所作): only a picture, the body in the fight stays where it is */
     const won = id === 'ronin' && i === this.me && S.lose === 1 - i && (S.phase === 'over' || pt >= 96) && manners().on, u = S.phase === 'over' ? S.endT - 96 + S.pt : pt - 96;
     if (won) { const m = MANNER[won](u), room = Math.max(0, (dir > 0 ? f.x : VW - f.x) - 26); pn = m[0]; dy = -(m[3] || 0); if (m[1]) dir = -dir; dx = Math.min(m[2], room) * dir; if (m[2] > room) pn = 'win1'; if (!pn) { if (!mode) flourish(g, won, Math.round(f.x), GROUND, u, dir, 0); return } }
+    const fw = !mode && !won && (S.phase === 'over' || S.phase === 'end' && pt >= 96) && this.foeWay(i), fo = fw && { fx: Math.round(S.f[1 - i].x), id, up: 0 };
+    if (fw) { const m = (fw.way ? MANNER[fw.way] : fw.at)(u), room = Math.max(0, (dir > 0 ? VW - f.x : f.x) - 26); pn = m[0]; fo.up = m[3] || 0; dy = -fo.up; if (m[1]) dir = -dir; dx = Math.max(-room, Math.min(m[2] || 0, room)) * dir; if (!pn) { flourish(g, fw.way, Math.round(f.x), GROUND, u, dir, 0); return } }
     if (f.lp && S.phase === 'fight' && (f.st === 'wind' && f.w - f.fr < 14)) dy = -Math.sin((14 - f.w + f.fr) / 15 * Math.PI) * 26;
     if (f.st === 'hop' && S.phase === 'fight') dy = -Math.sin(f.fr / 9 * Math.PI) * 5;
     if (id === 'kitsune' && f.st === 'dash' && this.t % 2) return;
@@ -170,6 +174,10 @@ class Duel {
     BLOOD = Math.min(2, S.w[i]); const s = sprite(id, pn, wv, dir, this.ranks[i], this.alt[i], mode, this.gear && this.gear[i]); BLOOD = 0;
     if (!mode && this.ranks[i] >= 6 && S.phase !== 'end' && Math.floor(this.t / 4) % 2) { const r = sprite(id, pn, wv, f.dir, 0, 0, 2, this.gear && this.gear[i]); for (const [ax, ay] of [[-2, 0], [2, 0], [0, -2]]) g.drawImage(r.c, x - r.ox + ax, y - r.oy + ay) }
     if ((BODY_OF[id].rim || id === 'ronin' && (COSTUME[(this.gear && this.gear[i] || MYGEAR)[6]] || {}).rim) && !mode && S.phase !== 'end') { const r = sprite(id, pn, wv, f.dir, 0, 0, 3, this.gear && this.gear[i]); for (const [ax, ay] of [[-1, 0], [1, 0], [0, -1]]) g.drawImage(r.c, x - r.ox + ax, y - r.oy + ay) }      // a pale rim, or nobody could see it at night
+    if (fw) {
+      if (id.startsWith('soju')) { fo.hx = 5; fo.hy = 64 } if (fw.way) aura(g, fw.way, x, GROUND, u, dir, id); else if (fw.back) fw.back(g, x, GROUND, u, dir, fo);
+      if (fw.body) fw.body(g, x, GROUND, u, dir, fo, s); else g.drawImage(s.c, x - s.ox, y - s.oy);
+      if (fw.way) flourish(g, fw.way, x, GROUND, u, dir, s.tip); else if (fw.front) fw.front(g, x, GROUND, u, dir, fo); return }
     if (won && !mode) aura(g, won, x, GROUND, u, dir); g.drawImage(s.c, x - s.ox, y - s.oy); if (won && !mode) flourish(g, won, x, GROUND, u, dir, s.tip);
     if (mode === 0 && S.phase === 'end' && S.lose === i && this.fade) g.restore();
     /* the blade flashes shortly before it falls (P.gl frames, shorter in later battles): seeing it is the cue to deflect. Red = cannot be guarded. */
@@ -224,7 +232,7 @@ class Duel {
     if (S.phase === 'intro' && this.introT(S) < 0) this.card(g); else if (S.phase === 'intro') { if (this.introT(S) < 40) text(g, this.endless || this.plain ? 'いざ' : this.last ? '最後の一太刀' : kan(S.round) + '本目', 160, 54, this.last ? R_ : W_, { a: .5, z: 2, e: K }); else text(g, '構え', 160, 54, W_, { a: .5, z: 2, e: K }) }
     if (kill && pt >= 84 && pt < 166) { if (this.wy === undefined || this.wr !== S.round) { this.wr = S.round; const w = 1 - S.lose, top = Math.min(...['act1', 'win0', 'win1', ...(w === this.me && this.looks[w] === 'ronin' ? MANNER_POSES[manners().on] : [])].map(p => boxOf(sprite(this.looks[w], p, 0, S.f[w].dir, this.ranks[w], this.alt[w], 0, this.gear && this.gear[w]))[2])); this.wy = this.tip && TOUCH ? 46 : Math.max(23, Math.min(46, GROUND + top - 47)) }      // above the head of whoever still stands
       const wf = S.f[1 - S.lose], over = S.lose !== this.me && this.looks[this.me] === 'ronin' && [11, 15, 16, 18, 21, 22].includes(manners().on);      // when something goes on above the winner's head, the word stands over the fallen
-      text(g, S.lose === this.me ? '無念' : '斬', over ? Math.max(40, Math.min(280, wf.x + wf.dir * 78)) : 160, this.wy, W_, { a: .5, z: 3, e: K }) }
+      text(g, S.lose === this.me ? '無念' : '斬', this.foeWay(1 - S.lose) ? Math.max(54, Math.min(VW - 54, wf.x + wf.dir * 92)) : over ? Math.max(40, Math.min(280, wf.x + wf.dir * 78)) : 160, this.wy, W_, { a: .5, z: 3, e: K }) }
   }
   /* the burning castle: columns of fire at the very edge, where nobody can stand; they only come nearer at 日没 */
   flames(g, sq) {

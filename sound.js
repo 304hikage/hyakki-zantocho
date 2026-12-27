@@ -50,6 +50,9 @@ const SND = (() => {
     uta: (t, n, k) => { const f = 146.8 * 2 ** ((n + [.35, -.5, .15, .6, -.3][k % 5]) / 12); tone(sfx, t, f * .94, .09, .1, 'pulse', f); tone(sfx, t + .08, f, .3, .13, 'pulse', f * (k % 3 ? 1.015 : .95)); tone(sfx, t + .08, f * 2, .26, .035, 'square', f * 2.02) },
     rip: t => { noise(sfx, t, .07, .6, 6000, 3200, .8); noise(sfx, t + .07, .16, .55, 4600, 1500, .8) },
     kill: t => { noise(sfx, t, .3, 1, 7000, 600, 1); tone(sfx, t, 1800, .1, .2, 'square', 200) }, blood: t => { noise(sfx, t, .8, .5, 2400, 500, .6); tone(sfx, t, 90, .5, .3, 'triangle', 40) }, fall: t => { knock(t); noise(sfx, t, .2, .7, 240, 80); tone(sfx, t, 80, .2, .4, 'triangle', 40) },
+    /* 敵の所作 */
+    laugh: t => { for (const [d, f] of [[0, 190], [.09, 170], [.18, 150], [.27, 128]]) { tone(sfx, t + d, f, .07, .3, 'pulse', f * .8); noise(sfx, t + d, .05, .3, 900, 500) } }, kero: t => { for (const d of [0, .07, .16]) tone(sfx, t + d, 520, .05, .11, 'square', 700) },
+    juzu: t => { for (let i = 0; i < 7; i++) { tone(sfx, t + i * .03, 1500 + i % 3 * 300, .03, .06, 'triangle'); noise(sfx, t + i * .03, .02, .4, 4200, 2600, 2) } }, wave: t => { noise(sfx, t, .8, .5, 300, 1500, .6); noise(sfx, t + .5, .7, .35, 2400, 600, .6) },
     /* 決着の見せ場 */
     thunder: t => { noise(sfx, t, .09, .8, 5200, 1400, .7); noise(sfx, t + .07, .95, .55, 900, 130, .7); tone(sfx, t + .05, 120, .6, .2, 'triangle', 42) }, gong: t => { for (const [f, v, n] of [[196, .22, 1.3], [293, .13, 1], [471, .08, .7], [742, .04, .4]]) tone(sfx, t, f, n, v, 'triangle', f * .985); knock(t) },
     noto: t => { noise(sfx, t, .03, .3, 3800, 2200, 2); tone(sfx, t + .015, 2480, .12, .07, 'triangle', 2440) },

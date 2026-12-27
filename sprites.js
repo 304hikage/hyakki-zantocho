@@ -319,10 +319,10 @@ const MANNER_POSES = [['win0', 'win1'], ['win0', 'hat0', 'hat1'], ['win0', 'win1
 /* petals about a dancer; the same u always gives the same picture */
 function petals(g, x, y, u) { if (u > 8 && u < 110) for (let i = 0; i < 16; i++) { const t = u - 8 - i * 2.4; if (t < 0 || t > 60) continue; const a = i * 2.4 + t * .05, r = 12 + t * .5 + i % 4 * 4, X = Math.round(x + Math.cos(a) * r), Y = Math.round(y - 62 + i % 5 * 7 + t * .85 + Math.sin(a) * 5); if (Y < y) { rect(g, i % 3 ? R_ : W_, X, Y, 2, 2); if (Math.floor(t / 6 + i) % 2) rect(g, i % 3 ? R_ : W_, X + 2, Y - 1, 1, 1) } } }
 /* what stands behind the winner, drawn before the body */
-function aura(g, way, x, y, u, d) {
+function aura(g, way, x, y, u, d, id = 'ronin') {
   if (way === 23 && u >= 12) {      // the shadow gets up behind the man with its sword still raised, and sheathes it late
     const pn = u < 44 ? 'wind1' : u < 50 ? 'win0' : u < 58 ? 'noto0' : 'win1', k = Math.min(1, (u - 12) / 14, Math.max(0, (92 - u) / 16)), X = x - d * 25; if (k <= 0) return; const hh = Math.round(112 * k); g.save(); g.beginPath(); g.rect(X - 90, y - hh, 180, hh + 2); g.clip();
-    const at = (m, i, j) => { const s = sprite('ronin', pn, 0, d, 0, 0, m); g.drawImage(s.c, X - s.ox + i, y - s.oy + j) }; for (const [i, j] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) at(3, i, j); at(1, 0, 0); for (const i of [3, 7]) rect(g, R_, X + d * i, y - 46, 2, 1); g.restore() }
+    const at = (m, i, j) => { const s = sprite(id, pn, 0, d, 0, 0, m); g.drawImage(s.c, X - s.ox + i, y - s.oy + j) }; for (const [i, j] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) at(3, i, j); at(1, 0, 0); for (const i of [3, 7]) rect(g, R_, X + d * i, y - 46, 2, 1); g.restore() }
   if (way === 24 && u >= 14) boneHand(g, x, y, u, d, 0);
 }
 /* 白蔵's hand comes out of the ground: palm and far fingers behind the winner's feet, thumb and near finger before them */
@@ -510,7 +510,7 @@ function drawFighter(id, pn, wv, rank, alt, G) {
   let B = cos ? { ...cos, scarf: sc ? R_ : 0 } : me ? { ...BODY_OF.ronin, top: robeOf(G), arm: (c => [c[0], c[1] || c[0]])(robeOf(G)), leg: ['hak', hakamaOf(G), hakamaOf(G)], scarf: sc ? sc.c[0] : 0 } : BODY_OF[id], H = cos ? cos.head : me && HEAD['g' + G[1]] || HEAD[id], wp = own || me ? GEAR[0].items[G[0]].kind || 'blade' : B.wp || (B.club ? 'club' : B.staff ? 'staff' : 'blade'), q = MOVES[wp] && MOVES[wp][pn] ? { ...POSE[pn], ...MOVES[wp][pn] } : POSE[pn].nh && MOVES[wp] && MOVES[wp].win1 && MOVES[wp].win1.a > 80 && MOVES[wp].win1.a < 90 ? { ...POSE[pn], a: 88, h: [POSE[pn].h[0], -27] } : POSE[pn], b = new Pix(216, 134, OX, OY), k = B.k || 1, hue = own || me ? HUE(G) : 0, forged = own || me ? G[7] & ~3 | hue : 0, mt = [W_, R_, D_, L_][hue], seen = own || me ? SHAPE(G) : 0, as = seen && MITATE[G[0]] && MITATE[G[0]][seen - 1] ? MITATE[G[0]][seen - 1][3] : '', Hl = hue ? hue === 3 ? D_ : W_ : L_, Tr = hue === 1 ? W_ : R_;
   if (B.coffer && /^(act|rec)/.test(pn)) {      // 千両 leaps when it bites: the hips go with the box, one foot lands under it, the other trails. It walks back while it recovers
     const far = foeOf(id).P.reach - 16, x = q.hip[0] + (far - q.hip[0]) * (pn === 'rec0' ? .66 : pn === 'rec1' ? .3 : 1), on = /^act/.test(pn); q = { ...q, hip: [x, on ? -23 : q.hip[1]], ff: x + (on ? 12 : 13), bf: x - (on ? 19 : 14) } }
-  if (pn === 'kas1' && HATTED(G)) H = HEAD.g5; if (neckOut) { B = { ...B, neckup: neckOut[1] * 5 }; if (neckOut[2]) H = { n: [H.r[0].length - 1 - H.n[0], H.n[1]], r: H.r.map(r => [...r].reverse().join('')) } }
+  if (pn === 'kas1' && HATTED(G)) H = HEAD.g5; if (neckOut && B.longneck) { if (neckOut[2]) H = { n: [H.r[0].length - 1 - H.n[0], H.n[1]], r: H.r.map(r => [...r].reverse().join('')) } } else if (neckOut) { B = { ...B, neckup: neckOut[1] * 5 }; if (neckOut[2]) H = { n: [H.r[0].length - 1 - H.n[0], H.n[1]], r: H.r.map(r => [...r].reverse().join('')) } }
   /* 作り変え: rc the cut of the robe, hc of the hakama. A crest sits on a black round so that it can be read on any cloth */
   const sew = me && !cos ? SEW(G) : UNSEWN, gr = me && !cos ? G : PLAIN, rc = sew[1], hc = sew[4] || [6, 7, 6, 8, 6, 3, 6][gr[3] - 10] || 0, rb = rc || gr[2] < 16 ? 0 : gr[2] - 15, lv = sew[6] | 0, bare = rc === 1 || rc === 2 || rc === 4,      // no sleeve to put a crest on
      crest = (x, y, v) => { if (!v) return; b.disc(x, y, 3.4, K); b.stamp(CRESTS[v][2], x - 2, y - 2) };
@@ -526,7 +526,7 @@ function drawFighter(id, pn, wv, rank, alt, G) {
   let hd = nk, qa = q.a, ww0 = 0;
   if (B.longneck && !lie) {
     const far = foeOf(id).P.reach + 4 - 24 - 11; ww0 = [0, 1, 0, -1][wv];
-    hd = pn === 'wind0' ? [nk[0] + 2, nk[1] - 23] : pn === 'wind1' ? [nk[0] - 6, nk[1] - 26] : pn === 'wind2' ? [nk[0] - 12, nk[1] - 24] : /^act/.test(pn) ? [far, -31] : pn === 'rec0' ? [far * .6, -33] : pn === 'rec1' ? [nk[0] + 10, nk[1] - 13] : /^(hit|kneel)/.test(pn) ? [nk[0] + 6, nk[1] - 8] : [nk[0] + 5 + ww0, nk[1] - 19 + ww0];
+    hd = pn === 'wind0' ? [nk[0] + 2, nk[1] - 23] : pn === 'wind1' ? [nk[0] - 6, nk[1] - 26] : pn === 'wind2' ? [nk[0] - 12, nk[1] - 24] : /^act/.test(pn) ? [far, -31] : pn === 'rec0' ? [far * .6, -33] : pn === 'rec1' ? [nk[0] + 10, nk[1] - 13] : /^(hit|kneel)/.test(pn) ? [nk[0] + 6, nk[1] - 8] : [nk[0] + 5 + ww0, nk[1] - 19 + ww0 - (neckOut ? neckOut[1] * 5 : 0)];
     qa = pn.startsWith('wind') ? 28 : /^act/.test(pn) ? 0 : pn === 'guard0' || pn.startsWith('def') ? 70 : -14; h[0] = hd[0] + 11; h[1] = hd[1] - 2;
   }
   /* 大蝦蟇: low and wide. The blade is held by the tongue, so the mouth is where the hand would be */
