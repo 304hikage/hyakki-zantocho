@@ -60,6 +60,7 @@ HEAD.shura2 = { ...HEAD.shura, r: tint(HEAD.shura.r, { W: 'R', L: 'R', R: 'W' })
 /* 宗十: a 面霊気, old masks that have learned to walk. Behind the last one there is nobody */
 HEAD.soju = { n: [8, 23], eye: [[5, 15], [10, 15]], r: ['.....KDDD........', '.....KDDDD.......', '.....KDDDD.......', '.....KDDDDD......', '.....KDDDDD......', '......KDDDD......', '......KDDDDD.....', '......KDDDDD.....', '....DDDDDDDDD....', '...RRRRRRRRRRR...', '..DDWWWWWWWWWDD..', '..DWWWWWWWWWWWD..', '..DWDDDWWWDDDWD..', '..DWWWWWWWWWWWD..', '..DWWWWWWWWWWWD..', '..DWKKKWWWKKKWD..', '..DWWWWWWWWWWWD..', '..DWWWWWWWWWWWD..', '..DDWWWWLWWWWDD..', '...DWWWRRRWWWD...', '...DDWWWRWWWDD...', '....RWWWWWWWR....', '....RRLWWWLRR....', '....R.RRRRR.R....'] };
 HEAD.soju2 = { n: [8, 17], r: ['....LWWWWWWL.....', '..LWWWWWWWWWWL...', '.LWWWWWWWWWWWWL..', '.WWWWWKKKKKWWWW..', 'LWWWKKKKKKKKKWWL.', 'LWWKKKKKKKKKKKWL.', 'LWWKKKKKKKKKKKWW.', 'WWWKKKKKKKKKKKWW.', 'WWWKKKKKKKKKKKWW.', 'WWWKKKKKKKKKKKWW.', 'WLWKKKKKKKKKKKWW.', 'WLWKKKKKKKKKKWWL.', 'WLWWKKKKKKKKKWW..', 'WLWWWKKKKKKKWWW..', 'WL.WWWKKKKKWWLW..', 'WL..WWWWWWWW.LW..', '.L...LWWWWL...L..', '.L............L..'] };
+HEAD.kage.r = HEAD.kage.r.map((l, y) => y > 0 && y < 6 ? [...l].map((c, x) => c === 'D' && (x + y * 2) % 6 === 0 && y % 2 ? 'L' : c).join('') : l);      // plaited straw, just seen
 HEAD.kage2 = { n: HEAD.ronin.n, eye: HEAD.kage.eye, r: HEAD.kage.r.map((l, y) => [...l].map((c, x) => x > 10 + (y % 3) ? HEAD.ronin.r[y][x] : c).join('')) };
 /* 黒鋼: nobody is inside. The breastplate is the face */
 HEAD.kurogane = { n: [2, 3], r: ['....', '....', '....'] };
@@ -77,12 +78,13 @@ Object.assign(BODY_OF, {
   kage2:    { top: [L_, K], leg: ['hak', D_, K], arm: [W_, K], skin: W_, sash: R_, rim: 1 },
   kurogane: { top: [D_, K], leg: ['hak', D_, K], arm: [D_, K, 3.4], skin: D_, own: 1, hollow: 1, k: 1.5, blade: 50, rim: 1 },
 });
+Object.assign(BODY_OF.gensai, { hem: [W_, 'cloud'] }); Object.assign(BODY_OF.sayo, { trim: 'sayo', cuff: R_, hem: [W_, 'fire'] }); Object.assign(BODY_OF.osumi, { trim: 'osumi', arm: [KIKKO(W_, L_), L_], hem: [D_, 'snow'] }); Object.assign(BODY_OF.shura, { bangle: R_ }); BODY_OF.kage2.trim = 'kage';
 HEAD.sayo2 = HEAD.sayo; HEAD.osumi2 = HEAD.osumi;
 BODY_OF.sayo2 = { ...BODY_OF.sayo, k: 1.08, blaze: 1 }; BODY_OF.osumi2 = { ...BODY_OF.osumi, k: 1.15, camellia: 1 };
 BODY_OF.kurogane2 = { ...BODY_OF.kurogane, hollow: 2 };
 BODY_OF.gantetsu2 = { ...BODY_OF.gantetsu, rock: 2 };
 BODY_OF.gensai2 = { ...BODY_OF.gensai, moon: 2 }; BODY_OF.hakuzo2 = { ...BODY_OF.hakuzo, giant: 2 }; BODY_OF.enkai2 = { ...BODY_OF.enkai, sutra: 2 };
-BODY_OF.shura2 = { ...BODY_OF.shura, top: [R_, R_], leg: ['bare', R_, R_, 2.8], arm: [R_, R_, 2.7], skin: R_, asura: 2 };
+BODY_OF.shura2 = { ...BODY_OF.shura, top: [R_, R_], leg: ['bare', R_, R_, 2.8], arm: [R_, R_, 2.7], skin: R_, asura: 2, bangle: W_ };
 BODY_OF.kage.rim = 1; for (const k of ['oni', 'umibozu', 'rikishi']) BODY_OF[k].blunt = 1;
 /* 朱羅 and 黒鋼, at a man's size (the second pulls his head in: see husk in sprites.js) */
 COSTUME.push(as('shura', { wide: 0, straight: 0 }),

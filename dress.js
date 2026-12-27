@@ -180,6 +180,12 @@ function TRIM(n, B, { b, hip, sh, nk, k, ww, fast, lie, pn, T, nx, ny }) {
     if (n === 1 && !lie) { P([[hx - 6, hy - 1], [hx + 6, hy - 1], [hx + 7, hy + 4], [hx, hy + 3], [hx - 9 + u * .3, hy + 8], [hx - 9, hy + 3]], B.top[0]); if (!/^(yo|una|war)/.test(pn)) { const X = hx - 4, Y = hy + 2; b.part(t => { t.cap(X - 2, Y, X + 2, Y, 3, 3, 9) }, L_); b.line(X - 2, Y, X + 2, Y, K); for (const i of [-4, -1, 2]) { b.line(X + i, Y - 1, X + i + 1, Y - 3, W_); b.line(X + i + 1, Y + 1, X + i + 2, Y + 3, W_) } } }
   } else if (w === 'rokuro') {
     if (n === 0 && !lie) { b.part(t => { t.disc(hx - 8, hy - 7, 3.4, 9); t.disc(hx - 8, hy - 1, 3.2, 9); t.cap(hx - 7, hy, hx - 9 + u * .5, hy + 9, 1.4, 1.8, 9) }, W_, L_, .4); b.set(hx - 6, hy - 4, R_) }
+  } else if (w === 'sayo') {
+    if (n === 2 && !lie) { for (let i = -5; i <= 6; i++) { const y = Math.round(nk[1] + 5 + (1 - (i - .5) ** 2 / 31) * 5); b.set(nk[0] + i, y + 1, K); b.set(nk[0] + i, y, i & 1 ? W_ : L_) } b.part(t => t.disc(nk[0] + 1, nk[1] + 12, 1.6, 9), R_); b.set(nk[0], nk[1] + 11, W_) }      // a court lady's beads
+  } else if (w === 'osumi') {
+    if (n === 0 && !lie) { b.part(t => { t.poly([[hx - 4, hy - 4], [hx - 13, hy - 9], [hx - 14, hy - 3]], 9); t.poly([[hx - 4, hy - 4], [hx - 14, hy - 2], [hx - 12, hy + 3]], 9); t.cap(hx - 6, hy - 1, hx - 9 + u * .5, hy + 8, 1.2, 1.7, 9) }, W_, L_, .4) }
+  } else if (w === 'kage') {
+    if (n === 1 && !lie) { b.line(hx - 4, hy - 1, hx - 6 + u * .4, hy + 6, R_); b.line(hx - 2, hy - 1, hx - 3 + u * .3, hy + 3, R_) }
   } else if (w === 'tsuchi') {
     if (n === 1 && !lie) { const m = spine(.95, 4); for (const [i, j] of [[-9, 1], [-9, 7], [-5, 12]]) b.line(m[0], m[1], m[0] + i, m[1] + j, L_); for (const r of [.45, .8]) { b.line(m[0] - 9 * r, m[1] + r, m[0] - 9 * r + 1, m[1] + 7 * r, L_); b.line(m[0] - 9 * r + 1, m[1] + 7 * r, m[0] - 5 * r, m[1] + 12 * r, L_) } }
   }
@@ -188,5 +194,5 @@ for (const [id, o] of Object.entries({
   nobushi: { trim: 'nobushi', arm: [GRID(L_, D_), D_] }, kappa: { trim: 'kappa' }, gasha: { trim: 'gasha' }, tengu: { trim: 'tengu', cuff: R_ }, kitsune: { trim: 'kitsune', cuff: R_, hem: [W_, 'scale'] }, oni: { bangle: D_ },
   ashigaru: { trim: 'ashigaru', gaiter: D_ }, tsuji: { trim: 'tsuji' }, neko: { trim: 'neko', stripes: D_, top: [KIKKO(R_, W_), 0] }, yuki: { arm: [KIKKO(W_, L_), L_], hem: [D_, 'snow'] }, nyudo: { trim: 'nyudo' }, musha: { trim: 'musha', lace: W_ },
   sohei: { trim: 'sohei', ft: { c: W_, geta: 1 } }, shinobi: { trim: 'shinobi', wrap: L_ }, okappiki: { trim: 'okappiki' }, ryukyu: { top: [KIKKO(L_, R_), D_], wrap: R_, gaiter: D_ }, kusari: { wrap: D_ },
-  rokuro: { trim: 'rokuro', arm: [KIKKO(R_, W_), D_], hem: [W_, 'flower'], cuff: W_ }, tsuchi: { trim: 'tsuchi', hem: [L_, 'scale'], cuff: W_ }, maihime: { cuff: W_ },
+  rokuro: { trim: 'rokuro', arm: [KIKKO(R_, W_), D_], hem: [W_, 'flower'], cuff: W_ }, kage: { trim: 'kage' }, tsuchi: { trim: 'tsuchi', hem: [L_, 'scale'], cuff: W_ }, maihime: { cuff: W_ },
 })) Object.assign(BODY_OF[id], o);
