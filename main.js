@@ -10,19 +10,20 @@ try { Object.assign(SAVE, JSON.parse(localStorage.getItem('hyakki1') || '{}')) }
 const OPT = SAVE;
 const save = () => { try { localStorage.setItem('hyakki1', JSON.stringify(SAVE)) } catch (e) {} };
 /* money arrived in a later version: pay for battles already won */
-if (!(SAVE.mon >= 0)) { SAVE.mon = 0; for (let i = 1; i < Math.min(SAVE.n, 101); i++) SAVE.mon += payStory(i, false); SAVE.mon += payStreak(SAVE.best) }
+if (!Number.isFinite(SAVE.mon) || SAVE.mon < 0) { SAVE.mon = 0; for (let i = 1; i < Math.min(SAVE.n, 101); i++) SAVE.mon += payStory(i, false); SAVE.mon += payStreak(SAVE.best) }
 /* the first wardrobe had three places, and its headgear and footwear changed the fight: keep the pieces, give the money back */
 if (SAVE.own.length === 3) {
   const [s, h, f] = SAVE.own, e = SAVE.eq; for (const i of h) SAVE.mon += [0, 150, 250, 300][i] || 0; for (const i of f) SAVE.mon += [0, 120, 150, 250][i] || 0;
   SAVE.own = [s, h, [0], [0], [0], f]; SAVE.eq = [e[0], e[1], 0, 0, 0, e[2]]; save();
 }
 /* four masks used to be worn as headgear. They move to the new place, and whoever had one also gets the bare head it used to show */
-{ const o = SAVE.own, was = Array.isArray(o[1]) ? o[1].filter(n => WASHEAD[n]) : [], move = q => Array.isArray(q) && q[0] === 1 && WASHEAD[q[1]] ? [10, WASHEAD[q[1]]] : q;
+{ const o = SAVE.own, was = Array.isArray(o[1]) ? o[1].filter(n => WASHEAD[n]) : [], move = q => Array.isArray(q) && q[0] === 1 && WASHEAD[q[1]] ? [10, WASHEAD[q[1]], ...q.slice(2)] : q;
   if (was.length) { o[10] = [...new Set([...(Array.isArray(o[10]) ? o[10] : [0]), ...was.map(n => WASHEAD[n])])]; o[1] = [...o[1].filter(n => !WASHEAD[n]), 5]; if (WASHEAD[SAVE.eq[1]]) { SAVE.eq[10] = WASHEAD[SAVE.eq[1]]; SAVE.eq[1] = 5 } }
   if (Array.isArray(SAVE.held)) SAVE.held = SAVE.held.map(move); if (SAVE.shop && Array.isArray(SAVE.shop.list)) SAVE.shop.list = SAVE.shop.list.map(move) }
 SAVE.own = GEAR.map((s, i) => [...new Set([0, ...(Array.isArray(SAVE.own[i]) ? SAVE.own[i].filter(n => s.items[n]) : [])])]);
 GEAR[4].items.forEach((it, i) => { if (!it.cost && !it.days && !it.tale && !SAVE.own[4].includes(i)) SAVE.own[4].push(i) });
-if (!SAVE.staff || typeof SAVE.staff !== 'object') SAVE.staff = {}; if (!Array.isArray(SAVE.held)) SAVE.held = []; SAVE.held = SAVE.held.filter(q => Array.isArray(q) && GEAR[q[0]] && GEAR[q[0]].items[q[1]]).slice(-2); SAVE.pal = Math.max(0, SAVE.pal | 0); SAVE.tale = Math.max(0, Math.min(99, SAVE.tale | 0)); SAVE.dp = Math.max(0, Math.min(1099, SAVE.dp | 0)); SAVE.eq = okGear(SAVE.eq); MYGEAR = SAVE.eq;
+if (!SAVE.staff || typeof SAVE.staff !== 'object') SAVE.staff = {}; if (!Array.isArray(SAVE.held)) SAVE.held = []; SAVE.held = SAVE.held.filter(q => Array.isArray(q) && GEAR[q[0]] && GEAR[q[0]].items[q[1]]).slice(-2).map(q => [q[0], q[1], q[2] > 0 ? Math.min(3, q[2]) : 3]);      // the move of the masks once lost how much had been won off the price: give the most
+ SAVE.pal = Math.max(0, SAVE.pal | 0); SAVE.tale = Math.max(0, Math.min(99, SAVE.tale | 0)); SAVE.dp = Math.max(0, Math.min(1099, SAVE.dp | 0)); SAVE.eq = okGear(SAVE.eq); MYGEAR = SAVE.eq;
 { const h = SAVE.hab, b = blank(); SAVE.hab = {}; for (const k in b) SAVE.hab[k] = h && Number.isFinite(h[k]) ? Math.max(0, Math.min(1, h[k])) : b[k] }
 SAVE.omoi = Array.isArray(SAVE.omoi) ? [...new Set(SAVE.omoi.filter(v => Number.isInteger(v) && v >= 0 && v < 11))] : [];
 if (!Array.isArray(SAVE.met) || !SAVE.met.length) { SAVE.met = []; for (let i = 1; i < Math.min(SAVE.n, 101); i++) meet(foeAt(i).type) }
@@ -1132,7 +1133,7 @@ function closet(o) {
     const [say, on] = o.button(slot, n); rect(g, on ? W_ : L_, 118, 146, 198, 26); rect(g, on ? R_ : K, 119, 147, 196, 24); text(g, say, 217, 150, on ? W_ : L_, { a: .5 }); hit(118, 146, 198, 28, ok);
   } };
 }
-const Outfit = (back = () => go(Home())) => closet({ title: '装備', back, list: i => [...SAVE.own[i]].sort((a, b) => a - b), count: () => SAVE.own.reduce((a, o) => a + o.length, 0) + '/' + GEAR.reduce((a, s) => a + Object.keys(s.items).length, 0),
+const Outfit = (back = () => go(Home())) => closet({ title: '装備', back, list: i => [...SAVE.own[i]].sort((a, b) => a - b), count: () => SAVE.own.reduce((a, o) => a + o.length, 0) + '/' + GEAR.reduce((a, s, i) => a + Object.keys(s.items).filter(n => !s.items[n].past || SAVE.own[i].includes(+n)).length, 0),
   name: (i, n, at) => { const it = GEAR[i].items[n]; return i === 0 && SHAPE([n]) ? armName([n]) : i === 0 && (at[7] || HUE([n])) && !it.kind ? it.name + '「' + nameOf(at[7] & 60 | HUE([n])) + '」' : it.name }, lines: (i, n) => { const it = GEAR[i].items[n]; return it.up ? ['長所　' + it.up, '短所　' + it.down] : it.say },
   button: (i, n) => SAVE.eq[i] === n && !(isCloth(i) && SAVE.eq[6]) ? ['装備中', 0] : [i ? '身につける' : '手に持つ', 1], ok(i, n, at) { putOn(i, n); if (isCloth(i)) at[6] = 0; SND.play('ok') } });
 
