@@ -79,7 +79,7 @@ class Duel {
       const id = f.sid + f.st; if (this.seen[i] === id) return; this.seen[i] = id;
       if (i === this.me && this.looks[i] === 'ronin' && /^(act|dash|hop)$/.test(f.st) && CHARM(this.gear && this.gear[i] || MYGEAR) === 3) SND.play('bell');
       if (f.st === 'wind') SND.play(i === this.me ? 'raise' : 'raiseFoe'); else if (f.st === 'act') { if (f.tw) SND.play('throw'); else if (BODY_OF[this.looks[i]].toad) { SND.play('swing'); this.arcs.push({ i, t: 0 }) } else if (f.P.way === 4) { SND.play(BODY_OF[this.looks[i]].giant ? 'bone' : 'whip'); this.arcs.push({ i, t: 0 }) } else if (f.P.pull || f.P.way === 3) SND.play('chain'); else { SND.play('swing'); this.arcs.push({ i, t: 0 }) } } else if (f.st === 'def') SND.play('miss');
-      else if (f.st === 'feint') { SND.play('feint'); this.say('寸止め', f.x, 50, W_, 26) } else if (f.st === 'dash') { SND.play('step'); this.dust(f.x - f.dir * 12, 6, -f.dir) } else if (f.st === 'hop') { SND.play('step'); this.dust(f.x + f.dir * 10, 6, f.dir) }
+      else if (f.st === 'feint') { SND.play('feint'); this.say('寸止め', f.x, Math.max(26, Math.min(50, GROUND - 20 + boxOf(sprite(this.looks[i], 'guard0', 0, f.dir, this.ranks[i], this.alt[i], 0, this.gear && this.gear[i]))[2])), W_, 26) } else if (f.st === 'dash') { SND.play('step'); this.dust(f.x - f.dir * 12, 6, -f.dir) } else if (f.st === 'hop') { SND.play('step'); this.dust(f.x + f.dir * 10, 6, f.dir) }
     });
     if (!this.rb && !this.set && !this.endless && S.phase === 'end' && Math.max(...S.w) >= S.need) { this.set = true; this.onSet && this.onSet(S) }      // decided: keep the result now, whatever happens to the page next
     /* the winner's 所作 is always seen to its end before the next round or the next foe. (Online the length is fixed: both machines must agree) */
@@ -95,16 +95,16 @@ class Duel {
   }
   /* the few facts 策 needs, noted frame by frame: when the foe last feinted, when a guard was let go, whether 弾 came before the light */
   watch(S) {
-    const [a, b] = S.f, w = this.w || (this.w = {}), t = this.t; if (w.round !== S.round) Object.assign(w, { round: S.round, feint: -999, guard: -999, saved: -999, reply: 0, def: -1, early: 0, rec: -1, miss: 0, hop: 0, hopS: -1, n: S.n });
-    if (b.st === 'feint') w.feint = t; if (a.st === 'guard' || a.st === 'gstun') w.guard = t;
-    if (a.st === 'def' && w.def !== a.sid) { w.def = a.sid; w.early = b.st !== 'wind' || b.w - b.fr > Math.min(b.P.gl, b.w - 2) ? 2 : 1 }
+    const [a, b] = S.f, w = this.w || (this.w = {}), t = this.t; if (w.round !== S.round) Object.assign(w, { round: S.round, feint: -999, lit: -999, sly: false, fresh: false, guard: -999, saved: -999, reply: 0, def: -1, early: 0, rec: -1, miss: 0, hop: 0, hopS: -1, n: S.n });
+    if (b.st === 'wind' && b.w - b.fr <= Math.min(b.P.gl, b.w - 2)) w.lit = t; if (b.st === 'feint') { if (t - w.feint > 1) w.sly = t - w.lit < 4; w.feint = t } if (a.st === 'guard' || a.st === 'gstun') w.guard = t;
+    if (a.st === 'def' && w.def !== a.sid) { w.def = a.sid; w.fresh = b.st === 'wind' && t - w.feint > 1; w.early = b.st !== 'wind' || b.w - b.fr > Math.min(b.P.gl, b.w - 2) ? 2 : 1 }
     if (a.st === 'rec' && w.rec !== a.sid) { w.rec = a.sid; if (!a.tw) w.miss++ } if (a.st === 'hop' && w.hopS !== a.sid) { w.hopS = a.sid; w.hop++ }      // for 一徹: swings that met nothing, steps back
     for (const e of S.ev) if (e.k === 'block' && e.i === 1) w.miss--; for (const e of S.ev) if ((e.k === 'deflect' || e.k === 'block') && e.i === 0) { w.saved = t; w.reply = e.k === 'deflect' ? 1 : 0 }
   }
   howLost(e) {
     const w = this.w || {}, t = this.t, S = this.S, b = S.f[1], near = (v, n) => t - v < n; if (e.air) return 'air';
     if (near(w.saved, 46) && !near(w.feint, 40) && /^(def|idle|guard|gstun|parry|hop|dash)$/.test(e.why)) return 'two';
-    if (near(w.feint, 80) && /^(def|idle|parry|gstun)$/.test(e.why)) return 'fool';
+    if (near(w.feint, 80) && /^(def|idle|parry|gstun)$/.test(e.why) && !(e.why === 'def' && w.fresh)) return w.sly ? 'sly' : 'fool';      // answering the swing after a feint too soon is a fault of its own
     if (e.why === 'def') return w.early > 1 ? 'def' : 'haste';
     if (e.why === 'rec') return near(w.saved, 100) && w.reply ? 'short' : 'rec';
     if (e.why === 'idle' && near(w.guard, 24)) return 'let';
@@ -178,7 +178,7 @@ class Duel {
     if (eat && eat.under) { eat.under(g, Math.round(S.f[1 - i].x), GROUND, u, S.f[1 - i].dir, { fx: x, dn: boxOf(sprite(id, 'down0', 0, dir, 0, 0, 0, this.gear && this.gear[i])) }); const n = eat.sink(u); if (n) { g.save(); g.beginPath(); g.rect(0, 0, VW, GROUND + 6); g.clip(); const s = sprite(id, pn, wv, dir, this.ranks[i], this.alt[i], 0, this.gear && this.gear[i]); if (n < 34) g.drawImage(s.c, x - s.ox, y - s.oy + n); g.restore(); return } }
     BLOOD = Math.min(2, S.w[i]); const s = sprite(id, pn, wv, dir, this.ranks[i], this.alt[i], mode, this.gear && this.gear[i]); BLOOD = 0;
     if (!mode && this.ranks[i] >= 6 && S.phase !== 'end' && Math.floor(this.t / 4) % 2) { const r = sprite(id, pn, wv, f.dir, 0, 0, 2, this.gear && this.gear[i]); for (const [ax, ay] of [[-2, 0], [2, 0], [0, -2]]) g.drawImage(r.c, x - r.ox + ax, y - r.oy + ay) }
-    if ((BODY_OF[id].rim || id === 'ronin' && (COSTUME[(this.gear && this.gear[i] || MYGEAR)[6]] || {}).rim) && !mode && S.phase !== 'end') { const r = sprite(id, pn, wv, f.dir, 0, 0, 3, this.gear && this.gear[i]); for (const [ax, ay] of [[-1, 0], [1, 0], [0, -1]]) g.drawImage(r.c, x - r.ox + ax, y - r.oy + ay) }      // a pale rim, or nobody could see it at night
+    if ((BODY_OF[id].rim || id === 'ronin' && (COSTUME[(this.gear && this.gear[i] || MYGEAR)[6]] || {}).rim) && !mode && (S.phase !== 'end' || pt < 96)) { const r = sprite(id, pn, wv, f.dir, 0, 0, 3, this.gear && this.gear[i]); for (const [ax, ay] of [[-1, 0], [1, 0], [0, -1]]) g.drawImage(r.c, x - r.ox + ax, y - r.oy + ay) }      // a pale rim, or nobody could see it at night
     if (fw) {
       if (id.startsWith('soju')) { fo.hx = 5; fo.hy = 64 } if (fw.way) aura(g, fw.way, x, GROUND, u, dir, id); else if (fw.back) fw.back(g, x, GROUND, u, dir, fo);
       if (fw.body) fw.body(g, x, GROUND, u, dir, fo, s); else g.drawImage(s.c, x - s.ox, y - s.oy);
@@ -225,7 +225,7 @@ class Duel {
     const first = S.lose === 0 || S.f[1].st === 'act' ? 0 : 1;
     /* the word stands in the middle, behind the two: nothing the winner does is hidden by it */
     if (kill && !this.view && pt >= 84 && pt < 166) { if (this.wy === undefined || this.wr !== S.round) { this.wr = S.round; const w = 1 - S.lose, top = Math.min(...['act1', 'win0', 'win1'].map(p => boxOf(sprite(this.looks[w], p, 0, S.f[w].dir, this.ranks[w], this.alt[w], 0, this.gear && this.gear[w]))[2])); this.wy = this.tip && TOUCH ? 46 : Math.max(23, Math.min(46, GROUND + top - 47)) }      // above the head of whoever still stands
-      text(g, S.lose === this.me ? '無念' : '斬', 160, this.wy, W_, { a: .5, z: 3, e: K }) }
+      text(g, S.lose === this.me ? '無念' : '斬', this.foeWay(1 - S.lose) ? S.f[1 - S.lose].x > 160 ? 64 : 256 : 160, this.wy, W_, { a: .5, z: 3, e: K }) }
     this.gleam = []; this.drawFighter(g, first); this.drawFighter(g, 1 - first);
     for (const a of this.arcs) if (!still) this.arc(g, a);
     if (S.phase === 'fight') for (const [i, f] of S.f.entries()) if (f.kv) { const x = Math.round(f.kx), y = 110, v = f.kv; if (BODY_OF[this.looks[i]].fire) { const w = Math.floor(this.t / 3) % 3; for (let j = 3; j > 0; j--) discB(g, j % 2 ? R_ : D_, x - v * j * 7, y - j % 2 * 3 + w, 4 - j); discB(g, R_, x, y, 6); discB(g, W_, x + v, y + 1, 3); rect(g, R_, x - 2, y - 9 - w, 2, 4); continue } const G9 = this.gear && this.gear[i] || (this.looks[i] === 'ronin' ? MYGEAR : null), pen = G9 && G9[0] === 9 && SHAPE(G9) === 1; rect(g, K, x - 9, y - 2, 18, 5); rect(g, pen ? R_ : L_, x - v * 6 - 2, y, 5, 1); rect(g, W_, x - 2, y - 1, 5, 3); rect(g, W_, x + (v > 0 ? 3 : -7), y, 5, 1); rect(g, R_, x - v * 8 - 1, y - 1, 2, 3); for (let i = 1; i < 4; i++) rect(g, L_, x - v * (12 + i * 5), y, 3, 1) }
@@ -237,7 +237,7 @@ class Duel {
     if (still) { rect(g, K, 0, 0, VW, 20); return }
     for (const [a, b, r, c] of this.gleam) { const x = a + jx, y = b + jy; rect(g, K, x - r - 2, y - 2, r * 2 + 5, 5); rect(g, K, x - 2, y - r - 2, 5, r * 2 + 5); rect(g, c, x - r, y, r * 2 + 1, 1); rect(g, c, x, y - r, 1, r * 2 + 1); rect(g, W_, x - 1, y - 1, 3, 3) }      // in front of everyone and every word, with a black edge: the cue must never be lost
     this.hud(g, S);
-    if (S.phase === 'intro' && this.introT(S) < 0) this.card(g); else if (S.phase === 'intro') { if (this.introT(S) < 40) text(g, this.endless || this.plain ? 'いざ' : this.last ? '最後の一太刀' : kan(S.round) + '本目', 160, 54, this.last ? R_ : W_, { a: .5, z: 2, e: K }); else text(g, '構え', 160, 54, W_, { a: .5, z: 2, e: K }) }
+    if (S.phase === 'intro' && this.introT(S) < 0) this.card(g); else if (S.phase === 'intro') { if (this.introT(S) < 40 && this.last) rect(g, K, 0, 52, VW, 36); if (this.introT(S) < 40) text(g, this.endless || this.plain ? 'いざ' : this.last ? '最後の一太刀' : kan(S.round) + '本目', 160, 54, this.last ? R_ : W_, { a: .5, z: 2, e: K }); else text(g, '構え', 160, 54, W_, { a: .5, z: 2, e: K }) }
   }
   /* the burning castle: columns of fire at the very edge, where nobody can stand; they only come nearer at 日没 */
   flames(g, sq) {
