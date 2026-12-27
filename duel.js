@@ -115,7 +115,7 @@ class Duel {
   get last() { return !this.endless && !this.plain && this.S.need > 1 && Math.min(...this.S.w) === this.S.need - 1 }
   /* time inside the usual 84-frame opening; negative while the extra first-round card is up */
   introT(S) { return S.round === 1 ? S.pt - (S.in1 - SIM.INTRO) : S.pt / SIM.NEXT * SIM.INTRO }
-  say(s, x, y, c = W_, n = 40, z = 1, bar = 0) { this.words.push({ s, x, y, c, n, z, bar, t: 0 }) }
+  say(s, x, y, c = W_, n = 40, z = 1, bar = 0) { const knock = s => s === '弾' || s.endsWith('合'); this.words = this.words.filter(w => !(s === '寸止め' && knock(w.s) || knock(s) && w.s === '寸止め')); this.words.push({ s, x, y, c, n, z, bar, t: 0 }) }
   spray(x, y, n, c, sp, up = 0, g = .08, o = {}) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = Math.random() * sp; this.bits.push({ x, y, vx: Math.cos(a) * v + (o.vx || 0), vy: Math.sin(a) * v - up, g, n: 14 + Math.random() * 22, c: Array.isArray(c) ? c[i % c.length] : c, s: Math.random() < .4 ? 2 : 1, ...o.set }) } }
   dust(x, n, d) { for (let i = 0; i < n; i++) this.bits.push({ x, y: GROUND + 1, vx: d * Math.random() * 1.3, vy: -Math.random() * .8, g: .03, n: 10 + Math.random() * 10, c: i % 2 ? L_ : W_, s: 2 }) }
   fx(e) {
@@ -235,7 +235,7 @@ class Duel {
     for (const b of this.bits) if (!b.rest) rect(g, b.c, b.x, b.y, b.s, b.s);
     if (!still) sceneLife(g, this.place, this.t, 1);
     g.restore();
-    for (const w of this.words) { const y = w.y - Math.min(6, w.t) * .8; if (w.bar) rect(g, K, 0, y - 2, VW, 21); text(g, w.s, Math.max(24 * w.z, Math.min(320 - 24 * w.z, w.x)), y, w.c, { a: .5, z: w.z, e: K }) }
+    for (const w of this.words) { const y = w.y - Math.min(6, w.t) * .8; if (w.bar) rect(g, K, 0, y - 2, VW, 21); const hw = Math.max(24, w.s.length * 8) * w.z; text(g, w.s, Math.max(hw, Math.min(320 - hw, w.x)), y, w.c, { a: .5, z: w.z, e: K }) }
     if (still) { rect(g, K, 0, 0, VW, 20); return }
     for (const [a, b, r, c] of this.gleam) { const x = a + jx, y = b + jy; rect(g, K, x - r - 2, y - 2, r * 2 + 5, 5); rect(g, K, x - 2, y - r - 2, 5, r * 2 + 5); rect(g, c, x - r, y, r * 2 + 1, 1); rect(g, c, x, y - r, 1, r * 2 + 1); rect(g, W_, x - 1, y - 1, 3, 3) }      // in front of everyone and every word, with a black edge: the cue must never be lost
     this.hud(g, S);
