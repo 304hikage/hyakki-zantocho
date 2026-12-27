@@ -176,14 +176,14 @@ class Duel {
     if (BODY_OF[id].hover && !mode && !/^(down|kneel)/.test(pn)) for (const [w, d] of [[17, 0], [12, 1], [12, -1]]) rect(g, d ? D_ : K, x - w, GROUND + 1 + d, w * 2, 1);      // its shadow shows where it really stands
     const eat = !mode && S.lose === i && (S.phase === 'over' || S.phase === 'end' && pt >= 96) && this.foeWay(1 - i);      // some of them do something to whoever lies there
     if (eat && eat.under) { eat.under(g, Math.round(S.f[1 - i].x), GROUND, u, S.f[1 - i].dir, { fx: x, dn: boxOf(sprite(id, 'down0', 0, dir, 0, 0, 0, this.gear && this.gear[i])) }); const n = eat.sink(u); if (n) { g.save(); g.beginPath(); g.rect(0, 0, VW, GROUND + 6); g.clip(); const s = sprite(id, pn, wv, dir, this.ranks[i], this.alt[i], 0, this.gear && this.gear[i]); if (n < 34) g.drawImage(s.c, x - s.ox, y - s.oy + n); g.restore(); return } }
-    BLOOD = Math.min(2, S.w[i]); const s = sprite(id, pn, wv, dir, this.ranks[i], this.alt[i], mode, this.gear && this.gear[i]); BLOOD = 0;
+    BLOOD = Math.min(2, S.w[i]); ONESHADE = won === 25; const s = sprite(id, pn, wv, dir, this.ranks[i], this.alt[i], mode, this.gear && this.gear[i]); BLOOD = 0; ONESHADE = false;
     if (!mode && this.ranks[i] >= 6 && S.phase !== 'end' && Math.floor(this.t / 4) % 2) { const r = sprite(id, pn, wv, f.dir, 0, 0, 2, this.gear && this.gear[i]); for (const [ax, ay] of [[-2, 0], [2, 0], [0, -2]]) g.drawImage(r.c, x - r.ox + ax, y - r.oy + ay) }
     if ((BODY_OF[id].rim || id === 'ronin' && (COSTUME[(this.gear && this.gear[i] || MYGEAR)[6]] || {}).rim) && !mode && (S.phase !== 'end' || pt < 96)) { const r = sprite(id, pn, wv, f.dir, 0, 0, 3, this.gear && this.gear[i]); for (const [ax, ay] of [[-1, 0], [1, 0], [0, -1]]) g.drawImage(r.c, x - r.ox + ax, y - r.oy + ay) }      // a pale rim, or nobody could see it at night
     if (fw) {
       if (id.startsWith('soju')) { fo.hx = 5; fo.hy = 64 } if (fw.way) aura(g, fw.way, x, GROUND, u, dir, id); else if (fw.back) fw.back(g, x, GROUND, u, dir, fo);
       if (fw.body) fw.body(g, x, GROUND, u, dir, fo, s); else g.drawImage(s.c, x - s.ox, y - s.oy);
       if (fw.way) flourish(g, fw.way, x, GROUND, u, dir, s.tip); else if (fw.front) fw.front(g, x, GROUND, u, dir, fo); return }
-    if (won && !mode) aura(g, won, x, GROUND, u, dir); g.drawImage(s.c, x - s.ox, y - s.oy); if (won && !mode) flourish(g, won, x, GROUND, u, dir, s.tip);
+    if (won && !mode) aura(g, won, x, GROUND, u, f.dir); g.drawImage(s.c, x - s.ox, y - s.oy); if (won && !mode) flourish(g, won, x, GROUND, u, dir, s.tip);
     if (mode === 0 && S.phase === 'end' && S.lose === i && this.fade) g.restore();
     /* the blade flashes shortly before it falls (P.gl frames, shorter in later battles): seeing it is the cue to deflect. Red = cannot be guarded. */
     if (!mode && f.st === 'wind') {

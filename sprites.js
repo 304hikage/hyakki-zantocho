@@ -308,23 +308,39 @@ const MANNER = [
   u => { const n = Math.round(Math.max(0, Math.min(6, (u - 14) / 2, (68 - u) / 2))); return [u < 4 ? 'win0' : u < 11 ? 'noto0' : n ? 'kub' + n + (u >= 38 && u < 50 ? 'b' : '') : 'win1', 0, 0] },
   u => [u < 8 ? 'win0' : u < 16 ? 'noto0' : 'win1', 0, 0],
   u => [u < 4 ? 'win0' : u < 11 ? 'noto0' : 'win1', 0, 0, boneLift(u)],
+  u => [u < 4 ? 'win0' : u < 11 ? 'noto0' : 'win1', u >= 70 && u < 85 ? 1 : 0, 0],
 ];
 /* how high the great hand of bone has lifted the winner */
 function boneLift(u) { const k = Math.max(0, Math.min(1, (u - 16) / 16)); return Math.round((1 - (1 - k) ** 2) * 28) }
 /* frames until all of it has been seen: the next round waits for that. Online every round lasts 196, so none may be longer than 98 */
-const MANNER_LEN = [34, 44, 92, 84, 56, 62, 58, 78, 62, 66, 66, 58, 52, 76, 82, 68, 68, 98, 68, 68, 84, 78, 76, 96, 72];
+const MANNER_LEN = [34, 44, 92, 84, 56, 62, 58, 78, 62, 66, 66, 58, 52, 76, 82, 68, 68, 98, 68, 68, 84, 78, 76, 96, 72, 97];
 /* what is heard with it: [frame, sound] */
-const MANNER_SE = { 0: [[30, 'noto']], 1: [[15, 'noto']], 2: [[14, 'noto']], 4: [[11, 'noto'], [38, 'stamp']], 5: [[16, 'swing'], [50, 'noto']], 7: [[32, 'paper'], [63, 'noto']], 8: [[24, 'tsuke'], [30, 'tsuke']], 9: [[11, 'noto'], [20, 'puff']], 10: [[8, 'swing'], [22, 'swing'], [54, 'noto']], 11: [[20, 'glint']], 12: [[18, 'stamp']], 13: [[11, 'noto'], [22, 'pori'], [36, 'pori'], [50, 'pori']], 14: [[11, 'noto'], [18, 'puff'], [30, 'bell']], 15: [[13, 'swing'], [58, 'noto']], 16: [[11, 'noto'], [17, 'raise'], [50, 'miss']], 17: [[11, 'noto'], [24, 'bell']], 18: [[11, 'noto'], [15, 'paper'], [42, 'miss']], 19: [[28, 'rain'], [60, 'noto']], 20: [[14, 'fall']], 21: [[11, 'noto'], [16, 'miss'], [26, 'rain']], 22: [[11, 'noto'], [16, 'raise'], [58, 'feint']], 23: [[16, 'noto'], [54, 'noto']], 24: [[11, 'noto'], [16, 'bone']] };
+const MANNER_SE = { 0: [[30, 'noto']], 1: [[15, 'noto']], 2: [[14, 'noto']], 4: [[11, 'noto'], [38, 'stamp']], 5: [[16, 'swing'], [50, 'noto']], 7: [[32, 'paper'], [63, 'noto']], 8: [[24, 'tsuke'], [30, 'tsuke']], 9: [[11, 'noto'], [20, 'puff']], 10: [[8, 'swing'], [22, 'swing'], [54, 'noto']], 11: [[20, 'glint']], 12: [[18, 'stamp']], 13: [[11, 'noto'], [22, 'pori'], [36, 'pori'], [50, 'pori']], 14: [[11, 'noto'], [18, 'puff'], [30, 'bell']], 15: [[13, 'swing'], [58, 'noto']], 16: [[11, 'noto'], [17, 'raise'], [50, 'miss']], 17: [[11, 'noto'], [24, 'bell']], 18: [[11, 'noto'], [15, 'paper'], [42, 'miss']], 19: [[28, 'rain'], [60, 'noto']], 20: [[14, 'fall']], 21: [[11, 'noto'], [16, 'miss'], [26, 'rain']], 22: [[11, 'noto'], [16, 'raise'], [58, 'feint']], 23: [[16, 'noto'], [54, 'noto']], 24: [[11, 'noto'], [16, 'bone']], 25: [[11, 'noto'], [47, 'howl']] };
 /* the sword is in its 鞘 (only for those who wear one). nh: the near hand, fh: the far one (else it holds the mouth of the 鞘), out: how much of the blade still shows */
 const PUT = { win1: { nh: [4, -20] }, noto0: { out: 10 }, hat0: {}, hat1: {}, in0: { fh: [9, -36] }, shiko0: { nh: [14, -15], fh: [-11, -14] }, shiko1: { fh: [-12, -20] }, nigi0: { fh: [6, -11] }, nigi1: { fh: [6, -11] }, kito0: {}, kas0: {}, kas1: {}, ten0: { fh: [11, -35] }, mak0: {}, mak1: {}, umb0: {}, road0: { nh: [9, -22] }, road1: { nh: [4, -20] }, road2: { nh: [-4, -22] }, road3: { nh: [4, -20] } };
 /* petals about a dancer; the same u always gives the same picture */
 function petals(g, x, y, u) { if (u > 8 && u < 110) for (let i = 0; i < 16; i++) { const t = u - 8 - i * 2.4; if (t < 0 || t > 60) continue; const a = i * 2.4 + t * .05, r = 12 + t * .5 + i % 4 * 4, X = Math.round(x + Math.cos(a) * r), Y = Math.round(y - 62 + i % 5 * 7 + t * .85 + Math.sin(a) * 5); if (Y < y) { rect(g, i % 3 ? R_ : W_, X, Y, 2, 2); if (Math.floor(t / 6 + i) % 2) rect(g, i % 3 ? R_ : W_, X + 2, Y - 1, 1, 1) } } }
+/* 影が化ける: one outline, point for point: the man's own shadow under his hat, a wolf standing over him, the wolf howling */
+const SHADES = [
+  [[-12, 0], [-12, -2], [-12, -6], [-11, -14], [-9, -26], [-8, -32], [-9, -38], [-8, -44], [-7, -47], [-13, -49], [-8, -54], [-4, -57], [0, -59], [4, -57], [9, -53], [13, -49], [9, -47], [7, -45], [7, -43], [6, -41], [8, -34], [10, -20], [11, -10], [12, 0]],
+  [[-20, 0], [-36, -5], [-31, -19], [-20, -20], [-25, -34], [-19, -38], [-24, -54], [-18, -58], [-16, -72], [-12, -82], [-13, -98], [-4, -88], [1, -99], [6, -86], [13, -80], [29, -76], [29, -71], [14, -69], [25, -64], [10, -60], [14, -44], [12, -26], [17, -12], [20, 0]],
+  [[-20, 0], [-36, -5], [-31, -19], [-20, -20], [-25, -34], [-19, -38], [-25, -52], [-19, -58], [-21, -70], [-18, -77], [-31, -87], [-15, -86], [-21, -98], [-6, -92], [2, -100], [13, -115], [18, -112], [8, -94], [20, -103], [11, -83], [15, -58], [13, -28], [17, -12], [20, 0]]];
+function wolfShade(g, x, y, u, d) {
+  const X = Math.max(38, Math.min(VW - 38, x - d * 25)), e = v => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v) }, k = Math.min(e((u - 17) / 10), 1 - e((u - 86) / 8)), out = Math.min(1, (u - 10) / 7, (97 - u) / 4); if (out <= 0) return;
+  { const z = Math.round(x + (X - x) * out), a = Math.min(x, z) - 9, b = Math.max(x, z) + 9; rect(g, K, a, y, b - a, 2); rect(g, K, a + 4, y + 2, b - a - 8, 1) }      // first it only lies there, running back from the feet
+  if (k <= 0) return; const seen = u >= 70, w = seen ? 0 : e((u - 28) / 14), h = seen ? 0 : Math.min(e((u - 43) / 6), 1 - e((u - 61) / 6));
+  const P = SHADES[0].map((q, i) => [0, 1].map(j => { const t = q[j] + (SHADES[1][i][j] - q[j]) * w + (SHADES[2][i][j] - SHADES[1][i][j]) * h; return j ? t * k : t * d })), rows = [];
+  for (let Y = Math.floor(Math.min(...P.map(q => q[1]))); Y <= 0; Y++) { const xs = []; P.forEach(([ax, ay], i) => { const [bx, by] = P[(i + 1) % P.length], yy = Math.min(Y + .01, -.01); if (ay <= yy !== by <= yy) xs.push(ax + (yy - ay) / (by - ay) * (bx - ax)) }); xs.sort((a, b) => a - b); for (let i = 0; i + 1 < xs.length; i += 2) rows.push([Math.round(xs[i]), Y, Math.round(xs[i + 1]) - Math.round(xs[i]) + 1]) }
+  for (const [a, Y, n] of rows) { rect(g, L_, X + a - 1, y + Y, n + 2, 1); if (Y < 0) rect(g, L_, X + a, y + Y - 1, n, 3) } for (const [a, Y, n] of rows) rect(g, K, X + a, y + Y, n, 1);
+  if (w > .9) { const E = (a, b, n, c) => rect(g, c, d > 0 ? X + a : X - a - n + 1, y + b, n, h > .5 ? 1 : 2); h > .5 ? E(-3, -91, 4, R_) : E(6, -80, 4, R_) }
+}
 /* what stands behind the winner, drawn before the body */
 function aura(g, way, x, y, u, d, id = 'ronin') {
   if (way === 23 && u >= 12) {      // the shadow gets up behind the man with its sword still raised, and sheathes it late
     const pn = u < 44 ? 'wind1' : u < 50 ? 'win0' : u < 58 ? 'noto0' : 'win1', k = Math.min(1, (u - 12) / 14, Math.max(0, (92 - u) / 16)), X = x - d * 25; if (k <= 0) return; const hh = Math.round(112 * k); g.save(); g.beginPath(); g.rect(X - 90, y - hh, 180, hh + 2); g.clip();
     const at = (m, i, j) => { const s = sprite(id, pn, 0, d, 0, 0, m); g.drawImage(s.c, X - s.ox + i, y - s.oy + j) }; for (const [i, j] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) at(3, i, j); at(1, 0, 0); for (const i of [3, 7]) rect(g, R_, X + d * i, y - 46, 2, 1); g.restore() }
   if (way === 24 && u >= 14) boneHand(g, x, y, u, d, 0);
+  if (way === 25) wolfShade(g, x, y, u, d);
 }
 /* 白蔵's hand comes out of the ground: palm and far fingers behind the winner's feet, thumb and near finger before them */
 function boneHand(g, x, y, u, d, near) {
@@ -1199,6 +1215,7 @@ function drawFighter(id, pn, wv, rank, alt, G) {
   if (alone) b.d.set(alone); return b;
 }
 const spr = new Map();
+let ONESHADE = false;      // 影が化ける is under way: the wolf of 影違い steps aside for it
 let BLOOD = 0;      // 返り血染め: how many rounds the one being drawn has won in this duel
 /* gear worn by this player; used wherever the ronin is drawn without a list of its own */
 const PLAIN = [0, 0, 0, 0, 0, 0, 0];
@@ -1213,8 +1230,8 @@ function wolf(b, pn, wv) {
 /* returns {c: canvas, ox, oy}; mode 0 normal, 1 all black, 2 all red, 3 all white */
 function sprite(id, pn, wv, dir, rank, alt, mode = 0, G) {
   G = G || (id === 'ronin' ? MYGEAR : null);
-  const key = id + pn + wv + dir + (rank >= 3 ? 'r' : '') + (alt ? 'a' : '') + mode + (G ? G.join() + '+' + CHARM(G) + HUE(G) + SHAPE(G) : '') + (id === 'ronin' ? '/' + SEW(G).join() + (SEW(G)[1] === 11 || G[3] === 21 ? 'b' + BLOOD : '') : ''); let s = spr.get(key); if (s) return s;
-  const b = drawFighter(id, pn, wv, rank, alt, G); if (id === 'ronin' && !mode && SEW(G)[1] === 9) wolf(b, pn, wv); const c = b.canvas(mode ? Array(10).fill([0, K, R_, W_][mode]) : null);
+  const key = id + pn + wv + dir + (rank >= 3 ? 'r' : '') + (alt ? 'a' : '') + mode + (G ? G.join() + '+' + CHARM(G) + HUE(G) + SHAPE(G) : '') + (id === 'ronin' ? (ONESHADE ? 'o' : '') + '/' + SEW(G).join() + (SEW(G)[1] === 11 || G[3] === 21 ? 'b' + BLOOD : '') : ''); let s = spr.get(key); if (s) return s;
+  const b = drawFighter(id, pn, wv, rank, alt, G); if (id === 'ronin' && !mode && SEW(G)[1] === 9 && !ONESHADE) wolf(b, pn, wv); const c = b.canvas(mode ? Array(10).fill([0, K, R_, W_][mode]) : null);
   if (dir < 0) { const m = mk(c.width, c.height), g = m.getContext('2d'); g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(c, 0, 0); s = { c: m, ox: c.width - OX - 1, oy: OY } } else s = { c, ox: OX, oy: OY };
   /* whoever floats does so in every picture; they come down only to die */
   const up = BODY_OF[id].hover; if (up && !/^(down|kneel)/.test(pn)) { const h = up + [0, 1, 2, 1][wv]; s.oy += h; b.tip = [b.tip[0], b.tip[1] - h] }

@@ -60,6 +60,7 @@ const SND = (() => {
     stamp: t => { knock(t); noise(sfx, t, .1, .9, 300, 100); tone(sfx, t, 120, .14, .4, 'triangle', 50) }, taiko: t => { knock(t); tone(sfx, t, 150, .3, .6, 'triangle', 48); noise(sfx, t, .06, .4, 500, 200) },
     start: t => { tone(sfx, t, 98, .5, .5, 'triangle', 46); noise(sfx, t, .3, .5, 3000, 800); tone(sfx, t, 880, .4, .1, 'pulse', 870) },
     win: t => [[0, 0], [.12, 5], [.24, 7], [.36, 12], [.6, 8], [.72, 12]].forEach(([d, n]) => tone(sfx, t + d, 440 * 2 ** (n / 12), .22, .16, 'pulse')), lose: t => [[0, 8], [.2, 7], [.4, 5], [.6, 1], [.8, 0]].forEach(([d, n]) => tone(sfx, t + d, 220 * 2 ** (n / 12), .3, .18, 'pulse')),
+    howl: t => { tone(sfx, t, 290, .2, .07, 'triangle', 560); tone(sfx, t + .18, 560, .34, .09, 'triangle', 590); tone(sfx, t + .5, 585, .3, .06, 'triangle', 380) },
     glint: t => { tone(sfx, t, 3140, .1, .12, 'square', 3100) }, glintR: t => { tone(sfx, t, 1560, .14, .12, 'square', 1480); tone(sfx, t, 1650, .14, .12, 'square', 1570) },      // rough and lower: this one cannot be guarded
     throw: t => { noise(sfx, t, .12, .5, 5200, 1800, 2); tone(sfx, t, 1500, .12, .1, 'square', 700) },
     bone: t => { for (let i = 0; i < 6; i++) { tone(sfx, t + i * .022, 520 + i * 95, .035, .07, 'triangle'); noise(sfx, t + i * .022, .014, .3, 2600, 1500) } noise(sfx, t + .13, .08, .4, 1500, 400) },
