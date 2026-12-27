@@ -224,6 +224,8 @@ function masked(h, m) {
   const H = HEAD['g' + h] || HEAD.ronin, brim = h in BRIM ? BRIM[h] : -99, low = brim > -8, M = low && MASKS[m].under || MASKS[m], dy = low && !MASKS[m].under ? M.low : 0, P = 12, w = Math.max(...H.r.map(r => r.length)) + P * 2, a = Array.from({ length: H.r.length + P * 2 }, (_, j) => [...((H.r[j - P] ? '.'.repeat(P) + H.r[j - P] : '').padEnd(w, '.'))]), nx = H.n[0] + P, ny = H.n[1] + P;
   if (!M.half) for (let y = Math.max(brim + 1, -8); y <= 0; y++) for (let x = -3; x < 9; x++) if ('WLK'.includes(a[ny + y][nx + x])) a[ny + y][nx + x] = '.';      // the face behind it
   M.r.forEach((r, j) => { const y = j - M.n[1] + dy; if (y > brim) [...r].forEach((c, i) => { if (c !== '.') a[ny + y][nx + i - M.n[0]] = c }) });
-  return masked.kept[key] = { n: [nx, ny], r: a.map(r => r.join('')) };
+  /* cut the empty margin off again: a head that lies on the ground is laid down by the edge of its picture. drop: how far the mask hangs below the neck */
+  const inkRow = a.map(r => r.some(c => c !== '.')), y0 = inkRow.indexOf(true), y1 = inkRow.lastIndexOf(true), cols = a[0].map((_, x) => a.some(r => r[x] && r[x] !== '.')), x0 = cols.indexOf(true), x1 = cols.lastIndexOf(true);
+  return masked.kept[key] = { n: [nx - x0, ny - y0], drop: y1 - ny, r: a.slice(y0, y1 + 1).map(r => r.slice(x0, x1 + 1).join('')) };
 }
 masked.kept = {};

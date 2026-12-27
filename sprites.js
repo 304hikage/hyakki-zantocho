@@ -1055,7 +1055,7 @@ function drawFighter(id, pn, wv, rank, alt, G) {
   if (lie) {
     const r = H.r, w = Math.max(...r.map(z => z.length)), rot = [];
     for (let i = w - 1; i >= 0; i--) { let z = ''; for (let j = r.length - 1; j >= 0; j--) z += r[j][i] || '.'; rot.push(z) }
-    b.part(t => t.stamp(rot, nk[0], -w), 9);
+    b.part(t => t.stamp(rot, nk[0] - (H.drop | 0), -w), 9);
   } else b.part(t => t.stamp(H.r, Math.round(hd[0]) - H.n[0], Math.round(hd[1]) - H.n[1] + 1), 9);
   if (B.teru) { const [x, y] = lie ? [nk[0], -8] : [nk[0], nk[1] + 1]; b.part(t => lie ? t.cap(x, y - 5, x, y + 5, 1.5, 1.5, 9) : t.cap(x - 5, y, x + 6, y, 1.6, 1.6, 9), R_); if (!lie) { b.part(t => { t.line(x + 4, y + 1, x + 6 + ww * .5, y + 9, 9, .5); t.line(x + 3, y + 1, x + 1 + ww * .5, y + 10, 9, .5) }, R_); b.part(t => { t.disc(x + 1, y, 1.5, 9); t.disc(x + 6, y, 1.5, 9) }, R_) } }
   if (B.umb) {          // 唐傘: the umbrella is the body, one eye and a tongue
