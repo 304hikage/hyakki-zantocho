@@ -59,13 +59,18 @@ const YABANE = (x, y) => { const u = md(x + 2, 5), l = md((x + 2) / 5, 2), c = u
 const ROBE = [[W_, L_], [D_, D_], [R_, R_], [L_, D_], [CHECK(W_, D_), 0], [STRIPE(W_, D_), 0], [SCALE(R_, W_), 0], [DOTS(R_, W_), 0], [BAND(R_, W_), 0], [CHECK(R_, D_), 0], [DOTS(W_, D_), 0], [(x, y) => y < -9 ? R_ : W_, 0], [(x, y) => { const a = Math.abs(x + 1), c = Math.abs(y + 9); return md(a + c, 6) === 0 || a === 0 || c === 0 || a === c ? W_ : D_ }, 0], [DICE, 0], null, [YABANE, 0], [D_, K], [(x, y) => x > -2 ? md(x, 4) < 2 ? R_ : W_ : D_, 0],
   [(x, y) => md(Math.floor((x + y + 60) / 5) + Math.floor((x - y + 60) / 5), 2) ? K : W_, 0], [(x, y) => md(x, 4) === 0 && md(y, 4) < 2 ? W_ : D_, 0], [R_, D_], [R_, D_], [W_, L_], [W_, L_],      // 曲芸師, 火消し, 令嬢, 猛獣使い, 海の王, 料理人
   [D_, K], [D_, D_], [W_, L_], [R_, D_], [W_, L_], [W_, L_], [D_, K], [D_, D_], [W_, L_]];      // the nine robes sewn only at 仕立屋
-const HAKAMA = [D_, W_, R_, L_, STRIPE(D_, L_), CHECK(D_, L_), STRIPE(R_, W_), (x, y) => y > 10 ? R_ : D_, (x, y) => y > 8 && md(x + y, 6) < 3 ? W_ : D_, , L_, W_, STRIPE(R_, W_), W_, STRIPE(W_, K), SCALE(R_, K), (x, y) => md(Math.floor(x / 2) + Math.floor(y / 2), 2) ? W_ : D_];
+/* a scatter that is the same every time */
+const SPECK = (x, y) => md(x * 73 + y * 151 + x * y * 31, 97);
+const HAKAMA = [D_, W_, R_, L_, STRIPE(D_, L_), CHECK(D_, L_), STRIPE(R_, W_), (x, y) => y > 10 ? R_ : D_, (x, y) => y > 8 && md(x + y, 6) < 3 ? W_ : D_, , L_, W_, STRIPE(R_, W_), W_, STRIPE(W_, K), SCALE(R_, K), (x, y) => md(Math.floor(x / 2) + Math.floor(y / 2), 2) ? W_ : D_,
+  /* sewn only at 仕立屋. For these y is counted from the ground (0) upwards (negative), so a hem stays a hem in every stance */
+  D_, (x, y) => y === -9 || y === -10 ? W_ : R_, D_, (x, y) => SPECK(Math.floor(x / 2), Math.floor(y / 2)) < (y > -6 ? 62 : y > -10 ? 34 : y > -15 ? 14 : 4) ? md(Math.floor(x / 2) + Math.floor(y / 2) * 2, 3) ? W_ : R_ : D_,
+  (x, y) => -y < [0, 10, 18][Math.min(2, BLOOD)] + [0, 2, 3, 1, 0, 1][md(x, 6)] * (BLOOD ? 1 : 0) ? R_ : W_, D_, (x, y) => SPECK(x, y) < 5 ? W_ : Math.abs(x * .7 - y - 13) < 3 && md(x + y, 2) ? L_ : D_, (x, y) => y < -15 ? R_ : y < -8 ? W_ : CHECK(D_, L_)(x, y), R_];
 /* cloth cut to order by お絹: a weave and two colours packed into one number (see CLOTH in gear.js). It hangs in the last place of each list */
 const GRID = (a, b) => (x, y) => md(x, 6) === 0 || md(y, 6) === 0 ? b : a, SLANT = (a, b) => (x, y) => md(x + y, 6) < 3 ? a : b;
 const DYE = [W_, D_, R_, L_], WEAVE = [null, CHECK, (a, b) => STRIPE(a, b, 6), BAND, SCALE, DOTS, GRID, SLANT];
 const clothOf = n => { const a = DYE[n >> 3 & 3], b = DYE[n >> 5 & 3], w = WEAVE[n & 7]; return w && a !== b ? [w(b, a), 0] : [a, a === W_ ? L_ : a === L_ ? D_ : a] };
 /* the ground colour of each robe and hakama. A new colour changes places with it, so a pattern stays a pattern */
-const BASECLOTH = [[W_, D_, R_, L_, D_, D_, R_, W_, R_, R_, D_, R_, D_, D_, 0, R_, D_, D_, W_, D_, R_, R_, W_, W_, D_, D_, W_, R_, W_, W_, D_, D_, W_], [D_, W_, R_, L_, D_, D_, R_, D_, D_, 0, L_, W_, R_, W_, W_, R_, W_]], DYED = [0, W_, R_, D_, L_];
+const BASECLOTH = [[W_, D_, R_, L_, D_, D_, R_, W_, R_, R_, D_, R_, D_, D_, 0, R_, D_, D_, W_, D_, R_, R_, W_, W_, D_, D_, W_, R_, W_, W_, D_, D_, W_], [D_, W_, R_, L_, D_, D_, R_, D_, D_, 0, L_, W_, R_, W_, W_, R_, W_, D_, R_, D_, D_, W_, D_, D_, R_, R_]], DYED = [0, W_, R_, D_, L_];
 const groundOf = (k, G) => BASECLOTH[k][G[2 + k]] || DYE[G[8 + k] >> 3 & 3];
 const redo = (c, k, G) => { const t = DYED[SEW(G)[k * 3]], g = groundOf(k, G), f = Array.isArray(c) ? c[0] : c; if (!t || t === g) return c; const n = typeof f === 'function' ? (x, y) => { const v = f(x, y); return v === g ? t : v === t ? g : v } : t; return Array.isArray(c) ? [n, typeof n === 'function' ? 0 : t === W_ ? L_ : t === L_ ? D_ : t] : n };
 const robeOf = G => redo(ROBE[G[2]] || clothOf(G[8] | 0), 0, G), hakamaOf = G => redo(HAKAMA[G[3]] || clothOf(G[9] | 0)[0], 1, G);
