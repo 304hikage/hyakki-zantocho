@@ -846,10 +846,15 @@ function drawFighter(id, pn, wv, rank, alt, G) {
   /* 大蝦蟇 */
   const toad = () => {
     if (lie) { b.part(t => { t.cap(-16, -7, 14, -7, 8, 7, 9); t.cap(-20, -12, -26, -19, 3, 2, 9); t.cap(16, -12, 22, -20, 2.6, 2, 9) }, top[0], top[1], .3); b.part(t => t.cap(-10, -11, 10, -11, 3.4, 3, 9), W_); b.part(t => t.cap(18, -3, 34, -1, 1.6, 1.2, 9), R_); return }
-    const x = hip[0], low = pn === 'kneel0' ? 6 : 0, up = fast ? 3 : 0, open = /^(act|wind|rec|def|parry|feint)/.test(pn), y = low - up;
+    const x = hip[0], low = pn === 'kneel0' ? 6 : 0, up = fast ? 3 : 0, open = q.yell || /^(act|wind|rec|def|parry|feint)/.test(pn), y = low - up, sac = q.sac || 0;
     b.part(t => { t.cap(x - 17, -13 + low, x - 5, -8, 8, 5, 9); t.cap(x - 8, -5, x - 20 - (fast ? 7 : 0), -2, 3, 2, 9); t.cap(x - 24 - (fast ? 7 : 0), -2, x - 14, -2, 1.8, 1.8, 9) }, top[1]);
     b.part(t => { t.cap(x - 13, -16 + y, x + 5, -20 + y, 12, 11, 9) }, top[0], top[1], .34); b.part(t => t.cap(x + 1, -9 + low, x + 9, -11 + y, 6, 6, 9), W_);
     b.part(t => { t.cap(x + 3, -13 + y, x + 9, -5, 4, 3, 9); t.cap(x + 8, -2, x + 15, -2, 2, 1.6, 9) }, top[0]);
+    if (sac) {      // the skin under the jaw, blown up: it hangs from the whole length of the mouth and is the same skin as the belly
+      const X = x + 9 + sac * 4, Y = -19 + y + sac * 3, a = 11 + sac * 6, e = 4 + sac * 11, bag = (t, m) => { for (let j = -4; j <= e; j += .5) { const w = (a - m) * Math.sqrt(Math.max(0, 1 - (j / (e - m * .6)) ** 2)); if (j < e - m * .6 && Y + j < -1) for (let i = -w; i <= w; i += .5) t.set(X + i, Y + j, 9) } };
+      b.part(t => bag(t, 0), top[0], top[1], .22); for (let j = -2; j < e - 3; j++) { const w = (a - 3.4) * Math.sqrt(Math.max(0, 1 - (j / (e - 2)) ** 2)); for (let i = -w; i <= w; i++) if (Y + j < -3 && i > w * .3 && i < w * .8 && j > 0 && j < e * .5) b.set(X + i, Y + j, W_) }
+      for (const v of [.42, .7]) for (let i = -a * .55; i <= a * .6; i++) { const j = e * v * Math.sqrt(Math.max(0, 1 - (i / a) ** 2)); if ((Math.round(i) & 3) !== 3 && Y + j < -4) b.set(X + i, Y + j, D_) }
+    }
     b.part(t => { t.cap(x + 1, -27 + y, x + 13, -26 + y, 8.5, 6.5, 9); if (open) t.cap(x + 4, -18 + y, x + 14, -18 + y, 3.6, 3, 9) }, top[0], top[1], .2);
     if (open) { b.part(t => t.poly([[x + 4, -25 + y], [x + 20, -25 + y], [x + 17, -18 + y], [x + 5, -19 + y]], 9), K); b.line(x + 5, -26 + y, x + 19, -25 + y, R_) } else { b.line(x + 3, -22 + y, x + 12, -21 + y, K); b.line(x + 12, -21 + y, x + 19, -24 + y, K); b.line(x + 4, -21 + y, x + 12, -20 + y, W_) }
     for (const [ex, ey] of [[4, -36], [12, -34]]) { b.part(t => t.disc(x + ex, ey + y, 4.2, 9), W_); b.disc(x + ex + 1.4, ey + y + .4, 1.7, rank >= 3 ? R_ : K); b.line(x + ex - 4, ey + y - 3, x + ex + 3, ey + y - 4, D_) }
