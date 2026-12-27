@@ -275,6 +275,7 @@ const CUTS = [[['元の形', 0, '縫った時の　ままです。'], ['袖な�
   [['元の形', 0, '縫った時の　ままです。'], ['着流し', 90, '裾まで　すとんと　一枚。'], ['裁着', 80, 'ひざ下を　しぼります。'], ['短袴', 60, 'すねが　出ます。'], ['大広袴', 100, '裾が　床を　はきます。'], ['破れ裾', 70, 'わざと　破きました。'], ['洋袴', 120, '細い　異国の　形。']]];
 /* the cuts from 7 on are not for sale as a cut: each is a robe of its own (24 and up in 衣), sewn at 仕立屋 and nowhere else. Its cut is part of it; colour and crest can still be changed */
 const PLAINCUTS = 7, SEWN0 = 24; CUTS[0].slice(PLAINCUTS).forEach((c, i) => Object.assign(GEAR[2].items[SEWN0 + i], { made: 1, cut: PLAINCUTS + i, fee: c[1] }));
+const WOLFROBE = SEWN0 + 2; GEAR[2].items[WOLFROBE].past = 1;      // 影違いの衣 is sewn no more: its wolf became the 所作 影が化ける. Whoever has the robe keeps it
 /* and a hakama to go with each of the nine, in the same order (17 and up in 袴). See HAKAMA in dress.js and trim() in sprites.js */
 const LEGS0 = 17; [140, 140, 160, 140, 140, 160, 140, 130, 120].forEach((fee, i) => Object.assign(GEAR[3].items[LEGS0 + i], { made: 1, fee }));
 const CRESTS = [['なし', 0], ['日の丸', 50, ['.RRR.', 'RRRRR', 'RRRRR', 'RRRRR', '.RRR.']], ['三日月', 50, ['..WW.', '...WW', '...WW', 'W.WWW', '.WWW.']], ['桜', 60, ['.W.W.', 'WWWWW', '.WRW.', 'WWWWW', '.W.W.']], ['蜘蛛', 60, ['W.W.W', '.WWW.', 'WWRWW', '.WWW.', 'W.W.W']],

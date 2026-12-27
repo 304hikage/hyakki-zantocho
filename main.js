@@ -882,7 +882,7 @@ const WAYS = [['納刀', 0, '', ['刀を納めるだけ。', '一番、難しい
 /* the list at the teahouse, five to a page. What belongs to a foe (q[2]) is for that foe alone for now: add q => q[2] here and drop the test in manners() to teach it again */
 const WAYPAGES = [q => !q[2]].flatMap(f => { const l = WAYS.map((q, i) => i).filter(i => f(WAYS[i])); return Array.from({ length: Math.ceil(l.length / 5) }, (_, k) => l.slice(k * 5, k * 5 + 5)) });
 function manners() {
-  const o = SAVE.way && typeof SAVE.way === 'object' ? SAVE.way : {}, has = Array.isArray(o.own) ? o.own : [], own = WAYS.map((q, i) => i).filter(i => !i || !WAYS[i][2] && has.includes(i)); return SAVE.way = { own, on: own.includes(o.on) ? o.on : 0 };
+  const o = SAVE.way && typeof SAVE.way === 'object' ? SAVE.way : {}, has = Array.isArray(o.own) ? o.own : [], own = WAYS.map((q, i) => i).filter(i => !i || !WAYS[i][2] && has.includes(i) || i === 25 && SAVE.own[2].includes(WOLFROBE)); return SAVE.way = { own, on: own.includes(o.on) ? o.on : 0 };
 }
 const gained = it => it + 'を　六文屋が仕入れた';
 const Lessons = () => {
@@ -902,9 +902,9 @@ const Lessons = () => {
   } };
 };
 const Tailor = () => counter('仕立屋', 4, SEWROOM, n => pickOne(THREAD.hello, n), s => [{ t: '新しい服を　仕立てる', go: () => go(Sewing()) }, { t: '色や形を　変える', go: () => go(Remake()) }, { t: '見本帳を　見る', go: () => go(Swatch()) }, { t: 'お絹と　話す', go: () => s.speak(pickOne(THREAD.talk, s.n())) }, { t: '町へ　もどる', go: () => go(Town(4)) }], { y: 33, dy: 18 });
-/* 仕立てる makes a garment that did not exist: a robe or hakama of one's own pattern, or one of the nine robes and nine hakama no other shop has. Changing what one owns is Remake */
+/* 仕立てる makes a garment that did not exist: a robe or hakama of one's own pattern, or one of the robes and hakama no other shop has. Changing what one owns is Remake */
 function Sewing() {
-  const parts = i => { const n = SAVE.eq[8 + i], own = SAVE.own[2 + i].includes([14, 9][i]); return own ? [n & 7, n >> 3 & 3, n >> 5 & 3] : [1, 1, i ? 0 : 2] }, P = [parts(0), parts(1)], ONES = CUTS[0].slice(PLAINCUTS).flatMap((c, i) => [[2, SEWN0 + i], [3, LEGS0 + i]]);      // each robe, then the hakama made to go with it
+  const parts = i => { const n = SAVE.eq[8 + i], own = SAVE.own[2 + i].includes([14, 9][i]); return own ? [n & 7, n >> 3 & 3, n >> 5 & 3] : [1, 1, i ? 0 : 2] }, P = [parts(0), parts(1)], ONES = CUTS[0].slice(PLAINCUTS).flatMap((c, i) => [[2, SEWN0 + i], [3, LEGS0 + i]]).filter(([s, n]) => !GEAR[s].items[n].past);      // each robe, then the hakama made to go with it
   let k = 0, said = ['柄と色を　選んでね。', '強さは　同じですわ。'];
   const one = () => k > 1 ? GEAR[ONES[k - 2][0]].items[ONES[k - 2][1]] : 0, slot = () => k > 1 ? ONES[k - 2][0] : 2 + k, code = i => { const [w, a, b] = P[i]; return w | a << 3 | (w ? b : 0) << 5 }, spot = () => k > 1 ? ONES[k - 2][1] : [14, 9][k], own = () => SAVE.own[slot()].includes(spot()), same = () => own() && (!!one() || SAVE.eq[8 + k] === code(k)), worn = () => SAVE.eq[slot()] === spot() && !SAVE.eq[6];
   const set = j => v => { const q = P[k], old = q[j]; q[j] = v; said = null; if (j && q[0] && q[1] === q[2]) { const d = (v - old + 4) % 4 === 1 ? 1 : 3; q[j] = (v + d) % 4 } if (!j && q[1] === q[2]) q[2] = (q[2] + 1) % 4 }, Q = () => P[k] || P[0];
@@ -927,7 +927,7 @@ function wayTo(i, n) {
 }
 function Swatch() {
   stock();
-  return trying(closet({ title: '見本帳', from: 1, fresh: 1, count: () => '', list: i => Object.keys(GEAR[i].items).map(Number), shade: shadow, mark: (i, n) => SAVE.own[i].includes(n) ? W_ : forSale(i, n) ? L_ : D_,
+  return trying(closet({ title: '見本帳', from: 1, fresh: 1, count: () => '', list: i => Object.keys(GEAR[i].items).map(Number).filter(n => !GEAR[i].items[n].past || SAVE.own[i].includes(n)), shade: shadow, mark: (i, n) => SAVE.own[i].includes(n) ? W_ : forSale(i, n) ? L_ : D_,
     name: (i, n) => shadow(i, n) && GEAR[i].items[n].foe !== undefined && !SAVE.met.includes(GEAR[i].items[n].foe) ? '？？？' : GEAR[i].items[n].name, lines: (i, n) => shadow(i, n) ? wayTo(i, n) : SAVE.own[i].includes(n) ? GEAR[i].items[n].say : [GEAR[i].items[n].say[0], SAVE.shop.list.some(q => q[0] === i && q[1] === n) ? '今　六文屋に　あります。' : '六文屋に　並ぶのを待つ。'], back: () => go(Tailor()),
     button(i, n) { return [shadow(i, n) ? 'まだ　手に入らない' : !SAVE.own[i].includes(n) ? '六文屋の品　' + GEAR[i].items[n].cost + '文' : SAVE.eq[i] === n && !(isCloth(i) && SAVE.eq[6]) ? '装備中' : '持っている', 0] }, ok() { SND.play('no') } }), () => 1);
 }
