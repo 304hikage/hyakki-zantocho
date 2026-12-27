@@ -208,7 +208,7 @@ const BODY_OF = {
   nobushi: { top: [D_, D_], leg: ['hak', L_, D_], arm: [L_, D_], skin: W_, plate: 1 },
   kappa:   { top: [L_, D_], leg: ['bare', L_, D_, 3], arm: [L_, D_, 2.6], skin: L_, shell: 1 },
   gasha:   { top: [D_, D_], leg: ['bone', W_, L_, 1.4], arm: [W_, L_, 1.4], skin: W_, ribs: 1 },
-  tengu:   { top: [W_, L_], leg: ['hak', L_, D_], arm: [W_, L_], skin: R_, wing: 1, pom: 1 },
+  tengu:   { top: [W_, L_], leg: ['hak', L_, D_], arm: [W_, L_], skin: R_, pom: 1 },
   kitsune: { top: [W_, L_], leg: ['hak', R_, R_], arm: [W_, L_], skin: W_, tails: 1 },
   oni:     { top: [R_, R_], leg: ['bare', R_, R_, 4.4], arm: [R_, R_, 4.2], skin: R_, tiger: 1, k: 1.22, blade: 42, club: 1 },
 };
@@ -552,11 +552,6 @@ function drawFighter(id, pn, wv, rank, alt, G) {
   const sh = [nk[0] - 1, nk[1] + 4 * k], ww = [0, 1, 0, -1][wv], ang = Math.atan2(nk[1] - hip[1], nk[0] - hip[0]);
   const nx = -Math.sin(ang), ny = Math.cos(ang);                       // across the torso
   /* behind the body */
-  if (B.wing && !q.fly) {      // folded: long quills below, short ones over them, the bone along the top
-    const f = fast ? 9 : ww * 1.6, w = [sh[0] - 17, sh[1] - 17 - f], quill = (p, to, r, c, z) => { b.part(t => { const m = [p[0] + (to[0] - p[0]) * .6, p[1] + (to[1] - p[1]) * .6]; t.cap(...p, ...m, r * .7, r, 9); t.cap(...m, ...to, r, .5, 9) }, c); b.line(...p, p[0] + (to[0] - p[0]) * .8, p[1] + (to[1] - p[1]) * .8, z) };
-    for (const [i, x, y] of [[0, -9, 17], [1, -15, 16], [2, -21, 13], [3, -27, 9], [4, -32, 3], [5, -36, -4], [6, -37, -12]]) quill([w[0] + 9 - i * 1.6, w[1] + 9 - i * 1.2], [sh[0] + x, sh[1] + y - f * i * .16], 2.4, D_, L_);
-    for (const [i, x, y] of [[0, -9, 5], [1, -15, 2], [2, -21, -3], [3, -26, -9]]) quill([w[0] + 8 - i * 2, w[1] + 4 - i], [sh[0] + x, sh[1] + y - f * .5], 2, L_, D_);
-    b.part(t => { t.cap(sh[0] - 1, sh[1] + 1, w[0] + 5, w[1] + 1, 2.4, 2.2, 9); t.cap(w[0] + 5, w[1] + 1, w[0] - 6, w[1] + 1, 2.2, 1.2, 9) }, W_, L_, .3) }
   /* 小夜, angry: every tail burns at the end */
   const flame = (x, y, w, l) => { const s = [0, 1.6, 0, -1.6][(wv + Math.abs(Math.round(x))) % 4] + (fast ? -4 : 0), P = (f, c) => b.part(t => { t.disc(x, y - w * .3 * f, w * f, 9); t.poly([[x - w * f, y - w * .4 * f], [x - w * .75 * f, y - l * .45 * f], [x - w * .1 + s * f, y - l * f], [x + w * .45 * f, y - l * .5 * f], [x + w * .85 * f + s * .4, y - l * .62 * f], [x + w * f, y - w * .3 * f]], 9) }, c); P(1, R_); const v = w * .5; b.disc(x, y - w * .2, v, W_); b.poly([[x - v, y - w * .3], [x + s * .5, y - l * .5], [x + v, y - w * .3]], W_) };
   /* お澄, angry: her white train turns to the red of fallen camellias */
@@ -996,12 +991,7 @@ function drawFighter(id, pn, wv, rank, alt, G) {
     b.part(t => t.stamp(rot, nk[0], -w), 9);
   } else b.part(t => t.stamp(H.r, Math.round(hd[0]) - H.n[0], Math.round(hd[1]) - H.n[1] + 1), 9);
   if (B.teru) { const [x, y] = lie ? [nk[0], -8] : [nk[0], nk[1] + 1]; b.part(t => lie ? t.cap(x, y - 5, x, y + 5, 1.5, 1.5, 9) : t.cap(x - 5, y, x + 6, y, 1.6, 1.6, 9), R_); if (!lie) { b.part(t => { t.line(x + 4, y + 1, x + 6 + ww * .5, y + 9, 9, .5); t.line(x + 3, y + 1, x + 1 + ww * .5, y + 10, 9, .5) }, R_); b.part(t => { t.disc(x + 1, y, 1.5, 9); t.disc(x + 6, y, 1.5, 9) }, R_) } }
-  if (B.umb && q.umb) {      // it opens itself: the ribs swing up and the paper is stretched into a dome
-    const v = q.umb, c = [nk[0] + 1, nk[1] + 14 - 13 * v], w = 20 + 17 * v, h0 = 41 - 11 * v, P = (n, y) => [c[0] + n * w * Math.sin(Math.acos(1 - y) * (.45 + .55 * v) + (1 - v) * .8 * y), c[1] - h0 * (1 - y)];
-    b.part(t => { for (let y = 0; y <= h0; y++) { const z = y / h0, W0 = w * (v > .9 ? Math.sqrt(1 - (1 - z) ** 2) : z * (1 - v) + Math.sqrt(1 - (1 - z) ** 2) * v); for (let x = -Math.round(W0); x <= W0; x++) t.set(c[0] + x, c[1] - h0 + y, Math.floor((Math.asin(Math.max(-1, Math.min(1, x / (W0 + .6)))) / Math.PI + .5) * 7 + (q.spin || 0)) % 2 ? W_ : R_) } for (let i = -3; i <= 3; i++) { const x = c[0] + i * w * .285; t.disc(x, c[1], 2, (i + 9 + (q.spin ? 1 : 0)) % 2 ? W_ : R_) } }, R_);
-    for (const z of [.55]) for (let x = -w; x <= w; x++) { const y = h0 * (1 - z * Math.sqrt(Math.max(0, 1 - (x / w) ** 2))) ; if (md(Math.round(x), 3) === 0 && Math.abs(x) < w * .8) b.set(c[0] + x, c[1] - h0 + y, K) }
-    b.part(t => t.line(c[0], c[1] - h0 - 5, c[0], c[1] - h0, 9, 1), D_); b.part(t => t.disc(c[0] + 8, c[1] - 11, 6.4, 9), W_); b.part(t => t.disc(c[0] + 10, c[1] - 11, 2.4, 9), rank >= 3 ? R_ : K);
-  } else if (B.umb) {          // 唐傘: the umbrella is the body, one eye and a tongue
+  if (B.umb) {          // 唐傘: the umbrella is the body, one eye and a tongue
     const n = lie ? [[nk[0] + 24, -6], [nk[0] - 12, -20], [nk[0] - 14, -1]] : [[nk[0] - 1, nk[1] - 27], [nk[0] + 19, nk[1] + 13], [nk[0] - 21, nk[1] + 13]];
     b.part(t => { for (let i = 0; i < 6; i++) { const f = u => [n[2][0] + (n[1][0] - n[2][0]) * u, n[2][1] + (n[1][1] - n[2][1]) * u + (lie ? 0 : Math.sin(u * Math.PI) * 3)]; t.poly([n[0], f(i / 6), f((i + 1) / 6)], i % 2 ? W_ : R_) } }, R_);
     if (!lie) { b.part(t => t.line(n[0][0], n[0][1] - 5, n[0][0], n[0][1], 9, 1), D_); b.part(t => t.disc(nk[0] + 4, nk[1] - 3, 6, 9), W_); b.part(t => t.disc(nk[0] + 6, nk[1] - 3, 2.2, 9), rank >= 3 ? R_ : K)}
