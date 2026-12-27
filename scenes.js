@@ -17,95 +17,172 @@ const seeded = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 function ridge(g, c, y, amp, seed, end = GROUND) { const r = seeded(seed), a = [r() * 6, r() * 6, r() * 6]; for (let x = 0; x < VW; x++) { const h = Math.round(y - amp * (Math.sin(x / 47 + a[0]) + .5 * Math.sin(x / 19 + a[1]) + .22 * Math.sin(x / 7 + a[2]))); rect(g, c, x, h, 1, end - h) } }
 function floor(g, near = .12, far = .42) { shade(g, 0, GROUND - 4, VW, VH, (x, y) => far + (near - far) * Math.min(1, (y - GROUND + 4) / 14)); rect(g, W_, 0, GROUND - 4, VW, 1) }
 
+/* what the places are built from: a filled shape, a line, a tiled roof whose eaves turn up, stones and tufts on the ground */
+const BG = {
+  poly(g, c, p) { const ys = p.map(q => q[1]); for (let y = Math.round(Math.min(...ys)); y <= Math.max(...ys); y++) { const xs = []; p.forEach(([ax, ay], i) => { const [bx, by] = p[(i + 1) % p.length], v = y + .01; if ((ay <= v) !== (by <= v)) xs.push(ax + (v - ay) / (by - ay) * (bx - ax)) }); xs.sort((a, b) => a - b); for (let i = 0; i + 1 < xs.length; i += 2) rect(g, c, Math.round(xs[i]), y, Math.round(xs[i + 1]) - Math.round(xs[i]) + 1, 1) } },
+  line(g, c, x0, y0, x1, y1, w = 1) { const n = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)))); for (let i = 0; i <= n; i++) rect(g, c, x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, w, w) },
+  /* x0..x1 the ridge, y0..y1 ridge to eaves, o how far the eaves reach out */
+  roof(g, x0, x1, y0, y1, o, c = D_, edge = L_, tile = 5) {
+    const h = y1 - y0, L = j => x0 - o * Math.pow(j / h, 1.5), R = j => x1 + o * Math.pow(j / h, 1.5);
+    for (let j = 0; j <= h; j++) rect(g, c, L(j), y0 + j, R(j) - L(j) + 1, 1);
+    if (tile) for (let i = 0, n = Math.round((x1 - x0 + o) / tile); i <= n; i++) for (let j = 1; j < h; j++) rect(g, K, L(j) + (R(j) - L(j)) * i / n, y0 + j, 1, 1);
+    rect(g, K, x0 - 2, y0 - 2, x1 - x0 + 5, 3); rect(g, edge, x0 - 1, y0 - 2, x1 - x0 + 3, 1); rect(g, K, L(h), y1 + 1, R(h) - L(h) + 1, 2);
+    for (let x = Math.round(L(h)); x <= R(h); x++) rect(g, x % 3 ? edge : K, x, y1, 1, 1); for (const [x, d] of [[L(h), -1], [R(h), 1]]) { rect(g, edge, x + d, y1 - 1, 1, 1); rect(g, edge, x + d * 2, y1 - 2, 1, 1) }
+  },
+  grit(g, seed, a = D_, b = L_, n = 34) { const r = seeded(seed); for (let i = 0; i < n; i++) { const x = r() * 316, y = 151 + Math.pow(r(), .8) * 27, w = 1 + r() * (y - 146) / 9; rect(g, K, x, y + 1, w + 1, 1); rect(g, r() < .7 ? a : b, x, y, w, 1); if (r() < .3) { rect(g, a, x - 2, y - 2, 1, 2); rect(g, a, x, y - 3, 1, 3) } } },
+  /* a pine: a bent trunk with flat pads of needles */
+  pine(g, x, y, h, d, c = K, rim = 0) { const X = v => x + d * (Math.sin(v * 3.4) * h * .13 + v * h * .12); for (let v = 0; v < 1; v += .5 / h) rect(g, c, X(v), y - v * h, Math.max(1, (1 - v) * h * .07 + 1), 1); for (const [v, o, w] of [[.42, 1, .3], [.55, -1, .34], [.7, 1, .32], [.82, -1, .28], [1, 0, .3]]) { const cx = X(v) + o * h * .2, cy = y - v * h, l = w * h; BG.line(g, c, X(v - .06), y - (v - .06) * h, cx, cy + 1); for (let i = -l; i <= l; i++) { const t = Math.sqrt(1 - (i / l) ** 2) * h * .07 + (Math.round(cx + i) * 7 % 3) * .5; rect(g, c, cx + i, cy - t, 1, t + 1.5); if (rim && Math.round(cx + i) % 4) rect(g, rim, cx + i, cy - t - (rim === W_ ? 1 : 0), 1, rim === W_ ? 2 : 1) } } },
+};
+
 const SCENES = {
-  waste(g) {
+  waste(g) {      // an old battlefield at sunset
     shade(g, 0, 0, VW, GROUND, (x, y) => .02 + Math.pow(y / GROUND, 2.2) * .62);
     discB(g, R_, 160, 96, 48, j => j > 8 && (j - 8) % 9 < Math.min(5, (j - 4) / 8));
-    ridge(g, D_, 126, 7, 11); ridge(g, K, 137, 5, 29); floor(g);
+    for (const [x, y, w] of [[96, 78, 66], [180, 66, 58], [30, 58, 44], [252, 84, 52], [120, 91, 40]]) for (let j = 0; j < 3; j++) { const a = [6, 0, 14][j], b = [9, 3, 20][j]; rect(g, j === 1 ? K : D_, x + a, y + j, w - a - b, 1) }
+    ridge(g, D_, 126, 7, 11); for (let x = 0; x < VW; x++) { const r = seeded(11), a = [r() * 6, r() * 6, r() * 6], h = Math.round(126 - 7 * (Math.sin(x / 47 + a[0]) + .5 * Math.sin(x / 19 + a[1]) + .22 * Math.sin(x / 7 + a[2]))); if (Math.abs(x - 160) < 92 && (x * 5) % 7 < 5) rect(g, Math.abs(x - 160) < 46 ? R_ : L_, x, h, 1, 1) }
+    ridge(g, K, 137, 5, 29); BG.pine(g, 30, 146, 58, 1); BG.pine(g, 300, 146, 34, -1);
+    for (const [x, h, k, t] of [[70, 20, 0, 3], [92, 15, 1, -3], [118, 11, 0, -2], [206, 13, 1, 3], [232, 22, 2, 4], [252, 14, 0, -3], [276, 17, 1, 2]]) {      // blades, arrows and a torn banner left standing
+      BG.line(g, K, x, 146, x + t, 146 - h, 2); BG.line(g, L_, x, 145, x + t, 146 - h);
+      if (k === 0) { BG.line(g, L_, x + t - 3, 150 - h, x + t + 3, 149 - h); rect(g, K, x + t, 143 - h, 2, 4) } else if (k === 1) for (let j = 0; j < 4; j++) rect(g, W_, x + t - 1 + j % 2, 146 - h + j, 3 - j % 2, 1); else for (let j = 0; j < 12; j++) rect(g, R_, x + t + 2, 146 - h + j, 11 - (j > 7 ? (j * 5) % 7 : 0) + Math.sin(j / 3) * 2, 1) }
+    floor(g); BG.grit(g, 301);
   },
   river(g) {
     shade(g, 0, 0, VW, 104, (x, y) => .03 + y / 104 * .22 + Math.max(0, .3 - Math.hypot(x - 238, y - 44) / 190));
-    discB(g, W_, 238, 44, 19); discB(g, L_, 232, 40, 3); discB(g, L_, 244, 50, 4);
-    ridge(g, K, 96, 6, 7, 108);
-    shade(g, 0, 104, VW, GROUND, (x, y) => .1 + (y - 104) / 46 * .16);
-    for (let y = 106; y < 146; y += 3) { const w = 6 + ((y * 13) % 17); rect(g, W_, 238 - w / 2 + ((y * 7) % 9) - 4, y, w, 1) }
-    for (let x = 0; x < 150; x++) {                          // arched bridge
-      const h = 112 - Math.round(20 * Math.sin((x + 12) / 170 * Math.PI)); rect(g, K, x, h, 1, 7); rect(g, L_, x, h, 1, 1); rect(g, R_, x, h - 11, 1, 2);
-      if (x % 18 === 4) { rect(g, R_, x, h - 14, 2, 14); rect(g, K, x + 2, h - 14, 1, 14) } if (x % 40 === 20) rect(g, K, x, h, 4, 34);
-    }
-    const r = seeded(5); for (let i = 0; i < 15; i++) { const x = 252 + i * 5, l = 40 + r() * 62; for (let y = 0; y < l; y++) rect(g, y % 5 < 2 ? D_ : K, x + Math.sin(y / 17 + i) * 3, y, y % 5 < 2 ? 3 : 1, 1) }
-    floor(g, .1, .36);
+    discB(g, W_, 238, 44, 19); for (const [x, y, r] of [[232, 40, 3], [244, 50, 4], [240, 35, 2], [229, 50, 2]]) discB(g, L_, x, y, r); for (const [x, y, w] of [[206, 55, 40], [230, 58, 44], [214, 31, 22]]) { rect(g, D_, x + 5, y - 1, w - 14, 1); rect(g, K, x, y, w, 1); rect(g, D_, x + 9, y + 1, w - 15, 1) }
+    ridge(g, D_, 94, 5, 19, 108); ridge(g, K, 98, 4, 7, 108); { const r = seeded(8); for (let x = 150; x < 322; x += 5 + r() * 6) discB(g, K, Math.round(x), 101 - Math.round(r() * 5), 3 + Math.round(r() * 3)) }
+    for (const [x, w] of [[172, 15], [197, 11]]) { BG.poly(g, K, [[x - 3, 98], [x + 3, 90], [x + w - 3, 90], [x + w + 3, 98]]); rect(g, K, x, 98, w, 6); rect(g, D_, x + 2, 90, w - 4, 1); rect(g, W_, x + 4, 100, 2, 2) }
+    shade(g, 0, 104, VW, GROUND, (x, y) => .1 + (y - 104) / 46 * .16); rect(g, D_, 150, 104, 170, 1);
+    for (let y = 106; y < 146; y += 3) { const w = 6 + ((y * 13) % 17); rect(g, W_, 238 - w / 2 + ((y * 7) % 9) - 4, y, w, 1); if (y % 2) rect(g, L_, 238 + ((y * 11) % 31) - 24, y + 1, 5, 1) }
+    BG.poly(g, K, [[184, 121], [190, 126], [212, 126], [220, 119], [212, 123], [190, 123]]); BG.line(g, L_, 185, 121, 190, 123); BG.line(g, L_, 190, 123, 211, 123); BG.line(g, L_, 211, 123, 219, 119); BG.line(g, K, 194, 124, 180, 112); for (let i = 0; i < 5; i++) rect(g, K, 188 + (i * 7) % 5, 128 + i * 2, 26 - i * 4, 1);
+    /* an arched bridge: two rails, posts with onion caps, the ends of the boards, piers tied across */
+    const H = x => 112 - Math.round(20 * Math.sin((x + 12) / 170 * Math.PI));
+    for (const x of [22, 60, 98, 134]) { const h = H(x); for (const o of [0, 7]) { rect(g, K, x + o, h, 4, 36); rect(g, D_, x + o, h + 6, 1, 28) } rect(g, K, x - 3, h + 13, 17, 3); rect(g, D_, x - 3, h + 13, 17, 1); rect(g, L_, x - 2, h + 35, 5, 1); rect(g, L_, x + 6, h + 36, 6, 1) }
+    for (let x = 0; x < 152; x++) { const h = H(x); rect(g, K, x, h, 1, 8); rect(g, L_, x, h, 1, 1); if (x % 4 < 3) rect(g, D_, x, h + 2, 1, 2); rect(g, x % 9 ? D_ : K, x, h + 6, 1, 1); rect(g, K, x, h - 12, 1, 4); rect(g, R_, x, h - 11, 1, 2); rect(g, R_, x, h - 5, 1, 1); }
+    for (let x = 4; x < 152; x += 18) { const h = H(x); rect(g, K, x - 1, h - 14, 5, 14); rect(g, R_, x, h - 13, 3, 13); rect(g, K, x - 1, h - 16, 5, 2); rect(g, L_, x, h - 17, 3, 2); rect(g, W_, x, h - 19, 2, 2); rect(g, L_, x + 1, h - 20, 1, 1) }
+    const r = seeded(5); for (let i = 0; i < 15; i++) { const x = 252 + i * 5, l = 40 + r() * 62; for (let y = 0; y < l; y++) { const X = x + Math.sin(y / 17 + i) * 3; rect(g, K, X, y, 1, 1); if (y % 5 < 2) rect(g, D_, X + (y % 10 < 5 ? 1 : -2), y, 2, 1) } }
+    BG.poly(g, K, [[309, 0], [320, 0], [320, 146], [302, 146], [307, 120], [306, 60]]); for (let y = 6; y < 144; y += 5) rect(g, D_, 310 + (y * 3) % 7, y, 1, 4);
+    for (let i = 0; i < 26; i++) { const x = 262 + i * 2.4, h = 9 + r() * 17, t = r() * 6 - 3; BG.line(g, K, x, 147, x + t, 147 - h); if (i % 4 === 0) rect(g, D_, x + t, 143 - h, 2, 5) }
+    floor(g, .1, .36); BG.grit(g, 302);
   },
   grave(g) {
     shade(g, 0, 0, VW, GROUND, (x, y) => .03 + Math.pow(y / GROUND, 1.6) * .42);
-    discB(g, W_, 84, 40, 17); discB(g, K, 92, 35, 15);
-    ridge(g, D_, 122, 5, 41); ridge(g, K, 134, 4, 63);
-    const r = seeded(17);
+    for (let j = -17; j <= 17; j++) for (let i = -17; i <= 17; i++) { const d = i * i + j * j; if (d > 300) continue; if ((i - 8) ** 2 + (j + 5) ** 2 > 236) rect(g, i < -12 || (i * 3 + j) % 11 ? W_ : L_, 84 + i, 40 + j, 1, 1); else if (d > 262) rect(g, D_, 84 + i, 40 + j, 1, 1) }
+    for (const [x, y, w] of [[60, 50, 54], [150, 34, 60], [226, 58, 70]]) for (let j = 0; j < 3; j++) rect(g, j === 1 ? D_ : K, x + [8, 0, 16][j], y + j, w - [20, 0, 26][j], 1);
+    ridge(g, D_, 122, 5, 41); { const r = seeded(3); for (let i = 0; i < 30; i++) { const x = r() * 320, h = 3 + r() * 5; rect(g, K, x, 125 - h, 2 + r() * 2, h + 6) } } ridge(g, K, 134, 4, 63);
+    /* a dead tree with a crow on it */
+    const br = (x, y, a, l, w) => { if (l < 4) return; const X = x + Math.cos(a) * l, Y = y - Math.sin(a) * l; BG.line(g, K, x, y, X, Y, w); br(X, Y, a + .5, l * .66, w > 1 ? w - 1 : 1); br(X, Y, a - .42, l * .72, w > 1 ? w - 1 : 1) }; br(300, 147, 1.75, 30, 5); br(299, 126, 2.7, 18, 2);
+    rect(g, K, 278, 93, 6, 3); rect(g, K, 276, 91, 3, 3); rect(g, K, 283, 95, 4, 1); rect(g, R_, 277, 92, 1, 1);
+    const r = seeded(17), stone = (x, y, w, h) => { rect(g, K, x - 1, y - 1, w + 2, h + 2); rect(g, D_, x, y, w, h); rect(g, L_, x, y, w, 1); rect(g, L_, x, y, 1, h); };
     for (let i = 0; i < 11; i++) {
-      const x = 8 + i * 29 + r() * 12, h = 14 + r() * 20, y = 146 - h;
-      if (i % 3 === 1) { rect(g, K, x - 1, y - 18, 3, h + 18); rect(g, D_, x, y - 18, 1, h + 18); for (let k = 0; k < 24; k++) rect(g, i === 4 ? R_ : L_, x + 2, y - 16 + k, 13 - (k > 15 ? (k * 7) % 9 : 0) + Math.sin(k / 4) * 2, 1); rect(g, K, x + 5, y - 10, 5, 5) }
-      else if (i % 3 === 0) { rect(g, K, x - 6, y - 1, 14, h + 2); rect(g, D_, x - 5, y, 12, h); rect(g, L_, x - 5, y, 12, 2); rect(g, K, x, y + 5, 2, h - 8) }
-      else { rect(g, L_, x, y + 6, 1, h - 6); rect(g, W_, x + 1, y + 6, 1, h - 6); rect(g, L_, x - 3, y + 6, 8, 1); rect(g, D_, x, y, 2, 6) }
+      const x = Math.round(8 + i * 29 + r() * 12), h = 14 + r() * 20, y = Math.round(146 - h);
+      if (i % 3 === 1) { rect(g, K, x - 1, y - 18, 3, h + 18); rect(g, D_, x, y - 18, 1, h + 18); rect(g, K, x, y - 19, 15, 2); for (let k = 0; k < 26; k++) { const e = k > 15 ? (k * 7) % 9 : (k * 5) % 11 === 0 ? 3 : 0; rect(g, i === 4 ? R_ : L_, x + 2, y - 17 + k, 13 - e + Math.sin(k / 4) * 2, 1); if (k % 3 === 0) rect(g, i === 4 ? K : D_, x + 11 - e + Math.sin(k / 4) * 2, y - 17 + k, 2, 1) } discB(g, K, x + 7, y - 9, 3); discB(g, i === 4 ? R_ : L_, x + 7, y - 9, 1) }
+      else if (i % 6 === 0) {      // five stones: jewel, bowl, roof, ball, cube
+        stone(x - 7, 138, 15, 8); BG.poly(g, K, [[x - 6, 128], [x + 7, 128], [x + 7, 138], [x - 6, 138]]); discB(g, K, x, 132, 6); discB(g, D_, x, 132, 5); rect(g, L_, x - 4, 129, 1, 4); BG.poly(g, K, [[x - 3, 117], [x + 3, 117], [x + 11, 126], [x - 11, 126]]); BG.poly(g, D_, [[x - 2, 119], [x + 2, 119], [x + 9, 125], [x - 9, 125]]); rect(g, L_, x - 9, 125, 19, 1); rect(g, L_, x - 10, 124, 2, 1); rect(g, L_, x + 9, 124, 2, 1); rect(g, K, x - 5, 112, 11, 5); rect(g, D_, x - 4, 113, 9, 3); BG.poly(g, K, [[x, 102], [x + 5, 108], [x + 3, 112], [x - 3, 112], [x - 5, 108]]); BG.poly(g, D_, [[x, 104], [x + 3, 108], [x + 2, 111], [x - 2, 111], [x - 3, 108]]); rect(g, L_, x - 2, 107, 1, 3) }
+      else if (i % 3 === 0) { stone(x - 9, 141, 19, 5); stone(x - 6, y + 2, 13, 138 - y); BG.poly(g, K, [[x - 7, y + 2], [x, y - 4], [x + 7, y + 2]]); BG.poly(g, D_, [[x - 5, y + 2], [x, y - 2], [x + 5, y + 2]]); BG.line(g, L_, x - 5, y + 1, x, y - 3); rect(g, K, x - 3, y + 6, 7, 129 - y); rect(g, D_, x - 2, y + 7, 5, 127 - y); rect(g, L_, x + 5, y + 14, 1, 1); rect(g, K, x + 3, y + 10, 1, 5); rect(g, W_, x - 7, 139, 1, 2); rect(g, R_, x - 7, 138, 1, 1) }
+      else for (const [o, t] of [[-3, 5], [1, 0], [5, 8]]) { const X = x + o, Y = y + t - 4; rect(g, K, X - 1, Y - 1, 5, 151 - Y); rect(g, L_, X, Y + 1, 3, 146 - Y); rect(g, W_, X + 1, Y - 1, 1, 147 - Y); for (const v of [3, 6, 9]) { rect(g, K, X, Y + v, 1, 1); rect(g, K, X + 2, Y + v, 1, 1) } for (let v = 13; v < 143 - Y; v += 3) rect(g, D_, X + 1, Y + v, 1, 2) }
     }
-    floor(g, .08, .34);
+    for (let y = 136; y < 146; y++) for (let x = 0; x < VW; x++) if ((y - 134) / 34 * (1 + Math.sin(x / 23 + y / 3)) > dith(x, y)) rect(g, D_, x, y, 1, 1);
+    floor(g, .08, .34); BG.grit(g, 303);
   },
   bamboo(g) {
     shade(g, 0, 0, VW, GROUND, (x, y) => .1 + .3 * Math.exp(-Math.pow((x - 160) / 90, 2)) + (y / GROUND) * .16);
-    const r = seeded(77);
+    const r = seeded(77), leaves = (x, y, n, s, c, e) => { for (let i = 0; i < n; i++) { const a = .5 + r() * 2.1, l = s * (.7 + r() * .6), X = x + Math.cos(a) * l, Y = y + Math.sin(a) * l, m = [(x + X) / 2, (y + Y) / 2]; BG.poly(g, c, [[x, y], [m[0] + s * .13, m[1]], [X, Y], [m[0] - s * .13, m[1] + 1]]); if (e) BG.line(g, e, x, y, m[0], m[1]) } };
     for (const [n, c, e, w] of [[22, D_, K, 3], [13, L_, D_, 5], [6, K, D_, 8]]) for (let i = 0; i < n; i++) {
-      const x = r() * 330 - 8, tl = (r() - .5) * 14; if (w === 8 && x > 60 && x < 252) continue;
-      for (let y = 0; y < GROUND - 2; y++) { const X = x + tl * (1 - y / GROUND), k = (y + i * 11) % (18 + w) === 0; rect(g, k ? K : c, X, y, w, 1); if (!k) rect(g, e, X, y, w > 4 ? 2 : 1, 1) }
+      const x = r() * 330 - 8, tl = (r() - .5) * 14; if (w === 8 && x > 60 && x < 252) continue; const gap = 18 + w, X = y => x + tl * (1 - y / GROUND);
+      for (let y = 0; y < GROUND - 2; y++) { const v = (y + i * 11) % gap; rect(g, c, X(y), y, w, 1); if (w > 3) { rect(g, K, X(y) - 1, y, 1, 1); rect(g, K, X(y) + w, y, 1, 1) } rect(g, e, X(y) + (w > 4 ? w - 2 : 0), y, w > 4 ? 2 : 1, 1); if (w === 5) rect(g, W_, X(y) + 1, y, 1, v > 2 && v < gap - 3 ? 1 : 0);
+        if (v === 0) { rect(g, K, X(y) - 1, y, w + 2, 1) } else if (v === 1 || v === gap - 1) rect(g, w === 8 ? D_ : w === 5 ? W_ : D_, X(y) - (w > 3 ? 1 : 0), y, w + (w > 3 ? 2 : 0), 1) }
+      for (let y = gap - (i * 11) % gap; y < (w === 3 ? 60 : 84); y += gap) { const d = (y / gap | 0) % 2 ? 1 : -1; if (w === 3 && r() < .5) continue; const bx = X(y) + d * (8 + r() * 12), by = y - 6 - r() * 7; BG.line(g, w === 8 ? K : D_, X(y) + (d > 0 ? w : 0), y, bx, by); leaves(bx, by, 5, w === 3 ? 7 : 11, w === 5 ? D_ : K, w === 8 ? D_ : 0); leaves((bx + X(y)) / 2, (by + y) / 2, 3, w === 3 ? 6 : 9, w === 5 ? D_ : K) }
     }
-    floor(g, .08, .3);
+    for (const [x, h] of [[34, 17], [47, 9], [282, 14], [268, 7], [104, 6]]) { BG.poly(g, K, [[x - h * .32 - 1, 147], [x, 145 - h], [x + h * .32 + 1, 147]]); BG.poly(g, D_, [[x - h * .26, 147], [x, 147 - h], [x + h * .26, 147]]); for (let j = 3; j < h; j += 3) BG.line(g, L_, x - j * .2, 147 - h + j, x + j * .16, 146 - h + j) }
+    floor(g, .08, .3); { const q = seeded(9); for (let i = 0; i < 44; i++) { const x = q() * 318, y = 150 + q() * 28; BG.line(g, i % 4 ? D_ : L_, x, y, x + 3 + q() * 4, y + q() * 2 - 1) } }
   },
   torii(g) {
     shade(g, 0, 0, VW, GROUND, (x, y) => .04 + Math.pow(y / GROUND, 1.5) * .34);
-    ridge(g, K, 112, 9, 13);
+    ridge(g, D_, 104, 8, 33); ridge(g, K, 112, 9, 13);
+    const fir = (x, h) => { for (let k = 0; k < 6; k++) { const w = 4 + k * h * .045, y = 146 - h + k * h * .15; BG.poly(g, K, [[x, y], [x + w, y + h * .2], [x + w * .5, y + h * .17], [x, y + h * .21], [x - w * .5, y + h * .17], [x - w, y + h * .2]]); for (const d of [-1, 1]) BG.line(g, k % 2 ? L_ : W_, x + d * w * .35, y + h * .09, x + d * w * .9, y + h * .185) } rect(g, K, x - 1, 140, 3, 8) };
+    fir(46, 58); fir(4, 84); fir(270, 50); fir(316, 88); fir(66, 36);
     for (const [s, y] of [[.3, 132], [.46, 137], [.7, 142], [1.08, 147]]) {
-      const X = v => 160 + v * s * 100, w = Math.max(2, Math.round(9 * s)), top = y - 104 * s, hd = Math.max(2, Math.round(9 * s));
-      for (const sd of [-.62, .62]) { rect(g, K, X(sd) - w / 2 - 1, top, w + 2, y - top); rect(g, R_, X(sd) - w / 2, top, w, y - top); rect(g, K, X(sd) - w / 2, y - 7 * s, w, 7 * s) }
-      rect(g, K, X(-.95) - 1, top - hd - 2, X(.95) - X(-.95) + 2, hd + 4); rect(g, R_, X(-.92), top - hd + 1, X(.92) - X(-.92), hd - 1); rect(g, W_, X(-.95), top - hd - 1, X(.95) - X(-.95), Math.max(1, 2 * s)); rect(g, R_, X(-.76), top + 14 * s, X(.76) - X(-.76), Math.max(2, 6 * s));
+      const X = v => 160 + v * s * 100, w = Math.max(2, Math.round(9 * s)), top = y - 104 * s, hd = Math.max(2, Math.round(9 * s)), up = v => -Math.pow(Math.abs(v), 3) * 7 * s;
+      for (const sd of [-.62, .62]) { const c = X(sd); rect(g, K, c - w / 2 - 1, top, w + 2, y - top); rect(g, R_, c - w / 2, top, w, y - top); if (s > .4) for (let v = top + 20 * s; v < y - 9 * s; v++) if (v % 2 < 1) rect(g, K, c + w / 2 - 1, v, 1, 1); rect(g, K, c - w / 2 - 1, y - 9 * s, w + 2, 9 * s); if (s > .6) { rect(g, L_, c - w / 2 - 1, y - 9 * s, w + 2, 1); rect(g, K, c - w / 2 - 4, y - 4, w + 8, 5); rect(g, L_, c - w / 2 - 3, y - 3, w + 6, 3); rect(g, W_, c - w / 2 - 2, y - 4, w + 4, 1) } }
+      for (let x = Math.round(X(-.98)); x <= X(.98); x++) { const v = (x - 160) / (s * 100), u = up(v); if (Math.abs(v) < .93) { rect(g, K, x, top - hd + u, 1, hd + 3); rect(g, R_, x, top - hd * .55 + u, 1, hd * .55 + 1) } rect(g, K, x, top - hd - 3 * s + u, 1, hd * .5 + 3 * s); rect(g, W_, x, top - hd - 3 * s + u - 1, 1, Math.max(1, 2 * s + (x * 7 % 5 < 2 ? .6 : 0))) }
+      rect(g, K, X(-.78) - 1, top + 14 * s - 1, X(.78) - X(-.78) + 2, Math.max(2, 6 * s) + 2); rect(g, R_, X(-.78), top + 14 * s, X(.78) - X(-.78), Math.max(2, 6 * s)); if (s > .4) for (const sd of [-.62, .62]) for (const d of [-1, 1]) rect(g, K, X(sd) + d * (w / 2 + 1) - (d < 0 ? 3 * s : 0), top + 12 * s, 3 * s, 4 * s);
+      const pw = Math.max(1, 6 * s); rect(g, K, 160 - pw - 1, top + 1, pw * 2 + 2, 15 * s); rect(g, s > .6 ? W_ : R_, 160 - pw + 1, top + 2, pw * 2 - 2, 15 * s - 3); if (s > .6) { rect(g, L_, 160 - pw + 2, top + 3, pw * 2 - 4, 15 * s - 5); rect(g, R_, 159, top + 5 * s, 2, 6 * s) }
+      if (s > 1) { const Y = x => top + 24 * s + 8 * (1 - ((x - 160) / 62) ** 2); for (let x = 98; x < 223; x++) { const y = Y(x), t = 2 + 2.4 * (1 - ((x - 160) / 62) ** 2); rect(g, K, x, y - 1, 1, t + 2); rect(g, (x + Math.round(y)) % 4 < 2 ? W_ : L_, x, y, 1, t) } for (const x of [116, 145, 175, 204]) { const y = Y(x) + 4; [[0, 0], [3, 4], [0, 8]].forEach(([a, b]) => { rect(g, K, x + a - 1, y + b - 1, 5, 6); rect(g, W_, x + a, y + b, 3, 4) }) } }
     }
-    for (const x of [18, 292]) { rect(g, K, x - 7, 104, 16, 44); rect(g, L_, x - 6, 105, 14, 4); rect(g, D_, x - 4, 109, 10, 10); rect(g, R_, x - 1, 111, 4, 6); rect(g, L_, x - 6, 119, 14, 3); rect(g, D_, x - 2, 122, 6, 22); rect(g, L_, x - 6, 143, 14, 4) }
-    shade(g, 0, GROUND - 4, VW, VH, (x, y) => .92 - (y - GROUND + 4) / 34 * .3); rect(g, W_, 0, GROUND - 5, VW, 2);
+    for (const x of [18, 292]) {      // stone lanterns: jewel, roof with curled corners, fire box, table, shaft, foot
+      rect(g, K, x - 2, 92, 5, 5); rect(g, L_, x - 1, 93, 3, 4); rect(g, W_, x, 91, 1, 2); BG.poly(g, K, [[x - 3, 96], [x + 3, 96], [x + 11, 104], [x - 11, 104]]); BG.poly(g, L_, [[x - 2, 98], [x + 2, 98], [x + 8, 103], [x - 8, 103]]); BG.line(g, W_, x - 9, 102, x - 2, 97, 2); BG.line(g, W_, x + 8, 102, x + 2, 97, 2); for (const d of [-1, 1]) { rect(g, K, x + d * 10 - 1, 100, 3, 4); rect(g, W_, x + d * 10, 101, 1, 2) }
+      rect(g, K, x - 6, 104, 13, 12); rect(g, D_, x - 5, 105, 11, 10); rect(g, K, x - 3, 106, 7, 8); rect(g, R_, x - 2, 107, 5, 6); rect(g, W_, x, 110, 1, 2); rect(g, K, x - 9, 115, 19, 5); rect(g, L_, x - 8, 116, 17, 2); rect(g, D_, x - 6, 118, 13, 1); rect(g, K, x - 4, 120, 9, 24); rect(g, D_, x - 3, 120, 7, 22); rect(g, L_, x - 3, 120, 2, 22); rect(g, K, x - 4, 131, 9, 1); rect(g, L_, x - 4, 132, 9, 1); rect(g, K, x - 9, 141, 19, 6); rect(g, L_, x - 8, 142, 17, 4); rect(g, W_, x - 8, 141, 17, 2) }
+    shade(g, 0, GROUND - 4, VW, VH, (x, y) => .92 - (y - GROUND + 4) / 34 * .3 - (Math.sin(x / 19 + y) > .93 && y > 154 ? .2 : 0)); rect(g, W_, 0, GROUND - 5, VW, 2);
   },
   castle(g) {
     shade(g, 0, 0, VW, GROUND, (x, y) => .02 + (y / GROUND) * .16);
     for (let x = 0; x < VW; x++) { const h = 40 + 26 * Math.abs(Math.sin(x / 23)) + 18 * Math.abs(Math.sin(x / 9 + 1)) + 22 * Math.exp(-Math.pow((x - 160) / 70, 2)); for (let y = 0; y < h; y++) if ((1 - y / h) * 1.25 > dith(x, 147 - y)) rect(g, R_, x, 147 - y, 1, 1) }
-    const T = (y, w, h, roof) => {
-      rect(g, K, 160 - w / 2, y, w, h); polyB(g, K, [[160 - w / 2 - roof, y + 5], [160 - w / 2 + 6, y - 7], [160 + w / 2 - 6, y - 7], [160 + w / 2 + roof, y + 5]]);
-      rect(g, D_, 160 - w / 2 - roof + 1, y + 5, w + roof * 2 - 2, 1); for (let x = 160 - w / 2 + 6; x < 160 + w / 2 - 6; x += 11) rect(g, R_, x, y + 11, 3, 4);
+    { const r = seeded(12); for (let i = 0; i < 9; i++) { let x = r() * 320, y = 74 - r() * 20; for (let k = 0; k < 5; k++) { const w = 14 - k * 2; for (let a = -w; a < w; a++) for (let b = -4; b < 4; b++) if (a * a / w / w + b * b / 16 < 1 && dith(Math.round(x + a), Math.round(y + b)) < .34) rect(g, K, x + a, y + b, 1, 1); x += 7; y -= 7 } } }
+    /* the outer wall: tiled, with holes to shoot from */
+    for (const [a, b] of [[0, 78], [242, 320]]) { rect(g, K, a, 124, b - a, 23); rect(g, D_, a, 123, b - a, 1); for (let x = a; x < b; x += 3) rect(g, D_, x, 125, 1, 1); for (let x = a + 9; x < b - 4; x += 17) { if (x / 17 & 1) { rect(g, R_, x, 132, 3, 3) } else BG.poly(g, R_, [[x, 134], [x + 2, 131], [x + 4, 134]]) } }
+    /* the foot of the keep: sides like an opened fan, long stones laid crosswise at the corners */
+    for (let y = 132; y < 148; y++) { const v = (y - 132) / 15, e = 80 + 14 * Math.pow(v, 1.7); rect(g, K, 160 - e, y, e * 2, 1); const row = (y - 132) >> 2; if ((y - 132) % 4 === 3) for (let x = -e + 9; x < e - 9; x++) if ((x * 7 + row * 3 | 0) % 5) rect(g, D_, 160 + x, y, 1, 1); if ((y - 132) % 4 !== 3) { for (let x = -72 + row * 5 % 9; x < 74; x += 9 + row % 2 * 3) rect(g, D_, 160 + x, y, 1, 1); const l = row % 2 ? 9 : 5; for (const d of [-1, 1]) { rect(g, D_, 160 + d * e - (d > 0 ? l : 0), y, l, 1) } } }
+    const T = (y, w, h, roof, top, gable) => {
+      rect(g, K, 160 - w / 2, y, w, h); BG.roof(g, 160 - w / 2 + (top ? 9 : 2), 160 + w / 2 - (top ? 9 : 2), y - (top ? 10 : 7), y + 5, roof + (top ? 9 : 2), K, D_, 0);
+      for (let i = -w / 2 - roof + 6; i < w / 2 + roof - 4; i += 5) BG.line(g, D_, 160 + i * .93, y, 160 + i, y + 4);
+      rect(g, D_, 160 - w / 2 + 2, y + 8, w - 4, 1); for (let x = 160 - w / 2 + 6; x < 160 + w / 2 - 6; x += 11) { rect(g, R_, x, y + 11, 4, 5); rect(g, K, x + 1, y + 11, 1, 5); rect(g, D_, x - 1, y + 16, 6, 1) }
+      if (gable) for (const o of gable) { const X = 160 + o, G2 = 10; BG.poly(g, K, [[X - G2 - 3, y + 4], [X, y - 9], [X + G2 + 3, y + 4]]); for (const d of [-1, 1]) { BG.line(g, L_, X, y - 9, X + d * 5, y - 3); BG.line(g, L_, X + d * 5, y - 3, X + d * (G2 + 2), y + 2); BG.line(g, D_, X, y - 6, X + d * 8, y + 2) } rect(g, D_, X - 1, y - 3, 3, 3); rect(g, D_, X, y, 1, 1) }
     };
-    T(34, 44, 24, 9); T(56, 68, 26, 10); T(80, 96, 28, 12); T(106, 130, 30, 14); polyB(g, K, [[84, 134], [236, 134], [254, 148], [66, 148]]);
-    floor(g, .06, .26);
+    T(106, 130, 30, 14, 0, [-34, 34]); T(80, 96, 24, 12, 0, [0]); T(56, 68, 22, 10, 0, [-16, 16]); T(34, 44, 20, 9, 1);
+    for (const d of [-1, 1]) { const x = 160 + d * 14; BG.poly(g, K, [[x - 2, 24], [x + d * 3, 23], [x + d * 4, 17], [x + d * 2, 12], [x + d * 6, 10], [x + d * 7, 17], [x + d * 6, 24], [x, 26]]); BG.line(g, L_, x + d * 4, 22, x + d * 5, 16); BG.line(g, L_, x + d * 5, 16, x + d * 4, 12) }
+    floor(g, .06, .26); BG.grit(g, 306);
   },
   town(g) {
-    shade(g, 0, 0, VW, GROUND, (x, y) => .03 + Math.pow(y / GROUND, 2) * .3); discB(g, W_, 160, 38, 15);
-    for (const [x, w, h] of [[-20, 96, 62], [80, 58, 44], [182, 60, 48], [246, 100, 66]]) {
-      const y = 146 - h; rect(g, K, x, y, w, h); polyB(g, D_, [[x - 8, y + 4], [x + 8, y - 12], [x + w - 8, y - 12], [x + w + 8, y + 4]]); rect(g, L_, x - 8, y + 4, w + 16, 1); for (let i = x - 4; i < x + w + 4; i += 6) rect(g, K, i, y - 8, 1, 11);
-      for (let i = x + 8; i < x + w - 12; i += 20) { rect(g, L_, i, y + 14, 14, 16); for (let j = 1; j < 4; j++) rect(g, K, i + j * 3.5, y + 14, 1, 16); rect(g, K, i, y + 22, 14, 1) }
-    }
-    for (const x of [76, 240]) { rect(g, K, x, 92, 1, 8); rect(g, K, x - 5, 99, 11, 15); rect(g, R_, x - 4, 100, 9, 13); rect(g, W_, x - 1, 104, 3, 5) }
-    floor(g, .08, .3);
+    shade(g, 0, 0, VW, GROUND, (x, y) => .03 + Math.pow(y / GROUND, 2) * .3); discB(g, W_, 160, 38, 15); for (const [x, y, r] of [[155, 34, 3], [165, 43, 3], [163, 31, 1]]) discB(g, L_, x, y, r);
+    for (const [x, y, w] of [[118, 48, 44], [168, 27, 34]]) { rect(g, K, x, y, w, 1); rect(g, D_, x + 7, y + 1, w - 15, 1) }
+    /* far roofs and a fire watch tower */
+    for (const [x, w, y] of [[104, 40, 112], [138, 36, 106], [168, 34, 113]]) { BG.poly(g, K, [[x - 4, y + 6], [x + 6, y - 5], [x + w - 6, y - 5], [x + w + 4, y + 6]]); rect(g, K, x, y + 6, w, 40); rect(g, D_, x + 6, y - 5, w - 12, 1); }
+    { const x = 206, y = 58; BG.line(g, K, x + 1, y + 13, x - 4, 146, 2); BG.line(g, K, x + 11, y + 13, x + 16, 146, 2); for (let v = 0; v < 5; v++) { BG.line(g, K, x - v, y + 18 + v * 14, x + 12 + v, y + 30 + v * 14); BG.line(g, K, x + 12 + v, y + 18 + v * 14, x - v, y + 30 + v * 14) } rect(g, K, x - 3, y + 11, 19, 3); rect(g, D_, x - 3, y + 11, 19, 1); for (const o of [-2, 4, 9, 14]) rect(g, K, x + o, y, 1, 12); BG.poly(g, K, [[x - 6, y + 1], [x + 6, y - 8], [x + 18, y + 1]]); BG.line(g, D_, x - 5, y + 1, x + 17, y + 1); rect(g, L_, x + 5, y + 3, 3, 4); rect(g, K, x + 6, y + 6, 1, 2) }
+    [[-20, 96, 62], [80, 58, 44], [182, 60, 48], [246, 100, 66]].forEach(([x, w, h], n) => {
+      const y = 146 - h, big = h > 50; rect(g, K, x, y, w, h); BG.roof(g, x + 6, x + w - 6, y - 12, y + 4, 14, D_, L_, 5);
+      if (big) { rect(g, D_, x + 3, y + 7, w - 6, 10); for (let i = x + 9; i < x + w - 12; i += 24) { rect(g, K, i, y + 8, 17, 8); for (let j = 1; j < 16; j += 3) rect(g, L_, i + j, y + 9, 1, 6) } BG.roof(g, x + 1, x + w - 1, y + 20, y + 27, 6, D_, L_, 5) }      // plastered upper floor with a slatted window, then a second, lower roof
+      const q = y + (big ? 30 : 9), H = 146 - q; for (const i of [x + 1, x + w - 3]) rect(g, D_, i, q, 1, H);
+      const door = n % 2 ? x + w - 24 : big && x > 0 ? x + 8 : x + w - 26; for (let i = x + 5; i < x + w - 14; i += 17) if (Math.abs(i - door) > 14) { rect(g, L_, i, q + 3, 14, H - 11); for (let j = 1; j < 14; j += 3) rect(g, K, i + j, q + 3, 1, H - 11); rect(g, K, i, q + 3 + (H - 11 >> 1), 14, 1); rect(g, D_, i - 1, q + 2, 16, 1); rect(g, D_, i - 1, 139, 16, 1); rect(g, D_, i + 1, 142, 12, 1) }
+      rect(g, D_, door - 1, q + 2, 18, 1); shade(g, Math.max(0, door), q + 9, Math.min(VW, door + 16), 146, (X, Y) => .5 - Math.abs(X - door - 8) / 40); for (let j = 0; j < 4; j++) { rect(g, big ? R_ : W_, door + j * 4, q + 3, 3, 8 + j % 2); rect(g, big ? W_ : R_, door + j * 4 + 1, q + 6, 1, 1) }
+    });
+    for (const x of [76, 240]) { rect(g, K, x - 6, 91, 13, 1); rect(g, K, x, 92, 1, 8); rect(g, K, x - 5, 99, 11, 15); rect(g, R_, x - 4, 100, 9, 13); for (const y of [102, 105, 108, 111]) rect(g, K, x - 4, y, 2, 1), rect(g, K, x + 3, y, 2, 1); rect(g, L_, x - 3, 99, 7, 1); rect(g, L_, x - 3, 113, 7, 1); rect(g, W_, x - 1, 104, 3, 5) }
+    /* rain water kept against fire, small pails stacked on top */
+    for (const x of [141, 183]) { rect(g, K, x - 1, 131, 15, 16); rect(g, D_, x, 132, 13, 14); for (let j = 2; j < 13; j += 3) rect(g, K, x + j, 132, 1, 14); rect(g, L_, x, 135, 13, 1); rect(g, L_, x, 142, 13, 1); for (const [a, b] of [[0, 126], [5, 126], [9, 126], [2, 121], [7, 121]]) { rect(g, K, x + a - 1, b - 1, 6, 6); rect(g, L_, x + a, b, 4, 4); rect(g, D_, x + a, b + 2, 4, 1) } BG.poly(g, K, [[x - 1, 120], [x + 6, 116], [x + 13, 120]]); BG.line(g, D_, x, 119, x + 6, 116) }
+    floor(g, .08, .3); BG.grit(g, 307, D_, L_, 22);
   },
   camp(g) {
-    shade(g, 0, 0, VW, GROUND, (x, y) => .04 + Math.pow(y / GROUND, 1.8) * .4); ridge(g, D_, 92, 12, 51); ridge(g, K, 106, 6, 8);
-    for (let x = 0; x < VW; x++) { const y = 104 + Math.sin(x / 13) * 2; rect(g, x % 64 < 1 ? K : D_, x, y, 1, 42); if (x % 64 > 42 && x % 64 < 53) rect(g, R_, x, y + 2, 1, 40); rect(g, K, x, y, 1, 1); if (x % 64) rect(g, L_, x, y + 1, 1, 1) }      // kept dark: blades and their flash have to stand out against it
-    for (let x = 8; x < VW; x += 64) { rect(g, K, x, 60, 3, 88); const c = (x / 64 | 0) % 2 ? R_ : W_; for (let k = 0; k < 34; k++) rect(g, c, x + 3, 62 + k, 13 + Math.sin(k / 5 + x) * 2, 1); discB(g, c === R_ ? W_ : R_, x + 10, 78, 4) }
-    floor(g, .1, .36);
+    shade(g, 0, 0, VW, GROUND, (x, y) => .04 + Math.pow(y / GROUND, 1.8) * .4); ridge(g, D_, 92, 12, 51); ridge(g, K, 104, 5, 8);
+    /* far fires on the hills, a rack of spears behind the curtain */
+    for (const [x, y] of [[52, 98], [150, 96], [174, 99], [286, 97]]) { rect(g, R_, x, y, 2, 2); rect(g, W_, x, y + 1, 1, 1); rect(g, D_, x, y - 5, 1, 4) }
+    for (const x0 of [92, 222]) { for (let i = 0; i < 7; i++) { const x = x0 + i * 4; rect(g, K, x, 82 - i % 2 * 3, 1, 24); rect(g, L_, x, 78 - i % 2 * 3, 1, 4); rect(g, W_, x, 77 - i % 2 * 3, 1, 2); rect(g, R_, x, 83 - i % 2 * 3, 1, 1) } rect(g, K, x0 - 3, 92, 31, 2) }
+    for (let x = 0; x < VW; x++) { const p = x % 64, y = Math.round(103 + 4 * Math.sin(p / 64 * Math.PI)), f = Math.sin(x / 5) + Math.sin(x / 13); rect(g, K, x, y, 1, 46); rect(g, D_, x, y + 1, 1, 44); if (f > 1.1) for (let v = y + 9; v < 146; v += 2) rect(g, K, x, v + x % 2, 1, 1); if (p > 42 && p < 53) { rect(g, R_, x, y + 1, 1, 44); if (p === 43 || p === 52) rect(g, K, x, y + 1, 1, 44) } rect(g, L_, x, y + 1, 1, 1); for (const s of [10, 19, 28, 37]) if (x % 3) rect(g, K, x, y + s, 1, 1); if (p % 8 === 4) { rect(g, L_, x, y - 2, 1, 3); rect(g, L_, x + 1, y - 2, 1, 1); rect(g, L_, x + 2, y - 2, 1, 3) } rect(g, L_, x, y - 3, 1, 1) }
+    for (let i = 0; i < 5; i++) { const x = 27 + i * 64, y = 124; discB(g, K, x, y, 8); discB(g, D_, x, y, 6); for (let a = 0; a < 6; a++) { const n = a * Math.PI / 3; discB(g, K, Math.round(x + Math.cos(n) * 3.6), Math.round(y + Math.sin(n) * 3.6), 1) } rect(g, K, x, y, 1, 1) }      // a crest on each breadth, kept dark: blades and their flash have to stand out against it
+    for (let x = 8; x < VW; x += 64) { rect(g, K, x, 57, 3, 91); rect(g, D_, x + 1, 59, 1, 86); rect(g, W_, x + 1, 55, 1, 2); const c = (x / 64 | 0) % 2 ? R_ : W_, e = c === R_ ? W_ : R_, sway = k => Math.sin(k / 5 + x) * 1.6 * k / 36; rect(g, K, x + 2, 60, 17, 2); for (let k = 0; k < 40; k++) { rect(g, K, x + 3, 62 + k, 15 + sway(k), 1); rect(g, c, x + 4, 62 + k, 12 + sway(k), 1); if (k % 8 === 2) rect(g, L_, x + 2, 62 + k, 2, 2) } rect(g, K, x + 3, 102, 14, 1); rect(g, e, x + 4, 66, 12, 2); discB(g, e, x + 10, 78, 4); discB(g, c, x + 10, 78, 2); rect(g, e, x + 4, 92, 12 + sway(30), 1); rect(g, e, x + 4, 95, 12 + sway(33), 3) }
+    floor(g, .1, .36); BG.grit(g, 308);
   },
   snow(g) {
-    shade(g, 0, 0, VW, GROUND, (x, y) => .06 + y / GROUND * .34); for (let x = 0; x < VW; x++) { const y = Math.round(98 - 20 * Math.sin(x / 47 + 1) - 9 * Math.abs(Math.sin(x / 17)) - 2 * Math.sin(x / 5)); rect(g, D_, x, y, 1, 146 - y); rect(g, W_, x, y, 1, 5 + (Math.floor(x / 3) * 5) % 7) }
-    const r = seeded(21); for (let i = 0; i < 12; i++) { const x = r() * 320, h = 30 + r() * 34; if (x > 110 && x < 210) continue; rect(g, K, x, 146 - h, 2, h); for (let k = 0; k < 4; k++) { const w = 6 + k * 4, y = 146 - h + k * h * .2; polyB(g, K, [[x, y], [x + w, y + 9], [x - w, y + 9]]); rect(g, W_, x - w / 2, y + 5, w, 1) } }
-    shade(g, 0, GROUND - 4, VW, VH, (x, y) => .94 - (y - GROUND + 4) / 34 * .26); rect(g, W_, 0, GROUND - 5, VW, 2);
+    shade(g, 0, 0, VW, GROUND, (x, y) => .06 + y / GROUND * .34); const M = x => Math.round(98 - 20 * Math.sin(x / 47 + 1) - 9 * Math.abs(Math.sin(x / 17)) - 2 * Math.sin(x / 5));
+    for (let x = 0; x < VW; x++) { const y = Math.round(78 - 12 * Math.sin(x / 61 + 3) - 7 * Math.abs(Math.sin(x / 21 + 1))); for (let v = y; v < 120; v++) if ((v - y < 7 ? .62 : .36) > dith(x, v)) rect(g, D_, x, v, 1, 1) }
+    for (let x = 0; x < VW; x++) { const y = M(x), lit = M(x + 2) <= y; rect(g, D_, x, y, 1, 146 - y); rect(g, W_, x, y, 1, 5 + (Math.floor(x / 3) * 5) % 7); for (let v = y + 5; v < y + 26; v++) if ((lit ? .5 : .16) * (1 - (v - y) / 27) > dith(x, v)) rect(g, lit ? L_ : W_, x, v, 1, 1); if (!lit) for (let v = y + 12; v < 146; v++) if (.24 > dith(x + v, v)) rect(g, K, x, v, 1, 1) }
+    /* a farmhouse under deep thatch, one window lit */
+    rect(g, K, 126, 124, 36, 22); BG.poly(g, K, [[118, 127], [133, 105], [155, 105], [170, 127]]); BG.poly(g, W_, [[120, 124], [134, 105], [154, 105], [168, 124], [162, 125], [156, 123], [148, 126], [138, 124], [128, 126]]); BG.poly(g, L_, [[150, 105], [154, 105], [168, 124], [162, 125], [156, 116]]); rect(g, K, 132, 102, 24, 3); rect(g, W_, 131, 101, 26, 2); for (const x of [136, 143, 150]) rect(g, K, x, 100, 2, 4); rect(g, R_, 133, 131, 8, 7); rect(g, K, 136, 131, 1, 7); rect(g, K, 133, 134, 8, 1); rect(g, D_, 149, 130, 8, 16); rect(g, K, 153, 130, 1, 16); for (let i = 0; i < 14; i++) rect(g, i % 3 ? D_ : L_, 144 + Math.sin(i / 3) * 3 + i * .5, 98 - i * 3, 2, 2);
+    const r = seeded(21); for (let i = 0; i < 12; i++) { const x = Math.round(r() * 320), h = 30 + r() * 34; if (x > 110 && x < 210) continue; rect(g, K, x, 146 - h, 2, h); for (let k = 0; k < 6; k++) { const w = 4 + k * h * .062, y = 146 - h + k * h * .145; BG.poly(g, K, [[x + 1, y - 1], [x + w + 1, y + h * .18], [x + w * .6, y + h * .15], [x + 1, y + h * .2], [x - w * .6, y + h * .15], [x - w, y + h * .18]]); for (const d of [-1, 1]) { BG.line(g, W_, x + 1 + d * w * .25, y + h * .055, x + 1 + d * w * .85, y + h * .145, k > 2 ? 2 : 1); if (k > 2) rect(g, L_, x + d * w * .8, y + h * .16, 3, 1) } } }
+    for (let x = 92; x < 236; x += 13) { rect(g, K, x, 138, 3, 9); rect(g, D_, x + 1, 139, 1, 7); rect(g, W_, x - 1, 136, 5, 2) } rect(g, K, 92, 141, 134, 1);
+    shade(g, 0, GROUND - 4, VW, VH, (x, y) => .94 - (y - GROUND + 4) / 34 * .26 - (Math.sin(x / 23 + y * .9) > .95 && y > 154 ? .18 : 0)); rect(g, W_, 0, GROUND - 5, VW, 2);
   },
   dojo(g) {
     rect(g, L_, 0, 0, VW, 112);
-    for (let x = 0; x < VW; x += 40) { rect(g, W_, x + 3, 30, 34, 60); for (let i = 1; i < 4; i++) rect(g, L_, x + 3 + i * 8.5, 30, 1, 60); for (let i = 1; i < 5; i++) rect(g, L_, x + 3, 30 + i * 12, 34, 1); rect(g, K, x, 0, 3, 112) }
-    rect(g, K, 0, 24, VW, 4); rect(g, D_, 0, 90, VW, 22); rect(g, K, 0, 90, VW, 2);
-    rect(g, K, 138, 28, 44, 66); rect(g, D_, 141, 30, 38, 60); rect(g, R_, 141, 30, 38, 3); rect(g, R_, 141, 87, 38, 3);
-    shade(g, 0, 112, VW, VH, (x, y) => .52 - (y - 112) / 68 * .3);
+    for (let x = 0; x < VW; x += 40) { rect(g, D_, x + 3, 4, 37, 17); rect(g, K, x + 5, 6, 33, 13); for (let i = 0; i < 11; i++) rect(g, i % 2 ? D_ : L_, x + 6 + i * 3, 6, 1, 13); rect(g, L_, x + 5, 12, 33, 1);
+      rect(g, W_, x + 3, 30, 34, 50); for (let i = 1; i < 4; i++) rect(g, L_, x + 3 + i * 8.5, 30, 1, 50); for (let i = 1; i < 5; i++) rect(g, L_, x + 3, 30 + i * 10, 34, 1); rect(g, K, x + 3, 80, 34, 1); rect(g, D_, x + 3, 81, 34, 9); rect(g, L_, x + 5, 83, 30, 1); rect(g, K, x + 20, 81, 1, 9); rect(g, D_, x + 37, 28, 1, 62); rect(g, K, x, 0, 3, 112); rect(g, D_, x + 1, 0, 1, 112) }
+    rect(g, K, 0, 24, VW, 4); rect(g, D_, 0, 25, VW, 1); rect(g, D_, 0, 90, VW, 22); rect(g, K, 0, 90, VW, 2); for (let y = 97; y < 111; y += 6) rect(g, K, 0, y, VW, 1); for (let i = 0; i < 40; i++) rect(g, L_, (i * 37) % 320, 93 + (i * 5) % 17, 5, 1);
+    /* the alcove: a painting of a hill and a red sun, and two swords on a stand */
+    rect(g, K, 134, 26, 52, 68); rect(g, D_, 137, 29, 46, 62); rect(g, K, 137, 29, 46, 2); rect(g, K, 151, 31, 20, 46); rect(g, R_, 152, 32, 18, 44); rect(g, W_, 153, 37, 16, 34); discB(g, R_, 164, 44, 3); BG.poly(g, L_, [[153, 62], [157, 52], [161, 59], [165, 55], [168, 62], [168, 66], [153, 66]]); BG.line(g, K, 153, 62, 157, 52); BG.line(g, K, 157, 52, 161, 59); BG.line(g, D_, 161, 59, 165, 55); rect(g, D_, 155, 68, 9, 1); rect(g, K, 149, 76, 24, 2); rect(g, L_, 149, 76, 2, 1); rect(g, L_, 171, 76, 2, 1);
+    rect(g, K, 146, 80, 2, 11); rect(g, K, 172, 80, 2, 11); rect(g, K, 142, 90, 36, 2); BG.line(g, W_, 141, 81, 179, 82); BG.line(g, K, 141, 82, 179, 83); BG.line(g, R_, 144, 86, 177, 87); BG.line(g, K, 144, 87, 177, 88); rect(g, L_, 153, 80, 1, 4); rect(g, L_, 154, 85, 1, 4);
+    /* wooden swords on the wall */
+    for (const x of [44, 244]) { rect(g, K, x, 30, 32, 50); rect(g, D_, x + 1, 31, 30, 48); for (const o of [5, 25]) { rect(g, K, x + o, 34, 2, 42); rect(g, L_, x + o, 34, 1, 42) } for (let i = 0; i < 5; i++) { const y = 37 + i * 8; BG.line(g, K, x + 1, y + 2, x + 30, y + 1); BG.line(g, i === 2 ? R_ : L_, x + 1, y + 1, x + 9, y + 1, 1); BG.line(g, W_, x + 10, y + 1, x + 29, y) } }
+    shade(g, 0, 112, VW, VH, (x, y) => .52 - (y - 112) / 68 * .3 + (Math.abs((x - 160) / (1 + (y - 112) * .02)) % 40 < 26 && y < 134 ? .07 * (134 - y) / 22 : 0));
     for (let i = -12; i < 13; i++) for (let y = 112; y < VH; y++) rect(g, K, 160 + i * (14 + (y - 112) * .5), y, 1, 1);
+    for (let i = -12; i < 13; i++) for (const v of [(i * 17 + 200) % 31, (i * 17 + 200) % 31 + 34]) { const y = 114 + v, s = 14 + v * .5; if (y < VH) { rect(g, K, 160 + i * s, y, s, 1); rect(g, K, 162 + i * s, y - 2, 1, 1) } }
     rect(g, K, 0, 112, VW, 2);
   },
 };
@@ -260,8 +337,8 @@ function bowl(g, x, y) {
 function street(g, t, at, cam = 0) {
   if (!street.c) { const c = street.c = mk(VW, 134), q = c.getContext('2d');
     shade(q, 0, 0, VW, 112, (x, y) => .03 + y / 112 * .2 + Math.max(0, .26 - Math.hypot(x - 98, y - 20) / 200)); discB(q, W_, 98, 22, 12); discB(q, L_, 94, 19, 2); discB(q, L_, 102, 26, 3);
-    const house = (x, y, w, h, r) => { rect(q, K, x, y, w, h); for (let k = 0; k < r; k++) rect(q, k % 3 === 2 ? K : D_, x - 7 + k * .8, y - k, w + 14 - k * 1.6, 1); rect(q, L_, x - 7, y, w + 14, 1) };
-    house(-10, 62, 52, 50, 12); house(50, 70, 44, 42, 10); house(112, 66, 48, 46, 11); for (const [x, y] of [[4, 74], [22, 74], [60, 82], [122, 78], [140, 78]]) { rect(q, L_, x, y, 13, 12); rect(q, K, x + 6, y, 1, 12); rect(q, K, x, y + 6, 13, 1) }
+    const house = (x, y, w, h, r) => { rect(q, K, x, y, w, h); BG.roof(q, x - 7 + r * .8, x + w + 7 - r * .8, y - r + 1, y, r * .8, D_, L_, 5); for (const X of [x + 1, x + w - 3]) rect(q, D_, X, y + 4, 1, h - 4) };
+    house(-10, 62, 52, 50, 12); house(50, 70, 44, 42, 10); house(112, 66, 48, 46, 11); for (const [x, y] of [[4, 74], [22, 74], [60, 82], [122, 78], [140, 78]]) { rect(q, D_, x - 1, y - 2, 15, 1); rect(q, L_, x, y, 13, 14); for (let i = 1; i < 13; i += 3) rect(q, K, x + i, y, 1, 14); rect(q, K, x, y + 7, 13, 1); rect(q, D_, x - 1, y + 15, 15, 1) }
     /* the gambling house */
     house(178, 48, 150, 64, 20); for (let x = 186; x < 214; x += 4) { rect(q, D_, x, 64, 2, 40) } for (let x = 290; x < 316; x += 4) rect(q, D_, x, 64, 2, 40); shade(q, 222, 62, 284, 112, (x, y) => .95 - Math.hypot(x - 253, y - 98) / 90); rect(q, K, 220, 58, 66, 4); rect(q, K, 252, 84, 1, 28);
     for (let i = 0; i < 4; i++) { rect(q, K, 220 + i * 16.5, 61, 16, 25); rect(q, R_, 221 + i * 16.5, 61, 14.5, 23) } for (const [i, n] of [[0, 4], [1, 5], [2, 6], [3, 1]]) { const x = 228 + i * 16.5, y = 72; rect(q, W_, x - 5, y - 5, 11, 11); if (n === 1) rect(q, R_, x - 1, y - 1, 3, 3); else for (const [a, b] of PIPS[n]) rect(q, K, x + a * .6, y + b * .6, 1, 1) }
@@ -285,7 +362,7 @@ function eastSide() {
   const w = 420, c = mk(w, 134), q = c.getContext('2d'); shade(q, 0, 0, w, 112, (x, y) => .03 + y / 112 * .2);
   const r = seeded(11); for (let i = 0; i < 26; i++) rect(q, i % 5 ? D_ : L_, r() * w, r() * 40, 1, 1);
   const far = new Pix(w, 134); far.poly([[0, 112], [18, 84], [62, 56], [92, 62], [150, 38], [214, 56], [280, 42], [340, 57], [420, 40], [420, 112], [0, 112]], D_); q.drawImage(far.canvas(), 0, 0); { q.fillStyle = PAL[K]; for (let y = 30; y < 112; y++) for (let x = 0; x < w; x++) if (dith(x, y) > .34) q.fillRect(x, y, 1, 1) }
-  const house = (x, y, w, h, r) => { rect(q, K, x, y, w, h); for (let k = 0; k < r; k++) rect(q, k % 3 === 2 ? K : D_, x - 7 + k * .8, y - k, w + 14 - k * 1.6, 1); rect(q, L_, x - 7, y, w + 14, 1) };
+  const house = (x, y, w, h, r) => { rect(q, K, x, y, w, h); BG.roof(q, x - 7 + r * .8, x + w + 7 - r * .8, y - r + 1, y, r * .8, D_, L_, 5); for (const X of [x + 1, x + w - 3]) rect(q, D_, X, y + 4, 1, h - 4) };
   /* 鍛冶屋: a stone chimney, a wide open front, the fire inside, an anvil */
   rect(q, K, 97, 26, 17, 30); rect(q, D_, 98, 27, 15, 29); for (let y = 31; y < 54; y += 6) { rect(q, K, 98, y, 15, 1); rect(q, K, 102 + y % 4 * 2, y, 1, 6) } rect(q, L_, 95, 25, 21, 3);
   house(20, 56, 108, 56, 16); shade(q, 50, 64, 122, 112, (x, y) => .9 - Math.hypot(x - 98, y - 100) / 62); rect(q, K, 82, 74, 34, 38); shade(q, 85, 78, 113, 110, (x, y) => .2); const f = new Pix(w, 134); f.poly([[86, 110], [87, 96], [92, 100], [96, 82], [101, 95], [106, 86], [109, 99], [112, 95], [113, 110]], R_); f.poly([[93, 110], [95, 100], [99, 103], [102, 97], [105, 110]], W_); q.drawImage(f.canvas(), 0, 0);

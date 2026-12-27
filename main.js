@@ -235,7 +235,10 @@ const Logo = { enter() { SND.music(null) }, tick() { if (T === 24) SND.play('log
 
 /* ---------- title ---------- */
 function titleArt(g, t, big, dx = 0) {
-  rect(g, K, 0, 0, VW, VH); if (!titleArt.c) { const c = mk(VW, VH), q = c.getContext('2d'); shade(q, 0, 60, VW, VH, (x, y) => (y - 60) / 120 * .36); discB(q, R_, 160, 104, 54, j => j > 14 && (j - 14) % 8 < Math.min(4, (j - 8) / 8)); ridge(q, D_, 146, 5, 23, VH); polyB(q, K, [[0, 164], [70, 152], [128, 141], [192, 141], [250, 153], [320, 163], [320, 180], [0, 180]]); titleArt.c = c }
+  rect(g, K, 0, 0, VW, VH); if (!titleArt.c) { const c = mk(VW, VH), q = c.getContext('2d'); shade(q, 0, 60, VW, VH, (x, y) => (y - 60) / 120 * .36); discB(q, R_, 160, 104, 54, j => j > 14 && (j - 14) % 8 < Math.min(4, (j - 8) / 8)); ridge(q, D_, 146, 5, 23, VH); polyB(q, K, [[0, 164], [70, 152], [128, 141], [192, 141], [250, 153], [320, 163], [320, 180], [0, 180]]);
+    for (const [x, y, w] of [[100, 92, 62], [168, 78, 66], [28, 70, 40], [250, 100, 48]]) for (let j = 0; j < 3; j++) rect(q, j === 1 ? K : D_, x + [6, 0, 14][j], y + j, w - [15, 0, 34][j], 1);      // thin cloud across the sun
+    const H = x => x < 70 ? 164 - x * .171 : x < 128 ? 152 - (x - 70) * .19 : x < 192 ? 141 : x < 250 ? 141 + (x - 192) * .207 : 153 + (x - 250) * .143, r = seeded(31); for (let i = 0; i < 90; i++) { const x = r() * 318, h = 2 + r() * 5, l = r() * 3; if (x > 134 && x < 184) continue; for (let v = 0; v < h; v++) rect(q, K, x + l * (v / h) ** 2, H(x) - v, 1, 1); if (i % 6 === 0) { rect(q, K, x + l, H(x) - h - 4, 1, 5); rect(q, L_, x + l + 1, H(x) - h - 5, 1, 3) } }      // pampas grass on the hill, none where he stands
+    titleArt.c = c }
   g.drawImage(titleArt.c, dx, 0); for (let i = 0; i < 16; i++) { const x = (i * 53 - t * (.3 + i % 3 * .15) + 9600) % 340 - 10, y = (i * 37 + t * .22) % 178; rect(g, i % 4 ? D_ : R_, x, y, 2, 1) }
   if (big) { const s = sprite('ronin', 'win0', Math.floor(t / 9) % 4, 1, 0); for (const [x, y] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) { const k = sprite('ronin', 'win0', Math.floor(t / 9) % 4, 1, 0, 0, 1); g.drawImage(k.c, 160 - k.ox + x, 142 - k.oy + y) } g.drawImage(s.c, 160 - s.ox, 142 - s.oy) }
 }
