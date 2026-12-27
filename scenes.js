@@ -296,10 +296,20 @@ function mekichi(mouth, blink, up, lo = 0, hi = 0) {
 }
 /* the back room: a paper lantern, a wooden wall, a mat */
 function den(g, x, y, t, talk, up, look) {
-  if (!gambler.bg) { const c = gambler.bg = mk(118, 98), q = c.getContext('2d'); shade(q, 0, 0, 118, 98, (i, j) => Math.max(.04, .5 - Math.hypot(i - 16, (j - 24) * 1.1) / 120)); q.fillStyle = PAL[K]; for (const a of [32, 64, 96]) q.fillRect(a, 0, 1, 76); q.fillRect(0, 76, 118, 1); rect(q, L_, 0, 77, 118, 1) }
-  g.drawImage(gambler.bg, x, y); const s = OPT.calm ? 0 : Math.round(Math.sin(t / 60)); rect(g, L_, x + 14, y, 1, 8); rect(g, K, x + 4 + s, y + 7, 21, 30); rect(g, R_, x + 5 + s, y + 8, 19, 3); rect(g, W_, x + 5 + s, y + 11, 19, 22); rect(g, R_, x + 5 + s, y + 33, 19, 3); text(g, '賽', x + 7 + s, y + 14, K);
+  if (!gambler.bg) { const c = gambler.bg = mk(118, 98), q = c.getContext('2d'); shade(q, 0, 0, 118, 98, (i, j) => Math.max(.04, .5 - Math.hypot(i - 16, (j - 24) * 1.1) / 120)); q.fillStyle = PAL[K]; for (const a of [32, 64, 96]) q.fillRect(a, 0, 1, 76); q.fillRect(0, 76, 118, 1); rect(q, L_, 0, 77, 118, 1);
+    for (const [x, y] of [[8, 60], [44, 12], [76, 8], [106, 70], [84, 40]]) { rect(q, K, x, y, 1, 7); rect(q, K, x + 2, y + 3, 1, 5) }
+    KIT(q, (b, P, box) => {
+      box(91, 24, 30, 2, L_); b.line(94, 27, 94, 30, K); P(t => t.poly([[95, 12], [106, 5], [117, 12]], 9), D_); box(98, 13, 16, 10, L_); b.line(106, 14, 106, 22, K); b.line(100, 18, 104, 18, D_); b.line(108, 18, 112, 18, D_); b.line(93, 12, 119, 12, W_); for (const x of [98, 106, 114]) { b.line(x, 13, x - 1, 15, W_); b.line(x - 1, 15, x, 17, W_) }
+      for (let i = 0; i < 4; i++) { box(97 + i * 5, 33, 3, 10, i === 1 ? R_ : L_); b.set(98 + i * 5, 35, K); b.line(98 + i * 5, 38, 98 + i * 5, 41, K) } b.line(95, 32, 118, 32, W_);
+      box(8, 63, 4, 9, W_, L_); b.line(4, 73, 16, 73, L_, 1); b.line(4, 72, 16, 72, W_); P(t => t.cap(10, 75, 10, 90, 1, 1, 9), D_); P(t => t.poly([[3, 95], [17, 95], [13, 90], [7, 90]], 9), D_); b.line(9, 66, 9, 69, L_)
+    }) }
+  g.drawImage(gambler.bg, x, y); const s = OPT.calm ? 0 : Math.round(Math.sin(t / 60)); rect(g, L_, x + 14, y, 1, 8); rect(g, K, x + 4 + s, y + 7, 21, 30); rect(g, R_, x + 5 + s, y + 8, 19, 3); rect(g, W_, x + 5 + s, y + 11, 19, 22); rect(g, R_, x + 5 + s, y + 33, 19, 3); text(g, '賽', x + 7 + s, y + 14, K); tongue(g, x + 10, y + 61, 9, t);
   g.drawImage(mekichi(talk && t % 12 < 6 ? 1 : 0, !look && t % 170 < 7 ? 1 : 0, up ? 1 : 0, look ? look[0] : 0, look ? look[1] : 0), x, y);
 }
+/* what stands about in the houses. KIT draws on a Pix the size of the picture and lays it on the wall */
+const KIT = (q, f) => { const b = new Pix(118, 98), P = (fn, c, z = 0, a = .3) => b.part(fn, c, z, a), box = (x, y, w, h, c, z = 0, a = .3) => P(t => t.poly([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], 9), c, z, a); f(b, P, box); q.drawImage(b.canvas(), 0, 0) };
+/* a flame that never keeps still: x is its middle, y its foot */
+function tongue(g, x, y, h, t) { const k = OPT.calm ? 0 : Math.floor(t / 7) % 4, s = [0, 1, 0, -1][k], H = h + (k & 1); for (let j = 0; j < H; j++) { const w = j < 2 ? 1 : Math.max(0, Math.round((1 - j / H) * h * .34)); rect(g, R_, x - w + (j > H * .6 ? s : 0), y - j, w * 2 + 1, 1) } rect(g, W_, x, y - Math.round(h * .45), 1, Math.round(h * .4)) }
 /* the woven cup of 丁半, mouth down; tilt lifts one side */
 function cup(g, x, y) { const k = 'cup'; let c = kept.get(k); if (!c) { const b = new Pix(60, 52); const half = j => j < 14 ? 9 + Math.sqrt(Math.max(0, 1 - ((14 - j) / 11) ** 2)) * 9 : 18 + (j - 14) * .22;      // a deep round cup of split bamboo: the rings run round it, the light slides down the right
       b.part(t => { for (let j = 3; j < 46; j++) for (let i = 0; i < 60; i++) if (Math.abs(i - 29.5) <= half(j)) t.set(i, j, 9) }, (i, j) => { const u = (i - 29.5) / half(j), ring = Math.round(j + (1 - u * u) * 3) % 4 === 0, v = u < -.62 ? 0 : u < -.18 ? 1 : u < .42 ? 2 : u < .72 ? 3 : 2, d = (u > -.7 && u < -.62 || u > -.28 && u < -.18 || u > .34 && u < .42) && i + j & 1 ? 1 : 0; return [K, D_, L_, W_][Math.max(0, Math.min(3, v + d - (ring ? 1 : 0)))] });
@@ -559,22 +569,50 @@ const platter = (kind, eaten) => {
 const morsel = kind => { const key = 'morsel' + kind; let c = kept.get(key); if (!c) { const b = new Pix(44, 17); dango(b, kind, kind === 'tare' ? 32 : 31, 7, kind === 'tare' ? 5 : 6, 0, 4); kept.set(key, c = b.canvas()) } return c };
 /* each at work: the picture on the left of the shop screen, 118 by 98 */
 const FORGEROOM = (g, x, y, t, talk) => {
-  g.drawImage(room('forge', q => { shade(q, 0, 0, 118, 98, (i, j) => .75 - Math.hypot(i - 104, j - 70) / 92); rect(q, K, 82, 30, 36, 50); const f = new Pix(118, 98); f.poly([[84, 78], [86, 54], [93, 62], [98, 38], [105, 58], [111, 46], [117, 60], [117, 78]], R_); f.poly([[94, 78], [97, 62], [102, 68], [106, 60], [111, 78]], W_); q.drawImage(f.canvas(), 0, 0); rect(q, L_, 0, 90, 118, 1) }), x, y);
+  g.drawImage(room('forge', q => { shade(q, 0, 0, 118, 98, (i, j) => .75 - Math.hypot(i - 104, j - 70) / 92); KIT(q, (b, P, box) => {
+      box(78, 27, 44, 54, D_); for (let j = 0; j < 9; j++) { b.line(78, 27 + j * 6, 118, 27 + j * 6, K); for (let i = j & 1 ? 84 : 78; i < 118; i += 12) b.line(i, 27 + j * 6, i, 32 + j * 6, K) } b.line(79, 28, 117, 28, L_); P(t => t.poly([[84, 80], [84, 46], [90, 38], [112, 38], [118, 46], [118, 80]], 9), K);      // the hearth, walled with clay
+      b.line(0, 7, 76, 7, K, 2); for (let i = 0; i < 76; i++) b.set(i, 7 + (md(i, 4) < 2 ? 0 : 1), md(i, 4) < 2 ? W_ : L_); for (const x of [5, 71]) { P(t => t.poly([[x, 9], [x + 3, 9], [x + 5, 13], [x + 2, 13], [x + 4, 18], [x, 18]], 9), W_) }      // a sacred rope over the workplace
+      b.line(0, 24, 20, 24, K, 1.5); b.line(0, 24, 20, 24, L_); for (const [x, h] of [[3, 25], [9, 30], [15, 22]]) { const y = 18 + h; for (const [c, w] of [[K, 1.6], [L_, .4]]) { b.line(x - 2, 26, x, y, c, w); b.line(x + 2, 26, x, y, c, w); b.line(x, y, x - 2, y + 4, c, w); b.line(x - 2, y + 4, x, y + 9, c, w); b.line(x, y, x + 2, y + 4, c, w); b.line(x + 2, y + 4, x, y + 9, c, w) } b.set(x, y, W_); b.set(x, y + 1, W_) }      // tongs
+      box(0, 62, 25, 27, D_); b.line(0, 68, 24, 68, K); b.line(0, 82, 24, 82, K); box(3, 71, 9, 8, K); b.line(4, 72, 11, 72, L_); b.line(1, 63, 24, 63, L_); for (const y of [65, 85]) for (const x of [2, 22]) b.set(x, y, W_);      // the box bellows
+      for (const [x, y, r] of [[4, 95, 2.4], [10, 96, 2], [15, 95, 2.4], [7, 93, 2]]) { P(t => t.disc(x, y, r, 9), D_); b.set(x - 1, y - 1, L_) }
+    }); rect(q, L_, 0, 90, 118, 1) }), x, y);
+  { const k = OPT.calm ? 0 : Math.floor(t / 8) % 3; g.drawImage(drawn('fire' + k, b => { const o = [0, 3, -2][k], p = [0, -3, 3][k]; b.poly([[86, 79], [87, 56 + p], [93, 63], [98 + o * .4, 42 + o], [105, 59], [111 - o * .4, 48 - o], [116, 61 + p], [117, 79]], R_); b.poly([[95, 79], [98, 64 - o], [102, 69], [106 + p * .3, 62 + o], [111, 79]], W_); for (let i = 0; i < 9; i++) b.disc(87 + i * 3.6, 79, 1.6, i + k & 1 ? D_ : R_) }), x, y) }
+  { const pull = !talk && t % 90 > 40 ? Math.round(3 + 3 * Math.sin((t % 90 - 40) / 8)) : 3; rect(g, K, x + 25, y + 74, pull + 5, 4); rect(g, L_, x + 25, y + 75, pull + 3, 2) }      // the bellows work between two blows
   const u = t % 90; g.drawImage(ittetsu(talk && t % 12 < 6 ? 1 : 0, t % 210 < 7 ? 1 : 0, !talk && u < 12 ? 1 : 0), x, y);
 };
-const TEAWALL = () => room('tea', q => { shade(q, 0, 0, 118, 98, (i, j) => .06 + Math.max(0, .5 - Math.hypot(i - 100, j - 18) / 90)); discB(q, W_, 104, 16, 9); rect(q, K, 0, 0, 118, 5); for (let i = 0; i < 6; i++) { rect(q, K, i * 20, 0, 20, 14); rect(q, i % 2 ? W_ : R_, i * 20 + 1, 0, 18, 12) } });
+const TEAWALL = () => room('tea', q => { shade(q, 0, 0, 118, 98, (i, j) => .06 + Math.max(0, .5 - Math.hypot(i - 100, j - 18) / 90)); discB(q, W_, 104, 16, 9); rect(q, K, 0, 0, 118, 5); for (let i = 0; i < 6; i++) { rect(q, K, i * 20, 0, 20, 14); rect(q, i % 2 ? W_ : R_, i * 20 + 1, 0, 18, 12) }
+  KIT(q, (b, P, box) => {
+    for (let i = 0; i < 46; i += 2) b.line(i, 34 + (i * 7 % 3), i, 98, i % 4 ? D_ : L_); for (const y of [40, 58, 76, 94]) { b.line(0, y, 46, y, K, 1.2); b.line(0, y, 46, y, W_, .3) } box(46, 28, 3, 72, D_);      // a screen of reeds
+    box(84, 26, 3, 74, D_); for (const [y, n] of [[41, 4], [55, 4]]) { box(86, y, 34, 2, L_); for (let i = 0; i < n; i++) { const X = 91 + i * 8; P(t => t.poly([[X - 3, y - 6], [X + 3, y - 6], [X + 2, y - 1], [X - 2, y - 1]], 9), (i + (y > 50)) % 3 === 1 ? R_ : W_, L_, .35); b.line(X - 2, y - 6, X + 2, y - 6, K) } }      // tea bowls, two rows
+    P(t => t.poly([[90, 98], [91, 82], [120, 82], [120, 98]], 9), D_); P(t => t.poly([[100, 98], [101, 88], [113, 88], [114, 98]], 9), K); P(t => { t.cap(103, 77, 112, 77, 6, 6, 9) }, D_); P(t => t.cap(103, 71, 112, 71, 1, 1, 9), L_); b.disc(107, 69, 1.4, K); b.line(97, 80, 118, 80, L_); for (const x of [99, 103, 107]) b.set(x, 75, L_);      // the kettle on its hearth
+    P(t => t.poly([[103, 98], [106, 91], [108, 94], [110, 90], [112, 98]], 9), R_)
+  }) });
+/* the kettle breathes */
+const steam = (g, x, y, t) => { if (OPT.calm) return; for (let i = 0; i < 3; i++) { const u = (t + i * 30) % 90; if (u < 74) rect(g, u < 40 ? W_ : L_, x + 108 + Math.round(Math.sin(u / 11 + i) * 2.4), y + 67 - Math.round(u / 7), u < 24 ? 2 : 1, 1) } };
 const TEAROOM = (g, x, y, t, talk, back) => {
-  g.drawImage(TEAWALL(), x, y); g.drawImage(ofuku(talk && t % 12 < 6 ? back ? 2 : 1 : 0, t % 180 < 7 ? 1 : 0, Math.floor(t / 16) % 4), x, y);
+  g.drawImage(TEAWALL(), x, y); steam(g, x, y, t); g.drawImage(ofuku(talk && t % 12 < 6 ? back ? 2 : 1 : 0, t % 180 < 7 ? 1 : 0, Math.floor(t / 16) % 4), x, y);
 };
-const FOLKROOM = (g, x, y, t, talk, v, glad) => { g.drawImage(TEAWALL(), x, y); g.drawImage(folk(v, talk && t % 12 < 6 ? 1 : 0, t % 190 < 7 ? 1 : 0, glad ? 1 : 0), x, y) };
+const FOLKROOM = (g, x, y, t, talk, v, glad) => { g.drawImage(TEAWALL(), x, y); steam(g, x, y, t); g.drawImage(folk(v, talk && t % 12 < 6 ? 1 : 0, t % 190 < 7 ? 1 : 0, glad ? 1 : 0), x, y) };
 const SEWROOM = (g, x, y, t, talk) => {
   g.drawImage(room('sew', q => { shade(q, 0, 0, 118, 98, (i, j) => .05 + Math.max(0, .42 - Math.hypot(i - 59, j - 30) / 100)); const w = new Pix(118, 98); for (let a = 0; a < 10; a++) w.line(59, 30, 59 + Math.cos(a * .628) * 90, 30 + Math.sin(a * .628) * 90, D_); for (const d of [24, 38, 52, 68]) for (let a = 0; a < 10; a++) w.line(59 + Math.cos(a * .628) * d, 30 + Math.sin(a * .628) * d, 59 + Math.cos(a * .628 + .628) * d, 30 + Math.sin(a * .628 + .628) * d, D_);
-    [[1, SCALE(R_, W_)], [101, CHECK(W_, D_)]].forEach(([x, p]) => w.part(t => t.poly([[x, -1], [x + 15, -1], [x + 15, 30], [x, 30]], 9), p)); q.drawImage(w.canvas(), 0, 0) }), x, y);
+    for (const [i, j] of [[1, 24], [4, 38], [6, 52], [9, 38], [0, 52], [3, 24]]) w.set(59 + Math.cos(i * .628) * j, 30 + Math.sin(i * .628) * j, W_); q.drawImage(w.canvas(), 0, 0);
+    KIT(q, (b, P, box) => {
+      P(t => t.cap(-2, 3, 120, 3, 1, 1, 9), L_); for (const [x, p, h] of [[1, SCALE(R_, W_), 30], [18, STRIPE(L_, D_, 4), 21], [87, KIKKO(D_, L_), 21], [102, CHECK(W_, D_), 30]]) { box(x, 5, 14, h - 5, p); P(t => t.cap(x + 1, 5, x + 13, 5, 3, 3, 9), D_); b.line(x + 1, 4, x + 13, 4, L_) }      // cloth let down from the bar
+      const bolt = (x, y, c) => { P(t => t.disc(x, y, 4.4, 9), c); b.disc(x, y, 1.8, K); b.set(x, y, W_); b.set(x + 2, y - 2, W_) };
+      box(-2, 69, 12, 2, D_); box(-2, 84, 12, 2, D_); for (const [y, c] of [[64, L_], [79, W_], [93, L_]]) bolt(4, y, c);      // rolls of cloth on their shelf
+      box(100, 82, 20, 18, D_); b.line(100, 90, 118, 90, K); b.disc(109, 86, 1, W_); b.disc(109, 94, 1, W_); b.line(101, 83, 118, 83, L_); P(t => t.cap(112, 78, 118, 78, 3, 3, 9), W_, L_); for (const [i, h] of [[111, 68], [114, 65], [117, 69]]) { b.line(i, 76, i + (i - 114) * .3, h, L_); b.set(i + (i - 114) * .3, h, W_) }      // drawers, a cushion full of needles, a reel
+    }) }), x, y);
   g.drawImage(okinu(talk && t % 12 < 6 ? 1 : 0, t % 200 < 7 ? 1 : 0, Math.floor(t / 14) % 4), x, y);
 };
 /* the corner of a dark road where he has set his lantern down */
 function stall(g, x, y, t, talk) {
-  if (!peddler.bg) { const c = peddler.bg = mk(118, 98), q = c.getContext('2d'); shade(q, 0, 0, 118, 98, (i, j) => { const d = Math.hypot(i - 100, (j - 26) * 1.1); return Math.max(j > 86 ? .2 : .03, .52 - d / 110) + (j > 86 ? .1 : 0) }); rect(q, L_, 0, 87, 118, 1); q.fillStyle = PAL[K]; for (const [a, w] of [[4, 3], [14, 2], [112, 4]]) q.fillRect(a, 0, w, 87) }
+  if (!peddler.bg) { const c = peddler.bg = mk(118, 98), q = c.getContext('2d'); shade(q, 0, 0, 118, 98, (i, j) => { const d = Math.hypot(i - 100, (j - 26) * 1.1); return Math.max(j > 86 ? .2 : .03, .52 - d / 110) + (j > 86 ? .1 : 0) }); rect(q, L_, 0, 87, 118, 1); q.fillStyle = PAL[K]; for (const [a, w] of [[4, 3], [14, 2], [112, 4]]) q.fillRect(a, 0, w, 87);
+    KIT(q, (b, P, box) => {
+      P(t => t.poly([[-2, -2], [120, -2], [120, 3], [-2, 5]], 9), D_); for (let i = 3; i < 118; i += 7) { P(t => t.disc(i, 5, 2.4, 9), D_); b.set(i, 5, L_) }      // the edge of someone's roof
+      for (const y of [30, 58]) b.line(0, y, 14, y, D_); P(t => t.poly([[72, 98], [79, 89], [120, 89], [120, 98]], 9), (x, y) => md(x + y * 2, 6) < 2 ? D_ : L_); b.line(79, 90, 118, 90, W_);      // a mat for the goods
+      box(91, 62, 26, 27, D_); for (const y of [63, 72, 81]) { b.line(91, y - 1, 117, y - 1, K); b.line(92, y, 103, y, L_); b.line(105, y, 116, y, L_); for (const x of [98, 110]) { b.disc(x, y + 4, 1, K); b.set(x, y + 4, W_) } } b.line(104, 62, 104, 89, K);      // his chest of small drawers
+      P(t => t.poly([[92, 61], [97, 55], [102, 61]], 9), R_); b.line(95, 60, 99, 57, W_); P(t => { t.disc(110, 57, 3.4, 9); t.disc(110, 52, 2, 9) }, L_); b.set(109, 56, W_)      // a bundle and a gourd on top
+    }) }
   g.drawImage(peddler.bg, x, y);
   const s = OPT.calm ? 0 : Math.round(Math.sin(t / 50)); rect(g, L_, x + 100, y, 1, 12); rect(g, K, x + 90 + s, y + 11, 21, 29); rect(g, R_, x + 91 + s, y + 12, 19, 3); rect(g, W_, x + 91 + s, y + 15, 19, 21); rect(g, R_, x + 91 + s, y + 36, 19, 3); text(g, '六', x + 93 + s, y + 17, R_);
   g.drawImage(tanuki(talk && t % 12 < 6 ? 1 : 0, t % 190 < 7 ? 1 : 0, Math.floor(t / 14) % 4), x, y);
