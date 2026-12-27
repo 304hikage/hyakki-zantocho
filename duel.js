@@ -92,7 +92,7 @@ class Duel {
     const f = S.f[S.lose], once = (n, at, fn) => { if (this.stage === n && S.pt >= at) { this.stage = n + 1; fn() } };
     once(0, 0, () => { this.fade = 0; SND.play('kill'); this.words = []; this.arcs = []; this.star = null });
     if (this.soft) once(1, 46, () => { SND.play('bash'); this.shake = 5; this.dust(f.x, 10, -f.dir) });
-    const w = 1 - S.lose; if (w === this.me && this.looks[w] === 'ronin' && MANNER_SE[manners().on]) { const [r, n] = this.heard || [-1, 0], k = r === S.round ? n : 0, e = MANNER_SE[manners().on][k]; if (e && S.pt >= 96 + e[0]) { this.heard = [S.round, k + 1]; SND.play(e[1]); if (e[1] === 'stamp' || e[1] === 'tsuke' && !k) { this.shake = 4; this.dust(S.f[w].x + 18 * S.f[w].dir, 12, S.f[w].dir); this.dust(S.f[w].x - 8, 6, -S.f[w].dir) } } }      // the sounds of 所作
+    const w = 1 - S.lose, way = MANNER_SE[w === this.me && this.looks[w] === 'ronin' ? manners().on : 0]; if (way) { const [r, n] = this.heard || [-1, 0], k = r === S.round ? n : 0, e = way[k]; if (e && S.pt >= 96 + e[0]) { this.heard = [S.round, k + 1]; if (e[1] !== 'noto' || hasSaya(this.looks[w], this.gear && this.gear[w] || (this.looks[w] === 'ronin' ? MYGEAR : null))) SND.play(e[1]); if (e[1] === 'stamp' || e[1] === 'tsuke' && !k) { this.shake = 4; this.dust(S.f[w].x + 18 * S.f[w].dir, 12, S.f[w].dir); this.dust(S.f[w].x - 8, 6, -S.f[w].dir) } } }      // the sounds of 所作
     once(1, 46, () => { SND.play('blood'); this.shake = 5; for (let i = 0; i < 90; i++) this.bits.push({ x: f.x - f.dir * 2, y: 112 + Math.random() * 6, vx: -f.dir * (Math.random() * 2.6) + (Math.random() - .5) * .8, vy: -Math.random() * 3.6, g: .13, n: 200, c: R_, s: Math.random() < .5 ? 2 : 1, stay: GROUND + 1 + Math.random() * 6 }) });
     if (!this.soft && S.pt > 46 && S.pt < 72 && this.t % 2) this.bits.push({ x: f.x - f.dir * 2, y: 116, vx: -f.dir * Math.random() * 1.6, vy: -1.4 - Math.random(), g: .13, n: 200, c: R_, s: 2, stay: GROUND + 2 + Math.random() * 5 });
     once(2, 74, () => { SND.play('fall'); this.dust(f.x + 16, 7, 1); this.dust(f.x - 16, 7, -1); this.onCut && this.onCut(S) });
@@ -102,7 +102,7 @@ class Duel {
   drawFighter(g, i, mode = 0) {
     const S = this.S, f = S.f[i], id = this.looks[i], sure = this.certain, pt = sure ? S.pt : 0; let pn, dy = 0, dir = f.dir, dx = 0;
     if (S.phase === 'over') pn = S.lose === i ? 'down0' : 'win1';
-    else if (S.phase === 'end') pn = S.lose === i ? poseOf({ st: 'dead' }, 0, pt) : S.lose < 0 ? 'idle0' : pt < 96 ? 'act1' : pt < 116 ? 'win0' : 'win1';
+    else if (S.phase === 'end') pn = S.lose === i ? poseOf({ st: 'dead' }, 0, pt) : S.lose < 0 ? 'idle0' : pt < 96 ? 'act1' : pt < 116 ? 'win0' : pt < 126 ? 'noto0' : 'win1';
     else pn = poseOf(f, this.t, 0);
     /* one's own way of ending it (所作): only a picture, the body in the fight stays where it is */
     const won = id === 'ronin' && i === this.me && S.lose === 1 - i && (S.phase === 'over' || pt >= 96) && manners().on, u = S.phase === 'over' ? S.endT - 96 + S.pt : pt - 96;
