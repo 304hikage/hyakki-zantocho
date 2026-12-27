@@ -648,7 +648,7 @@ function Shop(back = () => go(Town(0)), from = null) {
 
 /* ---------- 町: every place where money changes hands ---------- */
 /* one long road. The view follows the ronin; the names below are always all there, so any door is one press away */
-const DOORS = [['六文屋', 174, '六兵衛の　行商。品を　買う。', () => Shop()], ['賭場', 206, '賽と　札で　文を　ふやす。', () => Toba()], ['鍛冶屋', 392, '矢弾き。武器の　飾りと　音。', () => Smithy()], ['茶屋', 548, '団子と　町の人の話。所作も。', () => teaDoor()], ['仕立屋', 675, '持っている服を　作り変える。', () => Tailor()]];
+const DOORS = [['六文屋', 174, '六兵衛の　行商。品を　買う。', () => Shop()], ['賭場', 206, '賽と　札で　文を　ふやす。', () => Toba()], ['鍛冶屋', 392, '矢弾き。武器の　飾りと　音。', () => Smithy()], ['茶屋', 548, '団子と　町の人の話。所作も。', () => teaDoor()], ['仕立屋', 675, '服の　仕立てと　作り変え。', () => Tailor()]];
 function Town(sel = Town.at || 0) {
   const spot = i => DOORS[i][1], view = v => Math.max(0, Math.min(420, v - 160)); let x = spot(sel), dir = 1, cam = view(x); const quit = () => go(Home()), m = new Menu(DOORS.map(d => ({ t: d[0], go: () => go(d[3]()) })), { sel, back: quit }), key = m.key;
   m.key = k => key.call(m, k === 'left' ? 'up' : k === 'right' ? 'down' : k);
@@ -838,26 +838,36 @@ const THREAD = {
 /* ---------- 服を作り変える ----------
    SAVE.sewn = { own: [what has been paid for once: d colour, a robe cut, b hakama cut, m crest, each with its number], on: { 'c5' (robe 5) or 'h3' (hakama 3): [colour, cut, crest] } } */
 const SEWS = k => [['d', DYES], ['ab'[k], CUTS[k]], ['m', CRESTS]];
+/* 月の衣 and its like used to be cuts put on any robe. Whoever paid for one gets it as a robe; the robe it was put on goes back to its own shape, and what was being worn stays on */
+{ const o = SAVE.sewn, on = o && o.on, cutOf = q => typeof q === 'string' && q[0] === 'a' && +q.slice(1) >= PLAINCUTS && CUTS[0][+q.slice(1)] ? +q.slice(1) : 0;
+  if (o && Array.isArray(o.own) && o.own.some(cutOf)) {
+    for (const c of new Set(o.own.map(cutOf))) if (c && !SAVE.own[2].includes(SEWN0 + c - PLAINCUTS)) SAVE.own[2].push(SEWN0 + c - PLAINCUTS);
+    if (on && typeof on === 'object') { const worn = SAVE.eq[2]; for (const id of Object.keys(on).filter(k => k[0] === 'c').sort((a, b) => (a === 'c' + worn) - (b === 'c' + worn))) { const v = on[id], n = +id.slice(1); if (!Array.isArray(v) || !(v[1] >= PLAINCUTS) || !CUTS[0][v[1]] || !o.own.includes('a' + v[1])) continue;
+      const c = v[1], to = SEWN0 + c - PLAINCUTS, was = DYED.indexOf(BASECLOTH[0][n] || DYE[SAVE.eq[8] >> 3 & 3]); let d = v[0] || ([7, 9, 10, 14, 15].includes(c) ? Math.max(0, was) : 0); if (DYED[d] === BASECLOTH[0][to]) d = 0; if (d && !o.own.includes('d' + d)) o.own.push('d' + d);
+      on['c' + to] = [d, 0, v[2] | 0]; if (v[0] || v[2]) on[id] = [v[0] | 0, 0, v[2] | 0]; else delete on[id]; if (n === worn) SAVE.eq[2] = to } }
+    o.own = o.own.filter(q => !cutOf(q)); } }
 { const o = SAVE.sewn && typeof SAVE.sewn === 'object' ? SAVE.sewn : {}, own = [...new Set(Array.isArray(o.own) ? o.own : [])].filter(q => typeof q === 'string' && [...SEWS(0), SEWS(1)[1]].some(([c, L]) => c === q[0] && +q.slice(1) > 0 && L[+q.slice(1)])), on = {};
   [0, 1].forEach(k => SAVE.own[2 + k].forEach(n => { const v = o.on && o.on['ch'[k] + n]; if (Array.isArray(v)) { const w = SEWS(k).map(([c], j) => own.includes(c + v[j]) ? v[j] | 0 : 0); if (w.some(x => x)) on['ch'[k] + n] = w } })); SAVE.sewn = { own, on } }
 let fittingOn = null;      // [robe or hakama, its number, what is being tried on]; 1 while clothes are shown as they were first sewn
 const trying = (s, f) => { const draw = s.draw; s.draw = g => { fittingOn = f(); try { draw(g) } finally { fittingOn = null } }; return s };
 const sewOf = (k, n) => fittingOn && fittingOn[0] === k && fittingOn[1] === n ? fittingOn[2] : SAVE.sewn.on['ch'[k] + n] || [0, 0, 0];
-SEW = G => !G || G[6] || fittingOn === 1 ? UNSEWN : G.other ? G.sew || UNSEWN : [...sewOf(0, G[2]), ...sewOf(1, G[3]), grown(sewOf(0, G[2])[1])];
+SEW = G => { if (!G || G[6]) return UNSEWN; if (G.other) return G.sew || UNSEWN; const cut = (GEAR[2].items[G[2]] || {}).cut | 0; if (fittingOn === 1) return cut ? [0, cut, 0, 0, 0, 0, grown(cut)] : UNSEWN; const [d, c, m] = sewOf(0, G[2]); return [d, cut || c, m, ...sewOf(1, G[3]), grown(cut || c)] };
 /* two cuts grow with the road: 名入りの衣 gains half a line for every five cut down, 月の衣 a step for every volume */
 const grown = c => { const done = SAVE.cleared ? 100 : Math.max(0, SAVE.n - 1); return c === 12 ? Math.ceil(done / 5) : c === 13 ? Math.floor(done / 10) : 0 };
 /* what the other side of 通信対戦 says it wears: only numbers that exist */
 const okSew = v => [0, 1, 2, 3, 4, 5, 6].map(i => { const n = Array.isArray(v) && Number.isInteger(v[i]) ? v[i] : 0; if (i > 5) return Math.max(0, Math.min(20, n)); return SEWS(i > 2 ? 1 : 0)[i % 3][1][n] ? n : 0 });
 function Remake() {
-  const all = [0, 1].flatMap(k => [...SAVE.own[2 + k]].sort((a, b) => a - b).map(n => [k, n])); let at = Math.max(0, all.findIndex(q => !q[0] && q[1] === SAVE.eq[2])), P, said = null, last = 0;
+  const all = [0, 1].flatMap(k => [...SAVE.own[2 + k]].sort((a, b) => a - b).map(n => [k, n])); let at = Math.max(0, all.findIndex(q => !q[0] && q[1] === SAVE.eq[2])), P, said = null, last = 0, t0 = 0;
   const kind = () => all[at][0], num = () => all[at][1], now = () => SAVE.sewn.on['ch'[kind()] + num()] || [0, 0, 0], load = () => { P = [...now()] }, eq = () => { const q = [...SAVE.eq]; q[6] = 0; q[2 + kind()] = num(); return q };
+  const fixed = () => !kind() && GEAR[2].items[num()].cut, forms = () => fixed() ? [['—', 0, '形は　この衣だけの物。']] : kind() ? CUTS[1] : CUTS[0].slice(0, PLAINCUTS);      // a robe of its own shape keeps it
   const dyes = () => DYES.map((q, i) => i).filter(i => !i || DYED[i] !== groundOf(kind(), eq())), code = j => SEWS(kind())[j][0] + P[j], due = () => [0, 1, 2].reduce((a, j) => a + (P[j] && !SAVE.sewn.own.includes(code(j)) ? SEWS(kind())[j][1][P[j]][1] : 0), 0), same = () => P.every((v, j) => v === now()[j]);
   load(); const set = j => v => { P[j] = j ? v : dyes()[v]; last = j; said = null };
-  const s = fitting('仕立屋', () => go(Tailor()), [['服　', () => all.map(([k, n]) => GEAR[2 + k].items[n].name), () => at, v => { at = v; load(); said = null; last = 0 }], ['色　', () => dyes().map(i => DYES[i][0]), () => dyes().indexOf(P[0]), set(0)], ['形　', () => CUTS[kind()].map(q => q[0]), () => P[1], set(1)], ['紋　', () => CRESTS.map(q => q[0]), () => P[2], set(2)]], eq,
-    () => { const c = due(); return same() ? [0, P.some(v => v) ? '今の　仕立て' : '元のまま'] : [c, c ? c + '文で　作り変える' : P.some(v => v) ? '作り変える' : '元に　もどす'] }, c => {
-      if (same()) return SND.play('no'); if (SAVE.mon < c) { SND.play('no'); said = ['あと　' + (c - SAVE.mon) + '文　ですわ。', 'お待ち　しております。']; return }
+  const s = fitting('仕立屋', () => go(Tailor()), [['服　', () => all.map(([k, n]) => GEAR[2 + k].items[n].name), () => at, v => { at = v; load(); said = null; last = 0 }], ['色　', () => dyes().map(i => DYES[i][0]), () => dyes().indexOf(P[0]), set(0)], ['形　', () => forms().map(q => q[0]), () => P[1], set(1)], ['紋　', () => CRESTS.map(q => q[0]), () => P[2], set(2)]], eq,
+    () => { const c = due(); return same() ? [0, P.some(v => v) ? '元の姿に　もどす' : '元のまま'] : [c, c ? c + '文で　作り変える' : P.some(v => v) ? '作り変える' : '元に　もどす'] }, c => {
+      if (same()) { if (!P.some(v => v) || performance.now() - t0 < 700) return SND.play('no'); P = [0, 0, 0]; delete SAVE.sewn.on['ch'[kind()] + num()]; save(); SND.play('ok'); said = ['元の　姿に　しました。', 'また変えても　ただです。']; return }      // one press undoes everything; a hasty second tap after paying does not
+      t0 = performance.now(); if (SAVE.mon < c) { SND.play('no'); said = ['あと　' + (c - SAVE.mon) + '文　ですわ。', 'お待ち　しております。']; return }
       SAVE.mon -= c; P.forEach((v, j) => { if (v && !SAVE.sewn.own.includes(code(j))) SAVE.sewn.own.push(code(j)) }); const id = 'ch'[kind()] + num(); if (P.some(v => v)) SAVE.sewn.on[id] = [...P]; else delete SAVE.sewn.on[id]; save(); SND.play(c ? 'coin' : 'ok'); said = c ? ['仕立て　上がりました。', 'ほかの服にも　使えます。'] : P.some(v => v) ? ['縫い直しましたわ。', ''] : ['元の　姿に　しました。', ''] },
-    c => said || [last === 1 ? CUTS[kind()][P[1]][2] : last === 2 && P[2] ? kind() ? 'ひざに　紋が　入ります。' : '衣に　紋が　入ります。' : P[0] ? '地の色を　染め替えます。' : 'お手持ちの　服ですね。', SAVE.mon < c ? 'あと　' + (c - SAVE.mon) + '文' : '強さは　同じですわ。']);
+    c => said || [last === 1 ? forms()[P[1]][2] : last === 2 && P[2] ? kind() ? 'ひざに　紋が　入ります。' : '衣に　紋が　入ります。' : P[0] ? '地の色を　染め替えます。' : 'お手持ちの　服ですね。', SAVE.mon < c ? 'あと　' + (c - SAVE.mon) + '文' : '強さは　同じですわ。']);
   return trying(s, () => [kind(), num(), P]);
 }
 /* ---------- 所作を習う ----------
@@ -889,22 +899,26 @@ const Lessons = () => {
     rect(g, D_, 124, 140, 190, 1); const q = WAYS[i], l = said || (!has(i) && q[2] ? [FOES.find(f => f.id === q[2]).name + 'を　倒すと', '習えます。'] : q[3]); l.forEach((s, k) => text(g, s, 126, 144 + k * 17, k ? L_ : W_));
   } };
 };
-const Tailor = () => counter('仕立屋', 4, SEWROOM, n => pickOne(THREAD.hello, n), s => [{ t: '服を　作り変える', go: () => go(Remake()) }, { t: '柄から　仕立てる', go: () => go(Sewing()) }, { t: '見本帳を　見る', go: () => go(Swatch()) }, { t: 'お絹と　話す', go: () => s.speak(pickOne(THREAD.talk, s.n())) }, { t: '町へ　もどる', go: () => go(Town(4)) }], { y: 33, dy: 18 });
+const Tailor = () => counter('仕立屋', 4, SEWROOM, n => pickOne(THREAD.hello, n), s => [{ t: '新しい服を　仕立てる', go: () => go(Sewing()) }, { t: '色や形を　変える', go: () => go(Remake()) }, { t: '見本帳を　見る', go: () => go(Swatch()) }, { t: 'お絹と　話す', go: () => s.speak(pickOne(THREAD.talk, s.n())) }, { t: '町へ　もどる', go: () => go(Town(4)) }], { y: 33, dy: 18 });
+/* 仕立てる makes a garment that did not exist: a robe or hakama of one's own pattern, or one of the nine robes no other shop has. Changing what one owns is Remake */
 function Sewing() {
-  const parts = i => { const n = SAVE.eq[8 + i], own = SAVE.own[2 + i].includes([14, 9][i]); return own ? [n & 7, n >> 3 & 3, n >> 5 & 3] : [1, 1, i ? 0 : 2] }, P = [parts(0), parts(1)]; let k = 0, said = ['柄と色を　選んでね。', '強さは　同じですわ。'];
-  const code = i => { const [w, a, b] = P[i]; return w | a << 3 | (w ? b : 0) << 5 }, spot = () => [14, 9][k], own = () => SAVE.own[2 + k].includes(spot()), same = () => own() && SAVE.eq[8 + k] === code(k), worn = () => SAVE.eq[2 + k] === spot() && !SAVE.eq[6];
-  const set = j => v => { const q = P[k], old = q[j]; q[j] = v; said = null; if (j && q[0] && q[1] === q[2]) { const d = (v - old + 4) % 4 === 1 ? 1 : 3; q[j] = (v + d) % 4 } if (!j && q[1] === q[2]) q[2] = (q[2] + 1) % 4 };
-  return trying(fitting('仕立屋', () => go(Tailor()), [['品　　', () => ['衣', '袴'], () => k, v => { k = v; said = null }], ['柄　　', () => CLOTH[0], () => P[k][0], set(0)], ['地の色', () => CLOTH[1], () => P[k][1], set(1)], ['柄の色', () => P[k][0] ? CLOTH[1] : ['—'], () => P[k][0] ? P[k][2] : 0, set(2)]], () => { const q = [...SAVE.eq]; q[6] = 0; q[2 + k] = spot(); q[8 + k] = code(k); return q },
-    () => same() ? [0, worn() ? '着ている' : '身につける'] : [SEWING, SEWING + '文で　仕立てる'], c => {
+  const parts = i => { const n = SAVE.eq[8 + i], own = SAVE.own[2 + i].includes([14, 9][i]); return own ? [n & 7, n >> 3 & 3, n >> 5 & 3] : [1, 1, i ? 0 : 2] }, P = [parts(0), parts(1)], ONES = GEAR[2].items.map((it, n) => n).filter(n => GEAR[2].items[n].cut); let k = 0, said = ['柄と色を　選んでね。', '強さは　同じですわ。'];
+  const one = () => k > 1 ? ONES[k - 2] : 0, slot = () => k === 1 ? 3 : 2, code = i => { const [w, a, b] = P[i]; return w | a << 3 | (w ? b : 0) << 5 }, spot = () => one() || [14, 9][k], own = () => SAVE.own[slot()].includes(spot()), same = () => own() && (!!one() || SAVE.eq[8 + k] === code(k)), worn = () => SAVE.eq[slot()] === spot() && !SAVE.eq[6];
+  const set = j => v => { const q = P[k], old = q[j]; q[j] = v; said = null; if (j && q[0] && q[1] === q[2]) { const d = (v - old + 4) % 4 === 1 ? 1 : 3; q[j] = (v + d) % 4 } if (!j && q[1] === q[2]) q[2] = (q[2] + 1) % 4 }, Q = () => P[k] || P[0];
+  const s = fitting('仕立屋', () => go(Tailor()), [['品　　', () => ['柄の衣', '柄の袴', ...ONES.map(n => GEAR[2].items[n].name)], () => k, v => { k = v; said = null; rows() }], ['柄　　', () => CLOTH[0], () => Q()[0], set(0)], ['地の色', () => CLOTH[1], () => Q()[1], set(1)], ['柄の色', () => Q()[0] ? CLOTH[1] : ['—'], () => Q()[0] ? Q()[2] : 0, set(2)]], () => { const q = [...SAVE.eq]; q[6] = 0; q[slot()] = spot(); if (!one()) q[8 + k] = code(k); return q },
+    () => { const c = one() ? GEAR[2].items[one()].fee : SEWING; return same() ? [0, worn() ? '着ている' : '身につける'] : [c, c + '文で　仕立てる'] }, c => {
       if (!c && worn()) { SND.play('no'); return } if (SAVE.mon < c) { SND.play('no'); said = ['あと　' + (c - SAVE.mon) + '文　ですわ。', 'お待ち　しております。']; return }
-      SAVE.mon -= c; if (!own()) SAVE.own[2 + k].push(spot()); SAVE.eq[8 + k] = code(k); if (c) delete SAVE.sewn.on['ch'[k] + spot()]; putOn(2 + k, spot()); SND.play(c ? 'coin' : 'ok'); said = c ? ['仕立て　上がりました。', '装備でも　着られます。'] : ['よく　お似合いです。', ''] }, c => said || (c ? [own() ? '前の一着は　ほどきます。' : '世に　一着だけの　品です。', SAVE.mon < c ? 'あと　' + (c - SAVE.mon) + '文' : ''] : ['今の　一着です。', ''])), () => same() ? null : [k, spot(), [0, 0, 0]]);
+      SAVE.mon -= c; if (!own()) SAVE.own[slot()].push(spot()); if (!one()) { SAVE.eq[8 + k] = code(k); if (c) delete SAVE.sewn.on['ch'[k] + spot()] } putOn(slot(), spot()); SND.play(c ? 'coin' : 'ok'); said = c ? ['仕立て　上がりました。', '装備でも　着られます。'] : ['よく　お似合いです。', ''] },
+    c => said || (one() ? [GEAR[2].items[one()].say[0], SAVE.mon < c ? 'あと　' + (c - SAVE.mon) + '文' : GEAR[2].items[one()].say[1]] : c ? [own() ? '前の一着は　ほどきます。' : '世に　一着だけです。', SAVE.mon < c ? 'あと　' + (c - SAVE.mon) + '文' : ''] : ['今の　一着です。', '']));
+  const all = s.menu.items, rows = () => { s.menu.items = one() ? [all[0], all[4]] : all };      // the nine have nothing to choose
+  return trying(s, () => one() || same() ? null : [k, spot(), [0, 0, 0]]);
 }
 /* 見本帳: every piece of clothing there is. Only for looking: clothes are sold at 六文屋 and nowhere else. What is not yet to be had is a shadow, with the way to get it */
 const forSale = (i, n) => goods().some(q => q[0] === i && q[1] === n), shadow = (i, n) => !SAVE.own[i].includes(n) && !forSale(i, n);
 function wayTo(i, n) {
   const it = GEAR[i].items[n], KN = k => k > 20 ? '二十' + (k % 10 ? KNUM[k % 10] : '') : KNUM[k];
   if (it.foe !== undefined) return SAVE.met.includes(it.foe) ? [FOES[it.foe].name + 'を　斬れば', '六文屋に　入荷します。'] : ['まだ　見ぬ　相手を', '斬れば　入荷します。'];
-  if (it.made) return ['自分で　仕立てると', '着られます。']; if (it.shot) return ['鍛冶屋の　矢弾きで', '矢を　三十本　防ぐ。'];
+  if (it.made) return ['この店で　仕立てると', '着られます。']; if (it.shot) return ['鍛冶屋の　矢弾きで', '矢を　三十本　防ぐ。'];
   if (it.days) return ['今日の三番を　すべて', KN(it.days) + '日　勝てば　届く。']; if (it.tale) return ['六兵衛さんの　話を', '聞くこと　' + KN(it.tale) + '回。']; if (it.run) return ['賭場で　続けて', KN(it.run) + '回　勝てば　もらえる。'];
   const who = Object.keys(LOOK).find(k => LOOK[k][0] === n); return [(who ? FOES.find(f => f.id === who).name : '六文屋の者') + 'に　交渉で', KN(it.wins) + '回　勝てば　もらえる。'];
 }
