@@ -83,7 +83,7 @@ class Duel {
     });
     if (!this.rb && !this.set && !this.endless && S.phase === 'end' && Math.max(...S.w) >= S.need) { this.set = true; this.onSet && this.onSet(S) }      // decided: keep the result now, whatever happens to the page next
     /* the winner's 所作 is always seen to its end before the next round or the next foe. (Online the length is fixed: both machines must agree) */
-    if (!this.rb && !this.drill && this.view !== 1 && S.phase === 'end' && this.lenR !== S.round) { this.lenR = S.round; this.len0 = this.len0 || S.endT; const w = 1 - S.lose, fw = S.lose >= 0 && this.foeWay(w); S.skip = false; S.endT = S.lose < 0 ? this.len0 : Math.max(this.tally ? 132 : 150, 108 + (fw ? FOEWAY_OF[this.looks[w].replace(/2$/, '')][1] || MANNER_LEN[fw.way] : MANNER_LEN[w === this.me && this.looks[w] === 'ronin' ? manners().on : 0])) }
+    if (!this.rb && !this.drill && this.view !== 1 && S.phase === 'end' && this.lenR !== S.round) { this.lenR = S.round; this.len0 = this.len0 || S.endT; const w = 1 - S.lose, fw = S.lose >= 0 && this.foeWay(w); S.skip = false; S.endT = S.lose < 0 ? this.len0 : Math.max(this.tally ? 132 : 150, 108 + (fw ? fw.len || FOEWAY_OF[this.looks[w].replace(/2$/, '')][1] || MANNER_LEN[fw.way] : MANNER_LEN[w === this.me && this.looks[w] === 'ronin' ? manners().on : 0])) }
     if (this.tally && S.phase === 'end') S.skip = S.pt >= 102;      // 百人斬り: 斬 moves on to the next foe, but only once the 所作 has begun, so that hammering the button does not lose it
     if (S.phase === 'end' && S.lose >= 0 && this.certain) this.killing(S);
     for (const b of this.bits) { if (b.rest) continue; b.x += b.vx; b.y += b.vy; b.vy += b.g; b.n--; if (b.stay && b.y >= b.stay) { b.rest = 1; b.y = b.stay } }
@@ -157,17 +157,19 @@ class Duel {
     if (!this.soft && !['ronin', 'nobushi', 'ashigaru', 'tsuji', 'musha', 'sohei', 'shinobi', 'okappiki', 'ryukyu', 'kusari', 'rikishi', 'maihime', 'gensai', 'gensai2', 'enkai', 'enkai2', 'ittan'].includes(this.looks[S.lose]) && S.pt > 100) { this.fade = Math.min(1, (S.pt - 100) / 36); if (S.pt < 130) for (let i = 0; i < 3; i++) this.bits.push({ x: f.x + (Math.random() - .3) * 44 * f.dir, y: 142 + Math.random() * 8, vx: (Math.random() - .5) * .5, vy: -.5 - Math.random() * .9, g: 0, n: 26, c: [K, D_, W_][i], s: 2 }) } else this.fade = 0;
   }
   /* a foe that has cut the player down ends it in its own way */
-  foeWay(i) { const S = this.S, id = this.looks[i]; return i !== this.me && S.lose === this.me && !this.drill && id !== 'ronin' && FOEWAY[id.replace(/2$/, '')] || 0 }
+  /* whoever wears a whole costume wins as its model does (SUITWAY), on either side of an online match too */
+  suitWay(i) { return this.S.lose === 1 - i && !this.drill && this.looks[i] === 'ronin' && SUITWAY[(this.gear && this.gear[i] || i === this.me && MYGEAR || PLAIN)[6]] || 0 }
+  foeWay(i) { const S = this.S, id = this.looks[i], w = this.suitWay(i); return w || i !== this.me && S.lose === this.me && !this.drill && id !== 'ronin' && FOEWAY[id.replace(/2$/, '')] || 0 }
   drawFighter(g, i, mode = 0) {
     const S = this.S, f = S.f[i], id = this.looks[i], sure = this.certain, pt = sure ? S.pt : 0; let pn, dy = 0, dir = f.dir, dx = 0;
     if (S.phase === 'over') pn = S.lose === i ? 'down0' : 'win1';
     else if (S.phase === 'end') pn = S.lose === i ? poseOf({ st: 'dead' }, 0, pt) : S.lose < 0 ? 'idle0' : pt < 96 ? 'act1' : pt < 116 ? 'win0' : pt < 126 ? 'noto0' : 'win1';
     else pn = poseOf(f, this.t, 0);
     /* one's own way of ending it (所作): only a picture, the body in the fight stays where it is */
-    const won = id === 'ronin' && !this.drill && i === this.me && S.lose === 1 - i && (S.phase === 'over' || pt >= 96) && manners().on, u = S.phase === 'over' ? S.endT - 96 + S.pt : pt - 96;
+    const won = id === 'ronin' && !this.drill && !this.suitWay(i) && i === this.me && S.lose === 1 - i && (S.phase === 'over' || pt >= 96) && manners().on, u = S.phase === 'over' ? S.endT - 96 + S.pt : pt - 96;
     if (won) { const m = MANNER[won](u), room = Math.max(0, (dir > 0 ? f.x : VW - f.x) - 26); pn = m[0]; dy = -(m[3] || 0); if (m[1]) dir = -dir; dx = Math.min(m[2], room) * dir; if (m[2] > room) pn = 'win1'; if (!pn) { if (!mode) flourish(g, won, Math.round(f.x), GROUND, u, dir, 0); return } }
     const fw = !mode && !won && (S.phase === 'over' || S.phase === 'end' && pt >= 96) && this.foeWay(i), fallen = () => ({ fx: Math.round(S.f[1 - i].x), dd: S.f[1 - i].dir, dn: boxOf(sprite(this.looks[1 - i], 'down0', 0, S.f[1 - i].dir, 0, 0, 0, this.gear && this.gear[1 - i])) }), fo = fw && { ...fallen(), id, up: 0, x0: Math.round(f.x), as: (p, dr) => sprite(this.looks[1 - i], p, Math.floor(this.t / 9) % 4, dr, 0, this.alt[1 - i], 0, this.gear && this.gear[1 - i]) };
-    if (fw) { const m = (fw.way ? MANNER[fw.way] : fw.at)(u), room = Math.max(0, (dir > 0 ? VW - f.x : f.x) - 26); pn = m[0]; fo.up = m[3] || 0; dy = -fo.up; if (m[1]) dir = -dir; dx = Math.max(-room, Math.min(m[2] || 0, room)) * dir; if (!pn) { flourish(g, fw.way, Math.round(f.x), GROUND, u, dir, 0); return } }
+    if (fw) { const m = (fw.way ? MANNER[fw.way] : fw.at)(u), room = Math.max(0, (dir > 0 ? VW - f.x : f.x) - 26), back = Math.max(0, (dir > 0 ? f.x : VW - f.x) - 26); pn = m[0]; fo.up = m[3] || 0; dy = -fo.up; if (m[1]) dir = -dir; dx = (fw.free ? m[2] || 0 : Math.max(-back, Math.min(m[2] || 0, room))) * dir; if (!pn) { flourish(g, fw.way, Math.round(f.x), GROUND, u, dir, 0); return } }
     if (f.lp && S.phase === 'fight' && (f.st === 'wind' && f.w - f.fr < 14)) dy = -Math.sin((14 - f.w + f.fr) / 15 * Math.PI) * 26;
     if (f.st === 'hop' && S.phase === 'fight') dy = -Math.sin(f.fr / 9 * Math.PI) * 5;
     if (id === 'kitsune' && f.st === 'dash' && this.t % 2) return;
