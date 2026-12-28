@@ -83,7 +83,7 @@ class Duel {
     });
     if (!this.rb && !this.set && !this.endless && S.phase === 'end' && Math.max(...S.w) >= S.need) { this.set = true; this.onSet && this.onSet(S) }      // decided: keep the result now, whatever happens to the page next
     /* the winner's 所作 is always seen to its end before the next round or the next foe. (Online the length is fixed: both machines must agree) */
-    if (!this.rb && !this.drill && this.view !== 1 && S.phase === 'end' && this.lenR !== S.round) { this.lenR = S.round; this.len0 = this.len0 || S.endT; const w = 1 - S.lose, fw = S.lose >= 0 && this.foeWay(w); S.skip = false; S.endT = S.lose < 0 ? this.len0 : Math.max(this.tally ? 132 : 150, 108 + (fw ? fw.len || FOEWAY_OF[this.looks[w].replace(/2$/, '')][1] || MANNER_LEN[fw.way] : MANNER_LEN[w === this.me && this.looks[w] === 'ronin' ? manners().on : 0])) }
+    if (!this.rb && !this.drill && this.view !== 1 && S.phase === 'end' && this.lenR !== S.round) { this.lenR = S.round; this.len0 = this.len0 || S.endT; const w = 1 - S.lose, fw = S.lose >= 0 && this.foeWay(w); S.skip = false; S.endT = S.lose < 0 ? this.len0 : Math.max(this.tally ? 132 : 150, 108 + (fw ? fw.len || FOEWAY_OF[stem(this.looks[w])][1] || MANNER_LEN[fw.way] : MANNER_LEN[w === this.me && this.looks[w] === 'ronin' ? manners().on : 0])) }
     if (this.tally && S.phase === 'end') S.skip = S.pt >= 102;      // 百人斬り: 斬 moves on to the next foe, but only once the 所作 has begun, so that hammering the button does not lose it
     if (S.phase === 'end' && S.lose >= 0 && this.certain) this.killing(S);
     for (const b of this.bits) { if (b.rest) continue; b.x += b.vx; b.y += b.vy; b.vy += b.g; b.n--; if (b.stay && b.y >= b.stay) { b.rest = 1; b.y = b.stay } }
@@ -159,7 +159,7 @@ class Duel {
   /* a foe that has cut the player down ends it in its own way */
   /* whoever wears a whole costume wins as its model does (SUITWAY), on either side of an online match too */
   suitWay(i) { return this.S.lose === 1 - i && !this.drill && this.looks[i] === 'ronin' && SUITWAY[(this.gear && this.gear[i] || i === this.me && MYGEAR || PLAIN)[6]] || 0 }
-  foeWay(i) { const S = this.S, id = this.looks[i], w = this.suitWay(i); return w || i !== this.me && S.lose === this.me && !this.drill && id !== 'ronin' && FOEWAY[id.replace(/2$/, '')] || 0 }
+  foeWay(i) { const S = this.S, id = this.looks[i], w = this.suitWay(i); return w || i !== this.me && S.lose === this.me && !this.drill && id !== 'ronin' && FOEWAY[stem(id)] || 0 }
   drawFighter(g, i, mode = 0) {
     const S = this.S, f = S.f[i], id = this.looks[i], sure = this.certain, pt = sure ? S.pt : 0; let pn, dy = 0, dir = f.dir, dx = 0;
     if (S.phase === 'over') pn = S.lose === i ? 'down0' : 'win1';
@@ -172,7 +172,7 @@ class Duel {
     if (fw) { const m = (fw.way ? MANNER[fw.way] : fw.at)(u), room = Math.max(0, (dir > 0 ? VW - f.x : f.x) - 26), back = Math.max(0, (dir > 0 ? f.x : VW - f.x) - 26); pn = m[0]; fo.up = m[3] || 0; dy = -fo.up; if (m[1]) dir = -dir; dx = (fw.free ? m[2] || 0 : Math.max(-back, Math.min(m[2] || 0, room))) * dir; if (!pn) { flourish(g, fw.way, Math.round(f.x), GROUND, u, dir, 0); return } }
     if (f.lp && S.phase === 'fight' && (f.st === 'wind' && f.w - f.fr < 14)) dy = -Math.sin((14 - f.w + f.fr) / 15 * Math.PI) * 26;
     if (f.st === 'hop' && S.phase === 'fight') dy = -Math.sin(f.fr / 9 * Math.PI) * 5;
-    if (id === 'kitsune' && f.st === 'dash' && this.t % 2) return;
+    if (stem(id) === 'kitsune' && f.st === 'dash' && this.t % 2) return;
     const x = Math.round(f.x + dx), y = GROUND + Math.round(dy), wv = Math.floor(this.t / 9) % 4;
     if (mode === 0 && S.phase === 'end' && S.lose === i && this.fade) { if (this.fade >= 1) return; g.save(); g.beginPath(); for (let k = 0; k < 60; k++) if (((k * 37) % 60) / 60 > this.fade) g.rect(x - 80 + (k % 60) * 3, 60, 3, 100); g.clip() }
     if (BODY_OF[id].hover && !mode && !/^(down|kneel)/.test(pn)) for (const [w, d] of [[17, 0], [12, 1], [12, -1]]) rect(g, d ? D_ : K, x - w, GROUND + 1 + d, w * 2, 1);      // its shadow shows where it really stands

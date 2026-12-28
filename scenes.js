@@ -88,9 +88,9 @@ const SCENES = {
     shade(g, 0, 0, VW, GROUND, (x, y) => .1 + .3 * Math.exp(-Math.pow((x - 160) / 90, 2)) + (y / GROUND) * .16);
     const r = seeded(77), leaves = (x, y, n, s, c, e) => { for (let i = 0; i < n; i++) { const a = .5 + r() * 2.1, l = s * (.7 + r() * .6), X = x + Math.cos(a) * l, Y = y + Math.sin(a) * l, m = [(x + X) / 2, (y + Y) / 2]; BG.poly(g, c, [[x, y], [m[0] + s * .13, m[1]], [X, Y], [m[0] - s * .13, m[1] + 1]]); if (e) BG.line(g, e, x, y, m[0], m[1]) } };
     for (const [n, c, e, w] of [[22, D_, K, 3], [13, L_, D_, 5], [6, K, D_, 8]]) for (let i = 0; i < n; i++) {
-      const x = r() * 330 - 8, tl = (r() - .5) * 14; if (w === 8 && x > 60 && x < 252) continue; const gap = 18 + w, X = y => x + tl * (1 - y / GROUND);
-      for (let y = 0; y < GROUND - 2; y++) { const v = (y + i * 11) % gap; rect(g, c, X(y), y, w, 1); if (w > 3) { rect(g, K, X(y) - 1, y, 1, 1); rect(g, K, X(y) + w, y, 1, 1) } rect(g, e, X(y) + (w > 4 ? w - 2 : 0), y, w > 4 ? 2 : 1, 1); if (w === 5) rect(g, W_, X(y) + 1, y, 1, v > 2 && v < gap - 3 ? 1 : 0);
-        if (v === 0) { rect(g, K, X(y) - 1, y, w + 2, 1) } else if (v === 1 || v === gap - 1) rect(g, w === 8 ? D_ : w === 5 ? W_ : D_, X(y) - (w > 3 ? 1 : 0), y, w + (w > 3 ? 2 : 0), 1) }
+      const x = r() * 330 - 8, tl = (r() - .5) * 14; if (w === 8 && x > 60 && x < 252) continue; const gap = 18 + w, X = y => x + tl * (1 - y / GROUND), mid = w === 5 && x > 40 && x < 280, skin = mid ? D_ : c;      // where the two stand no stalk is as white as a blade
+      for (let y = 0; y < GROUND - 2; y++) { const v = (y + i * 11) % gap; rect(g, skin, X(y), y, w, 1); if (w > 3) { rect(g, K, X(y) - 1, y, 1, 1); rect(g, K, X(y) + w, y, 1, 1) } rect(g, mid ? K : e, X(y) + (w > 4 ? w - 2 : 0) + (mid ? 1 : 0), y, w > 4 && !mid ? 2 : 1, 1); if (w === 5) rect(g, mid ? L_ : W_, X(y) + 1, y, 1, v > 2 && v < gap - 3 ? 1 : 0);
+        if (v === 0) { rect(g, K, X(y) - 1, y, w + 2, 1) } else if (v === 1 || v === gap - 1) rect(g, w === 5 ? mid ? L_ : W_ : D_, X(y) - (w > 3 ? 1 : 0), y, w + (w > 3 ? 2 : 0), 1) }
       for (let y = gap - (i * 11) % gap; y < (w === 3 ? 60 : 84); y += gap) { const d = (y / gap | 0) % 2 ? 1 : -1; if (w === 3 && r() < .5) continue; const bx = X(y) + d * (8 + r() * 12), by = y - 6 - r() * 7; BG.line(g, w === 8 ? K : D_, X(y) + (d > 0 ? w : 0), y, bx, by); leaves(bx, by, 5, w === 3 ? 7 : 11, w === 5 ? D_ : K, w === 8 ? D_ : 0); leaves((bx + X(y)) / 2, (by + y) / 2, 3, w === 3 ? 6 : 9, w === 5 ? D_ : K) }
     }
     for (const [x, h] of [[34, 17], [47, 9], [282, 14], [268, 7], [104, 6]]) { BG.poly(g, K, [[x - h * .32 - 1, 147], [x, 145 - h], [x + h * .32 + 1, 147]]); BG.poly(g, D_, [[x - h * .26, 147], [x, 147 - h], [x + h * .26, 147]]); for (let j = 3; j < h; j += 3) BG.line(g, L_, x - j * .2, 147 - h + j, x + j * .16, 146 - h + j) }
@@ -206,7 +206,7 @@ function sceneLife(g, n, t, front) {
     if (!front) bird(330 - (i * 120 + t * .3) % 370, 52 + i * 11 + Math.sin(t / 30 + i) * 3, Math.floor(t / 9 + i) % 2, 5);
     else { const x = 40 + i * 118 + Math.sin(t / 60 + i * 2) * 12, y = 92 + Math.sin(t / 38 + i) * 8, f = Math.floor(t / 8 + i) % 3; if (f < 2) { rect(g, R_, x, y, 3, 4); rect(g, R_, x + 1, y - 2 - f, 1, 2); rect(g, W_, x + 1, y + 1, 1, 2) } }
   }
-  if (n === 'bamboo' && front) for (let i = 0; i < 12; i++) { const y = (r() * 190 + t * (.35 + r() * .3)) % 190, x = r() * 320 + Math.sin(t / 24 + i) * 9, c = i % 3 ? L_ : W_; rect(g, c, x, y, 3, 1); rect(g, c, x + 1, y + 1, 1, 1) }
+  if (n === 'bamboo' && front) for (let i = 0; i < 12; i++) { const y = (r() * 190 + t * (.35 + r() * .3)) % 190, x = r() * 320 + Math.sin(t / 24 + i) * 9, c = L_; rect(g, c, x, y, 3, 1); rect(g, c, x + 1, y + 1, 1, 1) }
   if (n === 'torii' || n === 'snow') for (let i = 0; i < 34; i++) { const a = r(), b = r(), c = r(); if ((i % 2 === 1) !== !!front) continue; const x = a * 340 + Math.sin(t / 40 + i) * 8 - t * .15; rect(g, W_, ((x % 340) + 340) % 340 - 10, (b * 184 + t * (.3 + c * .4)) % 184, front ? 2 : 1, front ? 2 : 1) }
   if (n === 'castle') for (let i = 0; i < 26; i++) { const a = r(), b = r(), c = r(); if ((i % 3 === 0) !== !!front) continue; const s = c > .6 ? 2 : 1; rect(g, i % 5 ? R_ : W_, a * 320 + Math.sin(t / 20 + i * 2) * 6, 184 - (b * 184 + t * (.4 + c * .6)) % 184, s, s) }
 }
