@@ -4,7 +4,7 @@ const SND = (() => {
   let ac, mus, sfx, pulse, nbuf, timer, song = null, hot = false, pos = 0, next = 0, on = { m: true, s: true };
   /* Phones only allow sound at the end of a touch (or a click or key), and a context can also get stuck after a call,
      a lock screen or a change of headphones. So every such moment comes through here: build, wake, or rebuild. */
-  let tries = 0, stuck = 0, seenT = -1;
+  let tries = 0, stuck = 0, seenT = -1, said = ['', -1];      // said: the last effect and when; the same one twice at one moment would only be twice as loud
   function init() {
     if (ac && ac.state === 'running' && stuck < 25) { tries = 0; return }
     if (ac && stuck < 25 && tries++ < 3) { ac.resume().catch(() => {}); return }
@@ -16,7 +16,9 @@ const SND = (() => {
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback' } catch (e) {}     // iPhone: do not follow the silent switch
     try { ac = new AC() } catch (e) { ac = null; return }
     { const b = ac.createBufferSource(); b.buffer = ac.createBuffer(1, 1, 22050); b.connect(ac.destination); b.start(0) } ac.resume().catch(() => {});
-    mus = ac.createGain(); sfx = ac.createGain(); mus.gain.value = on.m ? .75 : 0; sfx.gain.value = on.s ? .9 : 0; mus.connect(ac.destination); sfx.connect(ac.destination);
+    mus = ac.createGain(); sfx = ac.createGain(); mus.gain.value = on.m ? .75 : 0; sfx.gain.value = on.s ? .9 : 0; 
+    /* when a blade rings over a drum the sum can pass the top and crackle: everything under .8 goes through untouched, only the peaks above it are rounded */
+    const half = ac.createGain(), top = ac.createWaveShaper(), cv = new Float32Array(4001); half.gain.value = .5; for (let i = 0; i < 4001; i++) { const x = i / 1000 - 2, a = Math.abs(x); cv[i] = a < .8 ? x : Math.sign(x) * (.8 + .19 * Math.tanh((a - .8) / .19)) } top.curve = cv; mus.connect(half); sfx.connect(half); half.connect(top); top.connect(ac.destination);
     const n = 24, re = new Float32Array(n), im = new Float32Array(n); for (let i = 1; i < n; i++) { re[i] = Math.sin(Math.PI * i * .5) / (i * Math.PI) * 2; im[i] = (1 - Math.cos(Math.PI * i * .5)) / (i * Math.PI) * 2 } pulse = ac.createPeriodicWave(re, im);
     nbuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = nbuf.getChannelData(0); let v = 0; for (let i = 0; i < d.length; i++) { if (i % 3 === 0) v = Math.random() * 2 - 1; d[i] = v }
     timer = setInterval(pump, 40);
@@ -27,7 +29,7 @@ const SND = (() => {
     g.gain.setValueAtTime(vol, t); g.gain.setValueAtTime(vol * .7, t + dur * .3); g.gain.linearRampToValueAtTime(0.0001, t + dur); o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + .02);
   }
   function noise(out, t, dur, vol, f, to, q = .8) {
-    const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = nbuf; b.type = 'bandpass'; b.Q.value = q; b.frequency.setValueAtTime(f, t); if (to) b.frequency.exponentialRampToValueAtTime(to, t + dur);
+    const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = nbuf; s.loop = true; b.type = 'bandpass'; b.Q.value = q; b.frequency.setValueAtTime(f, t); if (to) b.frequency.exponentialRampToValueAtTime(to, t + dur);
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); s.connect(b); b.connect(g); g.connect(out); s.start(t, Math.random() * .5, dur + .02);
   }
   /* a phone's speaker drops everything low: a short knock higher up carries the weight there */
@@ -38,14 +40,14 @@ const SND = (() => {
     3: (t, n) => { const f = 2000 * 1.04 ** n; [[0, 1, .26], [.055, 1.26, .22], [.11, 1, .18], [.165, 1.26, .13]].forEach(([d, r, v]) => { tone(sfx, t + d, f * r, .26, v, 'triangle'); tone(sfx, t + d, f * r * 2.41, .08, v * .3, 'square'); noise(sfx, t + d, .025, v * 1.6, 8000, 6000, 2) }) } };
   const FX = {
     move: t => tone(sfx, t, 660, .05, .12, 'square'), ok: t => { tone(sfx, t, 660, .06, .14, 'square'); tone(sfx, t + .06, 990, .12, .14, 'square') }, no: t => tone(sfx, t, 220, .14, .14, 'square', 150),
-    step: t => noise(sfx, t, .06, .22, 500, 200), bell: t => { tone(sfx, t, 2350, .16, .055, 'triangle'); tone(sfx, t + .07, 2790, .2, .04, 'triangle') }, swing: t => noise(sfx, t, .16, .5, 1200, 5200, 1.4), raise: t => tone(sfx, t, 240, .07, .06, 'square', 420), raiseFoe: t => tone(sfx, t, 520, .09, .13, 'square', 880),
+    step: t => noise(sfx, t, .06, .6, 500, 200), bell: t => { tone(sfx, t, 2350, .16, .055, 'triangle'); tone(sfx, t + .07, 2790, .2, .04, 'triangle') }, swing: t => noise(sfx, t, .16, .5, 1200, 5200, 1.4), raise: t => tone(sfx, t, 240, .07, .06, 'square', 420), raiseFoe: t => tone(sfx, t, 520, .09, .13, 'square', 880),
     feint: t => tone(sfx, t, 520, .07, .1, 'square', 300), miss: t => noise(sfx, t, .12, .25, 2600, 900, 2),
     deflect: (t, n, k) => { if (RING[k]) return RING[k](t, Math.min(n || 1, 8)); const f = 1500 * Math.pow(1.09, Math.min(n || 1, 8)); tone(sfx, t, f, .42, .2, 'square', f * .985); tone(sfx, t, f * 1.503, .3, .14, 'pulse'); tone(sfx, t, f * 2.76, .12, .1, 'square'); noise(sfx, t, .1, .7, 6000, 3000) },
     block: t => { noise(sfx, t, .12, .6, 900, 300); tone(sfx, t, 330, .1, .2, 'square', 180) }, smash: t => { noise(sfx, t, .3, .9, 700, 120); tone(sfx, t, 160, .3, .35, 'square', 50) },
     clash: t => { tone(sfx, t, 1100, .35, .18, 'square', 1060); tone(sfx, t, 1370, .3, .14, 'pulse'); noise(sfx, t, .2, .7, 4000, 1500) }, bash: t => { knock(t); noise(sfx, t, .16, .8, 420, 120); tone(sfx, t, 130, .16, .35, 'triangle', 60) },
     pori: t => { noise(sfx, t, .03, .8, 3200, 1400, 2); noise(sfx, t + .045, .05, .7, 2300, 900, 2); tone(sfx, t, 420, .04, .14, 'square', 160) },
     /* 師匠の思い出: snow at the door, rain, the voice inside the book, and the master's own */
-    wind: t => { noise(sfx, t, 1.6, .16, 380, 900, 1.2); noise(sfx, t + 1.1, 1.4, .12, 800, 320, 1.2) }, rain: t => noise(sfx, t, .95, .1, 5200, 4600, .5),
+    wind: t => { noise(sfx, t, 1.6, .3, 380, 900, 1.2); noise(sfx, t + 1.1, 1.4, .22, 800, 320, 1.2) }, rain: t => noise(sfx, t, .95, .1, 5200, 4600, .5),
     hum: t => { for (const [f, d] of [[92.5, 0], [98, .3], [87.3, .7]]) { tone(sfx, t + d, f, 1.5, .13, 'triangle', f * .97); tone(sfx, t + d, f * 4.02, 1.1, .022, 'square', f * 3.9) } },
     uta: (t, n, k) => { const f = 146.8 * 2 ** ((n + [.35, -.5, .15, .6, -.3][k % 5]) / 12); tone(sfx, t, f * .94, .09, .1, 'pulse', f); tone(sfx, t + .08, f, .3, .13, 'pulse', f * (k % 3 ? 1.015 : .95)); tone(sfx, t + .08, f * 2, .26, .035, 'square', f * 2.02) },
     rip: t => { noise(sfx, t, .07, .6, 6000, 3200, .8); noise(sfx, t + .07, .16, .55, 4600, 1500, .8) },
@@ -70,7 +72,7 @@ const SND = (() => {
     coin: t => { tone(sfx, t, 988, .07, .16, 'square'); tone(sfx, t + .07, 1319, .3, .16, 'square') },
     dice: t => { for (const d of [0, .07, .12, .2, .26, .35, .47]) { tone(sfx, t + d, 2300 + (d * 1e4 % 7) * 190, .035, .1 * (1 - d), 'square', 1700); noise(sfx, t + d, .02, .4 * (1 - d), 5200, 3000, 2) } },
     logo: t => { tone(sfx, t, 73, 1.6, .5, 'triangle', 36); [[0, 587], [.14, 622], [.28, 880], [.42, 1175]].forEach(([d, f]) => { tone(sfx, t + d, f, .9, .13, 'pulse'); tone(sfx, t + d + .12, f, .7, .05, 'pulse') }); noise(sfx, t, .5, .25, 5000, 900) },
-    door: t => { noise(sfx, t, .35, .3, 200, 500) },
+    door: t => { noise(sfx, t, .35, .7, 200, 500) },
   };
   /* songs: semitones over the root in the miyako-bushi scale (0 1 5 7 8 12). '.' = rest. Eighth-note steps. */
   const S = (s) => s.trim().split(/\s+/).map(x => x === '.' ? null : +x);
@@ -183,7 +185,7 @@ const SND = (() => {
       next += st; pos++;
     }
   }
-  return { init, sleep() { if (ac && ac.state === 'running') ac.suspend().catch(() => {}) }, wake() { if (ac) ac.resume().catch(() => {}) }, get ready() { return !!ac && ac.state === 'running' && ac.currentTime > 0 && stuck < 25 }, play(n, a, b) { if (ac && ac.state === 'running' && FX[n]) FX[n](ac.currentTime + .005, a, b) },
+  return { init, sleep() { if (ac && ac.state === 'running') ac.suspend().catch(() => {}) }, wake() { if (ac) ac.resume().catch(() => {}) }, get ready() { return !!ac && ac.state === 'running' && ac.currentTime > 0 && stuck < 25 }, play(n, a, b) { if (!ac || ac.state !== 'running' || !FX[n]) return; const t = ac.currentTime; if (said[0] === n && t - said[1] < .005 && t >= said[1]) return; said = [n, t]; FX[n](t + .005, a, b) },
     /* three rings, rising, as in an exchange */
     ring(k) { if (ac && ac.state === 'running') for (let i = 0; i < 3; i++) FX.deflect(ac.currentTime + .24 + i * .42, i + 1, k) }, music(n) { if (n === song && !hot) return; song = n; hot = false; pos = 0; if (ac) next = ac.currentTime + .08 },
     /* 本気: the same theme, faster and harder, from its first bar */
