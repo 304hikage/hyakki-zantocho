@@ -225,6 +225,7 @@ const POSE = {
   wind0: { hip: [-2, -23], nk: [-1, -41], ff: 9, bf: -11, h: [13, -46], a: 80 },
   wind1: { hip: [-3, -23], nk: [-3, -41], ff: 9, bf: -12, h: [9, -59], a: 118 },
   wind2: { hip: [-4, -22], nk: [-4, -40], ff: 10, bf: -13, h: [4, -62], a: 146 },
+  katsu0: { hip: [-3, -22], nk: [-2, -40], ff: 9, bf: -12, h: [2, -43], a: 152 },      // the sword laid back over the shoulder: as ready to fall as a raised one, but no taller than the man. For the small pictures of 指南書
   act0: { hip: [4, -20], nk: [12, -36], ff: 21, bf: -15, h: [25, -34], a: 14 },
   act1: { hip: [5, -19], nk: [14, -34], ff: 22, bf: -15, h: [25, -23], a: -20 },
   rec0: { hip: [4, -19], nk: [12, -34], ff: 20, bf: -14, h: [21, -18], a: -32 },

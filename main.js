@@ -241,11 +241,12 @@ const Logo = { enter() { SND.music(null) }, tick() { if (T === 24) SND.play('log
 
 /* ---------- title ---------- */
 function titleArt(g, t, big, dx = 0) {
-  rect(g, K, 0, 0, VW, VH); if (!titleArt.c) { const c = mk(VW, VH), q = c.getContext('2d'); shade(q, 0, 60, VW, VH, (x, y) => (y - 60) / 120 * .36); discB(q, R_, 160, 104, 54, j => j > 14 && (j - 14) % 8 < Math.min(4, (j - 8) / 8)); ridge(q, D_, 146, 5, 23, VH); polyB(q, K, [[0, 164], [70, 152], [128, 141], [192, 141], [250, 153], [320, 163], [320, 180], [0, 180]]);
+  rect(g, K, 0, 0, VW, VH); const at = dx ? 'side' : 'c'; if (!titleArt[at]) { const c = mk(VW, VH), q = c.getContext('2d'); shade(q, 0, 60, VW, VH, (x, y) => (y - 60) / 120 * .36); discB(q, R_, 160, 104, 54, j => j > 14 && (j - 14) % 8 < Math.min(4, (j - 8) / 8)); if (!dx) { shade(q, 0, 48, VW, VH, (x, y) => (y - 60) / 120 * .36); discB(q, R_, 160, 140, 56, j => j > -26 && (j + 26) % 8 < Math.min(4, (j + 32) / 8)) }      // low and wide, half behind the hill: its top stays clear of the letters over it
+     ridge(q, D_, 146, 5, 23, VH); polyB(q, K, [[0, 164], [70, 152], [128, 141], [192, 141], [250, 153], [320, 163], [320, 180], [0, 180]]);
     for (const [x, y, w] of [[100, 92, 62], [168, 78, 66], [28, 70, 40], [250, 100, 48]]) for (let j = 0; j < 3; j++) rect(q, j === 1 ? K : D_, x + [6, 0, 14][j], y + j, w - [15, 0, 34][j], 1);      // thin cloud across the sun
     const H = x => x < 70 ? 164 - x * .171 : x < 128 ? 152 - (x - 70) * .19 : x < 192 ? 141 : x < 250 ? 141 + (x - 192) * .207 : 153 + (x - 250) * .143, r = seeded(31); for (let i = 0; i < 90; i++) { const x = r() * 318, h = 2 + r() * 5, l = r() * 3; if (x > 134 && x < 184) continue; for (let v = 0; v < h; v++) rect(q, K, x + l * (v / h) ** 2, H(x) - v, 1, 1); if (i % 6 === 0) { rect(q, K, x + l, H(x) - h - 4, 1, 5); rect(q, L_, x + l + 1, H(x) - h - 5, 1, 3) } }      // pampas grass on the hill, none where he stands
-    titleArt.c = c }
-  g.drawImage(titleArt.c, dx, 0); for (let i = 0; i < 16; i++) { const x = (i * 53 - t * (.3 + i % 3 * .15) + 9600) % 340 - 10, y = (i * 37 + t * .22) % 178; rect(g, i % 4 ? D_ : R_, x, y, 2, 1) }
+    titleArt[at] = c }
+  g.drawImage(titleArt[at], dx, 0); for (let i = 0; i < 16; i++) { const x = (i * 53 - t * (.3 + i % 3 * .15) + 9600) % 340 - 10, y = (i * 37 + t * .22) % 178; rect(g, i % 4 ? D_ : R_, x, y, 2, 1) }
   if (big) { const s = sprite('ronin', 'win0', Math.floor(t / 9) % 4, 1, 0); for (const [x, y] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) { const k = sprite('ronin', 'win0', Math.floor(t / 9) % 4, 1, 0, 0, 1); g.drawImage(k.c, 160 - k.ox + x, 142 - k.oy + y) } g.drawImage(s.c, 160 - s.ox, 142 - s.oy) }
 }
 /* ---------- the opening film ---------- */
@@ -365,16 +366,16 @@ const keyed = s => s.replace(/\{(\w+)\}/g, (_, k) => TOUCH && 'cut parry guard'.
 /* the small pictures: figures on the ground line, plus whatever the page is about */
 const SHOWN = {
   move: g => { const x = 90 + Math.sin(T / 40) * 40; man(g, 'ronin', 'walk' + Math.floor(T / 7) % 4, x, 1); man(g, 'nobushi', 'idle' + Math.floor(T / 26) % 2, 236, -1) },
-  light: g => { const red = T % 240 >= 120, u = T % 120, id = red ? 'oni' : 'nobushi', p = u < 30 ? 'idle0' : u < 86 ? red ? 'guard0' : 'wind0' : 'act0'; man(g, 'ronin', u > 84 ? 'parry0' : 'guard0', 110, 1); man(g, id, p, 182, -1, red && !SAVE.met.includes(5)); if (u > 52 && u < 86) { const [x, y] = [red ? 163 : 167, 38], r = 9 - Math.abs(u - 60) / 4; for (let k = -Math.round(r); k <= r; k++) { rect(g, red ? R_ : W_, x + k, y, 1, 1); rect(g, red ? R_ : W_, x, y + k, 1, 1) } text(g, red ? '赤' : '白', 284, 48, red ? R_ : W_, { a: .5 }) } },
-  gap: g => { const u = T % 150; man(g, 'nobushi', u > 60 && u < 84 ? 'act0' : u > 30 && u < 61 ? 'wind1' : u > 83 && u < 110 ? 'rec1' : 'idle0', 206, -1); man(g, 'ronin', u > 96 && u < 124 ? 'act0' : 'idle0', u > 90 && u < 130 ? 150 : 118, 1) },
-  feint: g => { const u = T % 130; man(g, 'ronin', u < 30 ? 'wind0' : u < 58 ? 'feint0' : u < 78 ? 'wind1' : u < 100 ? 'act0' : 'idle0', 126, 1); man(g, 'nobushi', u < 36 ? 'idle0' : u < 78 ? 'def1' : u < 108 ? 'hit0' : 'idle0', 184, -1) },
+  light: g => { const red = T % 240 >= 120, u = T % 120, id = red ? 'oni' : 'nobushi', p = u < 30 || red && u < 86 ? 'idle0' : u < 86 ? 'katsu0' : 'act0'; man(g, 'ronin', u > 84 ? 'def1' : 'guard0', 110, 1); const f = man(g, id, p, 190, -1, red && !SAVE.met.includes(5)); if (u > 52 && u < 86) { const [x, y] = [190 + f.tip[0], 92 + f.tip[1]], r = 9 - Math.abs(u - 60) / 4; for (let k = -Math.round(r); k <= r; k++) { rect(g, red ? R_ : W_, x + k, y, 1, 1); rect(g, red ? R_ : W_, x, y + k, 1, 1) } text(g, red ? '赤' : '白', 284, 48, red ? R_ : W_, { a: .5 }) } },
+  gap: g => { const u = T % 150; man(g, 'nobushi', u > 60 && u < 84 ? 'act0' : u > 30 && u < 61 ? 'katsu0' : u > 83 && u < 110 ? 'rec1' : 'idle0', 206, -1); man(g, 'ronin', u > 96 && u < 124 ? 'act0' : 'idle0', u > 90 && u < 130 ? 150 : 118, 1) },
+  feint: g => { const u = T % 130; man(g, 'ronin', u < 30 ? 'katsu0' : u < 58 ? 'guard0' : u < 78 ? 'katsu0' : u < 100 ? 'act0' : 'idle0', 126, 1); man(g, 'nobushi', u < 36 ? 'idle0' : u < 78 ? 'def1' : u < 108 ? 'hit0' : 'idle0', 184, -1) },
   life: g => { const u = T % 160, D = Duel.prototype; g.save(); g.translate(0, 0); for (const [x, t] of [[-24, -1], [24, u < 50 ? -1 : u - 50]]) { g.save(); g.translate(160 + x, 30); g.scale(2, 2); D.fuda(g, 0, t); g.restore() } g.restore(); man(g, 'ronin', 'idle0', 66, 1); man(g, 'nobushi', u < 50 ? 'idle0' : u < 90 ? 'hit0' : 'idle0', 254, -1) },
-  dusk: g => { const u = Math.min(1, T % 260 / 200); discB(g, R_, 160, Math.round(46 + u * 40), 20); rect(g, K, 0, 92, VW, 8); const w = u > .8 ? (u - .8) * 260 : 0; rect(g, K, 0, 28, w, 64); rect(g, K, VW - w, 28, w, 64); man(g, 'ronin', 'guard0', 118, 1); man(g, 'nobushi', 'guard0', 202, -1) },
-  chief: g => { const h = T % 200 > 110; if (h) discB(g, R_, 214, 60, 24); man(g, 'ronin', 'guard0', 96, 1); man(g, 'gantetsu', h ? 'guard0' : 'idle0', 214, -1, SAVE.met.includes(FOES.findIndex(f => f.id === 'gantetsu')) ? 0 : 1) },
+  dusk: g => { const u = Math.min(1, T % 260 / 200); discB(g, R_, 160, Math.round(46 + u * 40), 20); rect(g, K, 0, 92, VW, 8); const w = u > .8 ? (u - .8) * 260 : 0; rect(g, K, 0, 24, w, 68); rect(g, K, VW - w, 24, w, 68); man(g, 'ronin', 'guard0', 118, 1); man(g, 'nobushi', 'guard0', 202, -1) },
+  chief: g => { const h = T % 200 > 110; if (h) discB(g, R_, 214, 60, 24); man(g, 'ronin', 'guard0', 96, 1); man(g, 'gantetsu', h ? 'act0' : 'dash0', h ? 206 : 226, -1, SAVE.met.includes(FOES.findIndex(f => f.id === 'gantetsu')) ? 0 : 1) },
   modes: g => ['nobushi', 'ashigaru', 'kappa', 'neko', 'kitsune'].forEach((id, i) => man(g, id, 'walk' + Math.floor(T / 8 + i) % 4, 340 - (T * .5 + i * 70) % 380, -1, !SAVE.met.includes(FOES.findIndex(f => f.id === id)))),
   net: g => { man(g, 'ronin', 'guard0', 118, 1); const s = sprite('ronin', 'guard0', 0, -1, 0, 1, 0, PLAIN); g.drawImage(s.c, 202 - s.ox, 92 - s.oy); if (T % 40 < 26) text(g, '対', 160, 44, R_, { a: .5 }) },
-  wear: g => [[0, 0, 0, 0, 0, 0, 0], [3, 4, 1, 0, 2, 0, 0], [5, 1, 5, 1, 1, 0, 0], [11, 2, 2, 2, 0, 0, 0]].forEach((q, i) => { const s = sprite('ronin', 'guard0', Math.floor(T / 9) % 4, 1, 0, 0, 0, q); g.drawImage(s.c, 52 + i * 74 - s.ox, 92 - s.oy) }),
-  mise: g => { g.save(); g.beginPath(); g.rect(100, 28, 118, 64); g.clip(); stall(g, 100, 18, T, T % 160 < 80); g.restore() },
+  wear: g => [[0, 0, 0, 0, 0, 0, 0], [3, 4, 1, 0, 2, 0, 0], [5, 1, 5, 1, 1, 0, 0], [11, 2, 2, 2, 0, 0, 0]].forEach((q, i) => { const s = sprite('ronin', ['guard0', 'idle0', 'act1', 'guard0'][i], Math.floor(T / 9) % 4, 1, 0, 0, 0, q); g.drawImage(s.c, 52 + i * 74 - s.ox, 92 - s.oy) }),
+  mise: g => { g.save(); g.beginPath(); g.rect(100, 24, 118, 68); g.clip(); stall(g, 100, 18, T, T % 160 < 80); g.restore() },
   chohan: g => { const u = T % 150, q = [[3, 5], [2, 5], [6, 6], [1, 4]][Math.floor(T / 150) % 4], up = u < 50 ? 0 : Math.min(1, (u - 50) / 16); if (up) q.forEach((n, i) => die(g, 144 + i * 30, 66, n)); cup(g, 159 + (u < 30 ? Math.sin(u) * 5 : 0) + up * 74, 74 - Math.sin(up * Math.PI / 2) * 6); if (u > 70) text(g, (q[0] + q[1]) % 2 ? '半' : '丁', 70, 40, (q[0] + q[1]) % 2 ? W_ : R_, { a: .5, z: 2 }) },
   kabu: g => { const q = [[4, 5], [10, 8], [7, 6], [3, 10, 6]][Math.floor(T / 130) % 4], u = T % 130; q.forEach((n, i) => u > i * 14 && card(g, 84 + i * 36, 26, n)); if (u > 50) text(g, kabuName(kabu(q)), 232, 40, kabu(q) === 9 ? R_ : W_, { a: .5, z: 2 }) },
   dice: g => { const L = [[4, 5, 6], [2, 2, 2], [1, 1, 1], [3, 3, 5], [1, 2, 3]], u = T % 110, q = L[Math.floor(T / 110) % 5]; q.forEach((n, i) => die(g, 96 + i * 30, 60 - (u < 24 ? Math.abs(Math.sin(u / 8 + i)) * 12 * (1 - u / 24) : 0), u < 24 ? 1 + (Math.floor(u / 3) + i * 2) % 6 : n)); if (u > 30) text(g, castOf(q).name, 236, 52, castOf(q).r === 100 ? R_ : W_, { a: .5 }) },
@@ -382,7 +383,7 @@ const SHOWN = {
   book: g => cells(g, 0, 10, Math.floor(T / 24) % 12, 10, 44, 30, 24),
   help: g => { man(g, 'ronin', 'kneel0', 160, 1); if (T % 60 < 40) text(g, '？', 196, 40, R_) },
 };
-function man(g, id, pose, x, dir, dark) { const s = sprite(id, pose, Math.floor(T / 9) % 4, dir, 0, 0, dark ? 1 : 0); g.drawImage(s.c, Math.round(x) - s.ox, 92 - s.oy); return s }
+function man(g, id, pose, x, dir, dark) { const s = sprite(id, pose, Math.floor(T / 9) % 4, dir, 0, 0, dark ? 1 : 0, id === 'ronin' ? [0, ...SAVE.eq.slice(1)] : undefined); g.drawImage(s.c, Math.round(x) - s.ox, 92 - s.oy); return s }
 const Guide = (back = Home, sel = 0) => {
   const quit = () => go(back()), n = GUIDE.length, half = Math.ceil(n / 2), m = new Menu(GUIDE.map((q, i) => ({ t: q[0], go: () => go(Chapter(i, back)) })), { back: quit, sel }), key = m.key;
   m.key = k => { if (k === 'left' || k === 'right') { m.armed = -1; m.sel = m.sel < half ? Math.min(n - 1, m.sel + half) : m.sel - half; SND.play('move') } else key.call(m, k) };
@@ -392,14 +393,14 @@ const Guide = (back = Home, sel = 0) => {
 function Chapter(i, back, out) {
   const n = GUIDE.length, turn = d => { i = (i + d + n) % n; T = 0; SND.play('move') }, quit = () => { SND.play('no'); out ? out() : go(Guide(back, i)) };
   return { key(k) { if (k === 'left' || k === 'up') turn(-1); else if (k === 'right' || k === 'down' || k === 'ok') turn(1); else if (k === 'back' || k === 'pause') quit() }, draw(g) {
-    const [name, say, pic] = GUIDE[i]; rect(g, K, 0, 0, VW, VH); text(g, kan(i + 1) + '　' + name, 12, 6, W_); rect(g, R_, 0, 26, VW, 2); backMark(g, quit);
-    if (pic) { g.save(); g.beginPath(); g.rect(0, 0, VW, 92); g.clip(); shade2(g); SHOWN[pic](g); g.restore(); rect(g, W_, 0, 92, VW, 1); say.forEach((s, k) => text(g, keyed(s), 10, 95 + k * 16, W_)) }
+    const [name, say, pic] = GUIDE[i]; rect(g, K, 0, 0, VW, VH); text(g, kan(i + 1) + '　' + name, 12, 4, W_); rect(g, R_, 0, 22, VW, 2); backMark(g, quit);      // two lines higher than elsewhere: a man with his sword up stands clear of it
+    if (pic) { g.save(); g.beginPath(); g.rect(0, 24, VW, 68); g.clip(); shade2(g); SHOWN[pic](g); g.restore(); rect(g, W_, 0, 92, VW, 1); say.forEach((s, k) => text(g, keyed(s), 10, 95 + k * 16, W_)) }
     else { triangle(g, 33); say.forEach((s, k) => text(g, s, 12, 118 + k * 18, L_)) }
     rect(g, D_, 0, 161, VW, 1); text(g, '◀ 前へ', 10, 163, R_); text(g, (i + 1) + '/' + n, 160, 163, L_, { a: .5 }); text(g, '次へ ▶', 310, 163, R_, { a: 1 }); hit(0, 28, 160, 152, () => turn(-1)); hit(160, 28, 160, 152, () => turn(1));
   } };
 }
 /* the dusk behind the little pictures */
-function shade2(g) { if (!shade2.c) { shade2.c = mk(VW, 64); shade(shade2.c.getContext('2d'), 0, 0, VW, 64, (x, y) => .02 + y / 64 * .22) } g.drawImage(shade2.c, 0, 28) }
+function shade2(g) { if (!shade2.c) { shade2.c = mk(VW, 68); shade(shade2.c.getContext('2d'), 0, 0, VW, 68, (x, y) => .02 + y / 68 * .22) } g.drawImage(shade2.c, 0, 24) }
 const Home = () => {
   const items = [{ t: '勝ち抜き戦', go: story }, { t: '百人斬り', go: () => streak(0) }, { t: '今日の三番', go: () => go(Daily()) }, { t: '通信対戦', go: () => go(NetMenu()) }, { t: '稽古', go: () => go(Practice()) }, { t: '指南書', go: () => go(Guide()) }, { t: '町へ行く', go: () => go(Town()) }, { t: '装備', go: () => go(Outfit()) }, { t: '斬刀帖', go: () => go(Book()) }, { t: '設定', go: () => go(Settings()) }];
   const about = ['百人の敵を　三本勝負で。', '一本勝負で　何人斬れるか。', '日替わりの勝負　' + today().done.filter(Boolean).length + '/3', '遠くの相手と　斬り合う。', '四つの手を　覚える。', '師匠の残した　遊び方の書。', '店を　めぐって　ひと休み。', '武器と衣装に　着替える。', '斬った名を　見る。', '音や画面を　変える。'];
@@ -479,7 +480,7 @@ function Tunes() {
     const r = ok && SND.roll(); if (r) { const v = r.lead.filter(n => n !== null), lo = Math.min(...v), hi = Math.max(...v), w = 192 / r.lead.length; r.lead.forEach((n, k) => { if (n === null) return; let h = 1; while (h < 6 && k + h < r.lead.length && r.lead[k + h] === null) h++; const on = r.at >= k && r.at < k + h; rect(g, on ? R_ : L_, 123 + Math.round(k * w), 92 - Math.round((n - lo) / (hi - lo) * 34), Math.max(2, Math.round(h * w) - 1), on ? 4 : 2) }); if (r.at >= 0) rect(g, R_, 123 + Math.round(r.at * w), 98, 2, 3) }
     if (ok && F) [['ふつう', false], ['本気', true]].forEach(([n, h], k) => { const x = 124 + k * 97; rect(g, hot === h ? R_ : D_, x, 104, 93, 20); text(g, n, x + 46, 105, W_, { a: .5 }); hit(x, 100, 95, 27, () => heat(h)) });
     text(g, ok ? q[3] : q[1] === null ? kan(q[4] + 1) + 'の巻まで　進むと　聴ける。' : q[1] < 0 ? '百番まで　勝ち抜くと　聴ける。' : '倒すと　聴けるようになる。', 10, 134, ok ? W_ : L_);
-    if (!OPT.music) text(g, '設定で　音楽が　切れています。', 10, 156, R_); else text(g, ok ? F ? F.name + 'の曲' : q[4] ? kan(q[4] + 1) + 'の巻' : '' : '', 10, 156, L_); if (!TOUCH) text(g, '←→選ぶ' + (ok && F ? '　決定で切替' : ''), 312, 156, L_, { a: 1 });
+    if (!OPT.music) text(g, '設定で　音楽が　切れています。', 10, 156, R_); else text(g, ok ? F ? F.name + 'の曲' : q[4] ? kan(q[4] + 1) + 'の巻' : '' : '', 10, 156, L_); if (!TOUCH && OPT.music) text(g, '←→選ぶ' + (ok && F ? '　決定で切替' : ''), 312, 156, L_, { a: 1 });
   } };
 }
 /* one cell per opponent, stamped red once cut down */
@@ -1114,7 +1115,7 @@ function Toba(at) {
 /* ---------- 装備: up/down picks the place, left/right the piece among those owned, 決定 puts it on ---------- */
 /* a costume covers everything, so picking clothes takes it off */
 function putOn(slot, n) { SAVE.eq[slot] = n; if (isCloth(slot)) SAVE.eq[6] = 0; save() }
-const fits = q => { const k = q.join() + SEW(q); if (k in fits.kept) return fits.kept[k]; const b = [0, 1, 2, 3].map(w => boxOf(sprite('ronin', 'guard0', w, 1, 0, 0, 0, q))), l = Math.min(...b.map(x => x[0])), r = Math.max(...b.map(x => x[1])), t = Math.min(...b.map(x => x[2])); return fits.kept[k] = r - l <= 57 && t >= -66 ? [l, r] : null }; fits.kept = {};
+const fits = q => { const k = q.join() + SEW(q); if (k in fits.kept) return fits.kept[k]; const b = [0, 1, 2, 3].map(w => boxOf(sprite('ronin', 'guard0', w, 1, 0, 0, 0, q))), l = Math.min(...b.map(x => x[0])), r = Math.max(...b.map(x => x[1])), t = Math.min(...b.map(x => x[2])); return fits.kept[k] = r - l <= 58 && t >= -66 ? [l, r] : null }; fits.kept = {};
 const coins = (g, x, y) => { discB(g, W_, x, y, 5); rect(g, K, x - 1, y - 1, 3, 3) };
 /* one place at a time, ◀ ▶ through its pieces, the ronin wearing them on the left. o: title, from (first place), list, lines, button, ok, back; shade, mark, name, fresh as needed */
 function closet(o) {
@@ -1122,10 +1123,10 @@ function closet(o) {
   const pick = i => { slot = i; if (o.fresh) at = [...SAVE.eq]; SND.play('move') }, go1 = n => { at[slot] = n; SND.play('move') }, turn = d => { const L = o.list(slot); go1(L[(Math.max(0, L.indexOf(at[slot])) + d + L.length) % L.length]) };
   const seen = () => near(slot) ? at.map((v, i) => i === 6 ? 0 : v) : at, ok = () => o.ok(slot, at[slot], at, seen()), quit = () => { SND.play('no'); o.back() };
   return { enter() { if (f0) SND.music('shitate') }, key(k) { if (k === 'up' || k === 'down') pick(tabs[(tabs.indexOf(slot) + (k === 'up' ? tabs.length - 1 : 1)) % tabs.length]); else if (k === 'left' || k === 'right') turn(k === 'left' ? -1 : 1); else if (k === 'ok') ok(); else if (k === 'back') quit() }, draw(g) {
-    const n = at[slot], dark = o.shade && o.shade(slot, n) ? 1 : 0; rect(g, K, 0, 0, VW, VH); rect(g, D_, 0, 164, 116, 1); g.save(); g.beginPath(); g.rect(0, 28, 116, 152); g.clip(); if (dark) rect(g, D_, 0, 28, 116, 137); discB(g, dark ? L_ : D_, 58, 98, 46);
+    const n = at[slot], dark = o.shade && o.shade(slot, n) ? 1 : 0; rect(g, K, 0, 0, VW, VH); rect(g, D_, 0, 164, 116, 1); g.save(); g.beginPath(); g.rect(0, 28, 118, 152); g.clip(); if (dark) rect(g, D_, 0, 28, 116, 137); discB(g, dark ? L_ : D_, 58, 98, 46);
     /* a weapon is shown whole and in motion; clothes closer up, with the plain sword, so nothing leaves the frame */
     const eq = seen(), box = slot > 0 && fits([0, ...eq.slice(1)]);
-    if (box) { const s = sprite('ronin', 'guard0', Math.floor(T / 9) % 4, 1, 0, 0, dark, [0, ...eq.slice(1)]), [l, r] = box; g.drawImage(s.c, Math.round(57 - (l + r)) - s.ox * 2, 162 - s.oy * 2, s.c.width * 2, s.c.height * 2) } else { const s = posed('ronin', !dark, slot ? [0, ...eq.slice(1)] : eq); g.drawImage(s.c, s.at - 1 - s.ox, 162 - s.oy) } g.restore(); rect(g, K, 116, 28, 204, 152);
+    if (box) { const s = sprite('ronin', 'guard0', Math.floor(T / 9) % 4, 1, 0, 0, dark, [0, ...eq.slice(1)]), [l, r] = box; g.drawImage(s.c, 58 - l - r - s.ox * 2, 162 - s.oy * 2, s.c.width * 2, s.c.height * 2) } else { const s = posed('ronin', !dark, slot ? [0, ...eq.slice(1)] : eq); g.drawImage(s.c, s.at - 1 - s.ox, 162 - s.oy) } g.restore(); rect(g, K, 118, 28, 202, 152);
     text(g, o.title, 12, 6, W_); text(g, o.count(), 52, 6, f0 ? R_ : L_); coins(g, 128, 14); text(g, SAVE.mon + '文', 138, 6, W_); rect(g, R_, 0, 26, VW, 2); backMark(g, quit);
     tabs.forEach((i, j) => { const G = GEAR[i], x = Math.round(118 + j * step), on = i === slot; rect(g, on ? R_ : D_, x, 34, Math.floor(step) - 2, 22); text(g, G.slot, x + (step - 18) / 2, 36, on ? W_ : L_); hit(x - 1, 28, step, 30, () => pick(i)) });
     const L = o.list(slot), it = GEAR[slot].items[n]; if (L.length > 1) { text(g, '◀', 122, 66, W_); text(g, '▶', 312, 66, W_, { a: 1 }) } text(g, o.name ? o.name(slot, n, at) : it.name, 217, 66, W_, { a: .5 }); hit(116, 58, 74, 40, () => turn(-1)); hit(244, 58, 76, 40, () => turn(1));
