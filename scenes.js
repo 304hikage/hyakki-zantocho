@@ -386,7 +386,7 @@ function fudeOf(ch, col, size = 1) {
   const key = ch + col + '/' + size; let c = fudes.get(key); if (c) return c; const O = 16, S = Math.ceil(48 * Math.max(kx, ky)) + O * 2, ink = new Pix(S, S, O, O), full = new Pix(S, S, O, O), r = seeded(ch.charCodeAt(ch.length - 1) + 3), M = FUDE[ch];
   const lay = (x, y) => { ink.set(x, y, col); full.set(x, y, col) }, near = [];
   for (const { p, a, z, d } of M.s) {
-    const q = p.map(([x, y, w]) => [x * kx, y * ky, (w + Math.max(0, w - 1.3) * .45) * k * (M.b && k > .5 ? M.b : 1)]), at = (a, b, c, d, u) => .5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u * u * u), line = [];
+    const q = p.map(([x, y, w]) => [x * kx, y * ky, (w + Math.max(0, w - 1.3) * .45) * k * (M.b ? k > .5 ? M.b : M.t : 1)]), at = (a, b, c, d, u) => .5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u * u * u), line = [];
     for (let i = 0; i + 1 < q.length; i++) { const w = [q[Math.max(0, i - 1)], q[i], q[i + 1], q[Math.min(q.length - 1, i + 2)]], n = Math.ceil(Math.hypot(w[2][0] - w[1][0], w[2][1] - w[1][1]) * 3) || 1; for (let j = 0; j < n; j++) line.push([at(w[0][0], w[1][0], w[2][0], w[3][0], j / n), at(w[0][1], w[1][1], w[2][1], w[3][1], j / n), w[1][2] + (w[2][2] - w[1][2]) * j / n]) } line.push(q[q.length - 1].slice()); line.forEach((v, n) => { const i = n / 3 / k, j = (line.length - 1 - n) / 3 / k; if (a) v[2] = Math.max(v[2], a * k * (.92 - i / 9)); if (z) v[2] = Math.max(v[2], z * k * (.92 - j / 8)) });
     const N = line.length, tan = n => { const [x1, y1] = line[Math.min(N - 1, n + 3)], [x0, y0] = line[Math.max(0, n - 3)], l = Math.hypot(x1 - x0, y1 - y0) || 1; return [(x1 - x0) / l, (y1 - y0) / l] }, wob = [r() * 6, r() * 6];
     /* hairs: each runs dry at its own moment, and stays dry */
@@ -454,7 +454,7 @@ const KAKI = {
 /* from those lines to strokes with weight: many strokes, thinner ones. A bar runs lighter than a post, a corner is pressed, and a dot swells as it is put down */
 for (const [ch, v] of Object.entries(KAKI)) {
   const kana = ch < '一' || ch > '龠', l = v.split('/'), w = kana ? 2.5 : Math.max(1.15, 2.9 - l.length * .125);
-  FUDE['*' + ch] = { b: kana ? 1 : 1 + Math.max(0, Math.min(6, l.length - 7)) * .055, s: l.map(s => {
+  FUDE['*' + ch] = { b: kana ? 1.08 : 1.1 + Math.max(0, Math.min(6, l.length - 7)) * .06, t: kana ? .88 : l.length < 8 ? .72 : .95, s: l.map(s => {
     const go = s.endsWith('~'), n = s.replace('~', '').split(' ').map(Number), q = []; for (let i = 0; i < n.length; i += 2) q.push([n[i], n[i + 1]]); const len = q.reduce((a, p, i) => i ? a + Math.hypot(p[0] - q[i - 1][0], p[1] - q[i - 1][1]) : 0, 0), p = [];
     if (len < 11 && !go) return { p: [[...q[0], w * .4], [...q[q.length - 1], w * 1.35]] };
     q.forEach(([x, y], i) => {
@@ -464,11 +464,13 @@ for (const [ch, v] of Object.entries(KAKI)) {
     });
     return { p, a: w * 1.2, ...(go || kana ? {} : { z: w * 1.12 }), ...(!kana && len > 30 && l.length < 7 ? { d: go ? [.6, 1] : [.55, .9] } : {}) } }) };
 }
+/* how wide and how tall each one is written, and where it sits, so that it fills the square just as the same letter of the font does */
+const FIT = Object.fromEntries('一0.97,0.94,0,-0.01 二0.97,1.03,0,-0.02 三0.97,1.12,0,-0.09 四1.11,1.2,-0.07,-0.1 五0.94,1.08,0,-0.08 六0.97,1.01,0,0.02 七1.04,0.97,-0.03,-0.01 八1.14,1.16,-0.1,-0.09 九1.07,1.03,-0.07,-0.04 十0.97,0.94,0,-0.01 本1.04,0.94,-0.03,-0.01 目1.3,0.97,-0.18,-0.01 構0.97,0.94,-0.03,0.02 最1,0.91,-0.03,0.02 後1,0.91,-0.03,0.02 太1.04,1.04,-0.03,-0.01 勝1.03,0.97,-0.06,-0.01 負1.24,1,-0.12,-0.04 日1.34,1,-0.18,-0.01 没0.97,0.97,0.03,-0.01 弾0.97,0.94,-0.03,-0.01 合1.04,0.94,-0.03,0.02 相1.07,0.94,0,-0.01 打0.94,0.97,0.03,-0.01 引1.01,0.94,0.03,-0.01 寄0.97,0.97,0,-0.01 崩1.07,0.97,-0.04,-0.01 砕1,0.94,-0.03,-0.01 分1.04,0.97,-0.03,-0.01 寸1,0.91,-0.03,0.02 止0.94,0.94,0.03,-0.01 通0.97,1.04,0,-0.01 月1.19,0.94,-0.06,0.02 落0.97,0.94,0,0.02 続1,0.97,-0.03,-0.01 血0.94,0.91,0,0.02 経0.97,0.97,-0.03,-0.01 終1,0.91,-0.03,0.02 面1,1,0,-0.04 下0.97,1,0,-0.08 空0.97,0.94,0,-0.01 夜0.97,0.94,0,-0.01 喰1,1,-0.03,-0.01 怒1.03,0.97,0,0.02 影0.97,0.97,0,-0.01 早0.97,0.91,0,-0.01 光1,0.97,0,0.02 呼0.94,1.03,0,-0.04 吸0.97,1.04,0,-0.04 遠0.97,1,0,0.02 外1,0.91,-0.03,0.02 守1.07,0.97,-0.07,-0.01 受1.01,1.03,-0.07,-0.04 達0.97,1,0,0.02 成1.07,1,-0.03,0.02 惜0.94,0.94,0,-0.01 え0.94,0.97,0,-0.04 い1.19,1.11,-0.11,-0.04 ざ1.04,0.91,-0.1,-0.01 の1,1.13,-0.03,-0.06 ち1.01,0.88,-0.01,0.02 か1,0.97,-0.03,-0.04 ら1.3,0.91,-0.15,-0.01 め1.04,1.07,-0.03,-0.02 た0.94,0.94,-0.03,-0.01 き1.05,0.91,-0.04,-0.01 せ0.97,0.97,0,-0.01 し1.36,0.97,-0.29,-0.05 け1.01,0.94,-0.07,0.05 こ1.09,1.06,-0.08,-0.05 は1.04,0.88,-0.1,0.05 さ1.05,0.88,-0.04,0.02 ぬ1,0.97,-0.06,-0.05 る1.09,0.91,-0.05,0.02 く1.3,0.97,-0.1,-0.01 ど1.11,0.94,-0.16,-0.01 れ1,0.91,0,0.02 が0.97,0.97,-0.03,-0.04 ま1.05,0.97,-0.07,-0.01 と1.1,0.97,-0.05,-0.08 も1.29,1.03,-0.13,-0.04 う1.14,0.88,-0.02,0.02 よ1.09,0.88,-0.14,0.02 で0.97,0.94,-0.03,-0.01 す1,0.97,-0.03,0.02 ぎ0.94,0.88,-0.03,-0.02 だ0.97,0.94,-0.03,-0.01 ご1.04,0.97,-0.1,-0.04 っ1.2,1.12,-0.1,-0.06 て1.11,0.94,-0.07,-0.04 ひ1,1.09,-0.03,-0.09 お1.07,0.97,-0.07,0.02 そ1.16,1,-0.08,-0.04 あ1.11,1,-0.07,-0.01 ？1.35,0.88,-0.19,-0.02 ！0.94,0.88,0,-0.01'.split(' ').map(s => [s[0], s.slice(1).split(',').map(Number)]));
 const kaku = s => [...s].every(c => c === '　' || FUDE['*' + c] || c > '一' && FUDE[c]);
 /* a word by the brush, in the same place and as large as the letters of the font would be */
 function fude(g, s, x, y, col = W_, o = {}) {
-  if (!kaku(s)) return text(g, s, x, y, col, { e: K, ...o }); const k = 16 * (o.z || 1), l = [...s], X = x - l.length * k * (o.a == null ? .5 : o.a), m = k * .94 / 48;
-  brush(g, l.map((c, i) => [FUDE['*' + c] ? '*' + c : c, X + i * k + k * .03, y + k * .05, m]).filter(q => q[0] !== '　'), col);
+  if (!kaku(s)) return text(g, s, x, y, col, { e: K, ...o }); const k = 16 * (o.z || 1), l = [...s], X = x - l.length * k * (o.a == null ? .5 : o.a);
+  brush(g, l.map((c, i) => { const [a, b, u, v] = FIT[c] || [.98, .98, 0, 0]; return [FUDE['*' + c] ? '*' + c : c, X + (i + u) * k, y + v * k, [a * k / 48, b * k / 48]] }).filter(q => q[0] !== '　'), col);
 }
 
 /* ---------- 六文屋: a 化け狸 who walks the night with a shop on his back ---------- */
@@ -1277,7 +1279,7 @@ const SKY = {
   /* as in 広重: a black cloud lies along the top and thins out downwards */
   rain(g) { shade(g, 0, 0, VW, GROUND, (x, y) => { const e = 44 + 9 * Math.sin(x / 31) + 5 * Math.sin(x / 12 + 2); return y < e ? .02 + .1 * Math.max(0, Math.sin(x / 17 + y / 6)) * (y / e) : Math.min(.3, .05 + (y - e) / 210) }) },
   mist(g, n) { if (n === 'bamboo') { rect(g, D_, 0, 0, VW, GROUND); discB(g, L_, 232, 50, 15); return } shade(g, 0, 0, VW, GROUND, (x, y) => .1 + .26 * Math.min(1, y / 110)); for (let j = -14; j <= 14; j++) for (let i = -14; i <= 14; i++) if (i * i + j * j < 200 && dith(232 + i, 46 + j) < .8 - Math.max(0, j) / 26) rect(g, L_, 232 + i, 46 + j, 1, 1) },      // the sun is a pale disc in it
-  night(g, n) { shade(g, 0, 0, VW, GROUND, (x, y) => .01 + Math.pow(y / GROUND, 2.4) * .2); stars(g, 61, 90, 118); const X = n === 'river' ? 238 : n === 'snow' || n === 'torii' ? 254 : 92, Y = 40; shade(g, X - 34, Y - 18, X + 34, Y + 34, (x, y) => .02 + Math.max(0, .24 - Math.hypot(x - X, y - Y) / 130)); discB(g, W_, X, Y, 12); for (const [x, y, r] of [[-4, -3, 2], [4, 4, 3], [2, -6, 1]]) discB(g, L_, X + x, Y + y, r) },
+  night(g, n) { shade(g, 0, 0, VW, GROUND, (x, y) => .01 + Math.pow(y / GROUND, 2.4) * .2); stars(g, 61, 90, 118); const X = n === 'river' ? 238 : n === 'bamboo' ? 249 : n === 'snow' || n === 'torii' ? 254 : 92, Y = 40; shade(g, X - 34, Y - 18, X + 34, Y + 34, (x, y) => .02 + Math.max(0, .24 - Math.hypot(x - X, y - Y) / 130)); discB(g, W_, X, Y, 12); for (const [x, y, r] of [[-4, -3, 2], [4, 4, 3], [2, -6, 1]]) discB(g, L_, X + x, Y + y, r) },
   snow(g) { shade(g, 0, 0, VW, GROUND, (x, y) => .13 + .2 * (y / GROUND) + .04 * Math.sin(x / 40 + y / 14)) },
   storm(g) { shade(g, 0, 0, VW, GROUND, (x, y) => .2 + .14 * Math.sin(x / 44 + y / 17) * Math.sin(y / 23) + .1 * y / GROUND) },
   dawn(g) { shade(g, 0, 0, VW, GROUND, (x, y) => .08 + Math.pow(y / 120, 1.6) * .42 + Math.max(0, .18 - Math.hypot(x - 226, y - 62) / 300)); discB(g, R_, 226, 58, 17); cloud(g, 186, 60, 58); cloud(g, 60, 42, 70); cloud(g, 214, 44, 46) },
@@ -1285,16 +1287,23 @@ const SKY = {
   sun(g) { SKY.dawn(g) },
   lamp(g) { shade(g, 0, 0, VW, GROUND, (x, y) => .01 + Math.pow(y / GROUND, 2) * .16); stars(g, 62, 110, 92) },
 };
-/* 竹林 in the mist: whole stalks in clean shapes, each row of them paler than the one before it, and every one sinks into the white below. Nothing is rubbed out afterwards */
+/* 竹林 in the mist: every stalk stands on the ground, each row of them paler than the one before it. The mist lies between the rows: it veils what is behind it and the stalk comes out again below */
 const mistGrove = g => {
-  const r = seeded(77), stalk = (x, w, y0, y1, gap, far) => { const o = r() * gap; for (let y = 0; y < GROUND - 1; y++) { const u = (y - y0) / (y1 - y0); for (let i = 0; i < w; i++) { if (u > 0 && u > dith(x + i, y) || far && (x + i + y) % 2) continue; rect(g, w > 4 && i === 1 ? D_ : K, x + i, y, 1, 1) } const v = Math.floor(y + o) % gap; if (!far && u < .5 && v === 0) rect(g, D_, x, y, w, 1); if (!far && u < .5 && (v === 1 || v === gap - 1)) rect(g, K, x - 1, y, w + 2, 1) } },
-    leaf = (x, y, a, l) => { const X = x + Math.cos(a) * l, Y = y + Math.sin(a) * l; BG.poly(g, K, [[x, y], [(x + X) / 2 + 1.6, (y + Y) / 2 - .8], [X, Y], [(x + X) / 2 - 1.6, (y + Y) / 2 + .8]]) },
-    spray = (x, y, d, l) => { BG.line(g, K, x, y, x + d * l, y + 4); for (const [u, a] of [[.35, 1.9], [.6, 1.1], [.8, 1.7], [1, .7], [1, 1.3]]) leaf(x + d * l * u, y + 4 * u, d > 0 ? a : Math.PI - a, 9) };
-  for (const x of [66, 84, 111, 137, 152, 178, 197, 262, 276]) stalk(x, 2, 60, 100, 21, 1);
-  for (const x of [74, 99, 124, 166, 211, 254]) stalk(x, 3, 62, 104, 24);
-  for (const [x, w] of [[12, 9], [37, 7], [283, 7], [303, 9]]) stalk(x, w, 104, 150, 30);
-  for (const [x, y, d] of [[21, 44, 1], [44, 62, 1], [37, 34, -1], [283, 40, -1], [303, 60, -1], [290, 30, 1], [102, 30, 1], [166, 34, -1]]) spray(x, y, d, 13);
-  for (let y = 96; y < GROUND; y++) for (let x = 0; x < VW; x++) if ((y - 96) / 54 * .3 + .05 * Math.sin(x / 23 + y / 7) > dith(x, y)) rect(g, L_, x, y, 1, 1);
+  const r = seeded(77), leaf = (c, x, y, a, l) => { const X = x + Math.cos(a) * l, Y = y + Math.sin(a) * l; BG.poly(g, c, [[x, y], [(x + X) / 2 + 1.6, (y + Y) / 2 - .8], [X, Y], [(x + X) / 2 - 1.6, (y + Y) / 2 + .8]]) },
+    spray = (c, x, y, d, l) => { BG.line(g, c, x, y, x + d * l, y + 4); for (const [u, a] of [[.35, 1.9], [.6, 1.1], [.8, 1.7], [1, .7], [1, 1.3]]) leaf(c, x + d * l * u, y + 4 * u, d > 0 ? a : Math.PI - a, 9) },
+    lean = (x, tl, y) => Math.round(x + tl * (1 - y / GROUND) ** 1.6),
+    veil = (y0, h, k, p) => { for (let y = y0 - h; y < y0 + h; y++) if (y < GROUND - 4) for (let x = 0; x < VW; x++) { const c = y0 + 5 * Math.sin(x / 41 + p) + 2 * Math.sin(x / 15 + p * 2), v = k * Math.max(0, 1 - Math.abs(y - c) / h * 1.25); if (v > dith(x, y)) rect(g, k > .8 && v - .5 > dith(x + 2, y + 1) ? L_ : D_, x, y, 1, 1) } };
+  shade(g, 0, 0, VW, GROUND, (x, y) => .3 + .26 * Math.max(0, (y - 40) / 110) + .05 * Math.sin(x / 50 + y / 19)); discB(g, L_, 232, 50, 15);
+  /* the far row: thin, half lost */
+  for (let i = 0; i < 22; i++) { const x = 6 + i * 14.6 + r() * 8, tl = (r() - .5) * 12, o = r() * 17; for (let y = 0; y < GROUND - 4; y++) { const X = lean(x, tl, y); if ((X + y) % 2) rect(g, K, X, y, 1, 1); else rect(g, D_, X, y, 1, 1); rect(g, D_, X + 1, y, 1, 1); if (Math.floor(y + o) % 17 === 0) rect(g, K, X, y, 2, 1) } }
+  veil(112, 26, .95, 1);
+  /* the middle row */
+  for (const [i, x] of [58, 82, 108, 131, 170, 196, 214, 262].entries()) { const tl = (r() - .5) * 14, o = r() * 22; for (let y = 0; y < GROUND - 4; y++) { const X = lean(x, tl, y), v = Math.floor(y + o) % 22; rect(g, K, X, y, 4, 1); if (v > 1) rect(g, D_, X + 1, y, 1, 1); if (v === 0) { rect(g, K, X - 1, y, 6, 1); rect(g, D_, X, y + 1, 4, 1) } } if (i % 3 !== 1) spray(K, lean(x, tl, 40 + i * 5) + (i % 2 ? 0 : 3), 34 + i * 4, i % 2 ? -1 : 1, 12) }
+  veil(122, 18, .72, 3.6);
+  /* the near row, at the sides, clear of the mist */
+  for (const [x, w, tl] of [[10, 9, 5], [36, 7, -3], [282, 7, 4], [303, 9, -4]]) { const o = r() * 30; for (let y = 0; y < GROUND - 4; y++) { const X = lean(x, tl, y), v = Math.floor(y + o) % 30; rect(g, K, X, y, w, 1); if (v > 2) { rect(g, L_, X + 2, y, 1, 1); if ((y + X) % 2) rect(g, D_, X + 3, y, 2, 1); else rect(g, D_, X + 3, y, 1, 1) } if (v === 0) { rect(g, K, X - 1, y, w + 2, 1); rect(g, L_, X, y + 1, w, 1) } } }
+  for (const [x, y, d] of [[21, 44, 1], [44, 66, 1], [36, 30, -1], [283, 40, -1], [303, 62, -1], [291, 30, 1]]) spray(K, x, y, d, 13);
+  for (const [x, h] of [[27, 13], [52, 8], [276, 11], [297, 7]]) { BG.poly(g, K, [[x - h * .32 - 1, 147], [x, 145 - h], [x + h * .32 + 1, 147]]); BG.poly(g, D_, [[x - h * .22, 147], [x, 148 - h], [x + h * .22, 147]]); for (let j = 4; j < h; j += 3) BG.line(g, L_, x - j * .2, 147 - h + j, x + j * .16, 146 - h + j) }
   floor(g, .08, .3); SOIL.bamboo(g);
 };
 /* the deciding round is darker. A grove is all upright lines, and a net of dots would break them: every colour goes one step down instead */
