@@ -262,7 +262,7 @@ class Duel {
   hud(g, S) {
     const nm = this.names || ['', ''];
     rect(g, K, 0, 0, VW, 21); rect(g, W_, 0, 21, VW, 1);
-    text(g, nm[0], 5, 1, this.rb && !this.me ? R_ : W_); text(g, nm[1], 315, 1, this.rb && this.me ? R_ : W_, { a: 1 });      // online the red one is you
+    text(g, nm[0], 5, 1, (this.rb || this.vs) && !this.me ? R_ : W_); text(g, nm[1], 315, 1, this.rb && this.me ? R_ : W_, { a: 1 });      // online the red one is you
     if (this.cards) { const cut = S.phase === 'end' && S.lose === this.me, gone = 2 - this.cards; for (let i = 0; i < 2; i++) this.fuda(g, 108 - i * 14, 1 - i < gone ? 99 : cut && 1 - i === gone && this.certain ? S.pt - 84 : -1) }      // 百人斬り: two for the whole road
     if (this.label) text(g, this.label(), 160, 1, W_, { a: .5 });
     else if (S.timed) text(g, String(Math.max(0, Math.ceil((SIM.TIME - S.tm) / 60))).padStart(2, '0'), 160, 7, S.tm > SIM.TIME - 600 ? R_ : W_, { a: .5, f: EN });
