@@ -153,7 +153,7 @@ class Duel {
     once(1, 46, () => { SND.play('blood'); this.shake = 5; for (let i = 0; i < 90; i++) this.bits.push({ x: f.x - f.dir * 2, y: 112 + Math.random() * 6, vx: -f.dir * (Math.random() * 2.6) + (Math.random() - .5) * .8, vy: -Math.random() * 3.6, g: .13, n: 200, c: R_, s: Math.random() < .5 ? 2 : 1, stay: GROUND + 1 + Math.random() * 6 }) });
     if (!this.soft && S.pt > 46 && S.pt < 72 && this.t % 2) this.bits.push({ x: f.x - f.dir * 2, y: 116, vx: -f.dir * Math.random() * 1.6, vy: -1.4 - Math.random(), g: .13, n: 200, c: R_, s: 2, stay: GROUND + 2 + Math.random() * 5 });
     once(2, 74, () => { SND.play('fall'); this.dust(f.x + 16, 7, 1); this.dust(f.x - 16, 7, -1); this.onCut && this.onCut(S) });
-    if (!this.plain && !this.endless) once(3, 84, () => SND.play('rip'));
+    if (!this.plain && !this.endless || this.cards && S.lose === this.me) once(3, 84, () => SND.play('rip'));
     if (!this.soft && !['ronin', 'nobushi', 'ashigaru', 'tsuji', 'musha', 'sohei', 'shinobi', 'okappiki', 'ryukyu', 'kusari', 'rikishi', 'maihime', 'gensai', 'gensai2', 'enkai', 'enkai2', 'ittan'].includes(this.looks[S.lose]) && S.pt > 100) { this.fade = Math.min(1, (S.pt - 100) / 36); if (S.pt < 130) for (let i = 0; i < 3; i++) this.bits.push({ x: f.x + (Math.random() - .3) * 44 * f.dir, y: 142 + Math.random() * 8, vx: (Math.random() - .5) * .5, vy: -.5 - Math.random() * .9, g: 0, n: 26, c: [K, D_, W_][i], s: 2 }) } else this.fade = 0;
   }
   /* a foe that has cut the player down ends it in its own way */
@@ -251,7 +251,7 @@ class Duel {
   }
   /* before an online match: what each side is carrying */
   card(g) {
-    for (const i of [0, 1]) { const x = i ? 164 : 4, it = GEAR[0].items[this.gear[i][0]], c = i === this.me ? R_ : W_; rect(g, K, x, 26, 152, 62); rect(g, c, x, 26, 152, 1); rect(g, c, x, 87, 152, 1); text(g, it.name.replace(SHAPE(this.gear[i]) ? '河童の' : '', '') + (SHAPE(this.gear[i]) ? '＝' + MITATE[this.gear[i][0]][SHAPE(this.gear[i]) - 1][0] : ''), x + 76, 29, W_, { a: .5 }); text(g, it.up, x + 76, 48, W_, { a: .5 }); text(g, it.down, x + 76, 67, L_, { a: .5 }) }
+    for (const i of [0, 1]) { const x = i ? 164 : 4, it = GEAR[0].items[this.gear[i][0]], c = i === this.me ? R_ : W_; rect(g, K, x, 26, 152, 81); rect(g, c, x, 26, 152, 1); rect(g, c, x, 106, 152, 1); text(g, this.names[i] + '　' + (this.dans ? this.dans[i] : ''), x + 76, 86, c, { a: .5 }); text(g, it.name.replace(SHAPE(this.gear[i]) ? '河童の' : '', '') + (SHAPE(this.gear[i]) ? '＝' + MITATE[this.gear[i][0]][SHAPE(this.gear[i]) - 1][0] : ''), x + 76, 29, W_, { a: .5 }); text(g, it.up, x + 76, 48, W_, { a: .5 }); text(g, it.down, x + 76, 67, L_, { a: .5 }) }
   }
   /* 命の札: a paper charm for each life. t < 0 whole; afterwards it tears in two and only the stub stays */
   fuda(g, x, t) {
@@ -262,7 +262,8 @@ class Duel {
   hud(g, S) {
     const nm = this.names || ['', ''];
     rect(g, K, 0, 0, VW, 21); rect(g, W_, 0, 21, VW, 1);
-    text(g, nm[0], 5, 1, W_); text(g, nm[1], 315, 1, W_, { a: 1 });
+    text(g, nm[0], 5, 1, this.rb && !this.me ? R_ : W_); text(g, nm[1], 315, 1, this.rb && this.me ? R_ : W_, { a: 1 });      // online the red one is you
+    if (this.cards) { const cut = S.phase === 'end' && S.lose === this.me, gone = 2 - this.cards; for (let i = 0; i < 2; i++) this.fuda(g, 108 - i * 14, 1 - i < gone ? 99 : cut && 1 - i === gone && this.certain ? S.pt - 84 : -1) }      // 百人斬り: two for the whole road
     if (this.label) text(g, this.label(), 160, 1, W_, { a: .5 });
     else if (S.timed) text(g, String(Math.max(0, Math.ceil((SIM.TIME - S.tm) / 60))).padStart(2, '0'), 160, 7, S.tm > SIM.TIME - 600 ? R_ : W_, { a: .5, f: EN });
     if (!this.endless && !this.plain) for (let s = 0; s < 2; s++) { const now = S.phase === 'end' && S.lose === s, pt = now ? this.certain ? S.pt : 0 : 999, gone = S.w[1 - s]; for (let i = 0; i < S.need; i++) { const k = S.need - i; this.fuda(g, s ? 184 + i * 14 : 136 - i * 14, k < gone ? 99 : k === gone ? pt - 84 : -1) } }
