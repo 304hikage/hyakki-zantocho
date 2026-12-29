@@ -1424,8 +1424,8 @@ const howOf = e => e.air ? 'air' : HOW[e.why] ? e.why : e.mv ? 'walk' : 'idle';
 const NET = { id: 'p' + Math.random().toString(36).slice(2, 10), link: null, lobby: null };
 function netOff() { for (const k of ['link', 'lobby']) if (NET[k]) { NET[k].close(); NET[k] = null } }
 addEventListener('pagehide', netOff);
-const DANHOW = ['先に　二本取れば　勝ち。', '十秒　ほかの人を　さがす。', 'いなければ　門弟（CPU）と戦う。', '段位の近い　門弟が　出てくる。', '勝てば　点が増え　負ければ減る。', '百点ごとに　段位が　一つ上がる。', '人に勝つと　点が　多くもらえる。', '合言葉の勝負では　点は動かない。'];
-const NetMenu = () => { const s = menuScreen('昇段試合', [{ t: '試合を始める', go: seek }, { t: '合言葉を作る', go: () => join(String(Math.floor(1000 + Math.random() * 9000)), 'make') }, { t: '合言葉で入る', go: () => go(Keypad()) }, { t: '装備を変える', go: () => go(Outfit(() => go(NetMenu()))) }, { t: '昇段試合とは', go: () => go(Rules('昇段試合とは', DANHOW, 2, NetMenu)) }], () => go(Home()), (g, m) => {
+const DANHOW = ['先に　二本取れば　勝ち。', '十秒　ほかの人を　さがす。', '段位の近い　門弟が　出てくる。', '勝てば　点が増え　負ければ減る。', '百点ごとに　段位が　一つ上がる。', '人に勝つと　点が　多くもらえる。', '合言葉の勝負では　点は動かない。'];
+const NetMenu = () => { const s = menuScreen('昇段試合', [{ t: '試合を始める', go: seek }, { t: '合言葉を作る', go: () => join(String(Math.floor(1000 + Math.random() * 9000)), 'make') }, { t: '合言葉で入る', go: () => go(Keypad()) }, { t: '装備を変える', go: () => go(Outfit(() => go(NetMenu()))) }, { t: '昇段試合とは', go: () => go(Rules('昇段試合とは', DANHOW, 4, NetMenu)) }], () => go(Home()), (g, m) => {
   const q = sprite('ronin', 'idle' + Math.floor(T / 26) % 2, Math.floor(T / 9) % 4, -1, 0, 0, 0, SAVE.eq); g.drawImage(q.c, 254 - q.ox, 124 - q.oy); rect(g, L_, 206, 125, 96, 1); text(g, DAN[danOf(SAVE.dp)] + '　' + SAVE.dp + '点', 254, 130, W_, { a: .5 });
   text(g, ['勝って　段位を　上げる。', '四桁の合言葉を　友に伝える。', '友の合言葉を　入れる。', '武器と衣装を　整える。', '決まりを　読む。'][m.sel], 12, 158, L_) }, { x: 24, y: 36, w: 150, dy: 23 }); s.enter = () => { netOff(); SND.music('title') }; return s };
 function Keypad() {
