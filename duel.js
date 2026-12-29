@@ -176,7 +176,7 @@ class Duel {
     if (f.lp && S.phase === 'fight' && (f.st === 'wind' && f.w - f.fr < 14)) dy = -Math.sin((14 - f.w + f.fr) / 15 * Math.PI) * 26;
     if (f.st === 'hop' && S.phase === 'fight') dy = -Math.sin(f.fr / 9 * Math.PI) * 5;
     if (stem(id) === 'kitsune' && f.st === 'dash' && this.t % 2) return;
-    const x = Math.round(f.x + dx), y = GROUND + Math.round(dy), wv = Math.floor(this.t / 9) % 4;
+    const x = Math.round(f.x + dx), y = GROUND + Math.round(dy), wv = pn !== 'down0' ? Math.floor(this.t / 9) % 4 : S.phase === 'end' && pt < 90 ? pt < 78 ? 1 : pt < 83 ? 2 : 3 : 0;      // whoever lies there is still; only what they dropped (朱羅's sun and moon) rolls on for a moment
     if (mode === 0 && S.phase === 'end' && S.lose === i && this.fade) { if (this.fade >= 1) return; g.save(); g.beginPath(); for (let k = 0; k < 60; k++) if (((k * 37) % 60) / 60 > this.fade) g.rect(x - 80 + (k % 60) * 3, 60, 3, 100); g.clip() }
     if (BODY_OF[id].hover && !mode && !/^(down|kneel)/.test(pn)) for (const [w, d] of [[17, 0], [12, 1], [12, -1]]) rect(g, d ? D_ : K, x - w, GROUND + 1 + d, w * 2, 1);      // its shadow shows where it really stands
     const eat = !mode && S.lose === i && (S.phase === 'over' || S.phase === 'end' && pt >= 96) && this.foeWay(1 - i);      // some of them do something to whoever lies there

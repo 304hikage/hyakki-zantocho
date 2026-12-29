@@ -725,6 +725,10 @@ function drawFighter(id, pn, wv, rank, alt, G) {
     b.part(t => { t.cap(a[0], a[1], m[0], m[1], 2.6, 2.4, 9); t.cap(m[0], m[1], e[0], e[1], 2.4, 2, 9) }, c); b.part(t => t.disc(e[0], e[1] - 1, 2, 9), c); b.line(m[0] - 2, m[1] - 3, m[0] + 2, m[1] - 3, B.asura > 1 ? W_ : R_); { const v = (m[1] + e[1]) / 2 - 1, x = (m[0] + e[0]) / 2; b.line(x - 2, v, x + 2, v, B.asura > 1 ? W_ : D_) }
     if (q.orb) return; b.part(t => t.disc(e[0], e[1] - 9, 6, 9), back ? R_ : W_); if (!back) b.disc(e[0] - 2.4, e[1] - 10, 4.4, D_);
   };
+  if (B.asura && lie) {      // the sun and the moon have left his hands: they drop behind him and roll to a stop. wv 0 is where they rest; the duel plays 1, 2, 3 before it
+    b.part(t => { t.cap(9, -11, 0, -19, 2.4, 2.2, 9); t.cap(0, -19, -11, -14, 2.2, 1.9, 9); t.disc(-12, -13, 2, 9) }, arm[1]); b.line(-2, -20, 1, -17, B.asura > 1 ? W_ : R_);
+    const [sx, sy, mx, my] = [[-60, -7, -43, -7], [-30, -21, -20, -26], [-43, -9, -31, -15], [-54, -8, -38, -7]][wv], a = [0, 2.6, 1.7, .8][wv]; b.part(t => t.disc(sx, sy, 6, 9), R_); b.part(t => t.disc(mx, my, 6, 9), W_); b.disc(mx - Math.cos(a) * 2.6, my - Math.sin(a) * 2.6, 4.2, D_);
+  }
   if (B.asura && !lie) {
     if (B.asura > 1) { const c = [nk[0], nk[1] - 6]; b.part(t => { for (let i = 0; i < 16; i++) { const an = i * Math.PI / 8, f = i % 2 ? 33 : 28 + (i + wv) % 3, w = .17; t.poly([[c[0] + Math.cos(an - w) * 23, c[1] + Math.sin(an - w) * 23], [c[0] + Math.cos(an + .1) * f, c[1] + Math.sin(an + .1) * f], [c[0] + Math.cos(an + w) * 23, c[1] + Math.sin(an + w) * 23]], 9) } for (let i = 0; i < 90; i++) { const an = i * Math.PI / 45; t.disc(c[0] + Math.cos(an) * 22, c[1] + Math.sin(an) * 22, 1.3, 9) } }, W_) }
     reachUp(-21, -20, 1); reachUp(20, -20, 0);
@@ -1080,7 +1084,7 @@ function drawFighter(id, pn, wv, rank, alt, G) {
   }
   if (B.stone && !lie) b.part(t => t.poly([[sh[0] - 5, sh[1] - 2], [sh[0] + 9, sh[1] - 2], [sh[0] + 11, sh[1] + 8], [sh[0] + 4, sh[1] + 13], [sh[0] - 4, sh[1] + 9]], 9), R_);
   if (rank >= 3 && H.eye && !lie) for (const [x, y] of H.eye) { const X = Math.round(hd[0]) - H.n[0] + x, Y = Math.round(hd[1]) - H.n[1] + 1 + y, c = B.skin === R_ ? W_ : R_; b.set(X, Y, c); b.set(X + 1, Y, c) }
-  if (B.asura && !lie) pray();
+  if (B.asura && !lie) pray(); else if (B.asura) { b.part(t => { t.cap(10, -11, 3, -5, 2.5, 2.3, 9); t.cap(3, -5, -7, -3, 2.3, 1.9, 9); t.disc(-9, -3, 2, 9) }, arm[0]); b.line(-4, -5, -4, -2, B.asura > 1 ? W_ : R_) }
   if (B.camellia) {
     const bloom = (x, y, z) => { for (let i = 0; i < 5; i++) b.part(t => t.disc(x + Math.cos(i * 1.257) * z, y + Math.sin(i * 1.257) * z, z * .8, 9), R_); b.disc(x, y, z * .45, W_) }, petal = (x, y) => b.part(t => t.cap(x, y, x + 3, y + 1, 1.5, .8, 9), R_);
     if (lie) { bloom(nk[0] + 14, -3, 2.8); for (const [x, y] of [[-30, -1], [-14, -17], [4, -16], [-42, -1]]) petal(x, y) }
