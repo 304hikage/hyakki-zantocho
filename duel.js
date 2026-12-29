@@ -218,9 +218,10 @@ class Duel {
     }
     if (still && this.fin != null) { const l = S.f[S.lose]; FINALE[this.fin].draw(this, g, pt - 15, l, S.f[1 - S.lose].dir); g.restore(); rect(g, K, 0, 0, VW, 20); return }
     if (still) { rect(g, K, -4, -4, VW + 8, VH + 8); rect(g, D_, 0, GROUND + 1, VW, 1) }
-    else { g.drawImage(scene(this.place, this.view === 'moon' && this.place !== 'waste'), 0, 0); sceneLife(g, this.place, this.t, 0) }
+    const dim = !still && this.last && this.view !== 'moon' && this.place.startsWith('bamboo');
+    if (!still) { g.drawImage(dim ? gloom(this.place) : scene(this.place, this.view === 'moon' && this.place !== 'waste'), 0, 0); sceneLife(g, this.place, this.t, 0) }
     if (!still && this.view === 'moon') { for (let y = 22; y < 110; y += 3) for (let x = y % 2 * 2; x < VW; x += 6) rect(g, R_, x, y, 1, 1); }
-    if (!still && this.last) for (let y = 22; y < GROUND; y += 2) for (let x = (y / 2) % 2 * 2; x < VW; x += 4) rect(g, K, x, y, 2, 1);
+    if (!still && this.last && !dim) for (let y = 22; y < GROUND; y += 2) for (let x = (y / 2) % 2 * 2; x < VW; x += 4) rect(g, K, x, y, 2, 1);
     if (!still && this.view === 'fire') this.flames(g, Math.max(5, S.sq));
     else if (!still && S.sq > 0) for (const s of [0, 1]) { const w = S.sq + 6; rect(g, K, s ? VW - w : 0, 22, w, VH); for (let y = 22; y < VH; y += 3) rect(g, y % 2 ? R_ : K, s ? VW - w - 2 : w, y, 2, 2) }
     for (const b of this.bits) if (b.rest) rect(g, b.c, b.x, b.y, b.s + 1, 1);

@@ -92,6 +92,7 @@ const SCENES = {
     floor(g, .08, .34); BG.grit(g, 303);
   },
   bamboo(g) {
+    if (WX === 'mist') return mistGrove(g);
     if (!WX) {
     shade(g, 0, 0, VW, GROUND, (x, y) => .1 + .3 * Math.exp(-Math.pow((x - 160) / 90, 2)) + (y / GROUND) * .16);
     }
@@ -1020,7 +1021,7 @@ const cloud = (g, x, y, w) => { for (let j = 0; j < 3; j++) rect(g, j === 1 ? K 
 const SKY = {
   /* as in 広重: a black cloud lies along the top and thins out downwards */
   rain(g) { shade(g, 0, 0, VW, GROUND, (x, y) => { const e = 44 + 9 * Math.sin(x / 31) + 5 * Math.sin(x / 12 + 2); return y < e ? .02 + .1 * Math.max(0, Math.sin(x / 17 + y / 6)) * (y / e) : Math.min(.3, .05 + (y - e) / 210) }) },
-  mist(g) { shade(g, 0, 0, VW, GROUND, (x, y) => .1 + .26 * Math.min(1, y / 110)); for (let j = -14; j <= 14; j++) for (let i = -14; i <= 14; i++) if (i * i + j * j < 200 && dith(232 + i, 46 + j) < .8 - Math.max(0, j) / 26) rect(g, L_, 232 + i, 46 + j, 1, 1) },      // the sun is a pale disc in it
+  mist(g, n) { if (n === 'bamboo') { rect(g, D_, 0, 0, VW, GROUND); discB(g, L_, 232, 50, 15); return } shade(g, 0, 0, VW, GROUND, (x, y) => .1 + .26 * Math.min(1, y / 110)); for (let j = -14; j <= 14; j++) for (let i = -14; i <= 14; i++) if (i * i + j * j < 200 && dith(232 + i, 46 + j) < .8 - Math.max(0, j) / 26) rect(g, L_, 232 + i, 46 + j, 1, 1) },      // the sun is a pale disc in it
   night(g, n) { shade(g, 0, 0, VW, GROUND, (x, y) => .01 + Math.pow(y / GROUND, 2.4) * .2); stars(g, 61, 90, 118); const X = n === 'river' ? 238 : n === 'snow' || n === 'torii' ? 254 : 92, Y = 40; shade(g, X - 34, Y - 18, X + 34, Y + 34, (x, y) => .02 + Math.max(0, .24 - Math.hypot(x - X, y - Y) / 130)); discB(g, W_, X, Y, 12); for (const [x, y, r] of [[-4, -3, 2], [4, 4, 3], [2, -6, 1]]) discB(g, L_, X + x, Y + y, r) },
   snow(g) { shade(g, 0, 0, VW, GROUND, (x, y) => .13 + .2 * (y / GROUND) + .04 * Math.sin(x / 40 + y / 14)) },
   storm(g) { shade(g, 0, 0, VW, GROUND, (x, y) => .2 + .14 * Math.sin(x / 44 + y / 17) * Math.sin(y / 23) + .1 * y / GROUND) },
@@ -1029,6 +1030,20 @@ const SKY = {
   sun(g) { SKY.dawn(g) },
   lamp(g) { shade(g, 0, 0, VW, GROUND, (x, y) => .01 + Math.pow(y / GROUND, 2) * .16); stars(g, 62, 110, 92) },
 };
+/* 竹林 in the mist: whole stalks in clean shapes, each row of them paler than the one before it, and every one sinks into the white below. Nothing is rubbed out afterwards */
+const mistGrove = g => {
+  const r = seeded(77), stalk = (x, w, y0, y1, gap, far) => { const o = r() * gap; for (let y = 0; y < GROUND - 1; y++) { const u = (y - y0) / (y1 - y0); for (let i = 0; i < w; i++) { if (u > 0 && u > dith(x + i, y) || far && (x + i + y) % 2) continue; rect(g, w > 4 && i === 1 ? D_ : K, x + i, y, 1, 1) } const v = Math.floor(y + o) % gap; if (!far && u < .5 && v === 0) rect(g, D_, x, y, w, 1); if (!far && u < .5 && (v === 1 || v === gap - 1)) rect(g, K, x - 1, y, w + 2, 1) } },
+    leaf = (x, y, a, l) => { const X = x + Math.cos(a) * l, Y = y + Math.sin(a) * l; BG.poly(g, K, [[x, y], [(x + X) / 2 + 1.6, (y + Y) / 2 - .8], [X, Y], [(x + X) / 2 - 1.6, (y + Y) / 2 + .8]]) },
+    spray = (x, y, d, l) => { BG.line(g, K, x, y, x + d * l, y + 4); for (const [u, a] of [[.35, 1.9], [.6, 1.1], [.8, 1.7], [1, .7], [1, 1.3]]) leaf(x + d * l * u, y + 4 * u, d > 0 ? a : Math.PI - a, 9) };
+  for (const x of [66, 84, 111, 137, 152, 178, 197, 262, 276]) stalk(x, 2, 60, 100, 21, 1);
+  for (const x of [74, 99, 124, 166, 211, 254]) stalk(x, 3, 62, 104, 24);
+  for (const [x, w] of [[12, 9], [37, 7], [283, 7], [303, 9]]) stalk(x, w, 104, 150, 30);
+  for (const [x, y, d] of [[21, 44, 1], [44, 62, 1], [37, 34, -1], [283, 40, -1], [303, 60, -1], [290, 30, 1], [102, 30, 1], [166, 34, -1]]) spray(x, y, d, 13);
+  for (let y = 96; y < GROUND; y++) for (let x = 0; x < VW; x++) if ((y - 96) / 54 * .3 + .05 * Math.sin(x / 23 + y / 7) > dith(x, y)) rect(g, L_, x, y, 1, 1);
+  floor(g, .08, .3); const q = seeded(9); for (let i = 0; i < 44; i++) { const x = q() * 318, y = 150 + q() * 28; BG.line(g, i % 4 ? D_ : L_, x, y, x + 3 + q() * 4, y + q() * 2 - 1) }
+};
+/* the deciding round is darker. A grove is all upright lines, and a net of dots would break them: every colour goes one step down instead */
+const gloom = n => bgs[n + '^'] || (bgs[n + '^'] = (() => { const c = mk(VW, VH), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(scene(n), 0, 0); relit(g, (c, x, y) => c === W_ ? L_ : c === L_ ? D_ : c === D_ && (x + y) % 2 && y < GROUND ? K : 0, GROUND + 1); return c })());
 const relit = (g, map, y1 = VH) => { const d = g.getImageData(0, 0, VW, y1), a = d.data, h = PAL.map(p => p ? [1, 3, 5].map(i => parseInt(p.slice(i, i + 2), 16)) : [0, 0, 0]); for (let i = 0; i < a.length; i += 4) if (a[i + 3]) { const c = h.findIndex((q, k) => k && q[0] === a[i] && q[1] === a[i + 1] && q[2] === a[i + 2]), m = c > 0 && map(c, i / 4 % VW, Math.floor(i / 4 / VW)); if (m) { a[i] = h[m][0]; a[i + 1] = h[m][1]; a[i + 2] = h[m][2] } } g.putImageData(d, 0, 0) };
 /* what the hour does to the things that stand there */
 const HOUR = {
@@ -1038,7 +1053,7 @@ const HOUR = {
     snowy(g);
   },
   night(g, n) { if (n === 'bamboo') relit(g, (c, x, y) => c === W_ ? L_ : c === L_ && (x + y) % 2 ? D_ : 0, 146) },
-  mist(g, n) {      // far things pale and lose their edges, near ones stay dark: no line is drawn round the mist itself
+  mist(g, n) { if (n === 'bamboo') return;      // far things pale and lose their edges, near ones stay dark: no line is drawn round the mist itself
     relit(g, (c, x, y) => { const f = Math.max(0, .62 * Math.exp(-Math.pow((y - 116) / 26, 2)) + .1 * Math.sin(x / 37 + y / 9)); return c === R_ ? 0 : f > dith(x, y) ? c === K ? D_ : c === W_ ? L_ : c === D_ && f - .42 > dith(x + 2, y + 1) ? L_ : D_ : 0 }, 146) },
   rain(g) { const r = seeded(33); for (let i = 0; i < 16; i++) { const x = r() * 300, y = 154 + r() * 23, w = 8 + r() * 24; rect(g, K, x, y, w, 1); rect(g, L_, x + 3, y + 1, w - 6, 1); rect(g, D_, x + 1, y + 2, w - 4, 1) } },      // puddles
 };
@@ -1067,7 +1082,7 @@ const hourLife = (g, n, w, t, front) => {
   }
   if (w === 'snow') for (let i = 0; i < 34; i++) { const a = r(), b = r(), c = r(); if (front && i % 3) continue; const x = a * 340 + Math.sin(t / 40 + i) * 8 - t * .12; rect(g, W_, ((x % 340) + 340) % 340 - 10, (b * 184 + t * (.3 + c * .4)) % 184, front ? 2 : 1, front ? 2 : 1) }
   if (w === 'storm') for (let i = 0; i < (front ? 26 : 170) * few; i++) { const a = r(), b = r(), c = r(), v = 1.6 + c * 1.6, y = (b * 184 + t * v * .6) % 184, x = ((a * 340 - t * v * 1.7) % 340 + 340) % 340 - 10; const k = front ? 2 : c > .55 ? 4 : 2; for (let j = 0; j < k; j++) rect(g, front || c > .7 ? W_ : L_, x + j * 2, y - (j >> 1), 2, front ? 2 : 1) }
-  if (w === 'mist' && !front) for (const i of [0, 1]) { const x = Math.floor(t * (i ? .14 : .23)) % VW; for (const o of [0, VW]) g.drawImage(fogBand(i), i ? x - o : o - x, i ? 74 : 104) }
+  if (w === 'mist' && !front) for (const i of n === 'bamboo' ? [0] : [0, 1]) { const x = Math.floor(t * (i ? .14 : .23)) % VW; for (const o of [0, VW]) g.drawImage(fogBand(i), i ? x - o : o - x, i ? 74 : 104) }
   if (w === 'night' && !front && (n === 'bamboo' || n === 'waste')) for (let i = 0; i < 9; i++) { const x = 20 + r() * 280 + Math.sin(t / 50 + i * 2) * 14, y = 84 + r() * 52 + Math.sin(t / 37 + i) * 7; if ((t + i * 41) % 130 < 74) { rect(g, L_, x, y, 2, 2); if ((t + i * 41) % 130 % 37 < 20) rect(g, W_, x, y, 1, 1) } }      // fireflies
   if (w === 'lamp' && !front) for (let i = 0; i < 9; i++) {      // paper lamps set afloat, each with its light on the water
     const z = (i * 5 % 9) / 8, y = Math.round(111 + z * 27 + Math.sin(t / 30 + i) * .8), x = Math.round((i * 79 + t * (.07 + z * .07)) % 350 - 15), s = z > .66 ? 4 : z > .3 ? 3 : 2, h = s * 2 + 1; rect(g, K, x - s - 1, y - h - 1, s * 2 + 3, h + 3); rect(g, W_, x - s, y - h, s * 2 + 1, h); rect(g, R_, x - (s > 2 ? 1 : 0), y - (s > 3 ? 5 : 3), s > 2 ? 3 : 1, s > 3 ? 4 : 2); rect(g, D_, x - s - 1, y, s * 2 + 3, 1); if (s > 2) { rect(g, L_, x - s, y - h, 1, h); rect(g, K, x - s, y - h, s * 2 + 1, 1) }

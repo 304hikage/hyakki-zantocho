@@ -425,7 +425,7 @@ const lay = (H, bits, o = {}) => {      // draw over a head. bits: [x, y, rows] 
 };
 /* what they wear on top of it. n as in TRIM, 3: over everything but the near arm and the blade */
 const PIECE = {
-  cape(n, q, c = D_, sd = K, mark) { if (n || q.lie) return; const { b, hx, hy, sh, fast, ww } = q, u = fast ? -10 : ww * 2, x = sh[0], y = sh[1]; b.part(t => t.poly([[x - 2, y - 5], [x + 6, y - 2], [hx + 2, hy], [hx - 5, -4], [hx - 11 + u * .5, -7], [hx - 15 + u * .7, -3], [hx - 22 + u, -7], [x - 16 + u * .4, y + 13], [x - 9, y - 2]], 9), c, sd, .3); if (mark) { const m = [x - 9 + u * .3, y + 12]; b.disc(...m, 3.4, mark); b.set(Math.round(m[0]), Math.round(m[1]), K) } },
+  cape(n, q, c = D_, sd = K, mark) { if (n || q.lie) return; const { b, hx, hy, sh, fast, ww } = q, u = fast ? -10 : ww * 2, x = sh[0], y = sh[1]; b.part(t => t.poly([[x - 2, y - 5], [x + 6, y - 2], [hx + 2, hy], [hx - 5, -13], [hx - 10 + u * .5, -16], [hx - 14 + u * .7, -12], [hx - 19 + u, -15], [x - 16 + u * .4, y + 13], [x - 9, y - 2]], 9), c, sd, .3); if (mark) { const m = [x - 9 + u * .3, y + 12]; b.disc(...m, 3.4, mark); b.set(Math.round(m[0]), Math.round(m[1]), K) } },
   straw(n, q, c = L_, e = D_) { if (n !== 1 || q.lie) return; const { b, nk, hx, hy, fast, ww } = q, u = fast ? -5 : ww, x = nk[0], y = nk[1], low = Math.min(hy + 6, y + 27), P = [[x - 6, y - 1], [x + 6, y]]; for (let i = 0; i <= 8; i++) P.push([x + 11 - i * 4 + u * i * .15, low - (i % 2 ? 5 : 0) - (i < 2 ? 5 - i * 2 : 0)]); b.part(t => t.poly(P, 9), c, e, .24); for (let i = 0; i < 8; i++) { const a = x - 5 + i * 1.3, z = x - 19 + i * 3.8 + u * .5; b.line(a, y + 4, (a + z) / 2, y + 12, e); b.line((a + z) / 2 + 1, y + 14, z, low - 7, i % 2 ? e : K) } b.line(x - 5, y + 3, x + 6, y + 4, R_) },
   flag(n, q, c = W_, m = R_) { if (n || q.lie) return; const { b, sh, ww } = q, x = sh[0] - 8, y = sh[1] + 9, z = y - 54; b.part(t => t.line(x, y, x - 3, z, 9, .6), L_); b.part(t => t.poly([[x - 3, z + 1], [x - 17, z + 1 + ww], [x - 16, z + 27 + ww], [x - 2, z + 26]], 9), c); b.part(t => t.disc(x - 9.5, z + 9, 3.6, 9), m); b.line(x - 15, z + 17, x - 4, z + 17, m); b.line(x - 15, z + 20, x - 4, z + 20, m) },
   horo(n, q, c = W_, e = L_) { if (n || q.lie) return; const { b, sh, hy, ww, fast } = q, x = sh[0] - 13 - (fast ? 4 : 0), y = sh[1] + 5; b.part(t => { t.disc(x, y - 3, 13 + ww * .4, 9); t.disc(x + 1, y + 5, 11, 9) }, c, e, .3); for (const i of [-6, 0, 6]) b.line(x + i * .6, y - 14, x + i * 1.2, y + 13, D_); b.disc(x - 1, y - 2, 4, R_); b.disc(x - 1, y - 2, 1.6, W_) },
@@ -440,14 +440,14 @@ const PIECE = {
   fur(n, q, c = L_, e = D_) { const { b, nk, sh, hx, hy, ww, fast, lie } = q; if (lie || n > 1) return; if (!n) { const u = fast ? -8 : ww, x = sh[0], y = sh[1], P = [[x - 2, y - 4], [x + 5, y]]; for (let i = 0; i < 9; i++) P.push([hx + 3 - i * 2.6 + u * i * .1, hy + (i % 2 ? 3 : 9)]); P.push([x - 14, y + 5]); b.part(t => t.poly(P, 9), c, e, .3); return } b.part(t => { for (const [i, j, r] of [[-7, 4, 3.6], [-3, 5, 3.6], [1, 6, 3.4], [5, 5, 3], [7, 2, 2.4]]) t.disc(nk[0] + i, nk[1] + j, r, 9) }, c, e, .3); for (const [i, j] of [[-6, 6], [-2, 7], [2, 8], [5, 6]]) b.line(nk[0] + i, nk[1] + j - 2, nk[0] + i - 1, nk[1] + j, e) },
   tail(n, q, c = W_, e = L_) { if (n || q.lie) return; const { b, nk, ww, fast, wv } = q, f = fast ? -9 : 0; for (const [l, d] of [[34, 2], [26, 9]]) { let o = [nk[0] - 4, nk[1] + 2]; b.part(t => { for (let i = 1; i <= 8; i++) { const u = i / 8, p = [nk[0] - 4 - u * l, nk[1] + 2 + d * u + f * u + Math.sin(u * 5 + wv * 1.57) * 3 * u]; t.cap(...o, ...p, 1.7, 1.7, 9); o = p } }, c, e, .3) } b.part(t => t.cap(nk[0] - 4, nk[1] + 2, nk[0] + 4, nk[1] + 2, 2, 2, 9), c) },
   gourd(n, q) { if (n || q.lie) return; const { b, sh, hx, hy, ww } = q, x = hx - 11, y = hy - 1 + ww * .5; b.part(t => t.line(sh[0], sh[1], x, y - 11, 9, .4), R_); b.part(t => { t.disc(x, y - 7, 3.6, 9); t.disc(x - 1, y + 1, 6, 9); t.line(x, y - 11, x, y - 13, 9, .8) }, W_, L_, .4); b.line(x - 3, y - 4, x + 3, y - 4, R_) },
-  brood(n, q, c, y0, eye) { if (n !== 1 && n !== 3) return; const { b, hx, sh, wv, lie } = q; if (lie || n !== (y0 ? 1 : 0) + (y0 ? 0 : 1)) return; const L = y0 ? [[-21, -27], [-12, -34], [-3, -33]] : [[-9, 1], [-11, 8], [-7, 14]]; L.forEach(([i, j], a) => { const x = (y0 ? hx : sh[0]) + i, y = (y0 ? 0 : sh[1]) + j - (wv === a ? 1 : 0); if (y0) { b.part(t => { t.cap(x - 3, y, x + 2, y - 1, 3, 3, 9); t.disc(x + 2, y - 4, 1.6, 9) }, c, D_, .3); b.set(x + 3, y - 4, K); b.line(x + 1, y, x + 4, y - 1, K) } else { for (const d of [-1, 1]) for (const e of [-3, 0, 3]) b.line(x, y, x + d * 5, y + e, K); b.part(t => t.disc(x, y, 2.2, 9), c); b.set(x + 1, y, R_) } }) },
+  brood(n, q, c, y0, eye) { if (n !== 1 && n !== 3) return; const { b, hx, sh, wv, lie } = q; if (lie || n !== (y0 ? 1 : 0) + (y0 ? 0 : 1)) return; const L = y0 ? [[-29, -23], [-21, -28], [-13, -31]] : [[-9, 1], [-11, 8], [-7, 14]]; L.forEach(([i, j], a) => { const x = (y0 ? hx : sh[0]) + i, y = (y0 ? 0 : sh[1]) + j - (wv === a ? 1 : 0); if (y0) { b.part(t => { t.cap(x - 3, y, x + 2, y - 1, 3, 3, 9); t.disc(x + 2, y - 4, 1.6, 9) }, c, D_, .3); b.set(x + 3, y - 4, K); b.line(x + 1, y, x + 4, y - 1, K) } else { for (const d of [-1, 1]) for (const e of [-3, 0, 3]) b.line(x, y, x + d * 5, y + e, K); b.part(t => t.disc(x, y, 2.2, 9), c); b.set(x + 1, y, R_) } }) },
   shellcrack(n, q) { if (n || q.lie) return; const { b, hx, hy, sh } = q, x = (hx + sh[0]) / 2 - 6, y = (hy + sh[1]) / 2; for (const [i, j, u, v] of [[-9, -5, -4, -1], [-4, -1, -7, 3], [-7, 3, -2, 9], [-4, -1, 1, -7]]) { b.line(x + i, y + j, x + u, y + v, K); b.line(x + i, y + j + 1, x + u, y + v + 1, K) } b.part(t => { t.line(x - 9, y + 5, x + 4, y - 9, 9, 1); t.line(x - 10, y - 3, x + 3, y + 9, 9, 1) }, W_) },
   apron(n, q) { if (n !== 1 || q.lie) return; const { b, hx, hy, ww } = q, X = hx + 5, y = hy + 2, h = Math.min(20, -hy - 4); b.part(t => t.poly([[X - 9, y - 3], [X + 9, y - 3], [X + 10 + ww * .4, y + h], [X - 10 + ww * .4, y + h]], 9), W_); b.disc(X, y + 6, 4.6, R_); for (const j of [h - 5, h - 3]) b.line(X - 9, y + j, X + 9, y + j, R_); for (let i = -9; i <= 9; i += 2) b.line(X + i, y + h, X + i, y + h + 2, R_) },
   tsuna(n, q) { if (n !== 1 || q.lie) return; const { b, hx, hy, ww } = q; b.part(t => t.cap(hx - 13, hy - 3, hx + 15, hy - 3, 3.6, 3.6, 9), W_); for (let i = -14; i < 17; i += 5) b.line(hx + i, hy - 6, hx + i + 3, hy, L_); b.part(t => { for (const i of [-7, -13]) t.cap(hx - 14, hy - 5, hx - 18, hy - 5 + i, 2, 1.4, 9); t.disc(hx - 19, hy - 8, 3, 9) }, W_, L_); for (const i of [-3, 4, 11]) b.part(t => t.poly([[hx + i, hy + 1], [hx + i + 3, hy + 1], [hx + i + 2, hy + 4], [hx + i + 5, hy + 4], [hx + i + 4 + ww * .4, hy + 10], [hx + i + 1, hy + 10], [hx + i + 2, hy + 6], [hx + i, hy + 6]], 9), W_) },
   wings(n, q) { if (n || q.lie) return; const { b, sh, ww, fast } = q, x = sh[0] - 2, y = sh[1] + 3, f = ww * 2 + (fast ? 5 : 0); for (const P of [[[x, y], [x - 9, y - 17 + f], [x - 22, y - 23 + f], [x - 26, y - 14 + f], [x - 19, y - 2 + f * .5]], [[x, y + 2], [x - 18, y + 1 + f * .5], [x - 22, y + 10 + f * .4], [x - 15, y + 17], [x - 6, y + 11]]]) b.part(t => t.poly(P, 9), D_, K, .1); for (const [i, j, r] of [[-19, -15, 3], [-12, -9, 2], [-15, 8, 2.6]]) b.disc(x + i, y + j + f * .7, r, W_); b.disc(x - 19, y - 15 + f * .7, 1.3, R_) },
   moss(n, q) { if (n !== 3 || q.lie) return; const { b, hx, hy, sh } = q; for (const [x, y, r] of [[sh[0] - 7, sh[1] + 5, 3], [hx - 11, hy + 9, 4], [hx - 8, hy - 2, 2.4], [hx + 9, -8, 3.4], [hx - 2, -7, 2.6]]) { b.disc(x, y, r, D_); b.set(x - 1, y - 1, W_); b.set(x + 1, y + 1, K) } b.line(hx + 10, -11, hx + 9, -18, D_); b.disc(hx + 7, -19, 1.4, W_); b.disc(hx + 11, -17, 1.4, W_) },
   cracks(n, q) { if (n !== 1) return; const { b, nk, lie } = q; if (lie) return; const x = nk[0] + 2, y = nk[1] + 7; for (const P of [[[3, -3], [-5, -9], [-7, -15]], [[3, -3], [10, -8], [14, -7]], [[3, -3], [-6, 4], [-15, 5]], [[3, -3], [6, 7], [4, 15]], [[-6, 4], [-8, 12]], [[10, -8], [9, -14]]]) for (let i = 1; i < P.length; i++) { b.line(x + P[i - 1][0], y + P[i - 1][1] + 1, x + P[i][0], y + P[i][1] + 1, K); b.line(x + P[i - 1][0], y + P[i - 1][1], x + P[i][0], y + P[i][1], W_) } b.poly([[x + 11, y - 15], [x + 20, y - 9], [x + 10, y - 9]], 0) },
-  horn(n, q) { if (n !== 1) return; const { b, hx, pn, fast, lie } = q, lid = (x, y) => { b.part(t => t.cap(x - 3.4, y - 2.6, x + 3.4, y - 3, 1.7, 1.7, 9), D_); b.part(t => t.poly([[x - 3, y - 3], [x + 3, y - 4], [x - 1, y - 14]], 9), W_, L_, .4) };      // as on a real horned frog: the upper lid itself runs up into the horn
+  horn(n, q) { if (n !== 1) return; const { b, hx, pn, fast, lie } = q, lid = (x, y) => { b.part(t => t.cap(x - 2.6, y - 5, x + 2.6, y - 5.4, .9, .9, 9), D_); b.part(t => t.poly([[x - 2.4, y - 5], [x + 2.4, y - 6], [x - 1, y - 13]], 9), W_, L_, .4) };      // as on a real horned frog: the upper lid itself runs up into the horn
     if (lie) { b.part(t => t.poly([[17, -12], [21, -7], [30, -14]], 9), W_, L_, .4); return } const y = (pn === 'kneel0' ? 6 : 0) - (fast ? 3 : 0), hy = y - Math.round((POSE[pn].sac || 0) * 3); lid(hx + 4, -36 + hy); lid(hx + 12, -34 + hy);
     for (const [i, j] of [[-18, -21], [-11, -27], [-14, -15]]) b.part(t => t.disc(hx + i, j + y, 2, 9), L_) },
   spring(n, q) { if (n !== 3) return; const { b, nk, lie, ww } = q; if (lie) return; const x = nk[0] - 5, y = nk[1] - 13; for (let i = 0; i < 5; i++) b.line(x - i * 2 + (i % 2 ? 3 : -2), y - i * 2, x - i * 2 - 2 + (i % 2 ? -2 : 3), y - i * 2 - 2, W_); b.part(t => t.disc(x - 11 + ww * .5, y - 11, 2.4, 9), R_) },
@@ -459,94 +459,91 @@ const HATS = {
   sedge: [-9, -13, ['.......LLLLL.......', '....LLLLDLLDLLL....', '..LLDLLLLLLLLDLLL..', 'LLLLLLDLLLDLLLLLLLL', 'KKKKKKKKKKKKKKKKKKK']],
   lacquer: [-9, -12, ['......DDDDDDD......', '...DDDDDWWWDDDDD...', '.DDDLDDDWRWDDDDDDD.', 'DDDDDDDDDDDDDDDDDDD', '.RRRRRRRRRRRRRRRRR.']],
   kuba: [-8, -19, ['........WW.......', '.......WWWW......', '......WLWWLW.....', '.....WWLWWLWW....', '....WWLWWWWLWW...', '...WWWLWWWWLWWW..', '..WWWLWWWWWWLWWW.', '.WWWWLWWWWWWLWWWW', 'KKKKKKKKKKKKKKKKK']],
-  lotus: [-10, -17, ['..........DD.........', '...LLLLLLLDLLLLLL....', '.LLLDLLLLDLLLLDLLLL..', 'LLLLLDLLLDLLLDLLLLLL.', 'DLLLLLDLDLDLDLLLLLLLD', '.DD..LLLDLLLDLL..DD..', '.D.....DD..DD.....D..']],
+  lotus: [-8, -15, ['.......DD........', '...LLLLDLLLLL....', '.LLDLLLDLLLDLLLL.', 'LDLLLLLDLLLLLDLLL', '.DDLLDDDDDDDLLDD.']],
   band: [-7, -9, ['RRWWWWWWWWWWW', 'R.WWWWRRWWWWW']],
 };
-const HOOD = (c, e) => ({ n: [7, 12], eye: [[6, 6], [10, 6]], r: ['....ccccccc.....', '..ccccccccccc...', '.cccecccccccc...', '.ccecccccccccc..', '.ccecccccccccc..', '.cceKKKKKKKKKc..', '.cceKWWKKWWKKc..', '.cceKKKKKKKKKc..', '.ccccccccccccc..', '.cceccceccccc...', 'cccccccccccc....', 'ccccccccccc.....', 'cccc.ccccc......', 'ccc.............'].map(r => r.replace(/c/g, c).replace(/e/g, e)) });
-const CROW = { n: [7, 13], eye: [[7, 5]], r: ['.....KKKK.......', '....RKKKKR......', '...DDDDDDDD.....', '..DDDDDDDDDD....', '.DDDDDDDDDDDD...', '.DDKDDWWWDDDD...', 'DDDDDDWKKWLLLL..', 'DDKDDDWWWLLLLLL.', 'DDDDDDDDLLLLLLLL', '.DDDDDDDKKKKKLLL', '.DDKDDDDLLLL..L.', '..DDDDDDDLL.....', '.DDDDDDDD.......', 'DD.DDDDD........'] };
-const LOSER = { n: [7, 11], eye: [[7, 6], [11, 6]], r: ['......WWWW......', '....WWWWWWWW....', '..DDDWWWWWWWW...', '.DDDDDWWWWWWW...', '.DDKDDWWWWWWW...', 'DDDDDLWWWWWWW...', 'DDKDDLWKKWWKK...', 'DDDDLLWWWWWWWW..', 'DKDDDLWWRWWWWW..', 'DDDDDLLWWKKKW...', 'DDKDD.LLWWWW....', 'DDDDD..LWWW.....', 'DKDD............', 'DDDD............', '.DD.............'] };
-const LION = { n: [8, 13], eye: [[7, 6], [11, 6]], r: ['...WW..WWW..WW...', '..WWWWWWWWWWWWW..', '.WWLWWWLWWWLWWWW.', '.WLLWWLLWWWLLWWW.', 'WWWWWRRRRRRRRWWW.', 'WWLWRRRRRRRRRRWW.', 'WLLWRWWKRRWWKRRW.', 'WWWWRWWWRRWWWRRR.', 'WWLWRRRRRRRRKKKR.', 'WLLWRKKKKKKKKKRR.', 'WWWWRWKWKWKWKWR..', '.WLWWRRRRRRRRR...', '.WWLWWWRRRRRW....', '..WWWLWWWWLW.....', '...WWWWWWWW......'] };
+const CROW = h => lay(h.tengu, [[0, -7, ['WW...WW']], [5, -6, ['LLLLL___', 'LLLLLLL_', 'KKKKKLL_', '.....L__']]], { tint: { W: 'D', L: 'K' } });      // 烏天狗: the red face stays; the hair is black down and the nose a beak
 /* battle: [name, crime, head, body, habit]. A name of six letters at most fits the plate in a duel */
 const ANEW = (() => {
   const h = HEAD, near = { ag: .05, pg: -.03 }, wait = { ag: -.05, pd: .05 }, sham = { pf: .07 }, late = { delay: 8 }, firm = { pg: .06 }, hops = { hop: .15 }, push = { bash: .2 }, red = { L: 'R', W: 'W' };
   const beard = [-2, -2, ['..WWWWWWW', '..WLWWLWW', '..WWWLWW.', '...WWWW..', '...WLWW..', '....WW...']];
   return {
     /* 野武士 */
-    5: ['眼帯の野武士', '道場を　襲った', lay(h.nobushi, [[-6, -7, ['KK...KKKKK...', '..KKKKKKKK...', '......KKK....']], [4, -4, ['R', 'R', 'R']]]), { wear: [['cape', L_, D_]] }, sham],
+    5: ['眼帯の野武士', '道場を　襲った', lay(h.nobushi, [[4, -7, ['KKK', 'KKK', '.K.']], [5, -4, ['R']]]), { wear: [['cape', L_, D_]] }, sham],
     13: ['蓑の野武士', '関所を　破った', lay(h.nobushi, [HATS.sedge], { cut: -8 }), { wear: [['straw']] }, late],
-    26: ['落武者', '城を　敵に売った', LOSER, { wear: [['arrows', 3]], arm: [W_, L_] }, near],
+    26: ['落武者', '城を　敵に売った', lay(h.nobushi, [[-6, -13, ['.....WWWWW...', '...DWWWWWWW..', '..DDWWWWWWWW.', '.DDDDWWWWWWW.', '.DDKDWWWWWWW.', 'DDDDDLWWWWWW.']], [-7, -7, ['DDDD', 'DKDD', 'DDDD', 'DDKD', 'DDDD', 'DKD', 'DDD', 'DDD', '.DD', '.D']]], { cut: -7 }), { wear: [['arrows', 3]], arm: [W_, L_] }, near],
     /* 河童 */
-    7: ['甲羅割れ河童', '馬を　川へ引いた', lay(h.kappa, [[-6, -9, ['WWWWWWWWWWWW', '.WWWRRWWWWWW']]]), { wear: [['shellcrack']] }, {}],
+    7: ['甲羅割れ河童', '馬を　川へ引いた', h.kappa, { wear: [['shellcrack']] }, {}],
     14: ['赤い河童', '子の足を　つかんだ', lay(h.kappa, [], { tint: red }), { top: [R_, D_], leg: ['bare', R_, D_, 3], arm: [R_, D_, 2.6], skin: R_ }, sham],
-    27: ['蓮の河童', '池の魚を　盗んだ', lay(h.kappa, [HATS.lotus], { cut: -9 }), { wear: [['gourd']] }, hops],
-    64: ['河童の大将', '川の村を　沈めた', lay(h.kappa, [[-10, -10, ['..WWW', '.WWWW', '.WLWW', 'WWLWW', 'WLWW', 'WLWWW', 'WWLWW', '.WLWWW', '.WWLWW', '..WWLW', '...WW']], [0, -2, ['..WWWWWWW', '..WLWWLW.', '...WWLWW.', '...WLWW..', '....WWW..', '.....W...']]]), { k: 1.2, blade: 28, wear: [['beads']] }, firm],
+    27: ['蓮の河童', '池の魚を　盗んだ', lay(h.kappa, [HATS.lotus], { cut: -10 }), { wear: [['gourd']] }, hops],
+    64: ['河童の大将', '川の村を　沈めた', lay(h.kappa, [[-1, 0, ['WWLWWWW', '.WWLWW.', '..WLW..', '...W...']]]), { k: 1.2, blade: 28, wear: [['beads']] }, firm],
     /* 足軽 */
     8: ['旗の足軽', '敵に　道を教えた', h.ashigaru, { wear: [['flag']] }, {}],
-    16: ['足軽の頭', '人の手柄を　奪った', lay(h.ashigaru, [[-4, -16, ['W.........W', 'WW.......WW', 'WW.......WW', '.WWW...WWW.', '..WWWWWWW..', '....RRR....']]]), { wear: [['horo']], lace: R_ }, firm],
-    29: ['矢傷の足軽', 'けが人を　襲った', lay({ n: [7, 13], eye: [[6, 9], [10, 9]], r: HAIR }, [HATS.band]), { wear: [['arrows', 3]], wrap: W_ }, near],
+    16: ['足軽の頭', '人の手柄を　奪った', lay(h.ashigaru, [[-4, -15, ['W......W', 'WW....WW', '.WWWWWW.', '...RR...']]]), { wear: [['horo']], lace: R_ }, firm],
+    29: ['矢傷の足軽', 'けが人を　襲った', lay(h.ashigaru, [[5, -10, ['____', '_L__', '__K_']]]), { wear: [['arrows', 3]], wrap: W_ }, near],
     /* 天狗 */
-    9: ['烏天狗', '祭りを　荒らした', CROW, { skin: L_, cuff: D_ }, {}],
-    17: ['鼻折れ天狗', '弟子を　谷へ落とした', lay(h.tengu, [[6, -6, ['RRWW____________', 'RRWW____________']], [-2, -11, ['..DDDDDDDDD', '..DDRDDRDDD']]]), { wear: [['cape', D_, K]] }, late],
-    39: ['木の葉天狗', '山道で　人を迷わせた', lay(h.tengu, [[-8, -18, ['....LL...LL.....', '...LDLL.LLDL....', '...LLDLLLDLL.LL.', '.LL.LLDLDLL.LDL.', 'LLDL.LLDLL.LDLL.', '.LLDLLLDLLLDLL..', '..LLDLLDLLDLL...']]], { cut: -12 }), { wear: [['straw', D_, L_]] }, hops],
-    78: ['大天狗', '山ごと　里を崩した', lay(h.tengu, [beard, [-1, 3, ['...WLWWLW.', '...WWWLWW.', '....WLWW..', '....WWW...', '.....W....']], [-9, -10, ['WW', 'WWW', 'LWW', 'WWW', 'LWWW', 'WWWW', 'LWWW', 'WWWW', 'LWWW', 'WWW', 'LWW', 'WWW', '.WW', '.W']]]), { k: 1.2, wear: [['cape', W_, L_, R_]] }, wait],
+    9: ['烏天狗', '祭りを　荒らした', CROW(h), { skin: L_, cuff: D_ }, {}],
+    17: ['鼻折れ天狗', '弟子を　谷へ落とした', lay(h.tengu, [[6, -6, ['RRWW____________', 'RRWW____________']]]), { wear: [['cape', D_, K]] }, late],
+    39: ['木の葉天狗', '山道で　人を迷わせた', lay(h.tengu, [[-6, -15, ['LL....', 'LDLL..', '.LLDL.', '..LLDL']], [3, -14, ['...LL', '.LLDL', 'LLDL.']]]), { wear: [['straw', D_, L_]] }, hops],
+    78: ['大天狗', '山ごと　里を崩した', lay(h.tengu, [[0, 0, ['WLWWLWW', '.WWLWW.', '..WLW..', '...W...']], [-9, -10, ['WW', 'WWW', 'LWW', 'WWW', 'LWWW', 'WWWW', 'LWWW', 'WWWW', 'LWWW', 'WWW', 'LWW', 'WWW', '.WW', '.W']]]), { k: 1.2, wear: [['cape', W_, L_, R_]] }, wait],
     /* 妖狐 */
     11: ['木の葉の妖狐', 'にせの金を　配った', lay(h.kitsune, [[-2, -20, ['...D...', '..DDD..', '.DDLDD.', '.DDLDD.', 'DDDLDDD', '.DDLDD.', '..DLD..', '...L...', '...L...']]]), { top: [D_, K], arm: [D_, K], wear: [['cape', D_, K]] }, late],
     19: ['五尾の妖狐', '若者の命を　吸った', h.kitsune, { tails: { c: W_, tip: R_, n: 5 }, top: [R_, D_], arm: [R_, D_], leg: ['hak', W_, L_] }, near],
-    44: ['花嫁の妖狐', '婿を　次々に殺めた', lay(h.kitsune, [[-7, -17, ['....WWWWWWWWW....', '..WWWWWWWWWWWWW..', '.WWWWWWWWWWWWWWW.', '.WLWWWWWWWWWWWWWW', 'WWLWWWWWWWWWWWWWW', 'WLWWWWWWWWWWWWWWW', 'WLWWRRRRRRRRRRRR.', 'WLWWWWWWWWWWWWW..']], [-7, -9, ['WLL', 'WLL', 'WLL', 'WWL', 'WWL', 'WWL', '.WW', '.WWL', '..WW']]], { cut: -10 }), { leg: ['hak', W_, L_], tails: { c: W_, tip: L_, n: 3 }, sash: W_, wear: [['cape', W_, L_]] }, wait],
+    44: ['花嫁の妖狐', '婿を　次々に殺めた', lay(h.kitsune, [[-8, -12, ['..LWWWWWWWWWWWL.', '.LWWWWWWWWWWWWWL', '..RRRRRRRRRRRRR.']], [-10, -10, ['.WL', 'WWL', 'WWL', 'WWL', 'WWL', 'WWL', '.WWL', '.WWL', '..WW']]]), { leg: ['hak', W_, L_], tails: { c: W_, tip: L_, n: 3 }, sash: W_, wear: [['cape', W_, L_]] }, wait],
     /* 唐傘 */
     21: ['破れ唐傘', '旅の荷を　奪った', h.karakasa, { umb: 2 }, near], 36: ['蛇の目の唐傘', '人の目を　くらませた', h.karakasa, { umb: 3 }, sham],
     /* 岡っ引き */
     23: ['岡っ引きの頭', '盗賊から　金を得た', lay(h.okappiki, [HATS.lacquer], { cut: -7 }), { wear: [['cape', D_, K, W_]] }, firm],
     37: ['旅の岡っ引き', '大事な証文を　焼いた', lay(h.okappiki, [HATS.sedge], { cut: -8 }), { wear: [['straw', D_, L_]] }, wait],
-    57: ['縄の岡っ引き', 'うその罪で　縛った', lay(h.okappiki, [[-1, -3, ['.DDDDDDDD', '.DDDKKKDD', '..DDDDDD.', '...DDDD..']]]), { wear: [['rope']] }, push],
-    97: ['闇の岡っ引き', '仲間を　口封じした', HOOD('D', 'K'), { top: [D_, K], arm: [D_, K], wear: [['tail', L_, D_]] }, sham],
+    57: ['縄の岡っ引き', 'うその罪で　縛った', h.okappiki, { wear: [['rope']] }, push],
+    97: ['闇の岡っ引き', '仲間を　口封じした', lay(h.okappiki, [[-4, -3, ['.KKKKKKKKK', '.KKKKKKKKK', '..KKKKKKK.', '...KKKKK..']]]), { top: [D_, K], arm: [D_, K], wear: [['tail', L_, D_]] }, sham],
     /* 海坊主 */
     24: ['一つ目海坊主', '港の灯を　消した', h.umibozu, { dome: 2 }, late], 38: ['藻の海坊主', '漁師の網を　裂いた', h.umibozu, { dome: 3 }, firm], 59: ['船喰い海坊主', '客ごと　船を食った', h.umibozu, { dome: 4 }, near],
     /* 骸骨武者 */
-    31: ['兜の骸骨', '墓の刀を　盗んだ', lay(h.gasha, [[-6, -14, ['...DDDDDDDDD..', '.DDLDDDLDDDDD.', 'DDLDDDLDDDLDDD']], [-4, -19, ['W.............W', 'WW...........WW', 'WW...........WW', 'WWW.........WWW', '.WWW.......WWW.', '..WWW.....WWW..', '...WWWW.WWWW...', '.....WWRWW.....', '......RRR......']], [-10, -9, ['.DD', 'DRD', 'DDD', 'DRD', 'DDDD', 'DRDD', 'DDDD', '.DRD', '.DDD']]], { cut: -11 }), {}, firm],
-    69: ['陣羽織の骸骨', '降参した者を　斬った', lay(h.gasha, [[-8, -12, ['.RRR', 'RRRRR', 'RRDRR', 'RRRRR', 'RDRR', 'RRRR', 'RRDR', 'RDRR', 'RRRR', '.RRR', '.RR']]]), { wear: [['cape', R_, D_, W_]] }, wait],
+    31: ['兜の骸骨', '墓の刀を　盗んだ', lay(h.gasha, [[-6, -14, ['...DDDDDDDDD..', '.DDLDDDLDDDDD.', 'DDLDDDLDDDLDDD']], [-3, -18, ['W.........W', 'WW.......WW', '.WW.....WW.', '.WWWW.WWWW.', '..WWWRWWW..', '....RRR....']], [-10, -9, ['.DD', 'DRD', 'DDD', 'DRD', 'DDDD', 'DRDD', 'DDDD', '.DRD', '.DDD']]], { cut: -11 }), {}, firm],
+    69: ['陣羽織の骸骨', '降参した者を　斬った', h.gasha, { wear: [['cape', R_, D_, W_]] }, wait],
     /* 琉球の武人 */
     33: ['クバ笠の武人', '船の客を　襲った', lay(h.ryukyu, [HATS.kuba], { cut: -10 }), {}, firm],
-    48: ['獅子の武人', '雇い主を　裏切った', LION, { wear: [['fur', W_, L_]] }, hops],
-    74: ['白髪の武人', '弟子を　売った', lay(h.ryukyu, [beard, [-2, 4, ['...WWLW', '....WW.', '....W..']]], { tint: { D: 'W' } }), { wear: [['cape', D_, K]] }, wait],
+    48: ['獅子の武人', '雇い主を　裏切った', lay(h.ryukyu, [[-9, -16, ['..WWWWWWWWWWWW..', '.WWLWWLWWWLWWWW.', '.WRRRRRRRRRRRRW.', 'WWRWWKRRRWWKRRR.', 'WLRWWWRRRWWWRRRR', 'WWRRRRRRRRRRKKRR', 'WLRRRRRRRRRRRRRR', 'WWWKWKWKWKWKWKW.']], [-10, -8, ['WWW', 'WLWW', 'WWWW', 'LWWW', 'WWWW', 'WLWW', 'WWW', '.WLW', '.WW']]], { cut: -8 }), { wear: [['fur', W_, L_]] }, hops],
+    74: ['白髪の武人', '弟子を　売った', lay(h.ryukyu, [[-2, 0, ['..WWWWW', '...WLW.', '....W..']]], { tint: { D: 'W' } }), { wear: [['cape', D_, K]] }, wait],
     /* 鎖鎌の野伏 */
-    34: ['頭巾の野伏', '宿場に　火をつけた', HOOD('D', 'K'), { wear: [['cape', D_, K]] }, sham],
-    49: ['毛皮の野伏', '猟師の家を　襲った', lay(h.kusari, [[-8, -16, ['.LL........LL...', 'LLLL.LLLL.LLLL..', 'LLLLLLLLLLLLLL..', '.LDLLLLLLLLDLL..', '.LLLLKLLLKLLLL..', '.DLLLLLLLLLLLL..', 'DLLLWWLLLLWWLL..']]], { cut: -9 }), { wear: [['fur', L_, D_]] }, push],
-    76: ['鎖巻きの野伏', '牢を破り　人を斬った', { n: [7, 13], eye: [[7, 6], [11, 6]], r: ['.....LLLLLL.....', '...LLLLLLLLLL...', '..LLWWLLLLLLLL..', '..LWLLLLLLLLLL..', '..LLLLLKLLLKLL..', '..DKKKKKKKKKKK..', '..DLKRRKKKRRKL..', '..DKKKKKKKKKKK..', '..DLLLLKKLLLLL..', '..DLKLKLLKLKLL..', '...DLLLLLLLLL...', '...DDLKLKLKL....', '....DDLLLLL.....', '......DDD.......'] }, { top: [D_, K], wrap: L_, wear: [['chain']] }, near],
+    34: ['頭巾の野伏', '宿場に　火をつけた', lay(h.kusari, [[-7, -13, ['...DDDDDDD....', '.DDDDDDDDDDD..', '.DDLDDDDDDDDD.', 'DDDLDDDDDDDDD.', 'DDDDLDDDDDDDD.', 'DDLLLLLLLLLLL.']], [-10, -8, ['.DD', 'DDD', 'DLD', '.DD', '.DL', '.DD']]], { cut: -7 }), { wear: [['cape', D_, K]] }, sham],
+    49: ['毛皮の野伏', '猟師の家を　襲った', lay(h.kusari, [[-8, -14, ['.LL.......LL..', 'LLLLLLLLLLLLL.', '.LLLLKLLLKLLL.', 'LDLLLLLLLLLLLL', 'DLLWLWLLLWLWL.']]], { cut: -9 }), { wear: [['fur', L_, D_]] }, push],
+    76: ['鎖巻きの野伏', '牢を破り　人を斬った', lay(h.kusari, [[-8, -9, ['LLKLLKLLKLLKLL', 'LKLLKLLKLLKLLK']]]), { top: [D_, K], wrap: L_, wear: [['chain']] }, near],
     /* 忍 */
     41: ['白装束の忍', '雪の宿を　襲った', lay(h.shinobi, [], { tint: { D: 'W', K: 'K' } }), { top: [W_, L_], leg: ['hak', W_, L_], arm: [W_, L_], wrap: D_ }, wait],
-    84: ['長布の忍', '殿の子を　さらった', lay(h.shinobi, [[-6, -14, ['....WW...WW.....', '....WWW.WWW.....', '.LLLLLWWWLLLL...', '.LWLLWLLWLLWL...']]]), { wear: [['tail', W_, L_]] }, hops],
+    84: ['長布の忍', '殿の子を　さらった', lay(h.shinobi, [[-6, -10, ['WWWWWWWWWWWW', 'LWWLWWWLWWLW']], [-9, -11, ['WW.', 'WWWW', '.LWW', 'WW..']]]), { wear: [['tail', W_, L_]] }, hops],
     /* 土蜘蛛 */
     46: ['縞の土蜘蛛', '旅芸人を　食った', h.tsuchi, { spider: (x, y) => ((Math.floor(x + y) % 8) + 8) % 8 < 4 ? R_ : W_, top: [BAND(R_, W_), 0], arm: [BAND(R_, W_), D_] }, sham],
     56: ['白い土蜘蛛', '眠る客を　襲った', lay(h.tsuchi, [], { tint: { D: 'W', W: 'W', L: 'L' } }), { spider: W_, top: [W_, L_], leg: ['hak', W_, L_], arm: [W_, L_] }, late],
-    86: ['子連れ土蜘蛛', '村を　巣に変えた', lay(h.tsuchi, [[-8, -14, ['.....DDDDD.....', '...DDDDDDDDD...', '...DDWRDDDDD...']]]), { wear: [['brood', D_]], k: 1.12 }, near],
+    86: ['子連れ土蜘蛛', '村を　巣に変えた', h.tsuchi, { wear: [['brood', D_]], k: 1.12 }, near],
     /* 僧兵 */
     51: ['山伏の僧兵', 'にせのお札を　売った', lay({ n: [7, 13], eye: [[6, 9], [10, 9]], r: HAIR }, [[-6, -14, ['________________', '________________']], [0, -14, ['.KKKK.', 'KKLKKK', 'KLKKKK', 'KKKKKK']], [-5, -10, ['WWWWWWWWWWWW']], [-2, -1, ['DDLWWWWDD', '.DDDDDDD.', '..DDDDD..', '...DDD...']]]), { trim: 0, wear: [['poms']], arm: [W_, L_, 3.8] }, sham],
-    66: ['荒法師の僧兵', '橋で　刀を奪った', lay(h.sohei, [], { tint: { W: 'D', L: 'K' }, cut: -14 }), { wear: [['tools']] }, push],
+    66: ['荒法師の僧兵', '橋で　刀を奪った', lay(h.sohei, [[-3, -8, ['WWWWWWWWWW', 'WWKKWWKKW.', 'WWWWWWWWW.']]], { tint: { W: 'D', L: 'K' }, cut: -14 }), { wear: [['tools']] }, push],
     93: ['破戒の僧兵', '寺の米を　売った', { n: [7, 13], eye: [[6, 7], [10, 7]], r: ['.....WWWWWW.....', '...WWWWWWWWWW...', '..WWWWWWWWWWWW..', '..WWWWWWWWWWWW..', '..LWWWWWWWWWWW..', '..LWDDDWWWDDDW..', '..LLWWWWWWWWWW..', '..LLWKKWWWKKWW..', '..LWWWWWWWWWWWW.', '..DDWWWWWWWWWW..', '..DDDDDDDDDDD...', '...DDDDKKKDDD...', '....DDDDDDDD....', '......DDDD......'] }, { wear: [['beads'], ['gourd']] }, near],
     /* 笠地蔵 */
-    47: ['苔むす地蔵', '道を　ふさぎ襲った', lay(h.jizo, [[-9, -19, ['.........W........', '........WD........', '...DD....D..DD....', '..DDDD.DDDDDDDD...', '.DDWDDDDDDWDDDDD..', 'DDDDD.DDDDDDD.DDD.', '..DD....DD....DDD.']]]), { wear: [['moss']] }, late],
+    47: ['苔むす地蔵', '道を　ふさぎ襲った', lay(h.jizo, [[-9, -13, ['.DD.DDD', 'DDDDDDDD', 'DD.DDD.D']], [3, -15, ['.DD..', 'DDDDD.', '.DDDDDD']], [0, -20, ['W.W', '.D.', '.D.']]]), { wear: [['moss']] }, late],
     88: ['頭巾の地蔵', '迷子を　隠した', lay(h.jizo, [[-7, -14, ['.....RRRRRR.....', '...RRRRRRRRRR...', '..RRWRRRRRRRRR..', '.RRRRRRRRRRRRR..', '.RRRRRRRRRRRRR..', '.RWWWWWWWWWWWW..']], [-7, -9, ['RRR', 'RRR', 'RRR', 'RRR', 'RRR', 'RRR', 'RRRR', '.RRR', '.RRRR']]], { cut: -8 }), {}, firm],
     /* 雪女 */
-    53: ['氷柱の雪女', '村の井戸を　凍らせた', lay(h.yuki, [[-6, -20, ['......W.......', '......W...W...', '..W..WW...W...', '..W..LWW.LW...', '..WW.LWW.LWW..', '..LW.LWW.LWW..', '..LWWLWWWLWW..', '..LWWWWWWWWW..', '.WWLWWLWWLWWW.']]]), { wear: [['cape', L_, D_]] }, firm],
-    94: ['吹雪の雪女', '峠の人を　凍らせた', lay(h.yuki, [[-24, -12, ['..............WWWW....', '......WWWWWWWWWWWWWW..', '..WWWWWWWLLWWWWWWWWWW.', '.....LLLWWWWWWWLLWWWWW', '...WWWWWWWWWWWWWWWWWWW', 'WWWWWWLLLWWWWWWWLWWWWW', '...LLWWWWWWWWLLWWWWWW.', '......WWWWWWWWWWWWWWW.', '..WWWWWWLLLWWWWWWWW...', '.....LLWWWWWWWWWW.....']]], { tint: { D: 'W' } }), { wear: [['tail', W_, L_]] }, hops],
+    53: ['氷柱の雪女', '村の井戸を　凍らせた', lay(h.yuki, [[-4, -17, ['....W....', '.W.LW..W.', '.WWLWW.W.', 'LWWLWWLWW', 'WLWWLWWLW']]]), { wear: [['cape', L_, D_]] }, firm],
+    94: ['吹雪の雪女', '峠の人を　凍らせた', lay(h.yuki, [[-12, -9, ['...WWW', '.WWWWW', 'WWWLLW', '..WWWW', '.WWWLW', 'WWWLWW', '..WWLW', '...WWW']]], { tint: { D: 'W' } }), { wear: [['tail', W_, L_]] }, hops],
     /* 力士 */
     61: ['まわしの力士', '弟子を　いじめ抜いた', h.rikishi, { wear: [['apron']] }, near],
     99: ['横綱の力士', '勝負を　金で売った', h.rikishi, { wear: [['tsuna']], k: 1.2 }, firm],
     /* 大蝦蟇 */
     58: ['子連れの蝦蟇', '井戸を　毒で汚した', h.gama, { wear: [['brood', L_, 1]] }, late], 91: ['角の大蝦蟇', '橋の人を　飲み込んだ', h.gama, { top: [D_, D_], wear: [['horn']] }, near],
     /* 鬼 */
-    67: ['一本角の鬼', '子を　連れ去った', lay(h.oni, [[-9, -14, ['.....DDDDDDDDD....', '..DDDDDDDKDDDKDDD.']], [-2, -23, ['......W.', '.....WW.', '.....WW.', '....LWW.', '....WWW.', '...LWWW.', '...LWWW.', '..LWWWW.', '..LWWWW.', '..LWWWWW', '..LLWWWW', '.RRRRRRR']]], { cut: -12 }), { wear: [['fur', D_, K]] }, near],
+    67: ['一本角の鬼', '子を　連れ去った', lay(h.oni, [[-9, -14, ['.....DDDDDDDDD....', '..DDDDDDDKDDDKDDD.']], [-1, -20, ['...W..', '..WW..', '..WW..', '.LWW..', '.LWWW.', 'LLWWWW', 'LLWWWW', 'RRRRRR', '.RRRR.']]], { cut: -12 }), { wear: [['fur', D_, K]] }, near],
     79: ['黒鬼', '山の里を　滅ぼした', lay(h.oni, [], { tint: { R: 'D', D: 'L', K: 'K' } }), { top: [D_, K], leg: ['bare', D_, K, 4.4], arm: [D_, K, 4.2], skin: D_, bangle: R_, rim: 1 }, late],
     /* ろくろ首 */
-    71: ['花魁ろくろ首', '客の金を　巻き上げた', lay(h.rokuro, [[-12, -19, ['.......DDDDDDD.......', '.....DDDDDDDDDDD.....', 'WW...DDDDDDDDDDD...WW', '..WWWDDDDRRRDDDDWWW..', '.....DDDDRWRDDDD.....', 'WWWWWDDDDRRRDDDDWWWWW', '....DDDDDDDDDDDDD....', 'WWWWWDDDDDDDDDDDWWWWW', '.....DDDDDDDDDDD.....']]]), { top: [CHECK(R_, W_), 0] }, sham],
+    71: ['花魁ろくろ首', '客の金を　巻き上げた', lay(h.rokuro, [[-10, -17, ['.....DDDDDDDD.....', 'W..DDDDDDDDDDDD..W', '.WWDDDDDRRDDDDDWW.', '...DDDDRWWRDDDD...', 'WWWDDDDDRRDDDDDWWW']]]), { top: [CHECK(R_, W_), 0] }, sham],
     87: ['黒衣ろくろ首', '夜の寝首を　かいた', lay(h.rokuro, [[-8, -9, ['DDD', 'DDDD', 'DDKD', 'DDDD', 'DKDD', 'DDDD', 'DDKD', 'DDDD', 'DKDD', 'DDDD', 'DDKD', 'DDDD', 'DKD', 'DDD', 'DD', 'D']]]), { top: [D_, K], leg: ['hak', D_, K], arm: [D_, K], sash: R_, hem: [L_, 'scale'] }, wait],
     /* those met twice */
-    68: ['壊れた人形', '持ち主を　刺した', lay(h.karakuri, [[-6, -10, ['______', '__KKKK', '_KKDKK', '.KDRKKK', '.KKKDKK', '..KKKK.']], [1, -5, ['K', '.K', 'K']]]), { wear: [['spring']] }, near],
-    89: ['覆面の辻斬り', '医者を　闇で斬った', HOOD('D', 'K'), { wear: [['cape', D_, K], ['tail', R_, D_]] }, sham],
+    68: ['壊れた人形', '持ち主を　刺した', lay(h.karakuri, [[-5, -9, ['K..', '.K.', 'K..', '.K.', '..K', '.K.']], [1, -5, ['K', '.K', 'K']]]), { wear: [['spring']] }, near],
+    89: ['覆面の辻斬り', '医者を　闇で斬った', lay(h.tsuji, [], { tint: { L: 'D', W: 'L' } }), { wear: [['cape', D_, K], ['tail', R_, D_]] }, sham],
     81: ['三毛の猫又', '飼い主に　化けた', lay(h.neko, [[-6, -8, ['DDDD', 'DDDDD', 'DDDD', '.DD']], [3, -9, ['RRRR', '.RRR']]], { tint: { L: 'W', D: 'L' } }), { top: [W_, L_], arm: [(x, y) => ((Math.floor(x / 5) + Math.floor(y / 6)) % 3 + 3) % 3 === 0 ? R_ : W_, L_, 2.8], leg: ['bare', W_, L_, 2.8], skin: W_, stripes: R_, tails: { c: W_, tip: R_, n: 2 }, sash: R_ }, late],
     77: ['割れた雲外鏡', '人の弱みを　映した', h.ungai, { wear: [['cracks']] }, near], 96: ['闇の雲外鏡', '人を　鏡に閉じ込めた', h.ungai, { mirror: 2, arm: [D_, K, 2.8] }, sham],
-    83: ['般若の舞姫', '殿を酔わせ　斬った', lay(h.maihime, [[-5, -18, ['W..........W.', 'WW........WW.', 'LW........WW.', 'LWW......WWW.', '.LWW....LWW..', '.DLWDDDDLWWD.', 'DDLWWDDLWWDDD', 'DDDLWDDLWDDDD', '.WWWWWWWWWWW.', '.WWWWWWWWWWW.', '.WDDDWWWDDDW.', '.WWDDWWWDDWW.', '.WRRKWWRRKWW.', '.WWWWWWWWWWW.', '.LWWWWWWWWWWW', '.LWKKKKKKKKW.', '.LWWKWKWKWW..', '..LRRRRRRW...', '...LWWWWW....']]], { cut: -13 }), { rim: 0 }, near],
+    83: ['般若の舞姫', '殿を酔わせ　斬った', lay(h.maihime, [[-6, -19, ['W........W', 'WW......WW', '.WW....WW.']]]), { rim: 0 }, near],
     98: ['黒蝶の舞姫', '国を　傾けた', h.maihime, { wear: [['wings']], top: [D_, K], arm: [D_, K, 4] }, hops],
     95: ['赤い一反木綿', '村人を　巻き殺した', h.ittan, { cloth: 2, arm: [R_, D_, 2.4], skin: R_ }, sham],
   };

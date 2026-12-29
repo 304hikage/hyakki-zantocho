@@ -203,7 +203,9 @@ const keyName = k => TOUCH ? { cut: '斬', parry: '弾', guard: '守', fwd: '▶
 /* ---------- screen handling ---------- */
 let cur = null, nextScr = null, wipe = 0, T = 0;
 function go(s) { nextScr = s; wipe = 1 }
-function swap() { holding = null; cur = nextScr; nextScr = null; T = 0; hits = []; if (cur.enter) cur.enter(); layout() }
+function swap() { holding = null; cur = nextScr; nextScr = null; T = 0; hits = []; if (cur.enter) cur.enter(); SND.air(airOf(cur.duel)); layout() }
+/* what is to be heard at a place besides the fight itself */
+const airOf = d => { if (!d || !d.place) return ''; const [n, w] = d.place.split('#'); return [w === 'rain' || w === 'sun' || w === 'storm' || w === 'snow' ? w : n === 'snow' ? 'snow' : '', n === 'river' ? 'river' : ''].filter(Boolean).join('+') };
 function press(k) {
   if (!cur || !k || nextScr) return;
   if (cur.duel && !cur.menu) { if (k === 'pause' || k === 'back' && !(kb & 16) && !(gb & 16)) pause(); return }

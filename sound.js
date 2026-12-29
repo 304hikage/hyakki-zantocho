@@ -1,7 +1,7 @@
 'use strict';
 /* Chip sound: pulse, triangle and noise channels only, all made in code. */
 const SND = (() => {
-  let ac, mus, sfx, pulse, nbuf, timer, song = null, hot = false, pos = 0, next = 0, on = { m: true, s: true };
+  let ac, mus, sfx, pulse, nbuf, abuf, bed = null, want = '', drip = 0, timer, song = null, hot = false, pos = 0, next = 0, on = { m: true, s: true };
   /* Phones only allow sound at the end of a touch (or a click or key), and a context can also get stuck after a call,
      a lock screen or a change of headphones. So every such moment comes through here: build, wake, or rebuild. */
   let tries = 0, stuck = 0, seenT = -1, said = ['', -1];      // said: the last effect and when; the same one twice at one moment would only be twice as loud
@@ -21,6 +21,7 @@ const SND = (() => {
     const half = ac.createGain(), top = ac.createWaveShaper(), cv = new Float32Array(4001); half.gain.value = .5; for (let i = 0; i < 4001; i++) { const x = i / 1000 - 2, a = Math.abs(x); cv[i] = a < .8 ? x : Math.sign(x) * (.8 + .19 * Math.tanh((a - .8) / .19)) } top.curve = cv; mus.connect(half); sfx.connect(half); half.connect(top); top.connect(ac.destination);
     const n = 24, re = new Float32Array(n), im = new Float32Array(n); for (let i = 1; i < n; i++) { re[i] = Math.sin(Math.PI * i * .5) / (i * Math.PI) * 2; im[i] = (1 - Math.cos(Math.PI * i * .5)) / (i * Math.PI) * 2 } pulse = ac.createPeriodicWave(re, im);
     nbuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = nbuf.getChannelData(0); let v = 0; for (let i = 0; i < d.length; i++) { if (i % 3 === 0) v = Math.random() * 2 - 1; d[i] = v }
+    { const n = ac.sampleRate * 3, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; abuf = b } bed = null; drip = 0;
     timer = setInterval(pump, 40);
   }
   function tone(out, t, f, dur, vol, type, to) {
@@ -174,9 +175,26 @@ const SND = (() => {
     b: t => { tone(mus, t, 233, 2.6, .16, 'triangle', 230); tone(mus, t, 551, 1.9, .07, 'triangle', 548); tone(mus, t, 940, .9, .035, 'triangle') }, t: t => { tone(mus, t, 1900, .05, .1, 'square', 1700); noise(mus, t, .04, .35, 2600, 1800, 3) },
   };
   const tune = () => hot && SONGS[song].hot ? { ...SONGS[song], ...SONGS[song].hot } : SONGS[song];
+  /* 景色の音: it belongs to the place, so it goes with the sound effects and stays when the music falls silent. Each layer: filter, pitch, q, loudness, and how far and how slowly it swells.
+     Rain is hiss with drops in it, a blizzard a narrow band that wanders up and down, a stream a low bed under many small bubbles */
+  const AIR = {
+    rain: [['highpass', 1800, .3, .019, .15, .13], ['bandpass', 900, .4, .018, .2, .09]], sun: [['highpass', 2200, .3, .012, .2, .13], ['bandpass', 1000, .4, .01, .2, .09]],
+    storm: [['bandpass', 520, 5, .3, .5, .11, 240], ['bandpass', 1150, 7, .14, .6, .17, 420], ['lowpass', 260, .4, .08, .3, .07]], snow: [['bandpass', 430, 4, .15, .6, .08, 150]],
+    river: [['lowpass', 420, .5, .055, .15, .1], ['bandpass', 1300, .6, .018, .25, .21]],
+  };
+  const DROP = { rain: [.09, t => tone(sfx, t, 1500 + Math.random() * 1700, .03, .006 + Math.random() * .012, 'triangle', 900)], sun: [.16, t => tone(sfx, t, 1700 + Math.random() * 1700, .03, .005 + Math.random() * .01, 'triangle', 1000)],
+    river: [.075, t => { const f = 380 + Math.random() * 700; tone(sfx, t, f, .05 + Math.random() * .05, .008 + Math.random() * .02, 'sine', f * (1.25 + Math.random() * .5)) }] };
+  function weather() {
+    const t = ac.currentTime; if ((bed ? bed.key : '') !== want) {
+      if (bed) { const o = bed; o.out.gain.cancelScheduledValues(t); o.out.gain.setTargetAtTime(0, t, .2); o.on.forEach(n => n.stop(t + 1.2)); bed = null }
+      if (want) { const out = ac.createGain(), on = []; out.gain.setValueAtTime(0, t); out.gain.setTargetAtTime(1, t, .5); out.connect(sfx); drip = t + .4;
+        for (const k of want.split('+')) for (const [type, f, q, v, sw, hz, wide] of AIR[k]) { const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(), l = ac.createOscillator(), a = ac.createGain(); s.buffer = abuf; s.loop = true; b.type = type; b.frequency.value = f; b.Q.value = q; g.gain.value = v; l.frequency.value = hz; a.gain.value = v * sw; l.connect(a); a.connect(g.gain); if (wide) { const m = ac.createOscillator(), w = ac.createGain(); m.frequency.value = hz * 1.7; w.gain.value = wide; m.connect(w); w.connect(b.frequency); m.start(t); on.push(m) } s.connect(b); b.connect(g); g.connect(out); s.start(t, Math.random() * 2); l.start(t); on.push(s, l) }
+        bed = { key: want, out, on } } }
+    if (bed) { const D = bed.key.split('+').filter(k => DROP[k]); if (D.length) { if (drip < t - .3) drip = t; while (drip < t + .1) { const [gap, f] = DROP[D[Math.floor(Math.random() * D.length)]]; f(drip + .005); drip += gap * (.3 + Math.random() * 1.4) / D.length } } }
+  }
   function pump() {
     if (ac.state === 'running' && !document.hidden) { stuck = ac.currentTime === seenT ? stuck + 1 : 0; seenT = ac.currentTime }
-    if (!song || ac.state !== 'running') return; const s = tune(), st = 30 / s.bpm; if (next < ac.currentTime - .3) next = ac.currentTime + .05;
+    if (ac.state !== 'running') return; weather(); if (!song) return; const s = tune(), st = 30 / s.bpm; if (next < ac.currentTime - .3) next = ac.currentTime + .05;
     while (next < ac.currentTime + .15) {
       const l = s.lead[pos % s.lead.length], b = s.bass[pos % s.bass.length], d = s.drum[pos % s.drum.length], f = n => s.root * 2 ** (n / 12);
       if (l !== null) { let h = 1; while (h < 6 && s.lead[(pos + h) % s.lead.length] === null) h++; const v = s.v || 'pulse', g = s.vol || .11, n = s.short ? st * .7 : st * h * .95; tone(mus, next, f(l), n, g, v); if (!s.short) tone(mus, next + st * .5, f(l), st * h * .6, g * .27, v); if (s.lag) tone(mus, next + st * s.lag, f(l), n * .9, g * .5, v); if (hot && !s.lag) tone(mus, next, f(l + 12), n * .7, g * .3, 'pulse') }
@@ -186,7 +204,7 @@ const SND = (() => {
       next += st; pos++;
     }
   }
-  return { init, sleep() { if (ac && ac.state === 'running') ac.suspend().catch(() => {}) }, wake() { if (ac) ac.resume().catch(() => {}) }, get ready() { return !!ac && ac.state === 'running' && ac.currentTime > 0 && stuck < 25 }, play(n, a, b) { if (!ac || ac.state !== 'running' || !FX[n]) return; const t = ac.currentTime; if (said[0] === n && t - said[1] < .005 && t >= said[1]) return; said = [n, t]; FX[n](t + .005, a, b) },
+  return { init, air(k) { want = k || '' }, sleep() { if (ac && ac.state === 'running') ac.suspend().catch(() => {}) }, wake() { if (ac) ac.resume().catch(() => {}) }, get ready() { return !!ac && ac.state === 'running' && ac.currentTime > 0 && stuck < 25 }, play(n, a, b) { if (!ac || ac.state !== 'running' || !FX[n]) return; const t = ac.currentTime; if (said[0] === n && t - said[1] < .005 && t >= said[1]) return; said = [n, t]; FX[n](t + .005, a, b) },
     /* three rings, rising, as in an exchange */
     ring(k) { if (ac && ac.state === 'running') for (let i = 0; i < 3; i++) FX.deflect(ac.currentTime + .24 + i * .42, i + 1, k) }, music(n) { if (n === song && !hot) return; song = n; hot = false; pos = 0; if (ac) next = ac.currentTime + .08 },
     /* 本気: the same theme, faster and harder, from its first bar */
