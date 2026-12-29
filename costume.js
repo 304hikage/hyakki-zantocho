@@ -111,7 +111,7 @@ COSTUME.push(suit({ n: [8, 16], r: ['.....WWWWWW.....', '...WWWWWWWWWW...', '..W
 /* 黒子, 飛脚, 案山子 */
 COSTUME.push(
   suit({ n: [7, 11], r: ['.....DDDDDD.....', '...DDDDDDDDDD...', '..DDDDDDDDDDDD..', '..DDDLLLLLLLLL..', '.DDDDLKLLKLLKL..', '.DDDDLLLKLLKLL..', '.DDDDLKLLKLLKL..', '.DDDDLLLKLLKLL..', '.DDDDLKLLKLLKL..', '..DDDLLLKLLKLL..', '...DDLKLLKLLK...', '...DDLLLKLLKL...', '....DLKLLKLLK...'] }, D_, K, { leg: ['hak', D_, K], skin: W_, sash: K, ft: { c: D_ }, rim: 1 }),
-  suit({ n: [7, 13], r: HAIR.map((r, i) => i === 4 ? 'WWDDDDDKDDDD....' : i === 5 ? '.WWWRWWRWWRWW...' : i === 6 ? 'WWWWWRWWRWWRW...' : r) }, D_, K, { box: 1, leg: ['bare', W_, L_, 3], arm: [D_, K, 3.4], skin: W_, sash: R_ }),
+  suit({ n: [7, 13], r: HERO.map((r, i) => i === 4 ? 'WWDDDDDKDDDD....' : i === 5 ? '.WWWRWWRWWRWW...' : i === 6 ? 'WWWWWRWWRWWRW...' : r) }, D_, K, { box: 1, leg: ['bare', W_, L_, 3], arm: [D_, K, 3.4], skin: W_, sash: R_ }),
   suit({ n: [10, 12], r: [...HEAD.ronin.r.slice(0, 7), '.....LLWWWWWWW.......', '.....LWKKWWKKW.......', '.....LWKKWWKKW.......', '.....LWWWWWWWW.......', '......LKWKWKW........', '.......LKKKW.........'] }, L_, D_, { top: [(x, y) => x > 0 && x < 6 && y > -13 && y < -7 ? CHECK(R_, W_)(x, y) : x < -1 && y > -9 ? D_ : L_, 0], leg: ['hak', (x, y) => x > 3 && x < 9 && y > 7 && y < 13 ? R_ : x < -5 && y > 5 && y < 11 ? W_ : D_, D_], skin: W_, sash: K, straw: 1, crow: 1 }));
 
 /* ---------- 敵の所作: what each foe does after cutting the wanderer down. Only a picture: u frames after the blade is lowered ---------- */

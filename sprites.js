@@ -167,12 +167,12 @@ HEAD.g1 = { n: [7, 13], r: [
     '.RLLLLWWWWWWR...',
     'RRLLLLWKWKWWW...',
     'R.DDRRRRRRRR....',
-    '..DLLWWWWWWW....',
-    '..DLLWKKWWKK....',
-    '..DLLWWWWWWWW...',
-    '...LLLWWWWWW....',
-    '....LLLWKKW.....',
-    '.....LLLWW......'] };
+    '..DDLLWWWWWWW...',
+    '..DDLLWWKWWKW...',
+    '...DLLWWWWWWWW..',
+    '...LLLWWWWWWW...',
+    '....LLLWWKKW....',
+    '.....LLLWWW.....'] };
 HEAD.g2 = { n: [7, 12], r: [
     '...W.......W....',
     '..WRW.....WRW...',
@@ -197,11 +197,11 @@ HEAD.g3 = { n: [8, 14], r: [
     '..DDKDDRDDKDDD..',
     '.LLLLLLRLLLLLLL.',
     'DDKKKKKKKKKKKKK.',
-    'DKDLLWWKWWKW....',
-    'DDKDLWWWWWWWW...',
-    'DKDDDDDDDDDDD...',
-    'DDKDDKDKDKDK....',
-    '..DDDDDDDDD.....',
+    'DKDDKKKKKKKKK...',
+    'DDKDLLWWWKWWKW..',
+    'DKDDDDDDDDDDDD..',
+    'DDKDDKDKDKDKD...',
+    '..DDDDDDDDDD....',
     '....DLLLW.......'] };
 const BODY_OF = {
   ronin:   { top: [W_, L_], leg: ['hak', D_, D_], arm: [W_, L_], skin: W_, scarf: R_ },

@@ -69,7 +69,7 @@ const GUIDE = [
   ['命の札', ['札は　二枚。命も　二つ。', '斬られるたびに　一枚破れる。', '先に　相手の札を二枚とも破れば勝ち。', '残り一枚どうしは　最後の一太刀。'], 'life'],
   ['日没', ['四十五秒たつと　日が沈む。', '守りは使えず　足場も狭くなる。', 'さらに十五秒で　引き分け。', '二度引き分けると　その勝負は終わる。'], 'dusk'],
   ['親玉', ['十番ごとに　名のある親玉が待つ。', '一度斬られると　本気を出す。', '技も　速さも　変わる。', '負けても　その番から　挑み直せる。'], 'chief'],
-  ['勝負のいろいろ', ['勝ち抜き戦　百人の名を封じる旅。', '百人斬り　札は二枚。何人まで斬れるか。', '今日の三番　借りた武器で　日に三番。', '稽古　手を覚える。好きな相手とも。'], 'modes'],
+  ['勝負のいろいろ', ['勝ち抜き戦　百人の名を封じる旅。', '百人斬り　札は二枚。何人まで斬れるか。', '今日の三番　借りた武器で　日に三番。', '自由稽古　好きな相手と　何度でも。'], 'modes'],
   ['昇段試合', ['ほかの人や　道場の門弟と　戦う。', '先に二本取れば　勝ち。', '勝って点をためると　段位が上がる。', '合言葉を伝えれば　友とも戦える。'], 'net'],
   ['武器と衣装', ['強さが変わるのは　武器だけ。', '武器には　長所と短所がある。', '服を　買えるのは　六文屋だけ。', '持っている品に　装備で　着替える。'], 'wear'],
   ['六文屋', ['町の辻に　荷をひろげる　行商。', '並ぶのは　五つ。三十分で　替わる。', '六兵衛は　話し好き。贈り物も　ある。', '文が　足りねば　勝負で　値引き交渉。'], 'mise'],
@@ -78,7 +78,7 @@ const GUIDE = [
   ['おいちょかぶ', ['札二枚を足した　一の位で　勝負。', '九が　一番強い。十は　零と数える。', '一度だけ　もう一枚　引ける。', '同じなら親の勝ち　九で勝てば　二倍。'], 'kabu'],
   ['文のかせぎ方', ['文は　町で使う　お金。', '勝てば多く　無傷で上乗せ　負けても少し', '今日の三番は　毎日　かわる。', '賭場で　ふやす。団子も　ばかにできぬ。'], 'coin'],
   ['斬刀帖', ['封じた名が　赤く記される。', '敵を知る　癖と　倒し方　動きと　所作。', '曲を聴く　聴いた曲を　もう一度。', '帖のいわれ　物語を　読み返す。'], 'book'],
-  ['困ったとき', ['音が出ない時は　画面を一度押す。', '音や点滅　ボタンの左右は　設定で。', '勝てない時は　稽古と　敵を知る。', '進み具合は　この端末に残る。'], 'help'],
+  ['困ったとき', ['音が出ない時は　画面を一度押す。', '音や点滅　ボタンの左右は　設定で。', '勝てない時は　自由稽古と　敵を知る。', '進み具合は　この端末に残る。'], 'help'],
 ];
 const AGAIN = [['百人の悪人を封じ、', '浪人は斬刀帖の持ち主になった。'], ['だがある夜、黒鋼が', '帖を中から破った。'], ['悪人たちが、また町へ逃げ出した。', '浪人は、もう一度刀を取る。']];
 /* title, two lines, then where the search for the master's killer stands */
@@ -365,7 +365,7 @@ const Title = {
   },
   key(k) { if ((k === 'ok' || k === 'tap') && T > 36) { this.t0 = 0; SND.play('start'); go(SAVE.taught ? Home() : FirstTime()) } },
 };
-const FirstTime = () => { const seen = f => () => { SAVE.taught = 1; save(); f() }, m = new Menu([{ t: '稽古で覚える', go: seen(() => lesson(0)) }, { t: 'すぐに斬り合う', go: seen(story) }, { t: '指南書を読む', go: () => go(Guide(FirstTime)) }], { x: 100, y: 58, dy: 26, w: 132, back: () => go(Title) }); return { menu: m, enter() { SND.music('title') }, draw(g) { titleArt(g, T, 0); frame(g, 82, 44, 156, 90); m.draw(g); if (!TOUCH) text(g, keyed('{fwd}詰める　{cut}斬る　{parry}弾く　{guard}守る'), 160, 158, W_, { a: .5, e: K }) } } };
+const FirstTime = () => { const seen = f => () => { SAVE.taught = 1; save(); f() }, m = new Menu([{ t: '手ほどきを受ける', go: seen(() => { lesson.home = 1; lesson(0) }) }, { t: 'すぐに斬り合う', go: seen(story) }, { t: '指南書を読む', go: () => go(Guide(FirstTime)) }], { x: 100, y: 58, dy: 26, w: 132, back: () => go(Title) }); return { menu: m, enter() { SND.music('title') }, draw(g) { titleArt(g, T, 0); frame(g, 82, 44, 156, 90); m.draw(g); if (!TOUCH) text(g, keyed('{fwd}詰める　{cut}斬る　{parry}弾く　{guard}守る'), 160, 158, W_, { a: .5, e: K }) } } };
 /* who beats whom, on one picture */
 function triangle(g, y0) {
   const r = [['斬', '詰める相手に勝つ', 1], ['詰', '守る相手を崩す', 0], ['弾', '斬る相手の刀をはね上げる', 0], ['守', '斬られても耐える', 0]];
@@ -412,8 +412,8 @@ function Chapter(i, back, out) {
 /* the dusk behind the little pictures */
 function shade2(g) { if (!shade2.c) { shade2.c = mk(VW, 68); shade(shade2.c.getContext('2d'), 0, 0, VW, 68, (x, y) => .02 + y / 68 * .22) } g.drawImage(shade2.c, 0, 24) }
 const Home = () => {
-  const items = [{ t: '勝ち抜き戦', go: story }, { t: '百人斬り', go: () => go(StreakMenu()) }, { t: '今日の三番', go: () => go(Daily()) }, { t: '昇段試合', go: () => go(NetMenu()) }, { t: '稽古', go: () => go(Practice()) }, { t: '指南書', go: () => go(Guide()) }, { t: '町へ行く', go: () => go(Town()) }, { t: '装備', go: () => go(Outfit()) }, { t: '斬刀帖', go: () => go(Book()) }, { t: '設定', go: () => go(Settings()) }];
-  const about = ['百人の敵を　三本勝負で。', '札二枚で　何人斬れるか。', '日替わりの勝負　' + today().done.filter(Boolean).length + '/3', '勝って　段位を　上げる。', '四つの手を　覚える。', '師匠の残した　遊び方の書。', '店を　めぐって　ひと休み。', '武器と衣装に　着替える。', '斬った名を　見る。', '名前や　音や画面を　変える。'];
+  const items = [{ t: '勝ち抜き戦', go: story }, { t: '百人斬り', go: () => go(StreakMenu()) }, { t: '今日の三番', go: () => go(Daily()) }, { t: '昇段試合', go: () => go(NetMenu()) }, { t: '自由稽古', go: () => go(FreeSetup()) }, { t: '指南書', go: () => go(Guide()) }, { t: '町へ行く', go: () => go(Town()) }, { t: '装備', go: () => go(Outfit()) }, { t: '斬刀帖', go: () => go(Book()) }, { t: '設定', go: () => go(Settings()) }];
+  const about = ['百人の敵を　三本勝負で。', '札二枚で　何人斬れるか。', '日替わりの勝負　' + today().done.filter(Boolean).length + '/3', '勝って　段位を　上げる。', '好きな相手と　何度でも。', '師匠の残した　遊び方の書。', '店を　めぐって　ひと休み。', '武器と衣装に　着替える。', '斬った名を　見る。', '名前や　音や画面を　変える。'];
   const m = new Menu(items, { back: () => go(Title), sel: Home.at || 0 }), key = m.key;
   /* the ronin on the left as he is dressed now, two columns of buttons on the right: the same on a phone and on a computer */
   m.key = k => { if (k === 'left' || k === 'right') { m.armed = -1; m.sel = (m.sel + 5) % 10; SND.play('move') } else key.call(m, k) };
@@ -431,7 +431,7 @@ function hero(g, x, y, eq, tall = 75) {
 }
 const Settings = () => {
   const tog = (k, name, a = '入', b = '切') => { const f = d => { OPT[k] = !OPT[k]; save(); applyOpt(); layout() }; return { t: () => name + '　' + (OPT[k] ? a : b), go: f, adj: f, one: 1 } };
-  return menuScreen('設定', [{ t: () => '主人公の名　' + ME(), go: () => go(Naming(() => go(Settings()))) }, tog('music', '音楽'), tog('sfx', '効果音'), tog('crt', '画面の横縞'), tog('calm', '点滅と揺れ', '控えめ', 'ふつう'), tog('flip', '操作ボタン', '左右逆', 'ふつう')], () => go(Home()), g => { if (TOUCH) text(g, '一度押すと　変わります', 60, 6, L_); text(g, TOUCH ? '◀◀　▶▶　二度押しで　素早く動く' : '←→二度で素早く　Z斬 X弾 C守', 12, 158, L_) }, { x: 40, y: 34, w: 230, dy: 20 });
+  return menuScreen('設定', [{ t: () => '主人公の名　' + ME(), go: () => go(Naming(() => go(Settings()))) }, tog('music', '音楽'), tog('sfx', '効果音'), tog('crt', '画面の横縞'), tog('calm', '点滅と揺れ', '控えめ', 'ふつう'), tog('flip', '操作ボタン', '左右逆', 'ふつう'), { t: '手ほどきを　もう一度', go: () => go(Practice()) }], () => go(Home()), g => { if (TOUCH) text(g, '一度押すと　変わります', 60, 6, L_); text(g, TOUCH ? '◀◀　▶▶　二度押しで　素早く動く' : '←→二度で素早く　Z斬 X弾 C守', 12, 158, L_) }, { x: 40, y: 31, w: 230, dy: 18 });
 };
 const Book = () => { const done = SAVE.cleared ? 100 : SAVE.n - 1; let p = done > 50 && done < 100 ? 50 : 0; const flip = () => { p = 50 - p; SND.play('move') }, open = (t, n) => { SND.play('ok'); go(Foe(t, n)) }, lore = () => { SND.play('ok'); go(Tale(done)) }, songs = () => { SND.play('ok'); go(Tunes()) }, foes = () => open(SAVE.met[0] || 0); let at = 0; const lit = i => TOUCH || at === i ? R_ : D_; return {
   draw(g) {
@@ -1268,15 +1268,15 @@ function Versus(n, re) {
     const sin = sinOf(f.type, n); text(g, '罪', 160 - sin.length * 8 - 12, 161, R_); text(g, sin, 160 - sin.length * 8 + 12, 161, L_);
   } };
 }
-function duelScreen(d, music) { return { duel: d, menu: null, enter() { SND.music(music); arrows(d) }, hold: 0, tick() { if (this.menu && !d.rb) return; if (this.hold > 0) { this.hold--; return } d.tick(this.menu ? 0 : held); if (this.also) this.also() }, draw(g) { d.draw(g); if (this.hold > 0 && !this.menu) text(g, kan(Math.ceil(this.hold / 24)), 160, 50, W_, { a: .5, z: 3, e: K }); if (this.menu) { frame(g, 84, this.menu.y - 11, 152, 22 + this.menu.items.length * this.menu.dy); this.menu.draw(g) } } } }
+function duelScreen(d, music) { return { duel: d, menu: null, enter() { SND.music(music); arrows(d) }, hold: 0, tick() { if (this.menu && !d.rb) return; if (this.hold > 0) { this.hold--; return } d.tick(this.menu ? 0 : held); if (this.also) this.also() }, draw(g) { d.draw(g); if (this.hold > 0 && !this.menu) text(g, kan(Math.ceil(this.hold / 24)), 160, 50, W_, { a: .5, z: 3, e: K }); if (this.menu && this.menu.page) this.menu.page(g); else if (this.menu) { frame(g, 84, this.menu.y - 11, 152, 22 + this.menu.items.length * this.menu.dy); this.menu.draw(g) } } } }
 function pause() {
-  const s = cur; if (!s || !s.duel || s.menu || nextScr || s.duel.done) return; SND.play('move');
-  const items = [{ t: s.duel.rb ? '戦いにもどる' : 'つづける', go: () => { s.menu = null; if (!s.duel.rb && s.duel.S.phase === 'fight') s.hold = 72; layout() } }]; if (s.retry) items.push({ t: 'やり直す', go: s.retry }); if (s.next) items.push({ t: '次の稽古へ', go: s.next }); items.push({ t: s.duel.rb ? '対戦をやめる' : 'やめる', go: s.leave || (() => go(Home())) }); if (s.quit) items[items.length - 1].t = s.quit;
+  const s = cur; if (!s || !s.duel || s.menu || nextScr || s.duel.done) return; SND.play('move'); if (s.pause) { s.menu = s.pause(); layout(); return }
+  const items = [{ t: s.duel.rb ? '戦いにもどる' : 'つづける', go: () => { s.menu = null; if (!s.duel.rb && s.duel.S.phase === 'fight') s.hold = 72; layout() } }]; if (s.retry) items.push({ t: 'やり直す', go: s.retry }); if (s.next) items.push({ t: '次の手ほどきへ', go: s.next }); items.push({ t: s.duel.rb ? '対戦をやめる' : 'やめる', go: s.leave || (() => go(Home())) }); if (s.quit) items[items.length - 1].t = s.quit;
   s.menu = new Menu(items, { x: 104, y: TOUCH ? 58 : 46, w: 124, dy: 24, back: items[0].go }); layout();
 }
 /* 影 carries the player's own weapon */
-const foeGear = t => FOES[t].id === 'kage' ? [SAVE.eq.slice(), SAVE.eq.slice()] : null;
-function foeP(t, lv) { const p = foeParams(t, lv); if (FOES[t].id !== 'kage') return p; const { W = 0, rec, ...q } = GEAR[0].items[SAVE.eq[0]].p; return fair({ ...p, ...q, W: p.W + W, rec: p.rec + (rec ? rec - 25 : 0) }) }
+const foeGear = (t, eq = SAVE.eq) => FOES[t].id === 'kage' ? [eq.slice(), eq.slice()] : null;
+function foeP(t, lv, eq = SAVE.eq) { const p = foeParams(t, lv); if (FOES[t].id !== 'kage') return p; const { W = 0, rec, ...q } = GEAR[0].items[eq[0]].p; return fair({ ...p, ...q, W: p.W + W, rec: p.rec + (rec ? rec - 25 : 0) }) }
 /* 本気: how a chief fights after losing a round */
 const rageOf = (t, lv, o, past = null) => { const r = FOES[t].rage; if (!r) return o; const { dW = 0, dR = 0, ...P } = r.P; o.rage = { look: r.look, say: r.say, pb: fair({ ...o.pb, ...P, W: o.pb.W + dW, rec: o.pb.rec + dR }), brain: makeAI(t, lv, Math.random, r.ai, past) }; return o };
 /* the first volumes forgive a little: 弾 stays open longer */
@@ -1381,18 +1381,48 @@ const LESSONS = [
   { name: '崩す', say: ['守ってばかりの相手には', '体ごと　ぶつかれ。'], tip: () => keyName('fwd') + '押し続けて　ぶつかり　' + keyName('cut'), need: 2, brain: () => S => S.phase === 'fight' ? 8 : 0, ok: (e, m) => e.k === 'kill' && e.i === 0 && m.t - m.bash < 90 },
   { name: '寸止め', say: ['振り上げてすぐ守ると　寸止め。', '早まった弾きを　斬れ。'], tip: () => keyName('cut') + '→すぐ' + keyName('guard') + '→もう一度' + keyName('cut'), need: 2, brain: () => (S, i) => { const o = S.f[1 - i], f = S.f[i]; return S.phase === 'fight' && f.st === 'idle' && o.st === 'wind' && o.w > 18 && o.fr >= 9 && o.fr < 12 ? 16 : 0 }, ok: (e, m) => e.k === 'kill' && e.i === 0 && m.t - m.feint < 90 },
 ];
-const Practice = () => menuScreen('稽古', [...LESSONS.map((l, i) => ({ t: kan(i + 1) + '　' + l.name, go: () => lesson(i) })), { t: '自由稽古', go: () => go(FreeSetup()) }], () => go(Home()), g => { text(g, '読み合い', 216, 34, R_); ['斬は詰に勝つ', '詰は守に勝つ', '弾は斬に勝つ', '寸止めは', '弾に勝つ'].forEach((s, i) => text(g, s, 216, 56 + i * 20 + (i > 2 ? 6 : 0), W_)) }, { x: 20, y: 29, w: 170, dy: 16.6 });
+const Practice = () => menuScreen('手ほどき', LESSONS.map((l, i) => ({ t: kan(i + 1) + '　' + l.name, go: () => { lesson.home = 0; lesson(i) } })), () => go(Settings()), g => { text(g, '読み合い', 216, 34, R_); ['斬は詰に勝つ', '詰は守に勝つ', '弾は斬に勝つ', '寸止めは', '弾に勝つ'].forEach((s, i) => text(g, s, 216, 56 + i * 20 + (i > 2 ? 6 : 0), W_)) }, { x: 20, y: 31, w: 170, dy: 18 });
 function lesson(i) {
   const L = LESSONS[i], m = { t: 0, block: -999, deflect: -999, bash: -999, feint: -999 }; let left = L.need, end = 0;
   go(pages([['其の' + kan(i + 1), L.name], L.say], () => {
     const d = new Duel({ looks: ['ronin', 'nobushi'], names: [ME(), '稽古相手'], place: 'dojo', gear: [[0, ...SAVE.eq.slice(1)], null], pa: { dw: 14 }, pb: { W: 40, rec: 38, gl: 22 }, brain: L.brain(), endless: true, timed: false, end: 108, drill: 1, label: () => 'あと' + kan(Math.max(0, left)), tip: () => end ? '会得した' : L.tip(left), onEvent: e => seen(e) });
     let sid = 0; const seen = e => { if (e.k === 'deflect') m.deflect = m.t; if (e.k === 'bash') m.bash = m.t; if (e.k === 'block' && e.i === 0) m.block = m.t; if (i === 2 && left > 0 && e.k === 'deflect' && e.i === 0) d.say('それは弾き。守って受けよ', 160, 74, W_, 80); if (left > 0 && L.ok(e, m, left)) { if (--left === 0) end = 1; else if (left === L.red) { d.S.pb = { ...d.S.pb, heavy: 1, sm: 0 }; d.S.f[1].P = { ...d.S.f[1].P, heavy: 1, sm: 0 } } else if (e.k === 'dash' || e.k === 'hop') SND.play('coin') } };
-    const missed = missNote(d), s = duelScreen(d, null); s.also = () => { m.t++; const f = d.S.f[0]; if (f.st === 'feint') m.feint = m.t; if (f.sid !== sid) { sid = f.sid; if (f.st === 'dash' || f.st === 'hop') seen({ k: f.st }) } missed(); if (end && ++end === 96) { SND.play('win') } if (end === 170) { if (i + 1 < LESSONS.length) lesson(i + 1); else go(menuScreen('皆伝', [{ t: '勝ち抜き戦へ', go: story }, { t: '稽古にもどる', go: () => go(Practice()) }], () => go(Home()), g => text(g, '八つの稽古を　終えた。', 40, 54, W_), { x: 40, y: 96, w: 170, dy: 26 })) } };
-    s.leave = () => go(Practice()); s.retry = () => lesson(i); if (i + 1 < LESSONS.length) s.next = () => lesson(i + 1); go(s);
+    const missed = missNote(d), s = duelScreen(d, null); s.also = () => { m.t++; const f = d.S.f[0]; if (f.st === 'feint') m.feint = m.t; if (f.sid !== sid) { sid = f.sid; if (f.st === 'dash' || f.st === 'hop') seen({ k: f.st }) } missed(); if (end && ++end === 96) { SND.play('win') } if (end === 170) { if (i + 1 < LESSONS.length) lesson(i + 1); else go(menuScreen('皆伝', [{ t: '勝ち抜き戦へ', go: story }, { t: '目次へ', go: () => go(Home()) }], () => go(Home()), g => text(g, '八つの手ほどきを　終えた。', 40, 54, W_), { x: 40, y: 96, w: 170, dy: 26 })) } };
+    s.leave = () => go(lesson.home ? Home() : Practice()); s.retry = () => lesson(i); if (i + 1 < LESSONS.length) s.next = () => lesson(i + 1); go(s);
   }));
 }
-let free = { type: 0, lv: 0 };
-const FreeSetup = () => { const adj = (k, n) => d => { free[k] = (free[k] + d + n) % n }, who = d => { do adj('type', FOES.length)(d); while (FOES[free.type].boss && !SAVE.beat.includes(free.type) || FOES[free.type].shop && !(FOES[free.type].id in SAVE.staff)) }; const s = menuScreen('自由稽古', [{ t: () => '相手　◀ ' + wide(FOES[free.type].name, 5) + ' ▶', adj: who, go: () => who(1) }, { t: () => '強さ　◀ ' + wide(['弱い', 'ふつう', '強い', '極み'][free.lv], 5) + ' ▶', adj: adj('lv', 4), go: () => adj('lv', 4)(1) }, { t: 'はじめる', go: () => { const lv = [0, .35, .7, 1][free.lv], F = FOES[free.type]; meet(free.type); const d = new Duel(rageOf(free.type, lv, { looks: ['ronin', F.id], ranks: [0, [0, 3, 6, 9][free.lv]], names: [ME(), F.name], place: SCENE_OF[F.id], pa: gearP(SAVE.eq, 24), pb: foeP(free.type, lv), gear: foeGear(free.type), skip: true, brain: makeAI(free.type, lv), soft: F.shop, endless: true, timed: false, end: 120, label: () => d.S.w[0] + ' - ' + d.S.w[1] })), q = duelScreen(d, F.rage ? F.shop ? 'sayo' : F.id : 'fight'); q.also = missNote(d); q.leave = () => go(Practice()); go(q) } }], () => go(Practice()), (g, m) => { const F = FOES[free.type], q = sprite(F.id, 'guard0', Math.floor(T / 9) % 4, -1, 0); g.drawImage(q.c, 262 - q.ox, 150 - q.oy); text(g, TRAIT[F.id], 12, 158, L_) }, { x: 24, y: 40, w: 190, dy: 26 }); return s };
+/* 自由稽古: any foe already met in its own right, for as long as one likes. Everything about it can be changed from the pause screen.
+   w: the weapon in hand (only here; what is worn elsewhere stays), form: 1 = 本気, way: what the partner does, slow: half the pace */
+const free = { type: 0, lv: 0, w: 0, form: 0, way: 0, slow: 0 };
+const FREEWAYS = [['ふつう', '相手は　本番と　同じに　戦う。'], ['動かない', '相手は　立っているだけ。'], ['守るだけ', '相手は　守りを　固めるだけ。'], ['斬るだけ', '同じ間で　斬ってくる。弾く稽古に。'], ['弾き返す', '斬ると　必ず　弾き返してくる。']];
+const freeMind = [null, () => () => 0, () => S => S.phase === 'fight' ? 8 : 0, () => slasher(), () => answerer()];
+const freeRow = (name, n, now, turn, more) => ({ t: () => name + '　◀ ' + wide(now(), n) + ' ▶', adj: turn, go: () => turn(1), more });
+const freeWho = d => { const n = FOES.length; do free.type = (free.type + d + n) % n; while (FOES[free.type].boss && !SAVE.beat.includes(free.type) || FOES[free.type].shop && !(FOES[free.type].id in SAVE.staff)); free.form = 0 };
+const freeLv = d => { free.lv = (free.lv + d + 4) % 4 };
+const freeRows = n => [freeRow('相手', n, () => FOES[free.type].name, freeWho, () => TRAIT[FOES[free.type].id]), freeRow('強さ', n, () => ['弱い', 'ふつう', '強い', '極み'][free.lv], freeLv, () => '強いほど　読みが　するどい。')];
+const freeFoe = g => { const F = FOES[free.type], r = F.rage, q = sprite(free.form && r && r.look || F.id, 'guard0', Math.floor(T / 9) % 4, -1, 0); g.drawImage(q.c, 268 - q.ox, 150 - q.oy) };
+function freeDuel(w) {
+  const lv = [0, .35, .7, 1][free.lv], F = FOES[free.type], eq = SAVE.eq.slice(); eq[0] = free.w; meet(free.type);
+  const o = rageOf(free.type, lv, { looks: ['ronin', F.id], ranks: [0, [0, 3, 6, 9][free.lv]], names: [ME(), F.name], place: SCENE_OF[F.id], pa: gearP(eq, 24), pb: foeP(free.type, lv, eq), gear: foeGear(free.type, eq) || [eq, null], skip: true, brain: makeAI(free.type, lv), soft: F.shop, endless: true, timed: false, end: 120, label: () => d.S.w[0] + ' - ' + d.S.w[1] });
+  const r = o.rage, hot = r && free.form; delete o.rage; if (hot) { o.pb = r.pb; o.brain = r.brain; if (r.look) o.looks[1] = r.look } if (free.way) o.brain = freeMind[free.way]();
+  const d = new Duel(o); if (w) d.S.w = w.slice(); const s = duelScreen(d, F.rage ? F.shop ? 'sayo' : F.id : 'fight'), enter = s.enter, tick = s.tick; let kept = 0;
+  s.enter = () => { enter.call(s); if (hot) SND.fury() }; s.also = missNote(d);
+  s.tick = () => { if (free.slow && !s.menu) { if (T % 2) { kept |= held; return } held |= kept; kept = 0 } tick.call(s) };      // half the pace: a tap that falls between two frames is not lost
+  s.pause = () => {
+    const was = () => [free.type, free.lv, free.w, free.form, free.way].join(), old = was(), foe = free.type, on = () => { if (was() !== old) return go(freeDuel(free.type === foe ? d.S.w : 0)); s.menu = null; if (d.S.phase === 'fight') s.hold = 72; layout() };
+    const arm = q => { const own = GEAR[0].items.map((_, i) => i).filter(i => i === SAVE.eq[0] || SAVE.own[0].includes(i)); free.w = own[(own.indexOf(free.w) + q + own.length) % own.length] }, it = () => GEAR[0].items[free.w];
+    const rows = freeRows(7), form = freeRow('姿　', 7, () => free.form ? '本気の姿' : 'はじめの姿', () => { if (FOES[free.type].rage) free.form ^= 1; else SND.play('no') }, () => '一本取られた後の　姿と　強さ。'), name = form.t;
+    form.t = () => FOES[free.type].rage ? name() : '姿　　変わらない　相手'; form.off = () => !FOES[free.type].rage;
+    const m = new Menu([{ t: 'つづける', go: on, more: () => was() === old ? '稽古の　続きに　もどる。' : '変えた内容で　始め直す。' }, freeRow('武器', 7, () => it().name, arm, () => it().up + '。' + it().down), rows[0], form, rows[1],
+      freeRow('動き', 7, () => FREEWAYS[free.way][0], q => { free.way = (free.way + q + FREEWAYS.length) % FREEWAYS.length }, () => FREEWAYS[free.way][1]), freeRow('速さ', 7, () => free.slow ? 'ゆっくり' : 'ふつう', () => { free.slow ^= 1 }, () => '光を　見る目を　慣らすなら　ゆっくり。'),
+      { t: 'はじめから', go: () => go(freeDuel(0)), more: () => '勝ち負けの数を　〇に　もどす。' }, { t: 'やめる', go: () => go(FreeSetup()), more: () => '相手を選ぶ画面へ　もどる。' }], { x: 14, y: 8, w: 214, dy: 16.4, back: on });
+    m.page = g => { rect(g, K, 0, 0, VW, VH); freeFoe(g); m.draw(g); rect(g, R_, 0, 158, VW, 1); text(g, m.items[m.sel].more(), 12, 161, L_) };
+    return m;
+  };
+  return s;
+}
+const FreeSetup = () => { Object.assign(free, { w: SAVE.eq[0], form: 0, way: 0, slow: 0 });
+  return menuScreen('自由稽古', [...freeRows(5), { t: 'はじめる', go: () => go(freeDuel(0)) }], () => go(Home()), g => { freeFoe(g); text(g, '武器や　相手の姿は', 24, 118, L_); text(g, '一時停止の画面で　変わる。', 24, 135, L_); text(g, TRAIT[FOES[free.type].id], 12, 160, W_) }, { x: 24, y: 36, w: 190, dy: 25 }) };
 
 /* ---------- online ---------- */
 /* 段位: a hundred points a step. Beating someone higher is worth more; 入門 and 初段 never fall */
@@ -1513,5 +1543,5 @@ function paint() {
 let lastT = 0, acc = 0;
 function loop(now) { requestAnimationFrame(loop); acc += Math.min(200, now - lastT); lastT = now; let n = 0; while (acc >= 16.6 && n < 8) { tick(); acc -= 16.667; n++ } if (n >= 8) acc = 0; if (n) paint() }
 pad.querySelectorAll('.l .b').forEach((el, i) => { el.dataset.b = i ? 'right' : 'left' });
-if (document.fonts) { document.fonts.addEventListener('loadingdone', clearText); const all = JSON.stringify(['御用南無阿弥陀仏えいおうハこれまで人斬り゛゜', RIVALS, STREAKHOW, String(StreakMenu), String(Ranks), '第位', PUPILS, DANHOW, String(pupil), String(points), String(NetMenu), String(seek), String(join), NAMEKEYS, MARKED, String(Naming), FOEWAY_OF, String(Moves), OMOI, String(Tale), String(Tailor), String(Remake), DYES, CUTS, CRESTS.map(q => q[0]), TWIN, LOOK, PALS, CREW, String(haggle), YARN, KEEPSAKE, CUT, ENDTALK, TEASE, SHRUG, String(Shop), String(gossip), String(Toba), String(Town), String(castOf), DEN, PRIZE, ANVIL, THREAD, DEN, TRICKS, String(kabuName), String(Toba), STEAM, DANGO, SWEET, ERRAND, WORK, NOTE, String(Foe), FOLK, String(Folk), FORGE, CLOTH, String(Sewing), String(wayTo), String(Swatch), String(closet), String(nameOf), String(DOORS), String(Smithy), String(Chime), String(Tailor), String(WAYS), String(gained), String(Lessons), JSON.stringify(TONES), CHARMS, HUES, MITATE, String(Craft), String(Hang), CALL, String(Range), String(tryOut), String(Stamp), String(TryOut), String(Forging), String(Tailor), String(Teahouse), GEAR, NOTE, MARK, PROLOGUE, TALE, GUIDE, VOLUMES, ENDING, TRAIT, FOES, RANK, LESSONS, BOAST, WHY, HOWS, CHIEF, TUNES, ADVICE, AGAIN, LAST, CRIME, Object.values(ANEW).map(q => [q[0], q[1]]), DAN, HOW, LEARN]) + KNUM + '＝指南書前次へ対刀とりえ素早く斬合「」濡衣であった狐火に倒罪帖のいわれ封戻百鬼斬刀帖ひゃっきざんとうちょう勝負弾相打崩砕構本人（）？＋－…。、　０１２３４５６７８９'; document.fonts.load('16px DotGothic16', all).catch(() => {}); document.fonts.load('8px "Press Start 2P"', 'HIKAGE').catch(() => {}) }
+if (document.fonts) { document.fonts.addEventListener('loadingdone', clearText); const all = JSON.stringify(['御用南無阿弥陀仏えいおうハこれまで人斬り゛゜', RIVALS, STREAKHOW, String(StreakMenu), String(Ranks), '第位', PUPILS, DANHOW, String(pupil), String(points), String(NetMenu), String(seek), String(join), NAMEKEYS, MARKED, String(Naming), FOEWAY_OF, String(Moves), OMOI, String(Tale), String(Tailor), String(Remake), DYES, CUTS, CRESTS.map(q => q[0]), TWIN, LOOK, PALS, CREW, String(haggle), YARN, KEEPSAKE, CUT, ENDTALK, TEASE, SHRUG, String(Shop), String(gossip), String(Toba), String(Town), String(castOf), DEN, PRIZE, ANVIL, THREAD, DEN, TRICKS, String(kabuName), String(Toba), STEAM, DANGO, SWEET, ERRAND, WORK, NOTE, String(Foe), FOLK, String(Folk), FORGE, CLOTH, String(Sewing), String(wayTo), String(Swatch), String(closet), String(nameOf), String(DOORS), String(Smithy), String(Chime), String(Tailor), String(WAYS), String(gained), String(Lessons), JSON.stringify(TONES), CHARMS, HUES, MITATE, String(Craft), String(Hang), CALL, String(Range), String(tryOut), String(Stamp), String(TryOut), String(Forging), String(Tailor), String(Teahouse), GEAR, NOTE, MARK, PROLOGUE, TALE, GUIDE, VOLUMES, ENDING, TRAIT, FOES, RANK, LESSONS, FREEWAYS, String(freeRows), String(freeDuel), String(FreeSetup), String(Practice), String(lesson), String(Settings), String(Home), BOAST, WHY, HOWS, CHIEF, TUNES, ADVICE, AGAIN, LAST, CRIME, Object.values(ANEW).map(q => [q[0], q[1]]), DAN, HOW, LEARN]) + KNUM + '＝指南書前次へ対刀とりえ素早く斬合「」濡衣であった狐火に倒罪帖のいわれ封戻百鬼斬刀帖ひゃっきざんとうちょう勝負弾相打崩砕構本人（）？＋－…。、　０１２３４５６７８９'; document.fonts.load('16px DotGothic16', all).catch(() => {}); document.fonts.load('8px "Press Start 2P"', 'HIKAGE').catch(() => {}) }
 applyOpt(); cur = Boot; layout(); Boot.enter(); requestAnimationFrame(t => { lastT = t; loop(t) }); cv.focus({ preventScroll: true });
