@@ -1481,8 +1481,9 @@ function join(code, how) {      // how 'any': met in the lobby, so the 段位 is
 
 /* ---------- layout and main loop ---------- */
 function arrows(d) { const f = d.me === 0; const [a, b] = pad.querySelectorAll('.l .b'); a.lastElementChild.textContent = f ? '退く' : '詰める'; b.lastElementChild.textContent = f ? '詰める' : '退く' }
+const room0 = () => [Math.min(innerWidth, document.documentElement.clientWidth || innerWidth), innerHeight, devicePixelRatio || 1]; let laid = '';
 function layout() {
-  const w = innerWidth, h = innerHeight, dpr = devicePixelRatio || 1, tall = h > w * 1.05, play = TOUCH && cur && cur.duel && !cur.menu, room = tall && TOUCH ? h * .62 : h;
+  const now = room0(), [w, h, dpr] = now; if (w < 1 || h < 1) return; laid = now.join(); const tall = h > w * 1.05, play = TOUCH && cur && cur.duel && !cur.menu, room = tall && TOUCH ? h * .62 : h;
   let s = Math.min(w / VW, room / VH) * dpr; const f = Math.floor(s); s = (f >= 3 || s - f < .2) && f >= 1 && s - f < f * .12 ? f : s; s /= dpr;
   cv.style.width = VW * s + 'px'; cv.style.height = VH * s + 'px'; stage.style.setProperty('--px', s + 'px'); stage.style.top = tall && TOUCH ? Math.max(VH * s / 2 + 8, h * .3) + 'px' : '50%';
   pad.classList.toggle('on', !!play); pz.classList.toggle('on', !!play); const bs = tall ? Math.min(74, (w - 60) / 5.4) : Math.min(74, h * .19); pad.style.setProperty('--bs', bs + 'px'); pad.style.setProperty('--big', bs * 1.2 + 'px'); pad.style.setProperty('--lift', bs * .5 + 'px'); pad.style.paddingBottom = tall ? h * .1 + 'px' : '';
@@ -1491,6 +1492,11 @@ function layout() {
   if (!play) { fingers.clear(); touchBits() }
 }
 addEventListener('resize', layout);
+/* an iPhone can name the wrong size for a moment while the screen is locked, turned or brought back, and say nothing when it is right again:
+   so measure on the way back, a few times more, and look now and then during play as well */
+const refit = () => { if (room0().join() !== laid) layout(); if (scrollX || scrollY) scrollTo(0, 0) };
+const back = () => { if (document.hidden) return; layout(); refit(); for (const ms of [120, 400, 1000, 2000]) setTimeout(refit, ms) };
+for (const k of ['pageshow', 'focus', 'orientationchange']) addEventListener(k, back); document.addEventListener('visibilitychange', back); setInterval(refit, 500);
 function tick() {
   T++; pads(); held = kb | tb | gb | tapped; tapped = 0;
   if (nextScr) { if (++wipe > 10) { swap(); wipe = -10 } return } if (wipe < 0) wipe++;
