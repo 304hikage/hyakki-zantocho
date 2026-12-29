@@ -44,6 +44,7 @@ const SND = (() => {
     step: t => noise(sfx, t, .06, .6, 500, 200), bell: t => { tone(sfx, t, 2350, .16, .055, 'triangle'); tone(sfx, t + .07, 2790, .2, .04, 'triangle') }, swing: t => noise(sfx, t, .16, .5, 1200, 5200, 1.4), raise: t => tone(sfx, t, 240, .07, .06, 'square', 420), raiseFoe: t => tone(sfx, t, 520, .09, .13, 'square', 880),
     feint: t => tone(sfx, t, 520, .07, .1, 'square', 300), miss: t => noise(sfx, t, .12, .25, 2600, 900, 2),
     deflect: (t, n, k) => { if (RING[k]) return RING[k](t, Math.min(n || 1, 8)); const f = 1500 * Math.pow(1.09, Math.min(n || 1, 8)); tone(sfx, t, f, .42, .2, 'square', f * .985); tone(sfx, t, f * 1.503, .3, .14, 'pulse'); tone(sfx, t, f * 2.76, .12, .1, 'square'); noise(sfx, t, .1, .7, 6000, 3000) },
+    jam: t => { tone(sfx, t, 470, .035, .16, 'square', 330); noise(sfx, t, .03, .45, 1700, 900, 2); tone(sfx, t + .06, 350, .05, .13, 'square', 230); noise(sfx, t + .06, .04, .35, 1100, 600, 2) },      // a loose rattle, short and dull
     block: t => { noise(sfx, t, .12, .6, 900, 300); tone(sfx, t, 330, .1, .2, 'square', 180) }, smash: t => { noise(sfx, t, .3, .9, 700, 120); tone(sfx, t, 160, .3, .35, 'square', 50) },
     clash: t => { tone(sfx, t, 1100, .35, .18, 'square', 1060); tone(sfx, t, 1370, .3, .14, 'pulse'); noise(sfx, t, .2, .7, 4000, 1500) }, bash: t => { knock(t); noise(sfx, t, .16, .8, 420, 120); tone(sfx, t, 130, .16, .35, 'triangle', 60) },
     pori: t => { noise(sfx, t, .03, .8, 3200, 1400, 2); noise(sfx, t + .045, .05, .7, 2300, 900, 2); tone(sfx, t, 420, .04, .14, 'square', 160) },

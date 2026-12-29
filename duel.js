@@ -56,7 +56,7 @@ class Duel {
   constructor(o) {
     Object.assign(this, { place: 'waste', ranks: [0, 0], alt: [false, false], me: 0 }, o);
     this.S = SIM.create(o.pa || {}, o.pb || {}, { need: o.need, endless: o.endless, end: o.end, timed: o.timed, intro: o.intro, skip: o.skip });
-    this.t = 0; this.bits = []; this.arcs = []; this.words = []; this.shake = 0; this.stage = 0; this.round = 0; this.done = false; this.seen = [-1, -1]; this.trail = []; this.hurt = 0; this.dfT = -999; this.rip = 0; this.why = null; this.gls = [-1, -1]; this.raged = 0;
+    this.t = 0; this.bits = []; this.arcs = []; this.words = []; this.shake = 0; this.stage = 0; this.round = 0; this.done = false; this.seen = [-1, -1]; this.trail = []; this.hurt = 0; this.dfT = -999; this.rip = 0; this.why = null; this.gls = [-1, -1]; this.raged = 0; this.jamT = -99; this.jamS = -1; this.jamG = 0;
   }
   get net() { return this.rb }
   /* the killing cut only plays once nobody's late button can undo it */
@@ -74,6 +74,8 @@ class Duel {
     if (S.round !== this.round) { this.round = S.round; this.stage = 0; this.bits = this.bits.filter(b => !b.stay); SND.play('taiko'); if (this.last && !this.rage) SND.music(null) }
     if (S.phase === 'intro' && Math.floor(this.introT(S)) === 42) SND.play('taiko');
     if (S.phase === 'fight' && !this.rb) this.watch(S);
+    /* the sword is knocked away and 守 is pressed: the hands pull, the sword does not come back. A picture and a sound only; the rules know nothing of it */
+    { const f = S.f[this.me], G = bits & 8; if (S.phase === 'fight' && f.st === 'stag' && f.fr > 2 && G && (!this.jamG || this.jamS !== f.sid) && this.t - this.jamT > 9) { this.jamT = this.t; this.jamS = f.sid; SND.play('jam') } this.jamG = G }
     S.f.forEach((f, i) => {           // little sounds and dust that follow from what each fighter is doing
       if (f.st === 'wind' && this.gls[i] !== f.sid && f.w - f.fr <= Math.min(f.P.gl, f.w - 2)) { this.gls[i] = f.sid; if (i !== this.me) SND.play(f.P.heavy ? 'glintR' : 'glint') }
       const id = f.sid + f.st; if (this.seen[i] === id) return; this.seen[i] = id;
@@ -165,6 +167,7 @@ class Duel {
     if (S.phase === 'over') pn = S.lose === i ? 'down0' : 'win1';
     else if (S.phase === 'end') pn = S.lose === i ? poseOf({ st: 'dead' }, 0, pt) : S.lose < 0 ? 'idle0' : pt < 96 ? 'act1' : pt < 116 ? 'win0' : pt < 126 ? 'noto0' : 'win1';
     else pn = poseOf(f, this.t, 0);
+    if (i === this.me && f.st === 'stag' && this.jamS === f.sid && S.phase === 'fight') { const j = this.t - this.jamT; if (j < 4 || j < 13 && j % 4 < 2) pn = 'stag2' }
     /* one's own way of ending it (所作): only a picture, the body in the fight stays where it is */
     const won = id === 'ronin' && !this.drill && !this.suitWay(i) && i === this.me && S.lose === 1 - i && (S.phase === 'over' || pt >= 96) && manners().on, u = S.phase === 'over' ? S.endT - 96 + S.pt : pt - 96;
     if (won) { const m = MANNER[won](u), room = Math.max(0, (dir > 0 ? f.x : VW - f.x) - 26); pn = m[0]; dy = -(m[3] || 0); if (m[1]) dir = -dir; dx = Math.min(m[2], room) * dir; if (m[2] > room) pn = 'win1'; if (!pn) { if (!mode) flourish(g, won, Math.round(f.x), GROUND, u, dir, 0); return } }
