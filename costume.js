@@ -1,7 +1,8 @@
 'use strict';
 /* なりきり: whole-body costumes. Order matches the last list in gear.js. They are drawn at the ronin's own size,
    so a costume never hides a longer reach or a bigger body. */
-const hood = (top, c, s) => ({ n: [7, top.length + 7], r: [...top, '.sccKKKKKKKKcc..', '.sccKWWWWWWWKc..', '.sccKWWKWWKWKc..', '.sccKWWKWWKWKc..', '.sccKWWWWWWWKc..', '.sscKKWWKKWKKc..', '..ssccKKKKKccc..', '...sscccccccc...'].map(r => r.replace(/s/g, s).replace(/c/g, c)) });
+/* the face in the window is the wanderer's own: FACE in dress.js, as much of it as the opening shows */
+const hood = (top, c, s) => ({ n: [7, top.length + 7], r: [...top, '.sccKKKKKKKKcc..', '.sccKLWKWWKWKc..', '.sccKLWWWWWWKc..', '.sccKLWWWWWWKc..', '.sccKLWWKKWWKc..', '.sscKKLWWWWKKc..', '..ssccKKKKKccc..', '...sscccccccc...'].map(r => r.replace(/s/g, s).replace(/c/g, c)) });
 const suit = (head, c, sh, o = {}) => ({ head, top: [c, sh], arm: [c, sh], leg: ['bare', c, sh || c, 3.6], skin: c, ...o });
 const as = (id, o = {}) => ({ ...BODY_OF[id], head: HEAD[id], k: 1, blade: 0, club: 0, spear: 0, staff: 0, ...o });
 const HEAD_KARAKURI = { n: [7, 14], eye: [[5, 7], [10, 7]], r: ['...DDD...DDD....', '..DDDDD.DDDDD...', '..DDDDDRDDDDD...', '...DDDDRDDDD....', '.DDDDDDDDDDDDD..', '.DDWWWWWWWWWDD..', 'DDWWKKWWWKKWWD..', 'DDWWKKWWWKKWWD..', 'DDWWWWWWWWWWWD..', 'DDWRWWWWWWWRWD..', 'DDWWWWRRRWWWWD..', 'DDDWWKWRWKWWDD..', '.DDDWKWWWKWDD...', '.....KWWWK......', '......LLL.......'] };
@@ -22,12 +23,12 @@ const COSTUME = [null,
   suit({ n: [7, 9], r: ['......R.........', '......L.........', '..LLLLLLLLLLL...', '..LDDDDDDDDDL...', '..LDRRDDDRRDL...', '..LDRRDDDRRDL...', '..LDDDDDDDDDL...', '..LLWKWKWKWLL...', '..LLLLLLLLLLL...', '....DDDDDDD.....'] }, L_, D_, { leg: ['bone', L_, D_, 2.4], arm: [L_, D_, 2.4], lamp: 1 }),
   suit({ n: [7, 9], r: ['...WWWWWWWW.....', '..WWWWWWWWWWW...', '.WWWKKKKKKKKWW..', '.WWKDDDDWWDDKW..', '.WWKDDDDDWWDKW..', '.WWKDDDDDDDDKW..', '.LWKDDDDDDDDKW..', '.LWWKKKKKKKKWW..', '..LWWWWWWWWWW...', '...LLWWWWWW.....'] }, W_, L_, { pack: 1, sash: R_, lamp: 1 }),
   suit({ n: [7, 10], r: ['.....RRR........', '...RRRLL........', '..RR.LLLLLL.....', '..R.LLLLLLLL....', '...LLLLLLLLLL...', '...LKKKKKKKKK...', '...LLLLWLLLLL...', '...DLKWKWKWLL...', '...DLKWKWKWL....', '....DLLLLLL.....', '.....DDLLL......'] }, L_, D_, { plate: 1, cape: 1 }),
-  suit({ n: [7, 13], r: ['WW..............', 'WWRR............', '..RRRRRR........', '...RRRRRRR......', '...RRRRRRRR.....', '..WWWWWWWWWWW...', '..WWWWWWWWWWW...', '..DLLWWWWWWW....', '..DLLWKKWWKK....', '..DLWWWWWWWWW...', '...WWWWKKWWW....', '...WWWWWWWWW....', '....WWWWWWW.....', '.....WWWWW......'] }, R_, D_, { skin: W_, leg: ['hak', R_, R_], ft: { c: D_ }, sash: K }),
+  suit({ n: [7, 13], r: ['WW..............', 'WWRR............', '..RRRRRR........', '...RRRRRRR......', '...RRRRRRRR.....', '..WWWWWWWWWWW...', '..WWWWWWWWWWW...', '..DDLLWWWWWWW...', '..DDLLWWKWWKW...', '..DLWWWWWWWWW...', '...WWWWWWKKW....', '...WWWWWWWWW....', '....WWWWWWW.....', '.....WWWWW......'] }, R_, D_, { skin: W_, leg: ['hak', R_, R_], ft: { c: D_ }, sash: K }),
   as('rokuro', { longneck: 0, neckup: 13 }), as('tsuchi'), as('rikishi', { arm: [W_, L_, 3.8] }), as('umibozu', { arm: [L_, D_, 3.6] }), as('maihime', { arm: [R_, D_, 3.4] }),
   /* 死神, a guest from over the sea. The scythe stays on the back: the hand holds the real weapon */
   suit({ n: [7, 12], r: ['.....DDDDDD.....', '...DDDDDDDDDD...', '..DDDDDDDDDDDD..', '.DDDDDKKKKKKDDD.', '.DDDDKWWWWWWKDD.', 'DDDDKWWWWWWWWKD.', 'DDDDKWKKWWKKWKD.', 'DDDDKWKRWWKRWKD.', 'DDDDKWWWKKWWWKD.', 'DDDDDKWWWWWWKDD.', '.DDDDKWKWKWKKD..', '..DDDDKKKKKKD...', '...DDDDDDDDD....'] }, D_, K, { leg: ['hak', D_, K], arm: [D_, K, 4], skin: W_, sash: R_, scythe: 1 }),
   /* 大蝦蟇 and からくり人形, in cloth and paper */
-  suit({ n: [7, 13], r: ['..DDD.....DDD...', '.DWWWD...DWWWD..', '.DWKWDLLLDWKWD..', '.LDDDLLLLLDDDL..', 'LLLLLLLLLLLLLLL.', 'LLDLLLLLLLLLDLL.', 'LRRRRRRRRRRRRRR.', 'LLKKKKKKKKKKKL..', 'LLKWWWWWWWWWKL..', 'LLKWKKWWWKKWKL..', 'LLKWWWWWWWWWKL..', '.LLKKWWKWWKKL...', '..LLLKKKKKLL....'] }, L_, D_, { belly: W_ }),
+  suit({ n: [7, 14], r: ['..DDD.....DDD...', '.DWWWD...DWWWD..', '.DWKWDLLLDWKWD..', '.LDDDLLLLLDDDL..', 'LLLLLLLLLLLLLLL.', 'LLDLLLLLLLLLDLL.', 'LRRRRRRRRRRRRRR.', 'LLKKKKKKKKKKKL..', 'LLKLLWWKWWKWKL..', 'LLKLLWWWWWWWKL..', 'LLKLLWWWWWWWKL..', 'LLKLLWWWKKWWKL..', '.LLKKLWWWWKKL...', '..LLLKKKKKLL....'] }, L_, D_, { belly: W_ }),
   suit(HEAD_KARAKURI, CHECK(R_, W_), 0, { leg: ['hak', D_, K], skin: W_, sash: K, winder: 1 }),
 ];
 
@@ -102,7 +103,7 @@ Object.assign(BODY_OF, {
 });
 /* the three of them again, for the ronin to wear: a paper box with a lid for a hood, and two disguises */
 COSTUME.push(
-  suit({ n: [11, 14], r: ['....LDDLLLLLLLLLLLDDL....', '..LLLDDLLLLLLLLLLLDDLLL..', '.LLLLDDWWWWLLLWWWWDDLLLL.', 'LLLLLDDWWKKLLLWWKKDDLLLLL', 'LLLLLDDWWKKLLLWWKKDDLLLLL', 'LLLLLDDWWWWLLLWWWWDDLLLLL', 'DDDDDDDDDDDDDDDDDDDDDDDDD', '..LDKWWKKWWKKWWKKWWKKDL..', '..LDKKKKKKKKKKKKKKKKKDL..', '..LDKKKKWWWWWWWWWKKKKDL..', '..LDKKKKWWWKWWWKWKKKKDL..', '..LDKKKKWWWKWWWKWKKKKDL..', '..LDKKKKWWWWWWWWWKKKKDL..', '..LDKKKKKWWWWWWWKKKKKDL..', '..LDKKKKKKKKKKKKKKKKKDL..', '..LDDDDDDDDDDDDDDDDDDDL..'] }, L_, D_, { crate: 1, own: 1, arm: [W_, L_, 2.8], skin: W_, leg: ['bare', W_, L_, 3] }),
+  suit({ n: [11, 14], r: ['....LDDLLLLLLLLLLLDDL....', '..LLLDDLLLLLLLLLLLDDLLL..', '.LLLLDDWWWWLLLWWWWDDLLLL.', 'LLLLLDDWWKKLLLWWKKDDLLLLL', 'LLLLLDDWWKKLLLWWKKDDLLLLL', 'LLLLLDDWWWWLLLWWWWDDLLLLL', 'DDDDDDDDDDDDDDDDDDDDDDDDD', '..LDKWWKKWWKKWWKKWWKKDL..', '..LDKKKKKKKKKKKKKKKKKDL..', '..LDKKKKLLWKWWKWWKKKKDL..', '..LDKKKKLLWWWWWWWKKKKDL..', '..LDKKKKLLWWWWWWWKKKKDL..', '..LDKKKKLLWWKKWWWKKKKDL..', '..LDKKKKKLWWWWWWKKKKKDL..', '..LDKKKKKKKKKKKKKKKKKDL..', '..LDDDDDDDDDDDDDDDDDDDL..'] }, L_, D_, { crate: 1, own: 1, arm: [W_, L_, 2.8], skin: W_, leg: ['bare', W_, L_, 3] }),
   as('tsukumo', { abacus: 1 }), as('ofumi'),
   /* 目吉 of the 賭場: his robe thrown open over bleached cloth */
   suit({ n: [7, 16], r: ['....LWWWWWWW....', '..LWWWWWWWWWWW..', '.LWWWWWWWWWWWWW.', 'RRWRRRWRRRWRRRW.', 'RRRRWRRRWRRRWRR.', 'R.LWWWKKKKKWWWW.', 'RRLWWKWWRWWKWWW.', 'R.LWWKWRRRWKWWW.', '..LWWKWWRWWKWWW.', '.LLWWWKKKKKWWWW.', 'LLLWWWWWWWWWWWW.', 'LLLWKKKWWWKKKWW.', '.LLWWWKWWWKWWWW.', '.LLWWWWWWWWWWWW.', '..LLWWWWKKKKWW..', '...LLWWWWWWWW...', '.....LLWWW......'] }, D_, K, { top: [(x, y) => x > 1 ? md(y, 3) ? W_ : L_ : DICE(x, y), 0], arm: [W_, L_, 3.2], skin: W_, leg: ['hak', D_, D_], sash: R_ }));
