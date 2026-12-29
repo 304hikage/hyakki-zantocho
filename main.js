@@ -205,7 +205,7 @@ let cur = null, nextScr = null, wipe = 0, T = 0;
 function go(s) { nextScr = s; wipe = 1 }
 function swap() { holding = null; cur = nextScr; nextScr = null; T = 0; hits = []; if (cur.enter) cur.enter(); SND.air(airOf(cur.duel)); layout() }
 /* what is to be heard at a place besides the fight itself */
-const airOf = d => { if (!d || !d.place) return ''; const [n, w] = d.place.split('#'); return [w === 'rain' || w === 'sun' || w === 'storm' || w === 'snow' ? w : n === 'snow' ? 'snow' : '', n === 'river' ? 'river' : ''].filter(Boolean).join('+') };
+const airOf = d => { if (!d || !d.place) return ''; const [n, w] = d.place.split('#'); return [w === 'rain' || w === 'sun' || w === 'storm' || w === 'snow' ? w : n === 'snow' ? 'snow' : '', n === 'river' ? 'river' : '', n === 'castle' && (!w || w === 'night') ? 'fire' : '', (w === 'night' || w === 'lamp' || !w && d.view === 'moon') && !/^(snow|castle|dojo)$/.test(n) ? 'night' : ''].filter(Boolean).join('+') };
 function press(k) {
   if (!cur || !k || nextScr) return;
   if (cur.duel && !cur.menu) { if (k === 'pause' || k === 'back' && !(kb & 16) && !(gb & 16)) pause(); return }
@@ -250,6 +250,8 @@ const Logo = { enter() { SND.music(null) }, tick() { if (T === 24) SND.play('log
 } };
 
 /* ---------- title ---------- */
+/* the ronin before the setting sun: there his red scarf is drawn longer and shaded, or it would melt into the red behind it */
+const sunlit = (pose, t, mode = 0) => { AGAINST = 1; try { return sprite('ronin', pose, Math.floor(t / 9) % 4, 1, 0, 0, mode) } finally { AGAINST = 0 } };
 function titleArt(g, t, big, dx = 0) {
   rect(g, K, 0, 0, VW, VH); const at = dx ? 'side' : 'c'; if (!titleArt[at]) { const c = mk(VW, VH), q = c.getContext('2d'); shade(q, 0, 60, VW, VH, (x, y) => (y - 60) / 120 * .36); discB(q, R_, 160, 104, 54, j => j > 14 && (j - 14) % 8 < Math.min(4, (j - 8) / 8)); if (!dx) { shade(q, 0, 48, VW, VH, (x, y) => (y - 60) / 120 * .36); discB(q, R_, 160, 140, 56, j => j > -26 && (j + 26) % 8 < Math.min(4, (j + 32) / 8)) }      // low and wide, half behind the hill: its top stays clear of the letters over it
      ridge(q, D_, 146, 5, 23, VH); polyB(q, K, [[0, 164], [70, 152], [128, 141], [192, 141], [250, 153], [320, 163], [320, 180], [0, 180]]);
@@ -257,7 +259,7 @@ function titleArt(g, t, big, dx = 0) {
     const H = x => x < 70 ? 164 - x * .171 : x < 128 ? 152 - (x - 70) * .19 : x < 192 ? 141 : x < 250 ? 141 + (x - 192) * .207 : 153 + (x - 250) * .143, r = seeded(31); for (let i = 0; i < 90; i++) { const x = r() * 318, h = 2 + r() * 5, l = r() * 3; if (x > 134 && x < 184) continue; for (let v = 0; v < h; v++) rect(q, K, x + l * (v / h) ** 2, H(x) - v, 1, 1); if (i % 6 === 0) { rect(q, K, x + l, H(x) - h - 4, 1, 5); rect(q, L_, x + l + 1, H(x) - h - 5, 1, 3) } }      // pampas grass on the hill, none where he stands
     titleArt[at] = c }
   g.drawImage(titleArt[at], dx, 0); for (let i = 0; i < 16; i++) { const x = (i * 53 - t * (.3 + i % 3 * .15) + 9600) % 340 - 10, y = (i * 37 + t * .22) % 178; rect(g, i % 4 ? D_ : R_, x, y, 2, 1) }
-  if (big) { const s = sprite('ronin', 'win0', Math.floor(t / 9) % 4, 1, 0); for (const [x, y] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) { const k = sprite('ronin', 'win0', Math.floor(t / 9) % 4, 1, 0, 0, 1); g.drawImage(k.c, 160 - k.ox + x, 142 - k.oy + y) } g.drawImage(s.c, 160 - s.ox, 142 - s.oy) }
+  if (big) { const s = sunlit('win0', t); for (const [x, y] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) { const k = sunlit('win0', t, 1); g.drawImage(k.c, 160 - k.ox + x, 142 - k.oy + y) } g.drawImage(s.c, 160 - s.ox, 142 - s.oy) }
 }
 /* ---------- the opening film ---------- */
 /* six silent pictures between the maker's logo and the title. Every still part is painted once, before the first frame.
@@ -305,8 +307,18 @@ const Movie = (() => {
   const monk = n => kept('monk' + n, q => { const b = new Pix(VW, VH); b.disc(160, 75, 7.5, K); b.cap(160, 82, 160, 90, 4, 9, K); b.poly([[150, 86], [170, 86], [180, 108], [188, 117], [132, 117], [140, 108]], K); b.line(158, 80, 162, 80, K, 1); const c = b.canvas(); q.drawImage(c, 0, 0);
     rect(q, W_, 152, 74, 1, 5); rect(q, W_, 141, 104, 1, 6); rect(q, W_, 146, 93, 1, 7); q.globalCompositeOperation = 'destination-out'; for (let y = 60; y < 120; y++) for (let x = 120; x < 200; x++) if (dith(x, y) < n / 8) q.fillRect(x, y, 1, 1) });
   const master = (g, pose, x, y) => { const s = sprite('ronin', pose, 0, 1, 0, 0, 1, [0, 5, 0, 0, 9, 0, 0]); g.drawImage(s.c, x - s.ox, y - s.oy) };
-  /* who leaps out, where to, and when: outlines only */
-  const FLED = [['tengu', -96, -74, 0], ['kitsune', 104, -22, 8], ['neko', -120, -14, 16], ['karakasa', 62, -82, 26], ['oni', -58, -30, 36], ['kappa', 134, -52, 46], ['rokuro', -140, -46, 58], ['gasha', 44, -36, 70], ['yuki', -20, -88, 82], ['shinobi', 126, -84, 94]];
+  /* who leaps out, in which stance (the one whose shadow tells who it is), the place in the air where each is seen, and when. Four are in the air at a time, one to a corner */
+  const FLED = [['tengu', 'idle0', 96, 80], ['oni', 'idle0', 250, 125], ['karakasa', 'act0', 206, 86], ['kitsune', 'act0', 58, 124], ['kappa', 'idle0', 104, 80], ['rokuro', 'act0', 254, 124], ['neko', 'idle0', 220, 78], ['gasha', 'act0', 58, 124], ['yuki', 'idle0', 100, 80], ['shinobi', 'act0', 254, 124]].map((a, i) => [...a, i * 16]), AIR = 64;
+  /* a shadow with a thin light edge, and only the palest marks of the face and dress left inside it */
+  const shadowed = (id, pose, wv, dir) => { const key = 'fled' + id + pose + wv + dir; if (KEPT[key]) return KEPT[key]; const s = sprite(id, pose, wv, dir, 0, 0), w = s.c.width, h = s.c.height, c = mk(w + 2, h + 2), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(s.c, 1, 1);
+    const im = g.getImageData(0, 0, w + 2, h + 2), a = im.data, src = a.slice(), rgb = k => [1, 3, 5].map(i => parseInt(PAL[k].slice(i, i + 2), 16)), pale = rgb(W_), set = (i, k) => { const q = rgb(k); a[i] = q[0]; a[i + 1] = q[1]; a[i + 2] = q[2]; a[i + 3] = 255 }, W = (w + 2) * 4;
+    for (let i = 0; i < a.length; i += 4) if (src[i + 3]) set(i, src[i] === pale[0] && src[i + 1] === pale[1] ? D_ : K); else if (src[i - 1] || src[i + 7] || src[i - W + 3] || src[i + W + 3]) set(i, L_);
+    g.putImageData(im, 0, 0); return KEPT[key] = { c, ox: s.ox + 1, oy: s.oy + 1 } };
+  /* up out of the pages, over to its place, a moment there, and away past the edge of the picture */
+  const way = (px, py, u) => { const s = Math.sign(px - 160), k = [[0, 160, 176], [.24, 160 + s * 12, 106], [.44, px, py], [.74, px + s * 8, py], [1, 160 + s * 230, py < 100 ? py - 30 : py - 6]]; let i = 0; while (i < 3 && u > k[i + 1][0]) i++; const [a, b] = [k[i], k[i + 1]], n = b[0] - a[0], v = (u - a[0]) / n, tan = (j, d) => { const p = k[Math.max(0, j - 1)], q = k[Math.min(4, j + 1)]; return (q[d] - p[d]) / (q[0] - p[0]) * n };
+    return [1, 2].map(d => (2 * v ** 3 - 3 * v * v + 1) * a[d] + (v ** 3 - 2 * v * v + v) * tan(i, d) + (3 * v * v - 2 * v ** 3) * b[d] + (v ** 3 - v * v) * tan(i + 1, d)) };
+  /* the same flight out of the other book, in 兄弟子の答え */
+  FILM.flee = (g, u, t, j = 0) => { for (const [id, pose, px, py, at] of FLED) { const v = (u - at) / AIR; if (v <= 0 || v >= 1) continue; const [x, y] = way(px, py, v), s = shadowed(id, pose, Math.floor(t / 7) % 4, px > 160 ? 1 : -1); g.save(); if (v < .24) { g.beginPath(); g.rect(0, 0, VW, 112); g.rect(128 + j, 112, 64, 14); g.clip() } g.drawImage(s.c, Math.round(x) - s.ox, Math.round(y) - s.oy); g.restore() } };
   const hill = x => x < 0 ? 164 - x * .17 : x < 70 ? 164 - x * 12 / 70 : x < 128 ? 152 - (x - 70) * 11 / 58 : 141;
   const shots = [
     (g, t) => {
@@ -323,12 +335,12 @@ const Movie = (() => {
     (g, t) => {
       const o = t - 44, j = OPT.calm ? 0 : o < 0 ? (t % 4 < 2 ? 1 : -1) * (t > 14 ? 1 : 0) : o < 26 ? (o % 4 < 2 ? 2 : -2) : 0; if (o < 0) { rect(g, K, 0, 0, VW, VH); rect(g, K, 118 + j, 86, 84, 34); rect(g, D_, 124 + j, 100, 72, 12); const lit = lim((t - 22) / 22); for (let k = 0; k < 9; k++) { const l = lit * (14 + k * 13 % 22); rect(g, R_, 128 + k * 8 + j, 99 - l, 1, l) } rect(g, L_, 124 + j, 109, 72, 2); rect(g, W_, 146 + j, 102, 28, 5); if (t < 26) rect(g, R_, 158 + j, 99, 4, 14); else { rect(g, R_, 152 + j - (t - 26), 104 + (t - 26) * .5, 5, 2); rect(g, R_, 164 + j + (t - 26), 102 + (t - 26) * .6, 5, 2) } return }
       g.drawImage(bg[3](), j, 0); for (let i = 0; i < 24; i++) { const u = lim((o - i * 5) / 60); if (u <= 0 || u >= 1) continue; const a = -Math.PI * (.08 + i * 7 % 24 / 24 * .84), r = u * 210; text(g, NAMES[i], 160 + Math.cos(a) * r, 112 + Math.sin(a) * r * .7, i % 3 ? W_ : K, { a: .5 }) }
-      for (const [id, dx, dy, at] of FLED) { const u = lim((o - 18 - at) / 90); if (u <= 0 || u >= 1) continue; const e = 1 - (1 - u) * (1 - u), s = sprite(id, u < .5 ? 'act0' : 'walk1', Math.floor(t / 5) % 4, dx > 0 ? 1 : -1, 0, 0, 1), x = 160 + dx * e * 1.5, y = 128 + dy * e * 1.1 - Math.sin(u * Math.PI) * 14; g.drawImage(s.c, x - s.ox, y - s.oy); for (let k = 1; k < 7; k++) rect(g, K, x - dx * k * .055, y - 24 - dy * k * .05 + k * 3 % 7, 7 - k, 2) }
+      FILM.flee(g, o - 18, t, j);
       book(g, 160 + j, 126, 34, o > 130);
     },
     (g, t) => { g.drawImage(bg[4](), 0, 0); for (const [i, x] of [[0, 146], [1, 176]]) { const u = lim((t - 70 - i * 34) / 16); if (u > 0) charm(g, x, 86 + i * 5 - (1 - u) * (1 - u) * 90) } const s = (t - 176) / 34; if (s > 0 && s < 1) for (let k = -3; k < 4; k++) { const x = 100 + s * 140, y = 100 - s * 44; rect(g, W_, x + k, y, 1, 1); rect(g, W_, x, y + k, 1, 1) } },
     (g, t) => {      // the hill of the title. He walks up to his place, and stays
-      titleArt(g, t, 0); const x = Math.min(160, -26 + t * .62), go = x < 160, s = sprite('ronin', go ? 'road' + Math.floor(t / 8) % 4 : 'win0', Math.floor(t / 9) % 4, 1, 0); g.drawImage(s.c, Math.round(x) - s.ox, Math.round(hill(x)) + 1 - s.oy);
+      titleArt(g, t, 0); const x = Math.min(160, -26 + t * .62), go = x < 160, s = sunlit(go ? 'road' + Math.floor(t / 8) % 4 : 'win0', t); g.drawImage(s.c, Math.round(x) - s.ox, Math.round(hill(x)) + 1 - s.oy);
     },
   ];
   /* what is heard, and when: [picture, frame, sound] */
@@ -352,14 +364,16 @@ const Movie = (() => {
   };
 })();
 
+const TITLE = [['百', 36, 12, [0.93, 1]], ['鬼', 85, 17, [0.957, 0.839]], ['斬', 140, 16, [0.835, 0.882]], ['刀', 190, 10, [0.957, 1.015]], ['帖', 238, 14, [0.943, 0.908]]];      // five letters of one size: the ink of each fills a square of 46 by 47, all on one line
+const READING = [['ひ', 65, 66, [.74, .8]], ['ゃ', 82, 70, [.92, .8]], ['っ', 98, 70, [.89, .8]], ['き', 113, 67, [.8, .71]], ['ざ', 145, 68, [.74, .65]], ['ん', 161, 66, [.8, .8]], ['と', 176, 66, [.83, .77]], ['う', 193, 67, [.86, .71]], ['ち', 210, 67, [.77, .71]], ['ょ', 225, 70, [.89, .71]], ['う', 241, 67, [.86, .71]]];      // each letter fills the very box the printed one did
 const Title = {
   t0: 0,      // how long the hill has been on screen already, when the film leads here
   enter() { SND.music('title') }, tick() { if (T === 31) SND.play('cut') },
   draw(g) {
     titleArt(g, T + this.t0, 1); const w = Math.min(1, T / 26), cut = Math.max(0, Math.min(1, (T - 34) / 6));
-    g.save(); g.beginPath(); g.rect(160 - 128 * w, 0, 256 * w, 80); g.clip(); text(g, '百鬼斬刀帖', 160, 14, W_, { a: .5, z: 3, e: K }); g.restore();
+    g.save(); g.beginPath(); g.rect(160 - 146 * w, 0, 292 * w, 80); g.clip(); brush(g, TITLE); g.restore();
     if (cut > 0) for (let i = 0; i < 268 * cut; i++) { const h = Math.max(1, Math.sin(i / 268 * Math.PI) * 4); rect(g, R_, 26 + i, 52 - i * .1 - h / 2, 1, h) }
-    if (T > 40) text(g, 'ひゃっき　ざんとうちょう', 160, 66, W_, { a: .5, e: K });
+    if (T > 40) brush(g, READING);
     if (T > 50 && T % 60 < 40) text(g, TOUCH ? 'TAP TO START' : 'PUSH ENTER KEY', 160, 160, W_, { a: .5, f: EN, e: K });
     if (SAVE.best && T > 40) text(g, 'HI ' + String(SAVE.best).padStart(3, '0'), 314, 4, W_, { a: 1, f: EN });
   },
@@ -834,8 +848,54 @@ function tryOut(rec) {
     go(Smithy({ say, n, pay, first, gifts, top, best: o.best }));
   }), s = duelScreen(d, 'kaji'), on = s.enter; s.enter = () => { on.call(s); SND.fury() }; s.leave = () => d.finish(); go(s);
 }
+/* 矢弾き at a glance, small, in the free strip of its menu: 一徹's doll shoots, the ronin turns the arrow aside. F: the ground, k: 1, or .55 when a third line of the menu leaves less room */
+const rangeBits = new Map();
+function rangeArt(g, F, k, t) {
+  const bit = (key, ox, oy, w, h, f) => { key += k; let c = rangeBits.get(key); if (!c) { const b = new Pix(w, h, ox, oy); f(b, (fn, c, z, a) => b.part(fn, c, z || 0, a || .34)); rangeBits.set(key, c = b.canvas()) } return c }, m = (...p) => p.map(([x, y]) => [x * k, y * k]), big = k === 1;
+  const back = bit('yard', 0, 0, VW, VH, b => { const top = F - 39 * k; for (let y = Math.round(top); y < F; y++) for (let x = 137; x < 316; x++) { const v = Math.min(1, (x - 137) / 16, (316 - x) / 12) * (.2 + .34 * (x - 104) / 212); if ((x - 104) % 18 && v > dith(x, y)) b.set(x, y, D_) } b.line(140, top + 5 * k, 312, top + 5 * k, K); for (let x = 104; x < 316; x++) b.set(x, F, L_); for (const [x, y, n] of [[122, 3, 5], [176, 2, 4], [214, 3, 7], [262, 2, 5], [304, 3, 4]]) b.line(x, F + 1, x + n, F + 1, D_) });
+  g.drawImage(back, 0, 0);
+  const RX = 151, DX = 288, u = t % 190, AIM = 58, HIT = 92, st = u < 14 ? 0 : u < 34 ? 1 : u < AIM ? 2 : u < 150 ? 3 : 0, met = u >= HIT - 2 && u < HIT + 26 ? 1 : 0;
+  /* a straw bundle behind him, two arrows already stopped */
+  g.drawImage(bit('straw', 14, 44, 28, 48, (b, P) => { P(t => t.poly(m([-7, -27], [7, -27], [8, 0], [-8, 0]), 9), L_, D_); for (const y of [-6, -14, -22]) b.line(-8 * k, y * k, 8 * k, y * k, y === -14 ? R_ : W_) }), 125 - 14, F - 44);
+  const stuck = (x, l) => { for (let i = 0; i < l; i++) rect(g, i > l - 4 ? i % 2 ? R_ : W_ : W_, x + i * .5, F - 1 - i, 1, 1) }; stuck(190, 12 * k + 3); stuck(203, 10 * k + 2);
+  g.drawImage(bit('man' + met, 34, 50, 68, 56, (b, P) => {
+    P(t => t.poly(m([-4, -27], [-10, -26], [-17, -28], [-22, -24], [-16, -23], [-10, -22], [-3, -23]), 9), R_);
+    P(t => { t.cap(-7 * k, -1.4, -4 * k, -1.4, 1.5 * k, 1.5 * k, 9); t.cap(7 * k, -1.4, 10 * k, -1.4, 1.5 * k, 1.5 * k, 9) }, W_);
+    P(t => t.poly(m([-5, -17], [5, -17], [12, -3], [4, -3], [1, -9], [-2, -3], [-10, -3]), 9), D_); if (big) { b.line(-3, -14, -6, -4, K); b.line(4, -14, 8, -4, K) }
+    P(t => t.poly(m([-5, -27], [4, -27], [6, -16], [-5, -16]), 9), W_, L_); b.line(-5 * k, -16 * k, 5 * k, -16 * k, R_);
+    P(t => t.cap(1 * k, -31 * k, 2 * k, -30 * k, 4 * k, 4 * k, 9), W_, L_); b.line(2 * k, -31 * k, 5 * k, -31 * k, K); P(t => t.poly(m([1, -41], [11, -33], [-10, -33]), 9), W_, L_, .4);
+    b.part(t => t.cap(-3 * k, -26 * k, 4 * k, -26 * k, 1.7 * k, 1.7 * k, 9), R_);
+    const h = met ? [10, -25] : [10, -18], e = met ? [27, -39] : [22, -36]; P(t => t.cap(1 * k, -24 * k, h[0] * k, h[1] * k, 2.4 * k, 1.8 * k, 9), W_, L_); b.part(t => t.line(h[0] * k, h[1] * k, e[0] * k, e[1] * k, 9, big ? .8 : .5), W_); b.line((h[0] - 2) * k, (h[1] - 2) * k, (h[0] + 3) * k, (h[1] + 1) * k, R_) }), RX - 34, F - 50);
+  g.drawImage(bit('doll' + st, 38, 50, 64, 56, (b, P) => {
+    const pull = [2, 6, 11, 0][st], H = [-15, -22], S = [H[0] + 5 + pull, -22];
+    P(t => t.poly(m([-11, -12], [12, -12], [13, -3], [-12, -3]), 9), D_, K, .1); b.line(-10 * k, -10 * k, 11 * k, -10 * k, R_); for (const x of [-7, 8]) { P(t => t.disc(x * k, -3 * k, 3.2 * k, 9), L_); b.set(x * k, -3 * k, K) }
+    P(t => t.poly(m([-5, -27], [6, -27], [9, -13], [-7, -13]), 9), big ? CHECK(R_, W_) : R_);
+    P(t => t.cap(1 * k, -33 * k, 1 * k, -32 * k, 5.2 * k, 5 * k, 9), W_); P(t => { t.poly(m([-4, -37], [0, -40], [5, -39], [7, -33], [5, -29], [3, -35]), 9); t.cap(3 * k, -40 * k, 4 * k, -43 * k, 1.5 * k, 1.2 * k, 9) }, D_); b.set(-3 * k, -32 * k, K); if (big) { b.set(-3, -33, K); b.set(0, -32, K); b.set(0, -33, K); b.set(-2, -29, R_) }
+    P(t => t.cap(4 * k, -25 * k, S[0] * k, S[1] * k, 2 * k, 1.6 * k, 9), R_);
+    const at = v => [(H[0] - 1 + v * v * (4 + pull * .4)) * k, (H[1] + v * 15) * k]; for (const [c, w] of [[K, 1.5], [L_, .5]]) for (let i = -8; i < 8; i++) b.line(...at(i / 8), ...at((i + 1) / 8), c, w); const nock = st === 3 ? [at(1)[0], S[1] * k] : m(S)[0]; for (const i of [-1, 1]) b.line(...at(i), ...nock, W_);
+    P(t => t.cap(-1 * k, -24 * k, H[0] * k, H[1] * k, 2 * k, 1.5 * k, 9), R_); b.part(t => t.disc(H[0] * k, H[1] * k, 1.4 * k, 9), W_);
+    if (st < 3) { const x0 = S[0] * k, y = Math.round(S[1] * k); b.line(x0 - 20 * k, y - 1, x0, y - 1, K); b.line(x0 - 20 * k, y + 1, x0, y + 1, K); b.line(x0 - 20 * k, y, x0, y, W_); b.set(x0, y, R_); b.set(x0 - 2, y, R_) } }), DX - 38, F - 50);
+  /* the arrow: away from the bow, met by the blade, up and over, and down among the others */
+  const Y = F - 22 * k, n = Math.round(18 * k), dart = (x, y, a, b) => { for (let i = -1; i <= n + 1; i++) rect(g, K, Math.round(x - a * i) - 1, Math.round(y - b * i) - 1, 3, 3); for (let i = 0; i <= n; i++) rect(g, i > n - 5 && i % 2 ? R_ : W_, Math.round(x - a * i), Math.round(y - b * i), 1, 1); rect(g, W_, Math.round(x - a) - (big ? 1 : 0), Math.round(y - b) - (big ? 1 : 0), big ? 3 : 2, big ? 3 : 2) };
+  const X0 = DX - 34 * k, X1 = RX + 20 * k + 1; if (u >= AIM && u < HIT) { const v = (u - AIM) / (HIT - AIM), x = X0 + (X1 - X0) * v; dart(x, Y - 6 * k * v, -1, 0); for (const [d, l] of [[-3, 10], [3, 7]]) if (v > .15) rect(g, L_, x + n + 6, Y - 6 * k * v + d * k, l * k * 1.6, 1) }
+  if (u >= HIT && u < HIT + 34) { const v = (u - HIT) / 34, x = X1 + (190 - X1) * v, y = Y - 6 * k - Math.sin(v * Math.PI) * 9 * k + 22 * k * v * v, a = -Math.PI + v * (Math.PI * 1.5 + 1.1); dart(x, Math.min(F - 2, y), Math.cos(a), Math.sin(a)) }
+  if (u >= HIT && u < HIT + 9) { const r = (9 - (u - HIT)) * k, x = X1 + 1, y = Y - 6 * k; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + .2, l = i % 2 ? r * .7 : r; for (let j = 2; j < l + 2; j++) rect(g, i % 2 ? R_ : W_, x + Math.cos(a) * j, y + Math.sin(a) * j, 1, 1) } }
+}
+/* what is left after 百人斬り: a still field under the sun, one sword standing in it for every foe that was cut down */
+function swordField(g, n, down) {
+  const c = swordField[n] || (swordField[n] = (() => { const b = new Pix(VW, VH), r = seeded(41), near = [212, 101, 226, 28, 240, 112, 254, 14, 268, 38, 282, 6, 296, 219, 310, 233, 20, 247, 261, 275, 289, 303];
+    for (let x = 0; x < VW; x++) { const e = Math.abs(x - 160), h = 5 + 3 * Math.sin(x / 23 + 1) + 2 * Math.sin(x / 9); for (let y = Math.round(84 - Math.max(1, h)); y < 85; y++) b.set(x, y, D_) } 
+    const sword = (x, y, h, c, lean, fine) => { x = Math.round(x); h = Math.round(h); const n = Math.round(h * .62), at = j => x + Math.round(lean * j / h);      // point down in the earth: blade, guard, wrapped hilt
+      if (!fine) { for (let j = 0; j < h; j++) b.set(at(j), y - j, c === K ? K : j < n ? c : D_); for (const i of [-1, 1]) b.set(at(n) + i, y - n, c); return }
+      for (let j = 0; j < h + 1; j++) for (const i of [-1, 2]) b.set(at(j) + i, y - j, K); for (let j = 0; j < h; j++) { b.set(at(j), y - j, j < n ? W_ : j % 3 ? L_ : D_); b.set(at(j) + 1, y - j, j < n ? L_ : j % 3 ? D_ : L_) } for (let i = -2; i < 4; i++) { b.set(at(n) + i, y - n, R_); b.set(at(n) + i, y - n - 1, K); b.set(at(n) + i, y - n + 1, i === 0 ? W_ : i === 1 ? L_ : K) } b.set(at(h), y - h, K); b.set(at(h) + 1, y - h, K) };
+    const side = i => { const v = r() * 108; return i % 2 ? 6 + v : 206 + v }; let i; for (i = Math.min(n, 130) - 1; i >= 58; i--) sword(side(i), 80, 7 + r() * 2, K, r() * 2 - 1); for (i = Math.min(n, 58) - 1; i >= near.length; i--) sword(side(i), 83, 11 + r() * 3, L_, r() * 3 - 1.5);
+    for (i = Math.min(n, near.length) - 1; i >= 0; i--) sword(near[i], 86, 23 + r() * 5, W_, r() * 5 - 2.5, 1);
+    for (let x = 0; x < VW; x++) { b.set(x, 85, L_); for (let y = 86; y < 89; y++) b.set(x, y, K); if (r() < .3) b.line(x, 85, x + r() * 2, 83 - r() * 2, D_) } return b.canvas() })());
+  g.drawImage(c, 0, 0);
+  for (const G of [SAVE.eq, [0, ...SAVE.eq.slice(1)], PLAIN]) { const s = sprite('ronin', down ? 'kneel0' : 'win0', Math.floor(T / 9) % 4, 1, 0, 0, 0, G), q = boxOf(s); if ((q[1] - q[0] > 84 || q[2] < -66) && G !== PLAIN) continue; g.save(); g.beginPath(); g.rect(0, 0, VW, 87); g.clip(); g.drawImage(s.c, Math.max(4 - q[0], Math.min(118 - q[1], 72)) - s.ox, 86 - s.oy); g.restore(); break }
+}
 const TryOut = () => { const o = range(), s = menuScreen('矢弾き', [{ t: '始める　十文', go: () => tryOut(0) }, ...(o.clear ? [{ t: '記録に挑む　十文', go: () => tryOut(1) }] : []), { t: 'もどる', go: () => go(Smithy()) }], () => go(Smithy()), g => {
-  coins(g, 128, 14); text(g, SAVE.mon + '文', 138, 6, W_); RANGE.forEach(([n, p], i) => { const y = 36 + i * 22, on = o.best >= n; rect(g, on ? R_ : D_, 12, y, 60, 19); text(g, kan(n) + '本', 42, y + 1, W_, { a: .5 }); text(g, p + '文', 134, y + 1, on ? W_ : L_, { a: 1 }) });
+  rangeArt(g, 129, o.clear ? .55 : 1, T); coins(g, 128, 14); text(g, SAVE.mon + '文', 138, 6, W_); RANGE.forEach(([n, p], i) => { const y = 36 + i * 22, on = o.best >= n; rect(g, on ? R_ : D_, 12, y, 60, 19); text(g, kan(n) + '本', 42, y + 1, W_, { a: .5 }); text(g, p + '文', 134, y + 1, on ? W_ : L_, { a: 1 }) });
   text(g, '最高　' + o.best + '本', 12, 108, W_); text(g, o.paid < RANGE_DAY ? '今日　文が出るのは　あと' + kan(RANGE_DAY - o.paid) + '回' : '今日の文は　もう　出ない', 12, 132, o.paid < RANGE_DAY ? L_ : R_); text(g, o.clear ? '記録に挑むと　矢は　止まらない。' : (o.best < 10 ? '十本　防ぐと　折れ矢の　飾り。' : o.best < 20 ? '二十本　防ぐと　矢羽根の　飾り。' : '三十本　防ぐと　一徹が　衣をくれる。'), 12, 154, L_) }, { x: 164, y: 38, w: 150, dy: 24 }); s.enter = () => SND.music('kaji'); return s };
 function Forging() {
   const own = forge(), at = [0, SAVE.eq[7] >> 2 & 3, SAVE.eq[7] >> 4 & 3], code = () => at[1] << 2 | at[2] << 4, full = () => { const q = SAVE.eq; return code() | HUE(isSword(q) ? q : [0]) }; let said = isSword(SAVE.eq) ? ['切れ味は　変わらぬ。', '見た目だけを　打ち直す。'] : ['槍や扇には　つけられぬ。', '刀と　二刀流で　映える。'];
@@ -1342,7 +1402,7 @@ const StreakHow = () => Rules('百人斬りとは', STREAKHOW, 3, StreakMenu);
 const StreakMenu = () => { const s = menuScreen('百人斬り', [{ t: '百人斬りを始める', go: () => streak(0) }, { t: '順位表を見る', go: () => { streak.run = null; go(Ranks()) } }, { t: '百人斬りとは', go: () => go(StreakHow()) }], () => go(Home()), (g, m) => {
   discB(g, R_, 250, 84, 34); const q = sprite('ronin', 'idle' + Math.floor(T / 26) % 2, Math.floor(T / 9) % 4, 1, 0, 0, 0, SAVE.eq); g.drawImage(q.c, 250 - q.ox, 124 - q.oy); rect(g, L_, 200, 125, 104, 1); text(g, SAVE.best ? '最高　' + SAVE.best + '人' : '記録なし', 252, 130, W_, { a: .5 });
   text(g, ['札二枚で　何人　斬れるか。', '強い者　上から　十人。', '決まりを　読む。'][m.sel], 12, 158, L_) }, { x: 24, y: 48, w: 156, dy: 29 }); s.enter = () => SND.music('title'); return s };
-const StreakEnd = (k, rec, fell) => { const got = streak.got || [], s = menuScreen(null, [{ t: 'もう一度', go: () => streak(0) }, { t: '順位表', go: () => go(Ranks()) }], () => go(StreakMenu()), g => { discB(g, R_, 160, got.length ? 54 : 50, got.length ? 33 : 38); if (got.length) { const nm = got.join('と'), w = nm.length > 6 ? got.length > 1 ? got.length + 'つの品' : '新しい品' : nm; text(g, w + 'を　六文屋が仕入れた', w.length > 3 ? 131 : 160, 2, W_, { a: .5, e: K }) } text(g, String(k), 160, 18, W_, { a: .5, z: 3, e: K }); text(g, '人斬り', 160, 64, W_, { a: .5, e: K }); if (fell) { text(g, reasonOf(fell.id, fell.e), 160, 106, W_, { a: .5 }); if (fell.e) drawTip(g, tipOf(fell.id, fell.e), 123) } text(g, (rec ? '新記録' : '最高　' + SAVE.best + '人') + '　＋' + payStreak(k) + '文' + (k && place() < 10 ? '　' + placeName(place()) : ''), 160, 88, rec ? R_ : L_, { a: .5 }) }, { x: 124, y: 142, w: 84, dy: 19, wait: 40 }); s.enter = () => { SND.music(null); SND.play(rec ? 'win' : 'lose') }; return s };
+const StreakEnd = (k, rec, fell) => { const got = streak.got || [], s = menuScreen(null, [{ t: 'もう一度', go: () => streak(0) }, { t: '順位表', go: () => go(Ranks()) }], () => go(StreakMenu()), g => { swordField(g, k, !!fell); discB(g, R_, 160, got.length ? 54 : 50, got.length ? 33 : 38); if (got.length) { const nm = got.join('と'), w = nm.length > 6 ? got.length > 1 ? got.length + 'つの品' : '新しい品' : nm; text(g, w + 'を　六文屋が仕入れた', w.length > 3 ? 131 : 160, 2, W_, { a: .5, e: K }) } text(g, String(k), 160, 18, W_, { a: .5, z: 3, e: K }); text(g, '人斬り', 160, 64, W_, { a: .5, e: K }); if (fell) { text(g, reasonOf(fell.id, fell.e), 160, 106, W_, { a: .5 }); if (fell.e) drawTip(g, tipOf(fell.id, fell.e), 123) } text(g, (rec ? '新記録' : '最高　' + SAVE.best + '人') + '　＋' + payStreak(k) + '文' + (k && place() < 10 ? '　' + placeName(place()) : ''), 160, 88, rec ? R_ : L_, { a: .5 }) }, { x: 124, y: 142, w: 84, dy: 19, wait: 40 }); s.enter = () => { SND.music(null); SND.play(rec ? 'win' : 'lose') }; return s };
 
 /* ---------- 今日の三番: the same three fights for everyone on the same day, with borrowed weapons ---------- */
 const dayNo = () => { const n = new Date(); return n.getFullYear() * 10000 + (n.getMonth() + 1) * 100 + n.getDate() };

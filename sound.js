@@ -21,7 +21,7 @@ const SND = (() => {
     const half = ac.createGain(), top = ac.createWaveShaper(), cv = new Float32Array(4001); half.gain.value = .5; for (let i = 0; i < 4001; i++) { const x = i / 1000 - 2, a = Math.abs(x); cv[i] = a < .8 ? x : Math.sign(x) * (.8 + .19 * Math.tanh((a - .8) / .19)) } top.curve = cv; mus.connect(half); sfx.connect(half); half.connect(top); top.connect(ac.destination);
     const n = 24, re = new Float32Array(n), im = new Float32Array(n); for (let i = 1; i < n; i++) { re[i] = Math.sin(Math.PI * i * .5) / (i * Math.PI) * 2; im[i] = (1 - Math.cos(Math.PI * i * .5)) / (i * Math.PI) * 2 } pulse = ac.createPeriodicWave(re, im);
     nbuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = nbuf.getChannelData(0); let v = 0; for (let i = 0; i < d.length; i++) { if (i % 3 === 0) v = Math.random() * 2 - 1; d[i] = v }
-    { const n = ac.sampleRate * 3, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; abuf = b } bed = null; drip = 0;
+    { const n = ac.sampleRate * 3, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; abuf = b } bed = null; drip = {};
     timer = setInterval(pump, 40);
   }
   function tone(out, t, f, dur, vol, type, to) {
@@ -177,21 +177,26 @@ const SND = (() => {
   };
   const tune = () => hot && SONGS[song].hot ? { ...SONGS[song], ...SONGS[song].hot } : SONGS[song];
   /* 景色の音: it belongs to the place, so it goes with the sound effects and stays when the music falls silent. Each layer: filter, pitch, q, loudness, and how far and how slowly it swells.
-     Rain is hiss with drops in it, a blizzard a narrow band that wanders up and down, a stream a low bed under many small bubbles */
+     Rain is hiss with drops in it, a blizzard a narrow band that wanders up and down, a stream a low bed under many small bubbles.
+     A fire is a low flutter, a breath of hiss, and sticks that snap; an autumn night is crickets and nothing else. They stay well above the 3140 of the glint, and far below it in loudness */
   const AIR = {
     rain: [['highpass', 1800, .3, .019, .15, .13], ['bandpass', 900, .4, .018, .2, .09]], sun: [['highpass', 2200, .3, .012, .2, .13], ['bandpass', 1000, .4, .01, .2, .09]],
     storm: [['bandpass', 520, 5, .3, .5, .11, 240], ['bandpass', 1150, 7, .14, .6, .17, 420], ['lowpass', 260, .4, .08, .3, .07]], snow: [['bandpass', 430, 4, .15, .6, .08, 150]],
     river: [['lowpass', 420, .5, .055, .15, .1], ['bandpass', 1300, .6, .018, .25, .21]],
+    fire: [['bandpass', 170, .8, .1, .5, .7, 60], ['bandpass', 620, .7, .025, .5, .43, 160], ['highpass', 5200, .3, .004, .4, .19]], night: [],
   };
   const DROP = { rain: [.09, t => tone(sfx, t, 1500 + Math.random() * 1700, .03, .006 + Math.random() * .012, 'triangle', 900)], sun: [.16, t => tone(sfx, t, 1700 + Math.random() * 1700, .03, .005 + Math.random() * .01, 'triangle', 1000)],
-    river: [.075, t => { const f = 380 + Math.random() * 700; tone(sfx, t, f, .05 + Math.random() * .05, .008 + Math.random() * .02, 'sine', f * (1.25 + Math.random() * .5)) }] };
+    river: [.075, t => { const f = 380 + Math.random() * 700; tone(sfx, t, f, .05 + Math.random() * .05, .008 + Math.random() * .02, 'sine', f * (1.25 + Math.random() * .5)) }],
+    fire: [.2, t => { const n = Math.random() < .12 ? 3 + Math.floor(Math.random() * 4) : 1, v = .03 + Math.random() ** 3 * .1; for (let i = 0; i < n; i++) noise(sfx, t + i * (.02 + Math.random() * .04), .012 + Math.random() * .02, v, 900 + Math.random() * 2600, 700, 2) }],      // sticks snap now one by one, now several in a row
+    night: [1.5, t => { const v = .007 + Math.random() * .008; if (Math.random() < .6) { const n = 3 + Math.floor(Math.random() * 3); for (let k = 0; k < 10; k++) tone(sfx, t + k * .032, 4350, .028, v * Math.min(1, .4 + k * .1), 'sine', 4200); for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) tone(sfx, t + .4 + i * .15 + k * .032, 4350, .028, v * (.9 - i * .1), 'sine', 4200) }      // a field cricket: one long chirp, then short ones
+      else for (let j = 0; j < 2; j++) for (let k = 0; k < 16; k++) tone(sfx, t + j * .62 + k * .03, 4500, .028, v * .8 * Math.sin((k + 1) / 17 * Math.PI), 'sine') }] };      // リーン、リーン
   function weather() {
     const t = ac.currentTime; if ((bed ? bed.key : '') !== want) {
       if (bed) { const o = bed; o.out.gain.cancelScheduledValues(t); o.out.gain.setTargetAtTime(0, t, .2); o.on.forEach(n => n.stop(t + 1.2)); bed = null }
-      if (want) { const out = ac.createGain(), on = []; out.gain.setValueAtTime(0, t); out.gain.setTargetAtTime(1, t, .5); out.connect(sfx); drip = t + .4;
+      if (want) { const out = ac.createGain(), on = []; out.gain.setValueAtTime(0, t); out.gain.setTargetAtTime(1, t, .5); out.connect(sfx); drip = {};
         for (const k of want.split('+')) for (const [type, f, q, v, sw, hz, wide] of AIR[k]) { const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(), l = ac.createOscillator(), a = ac.createGain(); s.buffer = abuf; s.loop = true; b.type = type; b.frequency.value = f; b.Q.value = q; g.gain.value = v; l.frequency.value = hz; a.gain.value = v * sw; l.connect(a); a.connect(g.gain); if (wide) { const m = ac.createOscillator(), w = ac.createGain(); m.frequency.value = hz * 1.7; w.gain.value = wide; m.connect(w); w.connect(b.frequency); m.start(t); on.push(m) } s.connect(b); b.connect(g); g.connect(out); s.start(t, Math.random() * 2); l.start(t); on.push(s, l) }
         bed = { key: want, out, on } } }
-    if (bed) { const D = bed.key.split('+').filter(k => DROP[k]); if (D.length) { if (drip < t - .3) drip = t; while (drip < t + .1) { const [gap, f] = DROP[D[Math.floor(Math.random() * D.length)]]; f(drip + .005); drip += gap * (.3 + Math.random() * 1.4) / D.length } } }
+    if (bed) { const D = bed.key.split('+').filter(k => DROP[k]); for (const k of D) { const [gap, f] = DROP[k]; if (!(drip[k] >= t - .3)) drip[k] = t + .1; while (drip[k] < t + .1) { f(drip[k] + .005); drip[k] += gap * (.3 + Math.random() * 1.4) } } }
   }
   function pump() {
     if (ac.state === 'running' && !document.hidden) { stuck = ac.currentTime === seenT ? stuck + 1 : 0; seenT = ac.currentTime }

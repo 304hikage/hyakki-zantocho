@@ -34,6 +34,55 @@ const BG = {
   pine(g, x, y, h, d, c = K, rim = 0) { const X = v => x + d * (Math.sin(v * 3.4) * h * .13 + v * h * .12); for (let v = 0; v < 1; v += .5 / h) rect(g, c, X(v), y - v * h, Math.max(1, (1 - v) * h * .07 + 1), 1); for (const [v, o, w] of [[.42, 1, .3], [.55, -1, .34], [.7, 1, .32], [.82, -1, .28], [1, 0, .3]]) { const cx = X(v) + o * h * .2, cy = y - v * h, l = w * h; BG.line(g, c, X(v - .06), y - (v - .06) * h, cx, cy + 1); for (let i = -l; i <= l; i++) { const t = Math.sqrt(1 - (i / l) ** 2) * h * .07 + (Math.round(cx + i) * 7 % 3) * .5; rect(g, c, cx + i, cy - t, 1, t + 1.5); if (rim && Math.round(cx + i) % 4) rect(g, rim, cx + i, cy - t - (rim === W_ ? 1 : 0), 1, rim === W_ ? 2 : 1) } } },
 };
 
+/* what lies on the ground in each place. All of it stays below the feet (y 154 and down), dark, and never white: the blade must be the only long bright thing.
+   Small stamps: k black, d dark grey, l light grey */
+const SOIL = (() => {
+  const C = { k: K, d: D_, l: L_ }, st = (g, a, x, y, flip) => { x = Math.round(x); y = Math.round(y); a.forEach((r, j) => { for (let i = 0; i < r.length; i++) { const c = C[r[flip ? r.length - 1 - i : i]]; if (c) rect(g, c, x + i, y + j, 1, 1) } }) };
+  /* n things spread evenly over the width, so that none pile up; the far ones are laid down first. f(x, y, near 0..1, random) */
+  const strew = (seed, n, f, y0 = 156, y1 = 176) => { const r = seeded(seed), a = []; for (let i = 0; i < n; i++) a.push([(i + .1 + r() * .8) * 320 / n, r()]); a.sort((p, q) => p[1] - q[1]).forEach(([x, v]) => f(x, y0 + v * (y1 - y0), v, r)) };
+  const clod = (g, seed, n) => strew(seed, n, (x, y, v, r) => st(g, v < .5 ? ['.dd.', 'dddk', '.kk.'] : ['..ddd.', '.dlddk', 'dddddk', '.kkkk.'], x, y, r() < .5));
+  /* a stone rubbed round by water: half its breadth and height, a wet light on its shoulder */
+  const pebble = (g, x, y, a, b, wet) => { const R = Math.ceil(b) + 1; for (let j = -R; j <= R; j++) for (let i = -Math.ceil(a) - 1; i <= a + 1; i++) { const q = Math.hypot(i / a, j / b), o = Math.hypot(i / (a + 1), j / (b + 1)); if (o > 1.02 || y + j > 179) continue; rect(g, q > 1 ? K : wet && i < a * .1 && i > -a * .6 && j < -b * .2 && j > -b * .85 ? L_ : j > b * .45 && i > -a * .3 && (i + j) % 2 ? K : D_, Math.round(x) + i, Math.round(y) + j, 1, 1) } };
+  return {
+    /* how dark the earth is here. Only from the feet down: what stands behind is left as it was */
+    base(g, near, far) { shade(g, 0, GROUND, VW, VH, (x, y) => far + (near - far) * Math.min(1, (y - GROUND + 4) / 14)) },
+    /* dry land: the mud has split into plates, and the stubs of dead grass stand in it */
+    waste(g) {
+      const r = seeded(311), P = []; for (let j = 0; j < 4; j++) for (let i = 0; i <= 14; i++) P.push([i * 24 - 8 + (j % 2) * 12 + (r() - .5) * 12, 158 + j * 6.4 + (r() - .5) * 3]);
+      const crack = (a, b) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1])), m = r() * 6; for (let k = 0; k <= n; k++) { const u = k / n, x = a[0] + (b[0] - a[0]) * u, y = a[1] + (b[1] - a[1]) * u + Math.sin(u * 5 + m) * .8; if (y > 156) rect(g, K, x, y, 1, y > 168 && k % 7 < 5 ? 2 : 1) } };
+      for (let j = 0; j < 4; j++) for (let i = 0; i < 14; i++) { const q = j * 15 + i; if (r() < .56) crack(P[q], P[q + 1]); if (j < 3 && r() < .62) crack(P[q], P[q + 15]) }
+      strew(312, 9, (x, y, v, r) => st(g, [['l.k.l', 'kl.lk', '.klk.', 'kkkkk'], ['l..k...l', 'kl.l..lk', '.klkl.lk', '.kklklk.', '..klkkk.', '.kkkkkk.'], ['..l....l..', 'l.kl..lk.l', 'kl.kl.lklk', '.klklklkk.', '.kkklklk..', '..kklkkk..', '.kkkkkkkk.']][v < .3 ? 0 : v < .65 ? 1 : 2], x, y - 4, r() < .5), 160, 175);
+    },
+    /* the bank: a bed of stones, still wet; the nearer the larger */
+    river(g) {
+      const r = seeded(321), a = []; for (const [y, w, h] of [[156, 2, 1], [160, 3, 1.5], [165, 4.4, 2.2], [171, 6, 3], [178, 7, 3.4]]) for (let x = -4 - r() * 8; x < 326;) { const k = .7 + r() * .7; x += w * k; if (y > 158 || r() < .4) if (r() < .84) a.push([x, y + (r() - .5) * 2, w * k, h * (.8 + r() * .4), r() < .34 && y < 176]); x += w * k + 1.5 + r() * 3 } for (const p of a) pebble(g, ...p);
+    },
+    /* the graveyard: broad leaves on black soil, stem and rib and all */
+    grave(g) {
+      /* a leaf: two curved sides, a rib, a stalk. It lies flat, so it is drawn half as deep as it is long */
+      const leaf = (x, y, a, l, w, c) => { const ux = Math.cos(a), uy = Math.sin(a); for (const [col, dy, e] of [[K, 1, 1], [c, 0, 0]]) for (let k = 0; k <= l; k += .5) { const h = Math.pow(Math.sin(Math.PI * Math.pow(k / l, .8)), .8) * w + e * .5; for (let s = -h; s <= h; s += .5) rect(g, col, x + ux * k - uy * s, y + (uy * k + ux * s) * .6 + dy, 1, 1) } for (let k = 1; k < l * .8; k++) rect(g, K, x + ux * k, y + uy * k * .6, 1, 1); for (let k = 1; k < l * .4; k++) rect(g, L_, x - ux * k, y - uy * k * .6, 1, 1) };
+      strew(332, 16, (x, y, v, r) => leaf(x, y, r() * 6.3, 5, 1.8, D_), 156, 162); strew(333, 21, (x, y, v, r) => leaf(x, y, r() * 6.3, 8 + v * 3, 2.6 + v, D_), 161, 173);
+    },
+    /* the town: a trodden road. The two ruts of the carts, and prints of straw sandals between them */
+    town(g) {
+      for (const [y0, h, a] of [[160, 2, 0], [173, 3, .5]]) for (let x = 0; x < 320; x++) { const y = y0 + Math.round(Math.sin(x / 52 + 1 + a) * 2.2 + Math.sin(x / 17 + a) * .7), n = h - (Math.sin(x / 7) + Math.sin(x / 19 + y0) > 1 ? 1 : 0); rect(g, D_, x, y - 1, 1, 1); rect(g, K, x, y, 1, n); rect(g, D_, x, y + n, 1, 2); if (Math.sin(x / 11 + y0) + Math.sin(x / 5) > 1.1) rect(g, L_, x, y + n, 1, 1) }
+      for (const x0 of [16, 176]) for (let i = 0; i < 6; i++) st(g, ['..kkkkk.', '.kkkkkkk', '.kkkkkk.'], x0 + i * 22, 164 + (i & 1) * 4); clod(g, 343, 6);
+    },
+    /* the grove: narrow leaves lying every way, a few sheaths the young stalks have dropped */
+    bamboo(g) {
+      const leaf = (x, y, a, l, c) => { const X = x + Math.cos(a) * l, Y = y + Math.sin(a) * l * .5; BG.line(g, K, x, y + 1, X, Y + 2); BG.line(g, c, x, y, X, Y); BG.line(g, c, x + (X - x) * .25, y + 1 + (Y - y) * .25, x + (X - x) * .7, y + 1 + (Y - y) * .7) };
+      strew(351, 22, (x, y, v, r) => leaf(x, y, (r() - .5) * 1.5, 5 + r() * 2, D_), 154, 163); strew(352, 42, (x, y, v, r) => leaf(x, y, (r() - .5) * 2.2, 8 + r() * 5, r() < .14 ? L_ : D_), 161, 175);
+      strew(353, 4, (x, y, v, r) => st(g, ['........ddd......', '....ddddddddd....', '..dddkddkddkddd..', 'dddddddddddddddkk', '.kkddddddddddkk..', '...kkkkkkkkkk....'], x, y, r() < .5), 164, 171);
+    },
+    /* the camp: earth thrown up by feet, and the round prints of horses, open at the heel */
+    camp(g) {
+      const H = [['..kkkkk..', '.kkkkkkk.', 'kkkkkdkkk', '.kkkddkkk', '..kkkkk..', '..ddddd..'], ['...kkkkkk...', '.kkkkkkkkkk.', 'kkkkkkkddkkk', 'kkkkddddkkkk', 'kkkkkkkddkkk', '.kkkkkkkkkk.', '..dkkkkkkd..', '....dddd....']];
+      for (const [x0, y0, n, z] of [[8, 157, 5, 0], [186, 158, 5, 0], [84, 167, 5, 1], [262, 168, 2, 1]]) for (let i = 0; i < n; i++) st(g, H[z], x0 + i * 25 + (i & 1) * 3, y0 + (i & 1) * 4);
+      strew(361, 14, (x, y, v, r) => st(g, v < .4 ? ['.dd.', 'dddk', '.kk.'] : ['...dd...', '.dlddd..', 'dddddddk', '.kddddkk', '..kkkkk.'], x, y, r() < .5), 157, 174);
+    },
+  };
+})();
+
 let WX = '';      // the hour, while a scene is being painted for one ('' : its own sky)
 const SCENES = {
   waste(g) {      // an old battlefield at sunset
@@ -47,7 +96,7 @@ const SCENES = {
     for (const [x, h, k, t] of [[70, 20, 0, 3], [92, 15, 1, -3], [118, 11, 0, -2], [206, 13, 1, 3], [232, 22, 2, 4], [252, 14, 0, -3], [276, 17, 1, 2]]) {      // blades, arrows and a torn banner left standing
       BG.line(g, K, x, 146, x + t, 146 - h, 2); BG.line(g, L_, x, 145, x + t, 146 - h);
       if (k === 0) { BG.line(g, L_, x + t - 3, 150 - h, x + t + 3, 149 - h); rect(g, K, x + t, 143 - h, 2, 4) } else if (k === 1) for (let j = 0; j < 4; j++) rect(g, W_, x + t - 1 + j % 2, 146 - h + j, 3 - j % 2, 1); else for (let j = 0; j < 12; j++) rect(g, R_, x + t + 2, 146 - h + j, 11 - (j > 7 ? (j * 5) % 7 : 0) + Math.sin(j / 3) * 2, 1) }
-    floor(g); BG.grit(g, 301);
+    floor(g); SOIL.base(g, .29, .42); SOIL.waste(g);
   },
   river(g) {
     if (!WX) {
@@ -67,7 +116,7 @@ const SCENES = {
     const r = seeded(5); for (let i = 0; i < 15; i++) { const x = 252 + i * 5, l = 40 + r() * 62; for (let y = 0; y < l; y++) { const X = x + Math.sin(y / 17 + i) * 3; rect(g, K, X, y, 1, 1); if (y % 5 < 2) rect(g, D_, X + (y % 10 < 5 ? 1 : -2), y, 2, 1) } }
     BG.poly(g, K, [[309, 0], [320, 0], [320, 146], [302, 146], [307, 120], [306, 60]]); for (let y = 6; y < 144; y += 5) rect(g, D_, 310 + (y * 3) % 7, y, 1, 4);
     for (let i = 0; i < 26; i++) { const x = 262 + i * 2.4, h = 9 + r() * 17, t = r() * 6 - 3; BG.line(g, K, x, 147, x + t, 147 - h); if (i % 4 === 0) rect(g, D_, x + t, 143 - h, 2, 5) }
-    floor(g, .1, .36); BG.grit(g, 302);
+    floor(g, .1, .36); SOIL.base(g, .06, .36); SOIL.river(g);
   },
   grave(g) {
     if (!WX) {
@@ -89,7 +138,7 @@ const SCENES = {
       else for (const [o, t] of [[-3, 5], [1, 0], [5, 8]]) { const X = x + o, Y = y + t - 4; rect(g, K, X - 1, Y - 1, 5, 151 - Y); rect(g, L_, X, Y + 1, 3, 146 - Y); rect(g, W_, X + 1, Y - 1, 1, 147 - Y); for (const v of [3, 6, 9]) { rect(g, K, X, Y + v, 1, 1); rect(g, K, X + 2, Y + v, 1, 1) } for (let v = 13; v < 143 - Y; v += 3) rect(g, D_, X + 1, Y + v, 1, 2) }
     }
     for (let y = 136; y < 146; y++) for (let x = 0; x < VW; x++) if ((y - 134) / 34 * (1 + Math.sin(x / 23 + y / 3)) > dith(x, y)) rect(g, D_, x, y, 1, 1);
-    floor(g, .08, .34); BG.grit(g, 303);
+    floor(g, .08, .34); SOIL.base(g, .05, .34); SOIL.grave(g);
   },
   bamboo(g) {
     if (WX === 'mist') return mistGrove(g);
@@ -104,7 +153,7 @@ const SCENES = {
       for (let y = gap - (i * 11) % gap; y < (w === 3 ? 60 : 84); y += gap) { const d = (y / gap | 0) % 2 ? 1 : -1; if (w === 3 && r() < .5) continue; const bx = X(y) + d * (8 + r() * 12), by = y - 6 - r() * 7; BG.line(g, w === 8 ? K : D_, X(y) + (d > 0 ? w : 0), y, bx, by); leaves(bx, by, 5, w === 3 ? 7 : 11, w === 5 ? D_ : K, w === 8 ? D_ : 0); leaves((bx + X(y)) / 2, (by + y) / 2, 3, w === 3 ? 6 : 9, w === 5 ? D_ : K) }
     }
     for (const [x, h] of [[34, 17], [47, 9], [282, 14], [268, 7], [104, 6]]) { BG.poly(g, K, [[x - h * .32 - 1, 147], [x, 145 - h], [x + h * .32 + 1, 147]]); BG.poly(g, D_, [[x - h * .26, 147], [x, 147 - h], [x + h * .26, 147]]); for (let j = 3; j < h; j += 3) BG.line(g, L_, x - j * .2, 147 - h + j, x + j * .16, 146 - h + j) }
-    floor(g, .08, .3); { const q = seeded(9); for (let i = 0; i < 44; i++) { const x = q() * 318, y = 150 + q() * 28; BG.line(g, i % 4 ? D_ : L_, x, y, x + 3 + q() * 4, y + q() * 2 - 1) } }
+    floor(g, .08, .3); SOIL.bamboo(g);
   },
   torii(g) {
     if (!WX) {
@@ -164,7 +213,7 @@ const SCENES = {
     for (const x of [76, 240]) { rect(g, K, x - 6, 91, 13, 1); rect(g, K, x, 92, 1, 8); rect(g, K, x - 5, 99, 11, 15); rect(g, R_, x - 4, 100, 9, 13); for (const y of [102, 105, 108, 111]) rect(g, K, x - 4, y, 2, 1), rect(g, K, x + 3, y, 2, 1); rect(g, L_, x - 3, 99, 7, 1); rect(g, L_, x - 3, 113, 7, 1); rect(g, W_, x - 1, 104, 3, 5) }
     /* rain water kept against fire, small pails stacked on top */
     for (const x of [141, 183]) { rect(g, K, x - 1, 131, 15, 16); rect(g, D_, x, 132, 13, 14); for (let j = 2; j < 13; j += 3) rect(g, K, x + j, 132, 1, 14); rect(g, L_, x, 135, 13, 1); rect(g, L_, x, 142, 13, 1); for (const [a, b] of [[0, 126], [5, 126], [9, 126], [2, 121], [7, 121]]) { rect(g, K, x + a - 1, b - 1, 6, 6); rect(g, L_, x + a, b, 4, 4); rect(g, D_, x + a, b + 2, 4, 1) } BG.poly(g, K, [[x - 1, 120], [x + 6, 116], [x + 13, 120]]); BG.line(g, D_, x, 119, x + 6, 116) }
-    floor(g, .08, .3); BG.grit(g, 307, D_, L_, 22);
+    floor(g, .08, .3); SOIL.base(g, .24, .3); SOIL.town(g);
   },
   camp(g) {
     if (!WX) shade(g, 0, 0, VW, GROUND, (x, y) => .04 + Math.pow(y / GROUND, 1.8) * .4); ridge(g, D_, 92, 12, 51); ridge(g, K, 104, 5, 8);
@@ -174,7 +223,7 @@ const SCENES = {
     for (let x = 0; x < VW; x++) { const p = x % 64, y = Math.round(103 + 4 * Math.sin(p / 64 * Math.PI)), f = Math.sin(x / 5) + Math.sin(x / 13); rect(g, K, x, y, 1, 46); rect(g, D_, x, y + 1, 1, 44); if (f > 1.1) for (let v = y + 9; v < 146; v += 2) rect(g, K, x, v + x % 2, 1, 1); if (p > 42 && p < 53) { rect(g, R_, x, y + 1, 1, 44); if (p === 43 || p === 52) rect(g, K, x, y + 1, 1, 44) } rect(g, L_, x, y + 1, 1, 1); for (const s of [10, 19, 28, 37]) if (x % 3) rect(g, K, x, y + s, 1, 1); if (p % 8 === 4) { rect(g, L_, x, y - 2, 1, 3); rect(g, L_, x + 1, y - 2, 1, 1); rect(g, L_, x + 2, y - 2, 1, 3) } rect(g, L_, x, y - 3, 1, 1) }
     for (let i = 0; i < 5; i++) { const x = 27 + i * 64, y = 124; discB(g, K, x, y, 8); discB(g, D_, x, y, 6); for (let a = 0; a < 6; a++) { const n = a * Math.PI / 3; discB(g, K, Math.round(x + Math.cos(n) * 3.6), Math.round(y + Math.sin(n) * 3.6), 1) } rect(g, K, x, y, 1, 1) }      // a crest on each breadth, kept dark: blades and their flash have to stand out against it
     for (let x = 8; x < VW; x += 64) { rect(g, K, x, 57, 3, 91); rect(g, D_, x + 1, 59, 1, 86); rect(g, W_, x + 1, 55, 1, 2); const c = (x / 64 | 0) % 2 ? R_ : W_, e = c === R_ ? W_ : R_, sway = k => Math.sin(k / 5 + x) * 1.6 * k / 36; rect(g, K, x + 2, 60, 17, 2); for (let k = 0; k < 40; k++) { rect(g, K, x + 3, 62 + k, 15 + sway(k), 1); rect(g, c, x + 4, 62 + k, 12 + sway(k), 1); if (k % 8 === 2) rect(g, L_, x + 2, 62 + k, 2, 2) } rect(g, K, x + 3, 102, 14, 1); rect(g, e, x + 4, 66, 12, 2); discB(g, e, x + 10, 78, 4); discB(g, c, x + 10, 78, 2); rect(g, e, x + 4, 92, 12 + sway(30), 1); rect(g, e, x + 4, 95, 12 + sway(33), 3) }
-    floor(g, .1, .36); BG.grit(g, 308);
+    floor(g, .1, .36); SOIL.base(g, .24, .36); SOIL.camp(g);
   },
   snow(g) {
     if (!WX) shade(g, 0, 0, VW, GROUND, (x, y) => .06 + y / GROUND * .34); const M = x => Math.round(98 - 20 * Math.sin(x / 47 + 1) - 9 * Math.abs(Math.sin(x / 17)) - 2 * Math.sin(x / 5));
@@ -251,6 +300,114 @@ function text(g, s, x, y, col = W_, o = {}) {
   s = String(s); const f = o.f || JP, size = f === EN ? 8 : 16, z = o.z || 1, c = textMask(s, col, f, size), w = c.width * z, X = Math.round(x - w * (o.a || 0)); y = Math.round(y);
   if (o.e) { const m = textMask(s, o.e, f, size); for (const [i, j] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1], [-1, 1], [1, -1], [-1, -1]]) g.drawImage(m, X + i * z, y + j * z, w, c.height * z) }
   g.drawImage(c, X, y, w, c.height * z); return w;
+}
+
+/* ---------- 筆の字: the letters of the title and of the last cut, written by hand for this game alone ----------
+   One entry is one stroke, in the order it is written: { p: [[x, y, half the width], ...], a: the weight of the first touch, z: the weight where the brush stops, d: [from, to] the part where the ink runs low }, in a 48-dot square.
+   The number of entries in s is the number of strokes of the letter. i: drops of ink */
+const FUDE = {
+  百: { s: [
+    { p: [[2, 10.4, 1.7], [9, 9.4, 1.3], [24, 7, 1], [38, 4.4, 1.7], [45, 4.4, 1.9]], a: 2.9, z: 2.3, d: [.52, .95] },
+    { p: [[26, 7, 1.7], [22.6, 12.4, 1.6], [15, 19.6, .4]] },
+    { p: [[9.6, 17.4, 1.7], [10.6, 26, 2.2], [11.6, 36, 2.5], [12.6, 45, 2]], a: 2.4, z: 2.5 },
+    { p: [[12, 18.6, .8], [24, 16.6, .9], [35, 15, 1.7], [38.4, 16.6, 3.4], [38.8, 23, 3.1], [38, 34, 3.5], [36.4, 44, 2.5], [32, 47.4, .4]], d: [.55, 1] },
+    { p: [[14, 30, .7], [23, 29, .7], [31, 28, 1.2]] },
+    { p: [[14.6, 41.4, .9], [24, 40.4, .8], [33, 39.6, 1.2]] }] },
+  鬼: { s: [
+    { p: [[26, -1, 2], [22, 4.6, 1.8], [15.6, 9.8, .4]], a: 2.6 },
+    { p: [[7.6, 10.6, 1.5], [9.2, 17, 2], [11.4, 27, 1.4]], a: 2 },
+    { p: [[9.6, 11.6, .7], [22, 10, .8], [33, 7.8, 1.4], [37, 8.8, 2.7], [36.4, 14, 2.3], [33.8, 26, 1]] },
+    { p: [[12, 18.8, .6], [22, 17.6, .6], [33, 16.6, .7]] },
+    { p: [[22.6, 10.6, 1.2], [22.2, 25, .9]] },
+    { p: [[12, 27, .6], [22, 25.6, .6], [33, 24.8, .8]] },
+    { p: [[17.4, 28, 1.6], [15.6, 34, 2.5], [10, 41.6, 2.4], [1, 48.6, .3]], a: 1.8, d: [.5, 1] },
+    { p: [[25.4, 26.6, 1.5], [24.8, 35, 1.6], [26, 43, 2.3], [32.6, 47.4, 2.7], [41, 47.4, 3.2], [46.4, 43.6, 2], [47, 32.6, .3]], d: [.5, .86] },
+    { p: [[36, 27.4, 1.4], [33, 32, .8], [30.8, 35.8, 1], [35, 35.8, .5], [39, 34.4, .5]] },
+    { p: [[38, 30.4, .4], [40.6, 34, 1.3], [42, 36.8, 1.5]] }], i: [[-1.4, 45.6]] },
+  斬: { s: [
+    { p: [[3, 9, 1.1], [11, 7.4, .8], [20, 5.4, 1.3]], a: 1.9, z: 1.7 },
+    { p: [[3.6, 14.4, 1.1], [4.6, 20, 1.5], [5.8, 29.4, .9]], a: 1.6 },
+    { p: [[5, 14.8, .6], [12, 13.4, .6], [17.6, 12.2, 1], [20, 13.2, 2], [19.8, 18, 1.7], [18.6, 29, .8]] },
+    { p: [[7, 21.6, .6], [17, 20.2, .6]] },
+    { p: [[7, 28.8, .6], [17, 27.6, .7]] },
+    { p: [[-1.6, 38.6, 1.5], [6, 36.8, 1.1], [14, 35, .9], [24, 32.6, 1.5]], a: 2.5, z: 1.7 },
+    { p: [[12.8, 0, 1.9], [12.4, 10, 1.4], [12.4, 30, 1.6], [12.2, 41, 1.6], [11.4, 48.6, .3]], a: 2.3 },
+    { p: [[46, .4, 2.4], [39.4, 5.6, 2], [28.6, 10.6, .4]], a: 3 },
+    { p: [[28.6, 9.6, 1.6], [30.2, 17, 2], [29.4, 28, 2.4], [26.4, 38, 2.1], [18.6, 48.6, .3]], a: 1.8, d: [.5, 1] },
+    { p: [[32, 22.4, 1], [39, 20.6, .9], [48, 18, 1.9]], a: 1.5, z: 2.3 },
+    { p: [[40, 21.6, 2], [40.8, 31, 2.7], [40.4, 41, 2.6], [39.4, 49.6, .3]], a: 2.3, d: [.5, 1] }], i: [[50.6, 24]] },
+  刀: { s: [
+    { p: [[4, 13, 1.9], [13, 11.6, 1.2], [26, 9, 1.2], [34, 7.4, 2], [39.4, 8.8, 4.2], [40, 14, 3.6], [38.8, 26, 3.4], [35.6, 38, 3.8], [31.6, 44.6, 3], [27, 41.4, 1], [22.4, 36, .3]], a: 3, d: [.5, .78] },
+    { p: [[21.8, 11.4, 1.5], [20.6, 20, 2.4], [15.6, 31, 3.2], [8, 41, 2.4], [-2, 48.8, .3]], a: 1.8, d: [.5, 1] }] },
+  帖: { s: [
+    { p: [[2.6, 15.6, 1.4], [3.6, 22, 1.8], [4.2, 36, .8]], a: 1.9 },
+    { p: [[3.6, 16, .7], [11, 14.6, .7], [16.6, 13.2, 1.1], [19.6, 14.4, 2.2], [19.8, 22, 1.8], [19.4, 33, 2], [17.4, 35.6, 1.3], [13.6, 32, .3]] },
+    { p: [[11.4, 1.6, 2], [11.6, 12, 1.5], [11.6, 33, 1.9], [11.4, 42, 1.7], [10.6, 51, .3]], a: 2.5, d: [.55, 1] },
+    { p: [[33, 3, 2], [33.8, 11, 1.8], [33.2, 23, 1.6]], a: 2.7 },
+    { p: [[35, 13.6, .8], [40, 12.6, .8], [47, 11, 1.8]], z: 2.1 },
+    { p: [[23.6, 26, 1.5], [25, 33, 2.3], [26.6, 46, 1.9]], a: 2, z: 2.2 },
+    { p: [[25.4, 26.4, .7], [34, 24.4, .8], [41, 22.6, 1.5], [44.6, 24.2, 2.9], [44.6, 33, 2.8], [42.6, 46.6, 1.9]], z: 2.1, d: [.6, 1] },
+    { p: [[28, 42.4, .7], [35, 41.2, .7], [40, 40.6, 1]] }], i: [[15.4, 47.6]] },
+  無: { s: [
+    { p: [[14.4, -.6, 2], [10.6, 6, 1.7], [1.4, 13.6, .3]], a: 2.6 },
+    { p: [[10, 9, 1], [24, 7, .7], [40, 4.4, 1.6]], a: 1.6, z: 1.9 },
+    { p: [[-2, 21, 1.7], [8, 19.4, 1.1], [24, 17.2, .8], [40, 15.4, 1.5], [49, 15, 2]], a: 2.6, z: 1.8, d: [.6, 1] },
+    { p: [[11.6, 9.4, 1.4], [12.8, 30, .9]] }, { p: [[19.6, 8.4, .8], [20, 29.4, .8]] }, { p: [[27.4, 7.6, 1.1], [27.2, 28.6, .8]] }, { p: [[36.2, 6.4, 1.9], [35, 28, 1.1]] },
+    { p: [[3, 32, 1.4], [23, 29.8, .8], [44, 27.4, 1.9]], a: 2.1, z: 2.2 },
+    { p: [[9.6, 35, .4], [7.4, 40, 1.9], [2.6, 45, 2.5]] }, { p: [[17, 37, .4], [18.8, 41, 1.5], [19.4, 44, 1.8]] }, { p: [[27, 36, .4], [29.4, 40.4, 1.5], [30.6, 43.4, 1.8]] }, { p: [[36.6, 34, .5], [41, 39, 2.3], [45, 44, 2.9]] }],
+    i: [[51.4, 19.6]] },
+  /* the reading under the title, in squares of 17 dots; the small ones in 12 */
+  ひ: { s: [{ p: [[.6, 4.8, 0.8], [3.6, 4.4, 0.56], [6.6, 3, 0.72], [4.2, 7, 0.72], [2.6, 11, 1.2], [4.4, 15, 1.38], [8, 15.6, 1.29], [11.2, 12.4, 0.88], [12.4, 7.4, 0.64], [12.4, 2.8, 0.64], [13.6, 6.6, 0.8], [17, 10.4, 0.88]] }] },
+  ゃ: { s: [{ p: [[0, 6.6, 0.8], [4, 4.8, 0.56], [8.6, 3.4, 0.72], [11.2, 5, 0.8], [10.2, 7.6, 0.72], [7.8, 8.6, 0.32]] }, { p: [[6, 0, 0.64], [7.6, 1.6, 0.72]] }, { p: [[2.2, 1.4, 0.64], [4.2, 6.4, 0.64], [6.8, 12.4, 1.1]] }] },
+  っ: { s: [{ p: [[0, 5, 0.88], [4, 3.2, 0.56], [8.4, 2.6, 0.8], [11.2, 4.8, 1.2], [10, 8.4, 0.88], [5.4, 11, 0.32]] }] },
+  き: { s: [{ p: [[2.6, 4.4, 0.72], [8, 3.4, 0.56], [13.4, 1.8, 0.8]] }, { p: [[1.6, 8.2, 0.72], [8, 7, 0.56], [14.6, 5.2, 0.8]] }, { p: [[6, -.4, 0.72], [8.8, 5, 0.72], [12.6, 11.2, 1.2], [9.4, 10.4, 0.32]] }, { p: [[3.8, 11.6, 0.64], [3.2, 14.4, 0.88], [6.4, 16.6, 1.2], [12.4, 16.2, 0.8]] }] },
+  ざ: { s: [{ p: [[.6, 6, 0.72], [6, 5, 0.56], [11.4, 3.6, 0.8]] }, { p: [[5, 0, 0.72], [7.6, 5.6, 0.72], [11.4, 11, 1.2], [8.2, 10.2, 0.32]] }, { p: [[2.6, 11, 0.64], [2, 14.2, 0.88], [5.2, 16.6, 1.2], [11, 16.2, 0.8]] }, { p: [[13.4, 0, 0.4], [14.6, 2, 0.8]] }, { p: [[16.4, -1.4, 0.4], [17.6, .6, 0.8]] }] },
+  ん: { s: [{ p: [[8.4, .2, 1.1], [5.6, 6, 0.88], [1, 15.8, 1.1], [4.4, 10, 0.48], [7.2, 8.2, 0.64], [8.6, 10.6, 0.88], [9.2, 14.6, 1.2], [11.8, 15.6, 0.88], [16.4, 10.4, 0.32]] }] },
+  と: { s: [{ p: [[4.4, .8, 0.88], [5.8, 4.4, 0.72], [7, 7.8, 0.56]] }, { p: [[14.2, 4, 0.8], [8, 7.2, 0.64], [3, 11.4, 1.1], [4, 15.2, 1.29], [9, 16.4, 1.2], [14.6, 15.8, 0.88]] }] },
+  う: { s: [{ p: [[5.4, .2, 0.48], [8, 1.2, 0.8], [10.8, 2.6, 0.88]] }, { p: [[2, 7.4, 0.8], [7.6, 5.6, 0.64], [12.2, 6, 1.1], [12.8, 9.8, 1.29], [10.4, 13.8, 0.88], [5.4, 17.2, 0.32]] }] },
+  ち: { s: [{ p: [[1, 4.6, 0.8], [7, 3.8, 0.56], [14.2, 2.2, 0.8]] }, { p: [[7.4, 0, 0.8], [5.6, 5.4, 0.72], [3, 11.6, 0.72], [6.4, 9, 0.48], [11, 7.8, 0.8], [14, 10.6, 1.29], [12, 14.4, 1.1], [6.4, 17.2, 0.32]] }] },
+  ょ: { s: [{ p: [[6.4, 4.4, 0.64], [11, 3.4, 0.8]] }, { p: [[6.2, 0, 0.72], [6.2, 5, 0.64], [6.4, 10, 0.8], [4.2, 12, 0.8], [1.6, 10.8, 0.64], [4, 9, 0.48], [7.4, 10, 0.56], [11.4, 12.4, 0.8]] }] },
+  念: { s: [
+    { p: [[24.4, -.6, 2.1], [20, 7, 2.1], [11.6, 15, 1.4], [-3, 22.6, .3]], a: 2.5, d: [.7, 1] },
+    { p: [[23.6, 3, .6], [29, 10, 1.6], [38, 16.6, 3.4], [49.6, 20.4, .3]], d: [.78, 1] },
+    { p: [[17, 15.6, .9], [29, 13.8, 1.1]], a: 1.2 },
+    { p: [[12.6, 23, 1], [22, 21.6, .7], [29.6, 20, 1.2], [32.6, 21, 1.9], [30.4, 25, 1], [26, 28.8, .3]], a: 1.4 },
+    { p: [[8.6, 32, .4], [6.8, 37, 1.7], [2.6, 42.6, 2.4]] },
+    { p: [[15, 31, .8], [15.2, 37, 1.5], [18, 43, 2.3], [25, 46.2, 3], [33, 45.6, 3.2], [37.6, 42, 1.7], [37.4, 34, .3]], d: [.4, .8] },
+    { p: [[22.8, 33.4, .4], [25.2, 36.6, 1.4], [26.6, 39, 1.7]] },
+    { p: [[37, 28, .4], [41.6, 33, 1.9], [45.4, 38.6, 2.8]] }],
+    i: [[-4, 26]] },
+};
+/* one letter, k times its size (or [wider, taller]; the brush itself stays as thick as the smaller of the two): [the letter, the letter before any ink ran dry, the margin round it].
+   The brush comes down at a slant (the first touch has a corner, up and to the left), swells where it rests, and where it is quick and dry its hairs part and leave long streaks along the stroke */
+const fudes = new Map();
+function fudeOf(ch, col, size = 1) {
+  const [kx, ky] = [].concat(size, size), k = Math.min(kx, ky);
+  const key = ch + col + '/' + size; let c = fudes.get(key); if (c) return c; const O = 16, S = Math.ceil(48 * Math.max(kx, ky)) + O * 2, ink = new Pix(S, S, O, O), full = new Pix(S, S, O, O), r = seeded(ch.charCodeAt(0) + 3), M = FUDE[ch];
+  const lay = (x, y) => { ink.set(x, y, col); full.set(x, y, col) }, near = [];
+  for (const { p, a, z, d } of M.s) {
+    const q = p.map(([x, y, w]) => [x * kx, y * ky, (w + Math.max(0, w - 1.3) * .45) * k]), at = (a, b, c, d, u) => .5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u * u * u), line = [];
+    for (let i = 0; i + 1 < q.length; i++) { const w = [q[Math.max(0, i - 1)], q[i], q[i + 1], q[Math.min(q.length - 1, i + 2)]], n = Math.ceil(Math.hypot(w[2][0] - w[1][0], w[2][1] - w[1][1]) * 3) || 1; for (let j = 0; j < n; j++) line.push([at(w[0][0], w[1][0], w[2][0], w[3][0], j / n), at(w[0][1], w[1][1], w[2][1], w[3][1], j / n), w[1][2] + (w[2][2] - w[1][2]) * j / n]) } line.push(q[q.length - 1].slice()); line.forEach((v, n) => { const i = n / 3 / k, j = (line.length - 1 - n) / 3 / k; if (a) v[2] = Math.max(v[2], a * k * (.92 - i / 9)); if (z) v[2] = Math.max(v[2], z * k * (.92 - j / 8)) });
+    const N = line.length, tan = n => { const [x1, y1] = line[Math.min(N - 1, n + 3)], [x0, y0] = line[Math.max(0, n - 3)], l = Math.hypot(x1 - x0, y1 - y0) || 1; return [(x1 - x0) / l, (y1 - y0) / l] }, wob = [r() * 6, r() * 6];
+    /* hairs: each runs dry at its own moment, and stays dry */
+    let wet = 0; const hair = Array.from({ length: 24 }, () => { const o = wet > 1 || wet >= 0 && r() < .5; wet = o ? -1 : wet < 0 ? r() < .3 ? 0 : 1 : wet + 1; return o ? [r() ** 1.5 * .75, r() < .3 ? .6 + r() * .3 : 2, r() < .5 ? .2 + r() * .4 : 0] : [r() < .3 ? .86 : 2, 2, 0] });
+    const lim = i => [Math.max(-O, Math.floor(Math.min(...line.map(v => v[i] - v[2]))) - 2), Math.min(S - O - 1, Math.ceil(Math.max(...line.map(v => v[i] + v[2]))) + 2)], [xa, xb] = lim(0), [ya, yb] = lim(1);
+    for (let Y = ya; Y <= yb; Y++) for (let X = xa; X <= xb; X++) {
+      let best = -1e9, m = 0; for (let n = 0; n < N; n++) { const [x, y, w] = line[n], e = w - Math.hypot(X - x, Y - y); if (e > best) { best = e; m = n } } if (best < -1) continue;
+      const [tx, ty] = tan(m), v = (X - line[m][0]) * -ty + (Y - line[m][1]) * tx, w = line[m][2], edge = w > 1.3 * k ? .3 * Math.sin(m / 9 + wob[v > 0 ? 1 : 0]) : 0; if (best + edge + .12 < 0 && !(w < .75 && best > -.5 + w * .3)) continue;
+      full.set(X, Y, col); const u = m / (N - 1); if (d && u > d[0] && u < d[1]) { const f = (u - d[0]) / (d[1] - d[0]), h = hair[Math.round(v) + 12] || hair[0]; if (f > h[0] && f < h[1] && !(h[2] && Math.abs(f - h[0] - h[2]) < .05)) { near.push([X, Y]); continue } } ink.set(X, Y, col); near.push([X, Y, 1])
+    }
+    /* the first touch, and the place where it comes to rest */
+    const dab = ([x, y], w, pts) => { for (const o of [ink, full]) o.poly(pts.map(([i, j]) => [x + i * w * k, y + j * w * k]), col) };
+    if (a) dab(q[0], a, [[-1.1, -.95], [-.4, -1.05], [.6, -.5], [1.05, .4], [.6, 1], [-.35, .7]]); if (z) dab(q[q.length - 1], z, [[-.9, -.35], [-.1, -.95], [.6, -.6], [1.1, .25], [.55, .9], [-.4, .7]]);
+  }
+  for (const [n, [x, y]] of (M.i || []).entries()) { lay(x * kx, y * ky); if (!n) { lay(x * kx + 1, y * ky); lay(x * kx, y * ky + 1) } }
+  c = [ink.canvas(), full.canvas([0, K, K, K, K, K]), O]; fudes.set(key, c); return c;
+}
+/* list: [letter, x, y, k] — the corner of its square and its size. All the black goes down first, so that no letter eats into its neighbour */
+function brush(g, list, col = W_) {
+  const l = list.map(([ch, x, y, k]) => [fudeOf(ch, col, k), Math.round(x), Math.round(y)]);
+  for (const [[, m, o], x, y] of l) for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1], [-1, 1], [1, -1], [-1, -1], [2, 0], [-2, 0], [0, 2], [0, -2]]) g.drawImage(m, x - o + a, y - o + b); for (const [[c, , o], x, y] of l) g.drawImage(c, x - o, y - o);
 }
 
 /* ---------- 六文屋: a 化け狸 who walks the night with a shop on his back ---------- */
@@ -696,13 +853,27 @@ const FILM = (() => {
     P(t => t.poly([[x + 1, y + 9], [x + 8, y + 9], [x + 7, y + 13], [x + 5, y + 17], [x + 3, y + 13]], 9), L_); for (const i of [-4, -2, 0]) b.set(x + i, y + 8, L_);
     if (band) { P(t => t.poly([[x - 12, y - 7], [x + 9, y - 10], [x + 9, y - 7], [x - 12, y - 3]], 9), R_); P(t => { t.poly([[x - 11, y - 6], [x - 20, y - 9], [x - 19, y - 4]], 9); t.poly([[x - 11, y - 4], [x - 19, y + 2], [x - 15, y + 4]], 9) }, R_) }
   };
-  /* the boy, no hat and no scarf yet. His eyes stay under the fringe */
-  const boyHead = (b, P, x, y, { m = 0, up = 0 } = {}) => {
-    P(t => { t.cap(x, y - 1, x + 1, y + 3, 8.4, 7, 9); t.disc(x + 8.4, y + 2, 1.3, 9) }, W_, L_, .16);
+  /* his usual face, with the master's lids and pupils. Nothing else moves but the line over the eyes and the corners of the mouth. f: 0 usual, 1 joy, 2 anger, 3 sorrow, 4 mirth */
+  const feel = (b, x, e, m) => {
+    const L = (p, c = K) => { for (let i = 0; i + 1 < p.length; i++) b.line(x + p[i][0], e + p[i][1], x + p[i + 1][0], e + p[i + 1][1], c) };
+    /* the line over the eyes: level / lifted in an arch / down to the nose / up at the nose / high and round */
+    const N = [[[-2, -2], [2, -2]], [[-2, -2], [-1, -3], [1, -3], [2, -2]], [[-2, -4], [2, -1]], [[-2, -1], [2, -4]], [[-2, -4], [-1, -5], [1, -5], [2, -4]]][m];
+    const R = [[[6, -2], [9, -2]], [[6, -2], [7, -3], [8, -3], [9, -2]], [[6, -1], [9, -4]], [[6, -4], [9, -1]], [[6, -4], [7, -5], [8, -5], [9, -4]]][m];
+    L(N); L(R); L([[-2, 0], [2, 0]]); L([[6, 0], [9, 0]]); for (const q of [0, 1, 7, 8]) b.set(x + q, e + 1, K);
+    if (!m) L([[3, 5], [6, 5]]); else if (m === 1) L([[2, 4], [3, 5], [6, 5], [7, 4]]); else if (m === 2 || m === 3) L([[2, 6], [3, 5], [6, 5], [7, 6]]); else { L([[2, 4], [7, 4]]); L([[3, 5], [6, 5]]) }
+  };
+  /* the boy, no hat and no scarf yet. The fringe hangs in points as it always did; the brows are drawn over it */
+  const boyHead = (b, P, x, y, { f = 0 } = {}) => {
     P(t => { t.cap(x - 6, y - 10, x - 11, y - 16, 2.4, 3, 9); t.poly([[x - 9, y - 17], [x - 17, y - 21], [x - 18, y - 13], [x - 11, y - 12]], 9) }, D_);
-    P(t => t.poly([[x + 9, y - 1], [x + 8, y - 8], [x + 2, y - 12], [x - 6, y - 11], [x - 10, y - 5], [x - 10, y + 5], [x - 6, y + 7], [x - 5, y + 1], [x - 2, y - 1], [x, y + 2], [x + 3, y - 1], [x + 5, y + 2], [x + 7, y - 1]], 9), D_);
-    b.line(x + 2, y - 9, x - 6, y - 8, L_); b.line(x - 1, y - 6, x - 7, y - 3, L_); b.line(x - 8, y - 13, x - 5, y - 10, W_, .6);
-    if (m === 1) b.disc(x + 5, y + 6, 1.7, K); else if (m === 2) b.line(x + 3, y + 6, x + 7, y + 5, K); else b.line(x + 4, y + 6, x + 6, y + 6, K);
+    P(t => t.cap(x + 1, y, x + 2, y + 3, 9.2, 8, 9), W_, L_, .16);
+    P(t => t.poly([[11, 0], [9, -8], [2, -12], [-6, -11], [-10, -5], [-10, 5], [-6, 7], [-5, 1], [-3, -3], [-1, 1], [2, -3], [4, 1], [7, -3], [9, 1]].map(([u, v]) => [x + u, y + v]), 9), D_);
+    b.line(x + 2, y - 9, x - 6, y - 8, L_); b.line(x - 1, y - 7, x - 7, y - 3, L_); feel(b, x, y + 4, f);
+  };
+  /* the same boy grown; the 編笠 goes on top of this, at y - 5 */
+  const manHead = (b, P, x, y, { f = 0 } = {}) => {
+    P(t => t.cap(x + 1, y, x + 2, y + 3, 9.2, 8, 9), W_, L_, .16);
+    P(t => t.poly([[x - 10, y - 6], [x - 3, y - 6], [x - 5, y], [x - 5, y + 5], [x - 9, y + 5], [x - 11, y]], 9), D_);
+    P(t => t.poly([[-6, -7], [10, -7], [11, 0], [9, 1], [7, -3], [4, 1], [2, -3], [-1, 1], [-3, -3], [-5, 2], [-7, 2]].map(([u, v]) => [x + u, y + v]), 9), D_); feel(b, x, y + 4, f);
   };
   const BOY = { robe: W_, sh: L_, leg: D_, belt: K, h: .78 }, OLD = { robe: L_, sh: D_, leg: D_, belt: K, h: 1 };
   const arm = (P, w, sx, sy, hx, hy, bend) => { const mx = (sx + hx) / 2, my = (sy + hy) / 2, n = Math.hypot(hx - sx, hy - sy) || 1, ex = mx - (hy - sy) / n * bend, ey = my + (hx - sx) / n * bend; P(t => t.disc(hx, hy, 2.6, 9), W_); P(t => { t.cap(sx, sy, ex, ey, 5, 5.4, 9); t.cap(ex, ey, hx - (hx - ex) * .22, hy - (hy - ey) * .22, 5.2, 4, 9) }, w.robe, w.sh, .26) };
@@ -717,8 +888,12 @@ const FILM = (() => {
   /* on his feet. st: legs apart, a: leaning */
   const stand = (b, P, w, { near = [8, -40], far = [12, -40], nb = 4, fb = 4, head, neck, mid, st = 6, a = 0, lift = 0 } = {}) => {
     const h = w.h, hip = -34 * h, sh = -68 * h; arm(P, w, 6 + a, sh + 8, ...far, fb);
-    P(t => { t.cap(st, -2, st + 5, -2, 2.4, 2, 9) }, W_); P(t => t.cap(-st, -2 - lift, -st + 5, -2 - lift, 2.4, 2, 9), W_);
-    P(t => { t.poly([[0, hip], [11, hip], [st + 6, -4], [st - 5, -4]], 9) }, w.leg, K, .2); P(t => t.poly([[-12, hip], [3, hip], [-st + 6, -4 - lift], [-st - 6, -4 - lift]], 9), w.leg, K, .16);
+    if (w.hak) {      // the wide pleated 袴 he fights in, over 足袋 and sandals
+      for (const x of [st + 4, -st - 6]) { P(t => t.cap(x, -3, x + 6, -3, 2.6, 2.2, 9), W_); b.line(x - 3, 0, x + 9, 0, K); b.line(x - 2, -1, x + 8, -1, D_); b.set(x + 5, -3, K); b.set(x + 5, -4, K) }
+      P(t => t.poly([[-4, hip], [6, hip], [st + 2, -7], [-st, -7]], 9), K); P(t => t.poly([[0, hip], [12, hip], [st + 15, -5], [st - 1, -5]], 9), D_); for (const [u, v] of [[5, st + 4], [8, st + 8], [11, st + 12]]) b.line(u, hip + 6, v, -5, K);
+      P(t => t.poly([[-13, hip], [3, hip], [-st + 6, -5], [-st - 14, -5]], 9), D_); for (const [u, v] of [[-9, -st - 9], [-5, -st - 4], [-1, -st + 1]]) b.line(u, hip + 6, v, -5, K);
+    } else { P(t => { t.cap(st, -2, st + 5, -2, 2.4, 2, 9) }, W_); P(t => t.cap(-st, -2 - lift, -st + 5, -2 - lift, 2.4, 2, 9), W_);
+    P(t => { t.poly([[0, hip], [11, hip], [st + 6, -4], [st - 5, -4]], 9) }, w.leg, K, .2); P(t => t.poly([[-12, hip], [3, hip], [-st + 6, -4 - lift], [-st - 6, -4 - lift]], 9), w.leg, K, .16) }
     trunk(b, P, w, sh, hip + 4, a); P(t => t.disc(a, sh - 1, 4, 9), W_); if (neck) scarf(b, P, a, sh + 1); head && head(b, P, 1 + a, sh - 13); mid && mid(b, P); arm(P, w, -5 + a, sh + 9, ...near, nb);
   };
   const old = o => (b, P, x, y) => oldHead(b, P, x, y, o), boy = o => (b, P, x, y) => boyHead(b, P, x, y, o);
@@ -756,7 +931,7 @@ const FILM = (() => {
     for (let i = 0; i < 22; i++) { const k = (i * 23 + t * wind * .9) % 120, y = 40 + i * 41 % 70 + k * .42; if (y < FLOOR + 8) rect(g, i % 4 ? W_ : L_, 252 - k, y, i % 5 ? 1 : 2, 1) } for (let i = 0; i < 26; i++) { const h = Math.max(1, Math.round(6 * Math.sin(i / 26 * Math.PI) + (i % 3))); rect(g, W_, 214 + i * 1.7, FLOOR + 1 - h, 2, h + 2) }
     rect(g, K, 126, 106, 24, 13); rect(g, D_, 127, 107, 22, 10); rect(g, L_, 125, 105, 26, 2); flameW(g, 138, 105, t);
     const k = Math.floor(t / 16) % 2, look = p === 2; put(g, fig('weave' + k + look, (b, P) => { sit(b, P, OLD, { near: [22, -19 - k * 5], far: [27, -16 - k * 3], neck: 1, head: old(look ? { m: 2, e: 2 } : { e: 2 }) }); b.part(t => t.poly([[20, -16], [40, -13], [40, -7], [20, -9]], 9), (x, y) => md(x, 4) < 2 ? L_ : W_); for (const i of [0, 3, 6]) b.line(20, -14 + i / 2, 10 - i, -6 + i / 2, W_) }), 82, FLOOR + 8);
-    const s = !OPT.calm && t % 6 < 3 ? 1 : 0; put(g, fig('quilt', (b, P) => { P(t => t.poly([[-24, 0], [-20, -34], [-10, -49], [6, -50], [16, -38], [24, 0]], 9), (x, y) => md(x + y, 12) < 2 || md(x - y, 12) < 2 ? L_ : W_, L_, .2); boyHead(b, P, 5, -43, { m: 1 }); P(t => t.poly([[-10, -34], [8, -33], [17, -40], [22, -20], [2, -18], [-14, -24]], 9), W_, L_, .24); }), 194 + s, FLOOR + 6, true);
+    const s = !OPT.calm && t % 6 < 3 ? 1 : 0; put(g, fig('quilt' + (p === 2), (b, P) => { P(t => t.poly([[-24, 0], [-20, -34], [-10, -49], [6, -50], [16, -38], [24, 0]], 9), (x, y) => md(x + y, 12) < 2 || md(x - y, 12) < 2 ? L_ : W_, L_, .2); boyHead(b, P, 5, -43, { f: p === 2 ? 1 : 3 }); P(t => t.poly([[-10, -34], [8, -33], [17, -40], [22, -20], [2, -18], [-14, -24]], 9), W_, L_, .24); }), 194 + s, FLOOR + 6, true);
     const br = t % 90; if (br < 34) for (let i = 0; i < 5; i++) rect(g, W_, 180 - br * .35 - i * 2, 80 - br * .15 + i % 2 * 2, 2, 1);
     put(g, brosit(0), 142 - s, 139);
     if (p === 2) { const d = ease((u - 34) / 50), x = 262 - d * 24, w = u < 90 ? Math.floor(u / 12) % 2 : 0; g.save(); g.beginPath(); g.rect(0, 0, d < .9 ? 256 : VW, VH); g.clip(); put(g, fig('guest' + w, (b, P) => { P(t => { t.cap(-6 + w * 3, -2, -9 + w * 3, -2, 2.4, 2.4, 9); t.cap(6 - w * 3, -2, 3 - w * 3, -2, 2.4, 2.4, 9) }, W_); P(t => t.poly([[-9, -20], [9, -20], [8, -4], [-8, -4]], 9), D_); P(t => t.poly([[-7, -52], [7, -52], [16, -16], [-16, -16]], 9), (x, y) => md(x * 2 + y, 5) < 1 ? D_ : L_); P(t => t.cap(-1, -58, -2, -54, 7, 6, 9), W_, 0); b.line(-6, -56, -4, -56, K); b.line(-6, -51, -4, -51, K); P(t => t.poly([[-20, -58], [-9, -68], [0, -73], [9, -68], [20, -58]], 9), L_, D_); P(t => t.poly([[-11, -66], [0, -74], [11, -66], [4, -68], [-4, -67]], 9), W_); for (const [x, y] of [[-10, -40], [8, -36], [-4, -28], [10, -24], [0, -46]]) b.disc(x, y, 1.4, W_) }), x, FLOOR + 7); g.restore() }
@@ -773,14 +948,14 @@ const FILM = (() => {
     const bite = p === 1 && e < 36, ch = Math.floor(t / 9) % 2; put(g, fig('eater' + bite + (bite || m ? ch : 0) + p, (b, P) => { sit(b, P, OLD, { near: [bite ? 18 : 20, bite ? -48 : -28], nb: 7, far: [15, -12], neck: 1, head: old({ m: bite ? ch ? 3 : 1 : p === 2 ? 2 : m ? ch ? 1 : 0 : 0, e: p === 2 ? 1 : 0 }) }); if (p === 1) { b.disc(bite ? 20 : 23, bite ? -51 : -31, 4.4, K); b.disc(bite ? 20 : 23, bite ? -51 : -31, 3.4, L_) } }), 270, 104, true);
     if (p < 2) {
       const c = p ? u % 80 : -40, st = c < 18 ? 0 : c < 30 ? 1 : c < 66 ? 2 : 0, f = c - 30; if (f < 0 || f > 44) { rect(g, W_, X, 24, 1, 32); fruit(X + sway, 62) } else { rect(g, W_, X, 24, 1, 18); const d = Math.min(f, 26), y = Math.min(118, 62 + d * d * .13); fruit(X - 3 - d * .5, y, -1); fruit(X + 4 + d * .6, y, 1) }
-      put(g, fig('cutter' + st + (st === 2 && f > 8), (b, P) => stand(b, P, BOY, { st: 9, a: st === 2 ? 4 : 0, near: st === 0 ? [14, -40] : st === 1 ? [4, -72] : [24, -32], far: st === 0 ? [17, -43] : st === 1 ? [8, -74] : [27, -33], head: boy({ m: st === 2 && f <= 8 ? 1 : 0 }), mid: b => st === 0 ? katana(b, 12, -38, 34, -66) : st === 1 ? katana(b, 6, -72, -26, -88) : katana(b, 22, -33, 56, -22) })), 94, 126);
+      put(g, fig('cutter' + st + (st === 2 && f > 8), (b, P) => stand(b, P, BOY, { st: 9, a: st === 2 ? 4 : 0, near: st === 0 ? [14, -40] : st === 1 ? [4, -72] : [24, -32], far: st === 0 ? [17, -43] : st === 1 ? [8, -74] : [27, -33], head: boy({ f: st === 2 ? 3 : 0 }), mid: b => st === 0 ? katana(b, 12, -38, 34, -66) : st === 1 ? katana(b, 6, -72, -26, -88) : katana(b, 22, -33, 56, -22) })), 94, 126);
       if (f >= 0 && f < 7) for (let i = 0; i < 60; i++) { const a = -1.9 + i / 60 * 2.2, w = (1 - f / 8) * 5 * Math.sin(i / 60 * Math.PI) + 1; rect(g, W_, 106 + Math.cos(a) * 46, 84 + Math.sin(a) * 40, w, w) }
       if (p) for (let i = 0; i < 1 + Math.floor(u / 80) * 2; i++) { rect(g, K, 226 + i * 8, 95, 7, 4); rect(g, L_, 227 + i * 8, 96, 5, 2) }
     } else {
       /* the elder pupil does it: the edge rests in the skin, and only a strip of peel comes away */
       const hit = p === 3 || u > 48; rect(g, W_, X, 24, 1, 32); fruit(X + (hit ? 0 : sway), 62); put(g, stopper(hit), 86, 128);
       if (hit) { rect(g, W_, X - 9, 58, 2, 9); const q = Math.min(1, (p === 3 ? 99 : u - 48) / 40); for (let i = 0; i < 12; i++) rect(g, W_, X - 10 + Math.sin(i / 2.4) * 2, 66 + i * q, 2, 1); if (p === 2 && u < 60) for (let i = -8; i < 9; i++) { rect(g, W_, X - 8 + i, 62, 1, 1); rect(g, W_, X - 8, 62 + i, 1, 1) } }
-      put(g, fig('watch' + hit, (b, P) => stand(b, P, BOY, { st: 5, near: [-5, -24], nb: 2, far: [9, -24], fb: -2, head: boy({ m: hit ? 1 : 0 }) })), 190, 128, true);
+      put(g, fig('watch' + hit, (b, P) => stand(b, P, BOY, { st: 5, near: [-5, -24], nb: 2, far: [9, -24], fb: -2, head: boy({ f: hit ? 1 : 0 }) })), 190, 128, true);
     }
   };
   /* the room where he sings; the same room is seen from the shelf in the eighth film */
@@ -788,16 +963,16 @@ const FILM = (() => {
     shade(q, 0, 0, VW, FLOOR, (x, y) => .6 - Math.hypot(x - 150, (y - 80) * 1.2) / 270); rect(q, K, 0, 14, VW, 9); rect(q, D_, 0, 23, VW, 1); for (const x of [58, 222]) { rect(q, K, x, 14, 7, FLOOR - 14); rect(q, D_, x + 1, 14, 2, FLOOR - 14) }
     shade(q, 70, 34, 130, 106, (x, y) => .82 - Math.hypot(x - 150, y - 80) / 200); for (let x = 70; x <= 130; x += 15) rect(q, K, x, 34, 1, 72); for (let y = 34; y <= 106; y += 14) rect(q, K, 70, y, 61, 1); rect(q, K, 68, 32, 2, 76); rect(q, K, 131, 32, 2, 76);
     rect(q, K, 244, 52, 62, 5); rect(q, L_, 244, 53, 62, 1); rect(q, K, 250, 57, 4, 8); rect(q, K, 296, 57, 4, 8); tiedBook(q, 258, 40); shade(q, 0, FLOOR, VW, VH, (x, y) => .44 - Math.hypot(x - 150, y - 118) / 400); planks(q, FLOOR, VH); rect(q, L_, 0, FLOOR, VW, 1) });
-  const deaf = (k, t) => fig('deaf' + k, (b, P) => { sit(b, P, BOY, { near: [-2, -55], nb: 9, far: [11, -56], fb: -7, head: boy({ m: k ? 1 : 0 }) }) });
+  const deaf = (k, t) => fig('deaf' + k, (b, P) => { sit(b, P, BOY, { near: [-9, -53], nb: -8, far: [13, -53], fb: -7, head: boy({ f: k ? 4 : 2 }) }) });
   const singer = (k, l) => fig('singer' + k + l, (b, P) => stand(b, P, OLD, { st: 3, lift: 0, near: l ? [-26, -78] : [-24, -58], nb: -5, far: l ? [30, -62] : [27, -84], fb: 5, a: l ? 2 : -2, head: old({ m: k ? 1 : 2, e: 1, band: 1 }) }));
   /* 三 下手な歌 */
   S[2] = (g, t, p, u) => {
     g.drawImage(singRoom(), 0, 0); const l = Math.floor(t / 26) % 2, hop = Math.abs(Math.sin(t / 26 * Math.PI)) * 6;
     if (p === 3) {      // asked why, he only looks at the book on the shelf
-      put(g, fig('silent', (b, P) => stand(b, P, OLD, { st: 5, near: [-4, -36], nb: 3, far: [10, -36], fb: -2, head: old({ m: 0, e: 0, band: 1 }) })), 172, 131); put(g, fig('asking', (b, P) => stand(b, P, BOY, { st: 5, near: [6, -26], nb: 3, far: [12, -28], head: boy({ m: 1 }) })), 108, 131); if (u > 40 && Math.floor(u / 26) % 2) { for (const [x, y, w, h] of [[256, 37, 37, 1], [256, 53, 37, 1], [255, 37, 1, 17], [292, 37, 1, 17]]) rect(g, W_, x, y, w, h) } return }
+      put(g, fig('silent', (b, P) => stand(b, P, OLD, { st: 5, near: [-4, -36], nb: 3, far: [10, -36], fb: -2, head: old({ m: 0, e: 0, band: 1 }) })), 172, 131); put(g, fig('asking', (b, P) => stand(b, P, BOY, { st: 5, near: [6, -26], nb: 3, far: [12, -28], head: boy() })), 108, 131); if (u > 40 && Math.floor(u / 26) % 2) { for (const [x, y, w, h] of [[256, 37, 37, 1], [256, 53, 37, 1], [255, 37, 1, 17], [292, 37, 1, 17]]) rect(g, W_, x, y, w, h) } return }
     const X = p ? 158 : 196; put(g, singer(1, l), X, 131 - hop, l); 
     song(g, X + 12, 66, t, 1); song(g, X - 12, 60, t + 40, -1);
-    put(g, deaf(p === 2 ? 1 : 0, t), 92 + (t % 26 < 4 ? 1 : 0), 131, p === 0 ? true : false);
+    put(g, deaf(p === 1 ? 1 : 0, t), 92 + (t % 26 < 4 ? 1 : 0), 131, p === 0 ? true : false);
     /* somebody rolling with laughter; only a back and a hand */
     if (p === 0) put(g, brosit(0), 142, 139); else pix2d(g, Math.floor(t / 9) % 2);
   };
@@ -833,14 +1008,14 @@ const FILM = (() => {
     P(t => t.disc(0, -63, 4, 9), W_); P(t => t.cap(0, -76, 0, -72, 9, 8, 9), D_); for (const x of [-5, -1, 3]) b.line(x, -68, x * .5, -83, L_); P(t => t.cap(0, -85, -1, -90, 2.4, 3, 9), D_); b.line(-3, -85, 3, -85, W_, .6) });
   S[4] = (g, t, p, u) => {
     if (p === 4) {      // today, in the snow. He does what he once saw done
-      g.drawImage(wide('snow', q => { shade(q, 0, 0, VW, 104, (x, y) => .12 + y / 104 * .3); ridge(q, D_, 92, 7, 13, 110); shade(q, 0, 104, VW, VH, (x, y) => .95 - (y - 104) / 130); rect(q, W_, 0, 104, VW, 1) }), 0, 0); for (const [x, k] of [[8, 0], [252, 1], [286, 2]]) pine(g, x, 107, k);
+      g.drawImage(wide('snow', q => { shade(q, 0, 0, VW, 104, (x, y) => .12 + y / 104 * .3); ridge(q, D_, 92, 7, 13, 110); shade(q, 0, 104, VW, VH, (x, y) => .95 - (y - 104) / 130); rect(q, W_, 0, 104, VW, 1) }), 0, 0); for (const [x, k] of [[8, 0], [236, 1], [270, 2]]) pine(g, x, 107, k, 1);
       const o = sprite('osumi', 'down0', 0, -1, 1, 0); g.drawImage(o.c, 206 - o.ox, 130 - o.oy); const s = sprite('ronin', 'kneel0', Math.floor(t / 9) % 4, 1, 0, 0, 0, PLAIN); g.drawImage(s.c, 116 - s.ox, 130 - s.oy);
       for (let i = 0; i < 60; i++) { const y = (i * 41 + t * (.4 + i % 3 * .15)) % 134 + 8, x = ((i * 67 + Math.sin(t / 40 + i) * 8 - t * .2) % 330 + 330) % 330; rect(g, i % 4 ? W_ : L_, x, y, i % 5 ? 1 : 2, i % 5 ? 1 : 2) } return }
     g.drawImage(wide('doma', q => { shade(q, 0, 0, VW, FLOOR, (x, y) => .42 + Math.max(0, .46 - Math.hypot(x - 270, (y - 70)) / 260)); rect(q, K, 0, 30, VW, 4); for (let x = 20; x < 232; x += 40) rect(q, D_, x, 34, 1, 84); rect(q, K, 236, 26, 60, FLOOR - 26); rect(q, W_, 240, 30, 52, FLOOR - 30); shade(q, 240, 30, 292, FLOOR, (x, y) => 1.05 - (y - 30) / 400); ridgeIn(q); rect(q, K, 294, 26, 4, 92); rect(q, K, 234, 26, 4, 92); shade(q, 0, FLOOR, VW, VH, (x, y) => .46 + Math.max(0, .5 - Math.abs(x - 262 + (y - 118) * 1.6) / 60) - (y - 118) / 200); rect(q, K, 0, FLOOR, VW, 1) }), 0, 0);
     /* the money box, open and empty */
     rect(g, K, 48, 116, 34, 17); rect(g, D_, 49, 120, 32, 12); rect(g, K, 51, 118, 28, 5); rect(g, K, 46, 104, 36, 13); rect(g, L_, 47, 105, 34, 10); rect(g, D_, 49, 107, 30, 6); rect(g, W_, 62, 124, 6, 4);
-    const st = p < 2 ? 0 : p === 2 ? u < 50 ? 1 : 2 : u < 24 ? 3 : u < 70 ? 4 : 5, sad = p < 2;
-    put(g, fig('boystill' + sad, (b, P) => stand(b, P, BOY, { st: 5, near: [-5, -24], nb: 2, far: [9, -24], fb: -2, head: boy({ m: sad ? 1 : 0 }) })), 226, 131, true);
+    const st = p < 2 ? 0 : p === 2 ? u < 50 ? 1 : 2 : u < 24 ? 3 : u < 70 ? 4 : 5;
+    put(g, fig('boystill' + [3, 1, 0, 1][p], (b, P) => stand(b, P, BOY, { st: 5, near: [-5, -24], nb: 2, far: [9, -24], fb: -2, head: boy({ f: [3, 1, 0, 1][p] }) })), 226, 131, true);
     const f = [(b, P) => stand(b, P, OLD, { near: [6, -36], nb: 3, far: [36, -60], fb: 1, neck: 1, a: 2, head: old({ m: 1 }) }), (b, P) => stand(b, P, OLD, { near: [22, -54], nb: 9, far: [12, -44], fb: 5, neck: 1, head: old() }), (b, P) => stand(b, P, OLD, { near: [22, -54], nb: 9, far: [12, -44], fb: 5, neck: 1, head: old({ e: 2, m: 1 }) }),
       (b, P) => kneel(b, P, 0), (b, P) => kneel(b, P, 1), (b, P) => kneel(b, P, 2)][st]; put(g, fig('sorry' + st, f), 112, 131);
     /* the elder pupil steps between them; afterwards he stands at the door. Only ever his back */
@@ -880,7 +1055,7 @@ const FILM = (() => {
     if (!night) {
       steam(g, 160, 84, t); const c = t % 110, eat = p === 0 && c < 50 ? 1 : 0, eb = p === 0 && c > 56 ? 1 : 0, serve = 0, tuck = 0, look = p > 0 ? 1 : 0;
       put(g, fig('meal' + eat + serve + tuck + look, (b, P) => { const up = serve || tuck; sit(b, P, OLD, { near: [eat ? 14 : up ? 38 : 18, eat ? -50 : up ? -18 : -26], nb: up ? 2 : 7, far: [up ? 34 : 22, up ? -14 : -24], fb: up ? 1 : 4, head: old({ e: look ? 0 : 2 }) }); if (serve) { b.line(38, -18, 52, -14, K, 1.4); b.line(38, -18, 52, -14, L_, .5); P(t => t.disc(54, -12, 3, 9), L_) } else if (!tuck) bowlP(b, P, eat ? 17 : 22, eat ? -53 : -29) }), 80, 132);
-      put(g, fig('mealboy' + eb, (b, P) => { sit(b, P, BOY, { near: [eb ? 13 : 17, eb ? -44 : -24], nb: 6, far: [20, -22], head: boy() }); bowlP(b, P, eb ? 15 : 20, eb ? -47 : -27) }), 246, 132, true);
+      put(g, fig('mealboy' + eb + (p > 0), (b, P) => { sit(b, P, BOY, { near: [eb ? 13 : 17, eb ? -44 : -24], nb: 6, far: [20, -22], head: boy({ f: p ? 3 : 1 }) }); bowlP(b, P, eb ? 15 : 20, eb ? -47 : -27) }), 246, 132, true);
       if (p === 0) put(g, brosit(c % 40 < 20 ? 1 : 0), 162, 139);
       else {      // his seat, and nobody on it
         rect(g, K, 138, 132, 48, 7); rect(g, L_, 139, 133, 46, 4); for (let i = 0; i < 46; i += 4) rect(g, D_, 139 + i, 134, 2, 2); const X = 162, Y = 135; if (p === 2) { rect(g, K, X - 12, Y - 16, 24, 9); rect(g, K, X - 9, Y - 8, 18, 5); rect(g, K, X - 5, Y - 4, 10, 4); rect(g, D_, X - 11, Y - 15, 22, 7); rect(g, D_, X - 8, Y - 8, 16, 4); rect(g, D_, X - 4, Y - 3, 8, 2); rect(g, W_, X - 11, Y - 15, 22, 2); if (p === 1 || u < 60) steam(g, X, Y - 18, t, W_, 6) }
@@ -907,7 +1082,7 @@ const FILM = (() => {
     put(g, fig('patient' + morn, (b, P) => { P(t => t.cap(-44, -2, 40, -2, 3, 3, 9), W_); P(t => t.cap(-40, -9, -32, -9, 4, 4, 9), L_); 
       P(t => { t.cap(-32, -17, -30, -17, 8, 8, 9); t.disc(-31, -26, 1.8, 9) }, W_); P(t => t.poly([[-40, -14], [-43, -20], [-38, -25], [-33, -24], [-36, -17], [-35, -11]], 9), L_); P(t => t.cap(-42, -21, -48, -23, 2.4, 2, 9), L_); b.line(-29, -23, -26, -22, K); P(t => t.poly([[-24, -18], [-20, -16], [-17, -21], [-23, -21]], 9), L_);
       P(t => t.poly([[-39, -20], [-35, -27], [-31, -26], [-34, -18]], 9), R_); P(t => { t.poly([[-24, -3], [-22, -13], [-10, -20], [14, -18], [44, -13], [48, -3]], 9) }, (x, y) => md(x + y, 14) < 2 || md(x - y, 14) < 2 ? L_ : W_, L_, .1); }), 76, 131);
-    const sm = p === 0; put(g, fig('nurse' + p, (b, P) => { sit(b, P, BOY, { near: [18, -20], nb: 6, far: [22, -20], head: boy({ m: p === 2 ? 1 : 0 }) }); if (p > 1) return; P(t => t.poly([[15, -27], [35, -27], [33, -16], [28, -13], [22, -13], [17, -16]], 9), D_, K, .3); P(t => t.poly([[13, -29], [37, -29], [37, -26], [13, -26]], 9), L_) }), 156, 131, p < 2);
+    const sm = p === 0; put(g, fig('nurse' + p, (b, P) => { sit(b, P, BOY, { near: [18, -20], nb: 6, far: [22, -20], head: boy({ f: p === 2 ? 0 : 3 }) }); if (p > 1) return; P(t => t.poly([[15, -27], [35, -27], [33, -16], [28, -13], [22, -13], [17, -16]], 9), D_, K, .3); P(t => t.poly([[13, -29], [37, -29], [37, -26], [13, -26]], 9), L_) }), 156, 131, p < 2);
     if (sm) for (let k = 0; k < 9; k++) { const q = (t / 2.4 + k * 6) % 54; rect(g, q > 34 ? L_ : D_, 128 + Math.sin(q / 6 + k) * 4, 96 - q, 4 - q / 20, 4 - q / 20) }
   };
   const nearBook = () => wide('near', q => { pix(q, (b, P) => { P(t => t.poly([[70, 140], [88, 124], [250, 124], [268, 140]], 9), D_, K, .1); b.line(89, 126, 249, 126, L_); b.line(120, 124, 112, 140, W_, 1.5); b.line(218, 124, 226, 140, W_, 1.5); }); });
@@ -942,7 +1117,7 @@ const FILM = (() => {
       for (let y = 90; y < FLOOR; y++) { const w = 3 + (y - 90) * .55; rect(q, W_, 110 - w, y, w * 2, 1) } rect(q, L_, 62, 22, 3, 98); rect(q, L_, 155, 22, 3, 98); shade(q, 0, FLOOR, VW, VH, (x, y) => .28 + Math.max(0, .5 - Math.abs(x - 110) / (50 + (y - 118) * 1.4))); rect(q, K, 0, FLOOR, 180, 1);
       rect(q, K, 176, 104, 144, 36); rect(q, L_, 174, 102, 146, 3); shade(q, 176, 106, VW, 140, () => .2); rect(q, K, 236, 22, 84, 80); shade(q, 240, 26, VW, 102, (x, y) => .2); rect(q, K, 246, 88, 74, 14); rect(q, W_, 248, 89, 72, 5); rect(q, L_, 248, 94, 72, 7); for (let x = 256; x < 320; x += 9) rect(q, D_, x, 94, 1, 7) }), 0, 0);
     /* he goes, getting smaller */
-    if (p < 2) put(g, fig('errand' + p, (b, P) => { stand(b, P, BOY, { st: 5, near: [-6, -24], nb: 2, far: [10, -26], fb: -2, head: boy({ m: p }) }); HAT(b, P, 1, -73, .95) }), 116, 128);
+    if (p < 2) put(g, fig('errand' + p, (b, P) => { stand(b, P, BOY, { st: 5, near: [-6, -24], nb: 2, far: [10, -26], fb: -2, head: boy({ f: p }) }); HAT(b, P, 1, -73, .95) }), 116, 128);
     if (p === 2 && !gone) { const h = 60 - walk * 46, y = 116 - walk * 24, w = h * .34, bob = Math.floor(t / 9) % 2, x = 110; rect(g, K, x - w / 2 - 1, y - h * .8, w + 2, h * .62); rect(g, W_, x - w / 2, y - h * .8 + 1, w, h * .4); rect(g, D_, x - w / 2, y - h * .42, w, h * .22); rect(g, K, x - w * .4, y - h * .2, w * .34, h * .2 - bob * 1.5); rect(g, K, x + w * .1, y - h * .2, w * .34, h * .2 - (1 - bob) * 1.5); for (let j = 0; j < h * .2; j++) { const q = w * (.18 + j / (h * .2) * .75); rect(g, K, x - q - 1, y - h + j, q * 2 + 2, 1); rect(g, j % 3 === 2 ? L_ : W_, x - q, y - h + j, q * 2, 1) } rect(g, K, x - w, y - h * .8, w * 2, 1) }
     /* tray, three cups */
     rect(g, K, 226, 98, 38, 4); rect(g, D_, 227, 98, 36, 2); for (let i = 0; i < 3; i++) { rect(g, K, 230 + i * 11, 90, 8, 9); rect(g, W_, 231 + i * 11, 91, 6, 7); rect(g, L_, 231 + i * 11, 94, 6, 1) } steam(g, 234, 88, t, L_, 3);
@@ -955,13 +1130,13 @@ const FILM = (() => {
   const HAT = (b, P, x, y, s) => { P(t => t.poly([[x - 21 * s, y], [x - 11 * s, y - 9 * s], [x, y - 13 * s], [x + 11 * s, y - 9 * s], [x + 21 * s, y]], 9), W_, L_, .3); for (const i of [-12, -5, 3, 10]) b.line(x + i * s, y - 1, x + i * .4 * s, y - 10 * s, L_); b.line(x - 20 * s, y, x + 20 * s, y, D_) };
   S[9] = (g, t, p, u) => {
     const now = p === 3, stay = p < 2, sc = stay ? 40 : t * .55; g.drawImage(wide('rain', q => { shade(q, 0, 0, VW, 104, (x, y) => .26 + y / 104 * .26); ridge(q, D_, 84, 7, 17, 106); shade(q, 0, 104, VW, VH, (x, y) => .5 - (y - 104) / 160); rect(q, L_, 0, 104, VW, 1) }), 0, 0);
-    for (let i = 0; i < 6; i++) { const x = ((i * 74 - sc) % 444 + 444) % 444 - 50; pine(g, x, 106, i % 3) } for (let i = 0; i < 7; i++) { const x = ((i * 61 - sc * 1.4) % 427 + 427) % 427 - 40; rect(g, K, x, 128 + i % 3 * 4, 26, 2); rect(g, L_, x + 2, 128 + i % 3 * 4, 20, 1) }
+    for (let i = 0; i < 6; i++) { const x = ((i * 74 - sc) % 444 + 444) % 444 - 62; pine(g, x, 106, i) } for (let i = 0; i < 7; i++) { const x = ((i * 61 - sc * 1.4) % 427 + 427) % 427 - 40; rect(g, K, x, 128 + i % 3 * 4, 26, 2); rect(g, L_, x + 2, 128 + i % 3 * 4, 20, 1) }
     const w = Math.floor(t / 11) % 4, bob = w % 2;
     if (stay) {
       const near = p === 1 ? 1 : ease((u - 20) / 90), X = 254 - near * 84, wk = p === 0 && near < 1 ? w : 1, on = p === 1 && u > 40;
       put(g, fig('found' + wk + on + (p === 1), (b, P) => { stand(b, P, OLD, { st: p === 1 ? 6 : [9, 3, -8, 3][wk], near: on || p === 0 ? [10, -34] : [28, -52], nb: 4, far: on || p === 0 ? [14, -34] : [32, -52], neck: 1, head: old({ m: 2 }) }); if (p === 0) HAT(b, P, 1, -88, 1.2); else if (!on) HAT(b, P, 38, -52, 1.2) }), X, 130, true);
       put(g, fig('orphan' + on, (b, P) => { if (on) { P(t => t.cap(-5, -2, -2, -2, 2, 2, 9), W_); P(t => t.cap(5, -2, 8, -2, 2, 2, 9), W_); P(t => t.poly([[-8, -18], [8, -18], [9, -4], [-9, -4]], 9), D_); P(t => t.poly([[-8, -36], [7, -36], [10, -15], [-10, -15]], 9), W_, L_); P(t => t.cap(1, -44, 2, -41, 7, 6, 9), W_, L_, .2); HAT(b, P, 1, -38, 1.34); for (const [sx, hx] of [[-7, -19], [7, 20]]) { P(t => t.cap(sx, -31, hx, -34, 3.4, 2.8, 9), W_, L_, .2); P(t => t.disc(hx, -38, 2.4, 9), W_) } }
-        else { P(t => { t.cap(-7, -5, 8, -6, 5, 5, 9) }, D_, K, .2); P(t => t.poly([[-9, -26], [4, -27], [10, -12], [8, -4], [-11, -4]], 9), W_, L_); boyHead(b, P, 3, -33, {}); P(t => { t.cap(-5, -20, 6, -13, 4, 3.4, 9); t.cap(6, -13, 11, -18, 3.2, 2.6, 9) }, W_, L_); P(t => t.disc(11, -20, 2.4, 9), W_) } }), 122, 131);
+        else { P(t => { t.cap(-7, -5, 8, -6, 5, 5, 9) }, D_, K, .2); P(t => t.poly([[-9, -26], [4, -27], [10, -12], [8, -4], [-11, -4]], 9), W_, L_); boyHead(b, P, 3, -33, { f: 3 }); P(t => { t.cap(-5, -20, 6, -13, 4, 3.4, 9); t.cap(6, -13, 11, -18, 3.2, 2.6, 9) }, W_, L_); P(t => t.disc(11, -20, 2.4, 9), W_) } }), 122, 131);
     } else if (!now) {
       const m = Math.floor(t / 12) % 3 ? 1 : 2; put(g, fig('wet' + w + m, (b, P) => { stand(b, P, OLD, { st: [9, 3, -8, 3][w], lift: w === 1 ? 3 : 0, near: [[-14, -36], [-5, -34], [14, -38], [-5, -34]][w], nb: 3, far: [[14, -38], [6, -34], [-12, -36], [6, -34]][w], neck: 1, head: old({ m, e: 1 }) }); for (const [x, y] of [[-12, -30], [10, -58], [-16, -88], [12, -84]]) b.set(x, y + w * 2, W_) }), 196, 132 - bob); song(g, 214, 58, t, 1);
       put(g, fig('small' + w, (b, P) => { const Y = { robe: W_, sh: L_, leg: D_, belt: K, h: .54 }; P(t => { t.cap([5, 2, -5, 2][w], -2, [9, 5, -2, 5][w], -2, 2, 2, 9) }, W_); P(t => t.cap([-5, -1, 5, -1][w], -2, [-2, 2, 8, 2][w], -2, 2, 2, 9), W_); P(t => t.poly([[-8, -18], [8, -18], [9, -4], [-9, -4]], 9), D_); P(t => t.poly([[-8, -36], [7, -36], [10, -15], [-10, -15]], 9), W_, L_); P(t => t.cap(1, -44, 2, -41, 7, 6, 9), W_, L_, .2); b.line(4, -37, 6, -37, K); HAT(b, P, 1, -40, 1.34); for (const [sx, hx] of [[-7, -19], [7, 20]]) { P(t => t.cap(sx, -31, hx, -36, 3.4, 2.8, 9), W_, L_, .2); P(t => t.disc(hx, -40, 2.4, 9), W_) } }), 116, 134 - bob);
@@ -971,22 +1146,22 @@ const FILM = (() => {
   };
   /* 兄弟子の答え: the ninetieth, before the swords are drawn */
   const smoke = (g, t, x0, y0, H, W, eyes) => { for (let h = 0; h < H; h++) { const k = h / H, w = W * (k < .45 ? 1 - k * 1.05 : .53 - Math.max(0, k - .76) * 1.5) + Math.sin(h / 6 - t / 14) * 3, x = x0 + Math.sin(h / 17 + t / 26) * 5 * k; if (w > 0) { rect(g, K, x - w, y0 - h, w * 2, 1); for (let e = 1; e < 9; e++) for (const s of [-1, 1]) if (dith(Math.round(x + s * (w + e)), y0 - h) > e / 9) rect(g, K, x + s * (w + e), y0 - h, 1, 1) } } if (eyes && t % 130 > 6) for (const s of [-1, 1]) for (let i = 0; i < 11; i++) { const h = Math.max(1, Math.round(Math.sin(i / 10 * Math.PI) * 3)); rect(g, W_, x0 + s * (5 + i), y0 - H * .66 - i * .4 - h / 2, 1, h) } };
-  const HERO = { robe: W_, sh: L_, leg: D_, belt: K, h: .92 }, chainL = (g, x0, y0, x1, y1, a) => { const n = Math.hypot(x1 - x0, y1 - y0) / 7; for (let i = 0; i < n * a; i++) { const x = Math.round(x0 + (x1 - x0) * i / n), y = Math.round(y0 + (y1 - y0) * i / n); rect(g, K, x - 4, y - 3, 9, 7); rect(g, i % 2 ? W_ : L_, x - 3, y - 2, 7, 5); rect(g, K, x - 1, y - 1, 3, 3) } };
+  const HERO = { robe: W_, sh: L_, leg: D_, belt: K, h: .92, hak: 1 }, chainL = (g, x0, y0, x1, y1, a) => { const n = Math.hypot(x1 - x0, y1 - y0) / 7; for (let i = 0; i < n * a; i++) { const x = Math.round(x0 + (x1 - x0) * i / n), y = Math.round(y0 + (y1 - y0) * i / n); rect(g, K, x - 4, y - 3, 9, 7); rect(g, i % 2 ? W_ : L_, x - 3, y - 2, 7, 5); rect(g, K, x - 1, y - 1, 3, 3) } };
   const snowNight = (g, t) => { g.drawImage(wide('snow', q => { shade(q, 0, 0, VW, 104, (x, y) => .12 + y / 104 * .3); ridge(q, D_, 92, 7, 13, 110); shade(q, 0, 104, VW, VH, (x, y) => .95 - (y - 104) / 130); rect(q, W_, 0, 104, VW, 1) }), 0, 0) };
   const flakes = (g, t) => { for (let i = 0; i < 60; i++) { const y = (i * 41 + t * (.4 + i % 3 * .15)) % 134 + 8, x = ((i * 67 + Math.sin(t / 40 + i) * 8 - t * .2) % 330 + 330) % 330; rect(g, i % 4 ? W_ : L_, x, y, i % 5 ? 1 : 2, i % 5 ? 1 : 2) } };
   S[10] = (g, t, p, u) => {
     const k = p - 5; if (p > 2) { if (p === 3) u += 200; p = p < 5 ? p - 1 : p < 9 ? 4 : p - 4 }      // the voice speaks twice over one picture; four pairs on the paper wall
     if (p === 0 || p === 6) {
-      snowNight(g, t); for (const [x, k] of [[4, 0], [276, 2]]) pine(g, x, 107, k); const a = p ? ease(u / 150) : 0, B = 222; if (a) smoke(g, t, B, 136, 34 + a * 84, 40 + a * 8, false);
+      snowNight(g, t); for (const [x, k] of [[4, 4], [268, 5]]) pine(g, x, 107, k, 1); const a = p ? ease(u / 150) : 0, B = 222; if (a) smoke(g, t, B, 136, 34 + a * 84, 40 + a * 8, false);
       put(g, bro(0), B, 132); if (a > .35) { const k = (a - .35) / .65; g.drawImage(wide('eat' + Math.floor(k * 8), q => { const m = Math.floor(k * 8) / 8, c = shadowOf(bro(0), 'bro'), z = c.getContext('2d').getImageData(0, 0, 128, 122).data; for (let y = 0; y < 122; y++) for (let x = 0; x < 128; x++) if (z[(y * 128 + x) * 4 + 3] && y > 122 * (1 - m * 1.1) - dith(x, y) * 16) rect(q, K, B - OX + x, 132 - OY + y, 1, 1) }), 0, 0); if (a > .97 && t % 130 > 6) for (const s of [-1, 1]) for (let i = 0; i < 8; i++) rect(g, W_, B + s * (2 + i), 59 - i * .4 - (i > 1 && i < 6 ? 1 : 0), 1, i > 1 && i < 6 ? 3 : 1) }
-      put(g, fig('hero' + (p ? 1 : 0), (b, P) => stand(b, P, HERO, { st: 6, near: p ? [16, -38] : [-6, -30], nb: p ? 4 : 2, far: p ? [20, -40] : [10, -30], fb: p ? 4 : -2, neck: 1, head: (b, P, x, y) => { boyHead(b, P, x, y, { m: p ? 0 : 1 }); HAT(b, P, x, y - 3, 1.05) }, mid: b => p && katana(b, 14, -36, 50, -56) })), 88, 132); flakes(g, t); return }
+      put(g, fig('hero' + (p ? 1 : 0), (b, P) => stand(b, P, HERO, { st: 6, near: p ? [16, -38] : [-6, -30], nb: p ? 4 : 2, far: p ? [20, -40] : [10, -30], fb: p ? 4 : -2, neck: 1, head: (b, P, x, y) => { manHead(b, P, x, y, { f: p ? 3 : 2 }); HAT(b, P, x, y - 5, 1.05) }, mid: b => p && katana(b, 14, -36, 50, -56) })), 88, 132); flakes(g, t); return }
     if (p === 1) {      // the night without a song, inside the room this time
       g.drawImage(singRoom(), 0, 0); dark(g, .4); smoke(g, t, 214, 112, 12 + 82 * ease(u / 90), 46, u > 80); rect(g, K, 180, 111, 70, 5); rect(g, L_, 181, 112, 68, 2); rect(g, K, 186, 116, 5, 10); rect(g, K, 240, 116, 5, 10); tiedBook(g, 198, 100); put(g, brosit(0), 112, 138); return }
     if (p === 2) {
       g.drawImage(wide('void', q => shade(q, 0, 0, VW, VH, (x, y) => .5 - Math.hypot(x - 160, (y - 82) * 1.2) / 260)), 0, 0); smoke(g, t, 52, 140, 118, 58, true); smoke(g, t + 60, 268, 140, 118, 58, true);
-      put(g, fig('watchfalse', (b, P) => stand(b, P, BOY, { st: 5, near: [-5, -24], nb: 2, far: [9, -24], fb: -2, head: boy({ m: 0 }) })), 160, 132); const a = ease((u - 30) / 60); chainL(g, 60, 60, 262, 112, a); chainL(g, 262, 58, 60, 110, a); return }
+      put(g, fig('watchsad', (b, P) => stand(b, P, BOY, { st: 5, near: [-5, -24], nb: 2, far: [9, -24], fb: -2, head: boy({ f: 3 }) })), 160, 132); const a = ease((u - 30) / 60); chainL(g, 60, 60, 262, 112, a); chainL(g, 262, 58, 60, 110, a); return }
     if (p === 3) {      // as he once stood between him and the master
-      g.drawImage(wide('void', q => shade(q, 0, 0, VW, VH, (x, y) => .5 - Math.hypot(x - 160, (y - 82) * 1.2) / 260)), 0, 0); smoke(g, t, 62, 140, 118, 60, true); put(g, fig('watchfalse', (b, P) => stand(b, P, BOY, { st: 5, near: [-5, -24], nb: 2, far: [9, -24], fb: -2, head: boy({ m: 0 }) })), 244, 131, true); put(g, bro(1), 220 - 46 * ease(u / 24), 133); return }
+      g.drawImage(wide('void', q => shade(q, 0, 0, VW, VH, (x, y) => .5 - Math.hypot(x - 160, (y - 82) * 1.2) / 260)), 0, 0); smoke(g, t, 62, 140, 118, 60, true); put(g, fig('watchsad', (b, P) => stand(b, P, BOY, { st: 5, near: [-5, -24], nb: 2, far: [9, -24], fb: -2, head: boy({ f: 3 }) })), 244, 131, true); put(g, bro(1), 220 - 46 * ease(u / 24), 133); return }
     if (p === 4) {      // shadows on the paper
       g.drawImage(wide('paperwall', q => { rect(q, K, 0, 0, VW, VH); for (let i = 0; i < 4; i++) { const x = i * 80; shade(q, x + 3, 22, x + 78, 118, (a, b) => 1.04 - Math.hypot(a - 160, b - 90) / 420); for (let k = 1; k < 4; k++) rect(q, L_, x + 3 + k * 19, 22, 1, 96); for (let k = 1; k < 6; k++) rect(q, L_, x + 3, 22 + k * 16, 75, 1); rect(q, D_, x + 3, 120, 75, 14) } }), 0, 0);
       /* k: 0 he raises his sword, weeping; 1 the master is faster, and stops; 2 the master throws his own sword down; 3 the pupil cannot stop */
@@ -1005,12 +1180,31 @@ const FILM = (() => {
     /* the book bursts open */
     g.drawImage(wide('burst', q => { shade(q, 0, 0, VW, VH, (x, y) => .12 + Math.max(0, .75 - Math.hypot(x - 160, (y - 104)) / 170)); ridge(q, K, 126, 4, 23, VH) }), 0, 0);
     const NM = '野河骸天狐鬼足辻猫雪入鎧僧忍琉鎖影傘蛛力海舞岩'; for (let i = 0; i < 30; i++) { const q = ((u + i * 13) % 80) / 80, a = -Math.PI * (.05 + i * 7 % 30 / 30 * .9), r = q * 200; if (u + i * 13 < 80 && u < i) continue; text(g, NM[i % NM.length], 160 + Math.cos(a) * r, 108 + Math.sin(a) * r * .66, i % 3 ? W_ : K, { a: .5 }) }
-    for (const [id, dx, dy, at] of [['oni', -110, -34, 6], ['tengu', -70, -78, 22], ['kitsune', 110, -30, 14], ['kappa', 130, -54, 40], ['karakasa', 60, -80, 52], ['gasha', -20, -86, 66], ['neko', -130, -18, 78]]) { const q = lim((u - at) / 90); if (q <= 0 || q >= 1) continue; const e = 1 - (1 - q) * (1 - q), s = sprite(id, 'act0', Math.floor(t / 5) % 4, dx > 0 ? 1 : -1, 0, 0, 1); g.drawImage(s.c, Math.round(160 + dx * e * 1.5) - s.ox, Math.round(128 + dy * e - Math.sin(q * Math.PI) * 14) - s.oy) }
+    FILM.flee(g, u, t);
     pix2book(g, u);
   };
   const pix2book = (g, u) => g.drawImage(wide('openbook', q => pix(q, (b, P) => { P(t => t.poly([[108, 118], [160, 126], [212, 118], [220, 136], [160, 142], [100, 136]], 9), D_); P(t => t.poly([[112, 112], [159, 122], [159, 136], [106, 130]], 9), W_, L_, .2); P(t => t.poly([[161, 122], [208, 112], [214, 130], [161, 136]], 9), W_) })), 0, 0);
-  const pine = (g, x, y, k) => { const c = wideP('pine' + k); g.drawImage(c, Math.round(x), y - 96) };
-  const wideP = key => { const n = +key.slice(-1); key = 'film' + key; let c = kept.get(key); if (!c) { const b = new Pix(60, 100); b.part(t => { t.cap(30, 98, 27 + n * 3, 40, 3.4, 2, 9) }, D_); for (const [a, h, w] of [[30, 58, 24], [27 + n * 3, 42, 19], [28 + n * 2, 27, 13]]) b.part(t => t.poly([[a - w, h + 6 + n], [a - w * .4, h - 5], [a + w * .3, h - 7], [a + w, h + 5], [a + w * .3, h + 3], [a - w * .3, h + 5]], 9), D_); kept.set(key, c = b.canvas()) } return c };
+  /* cedars, no two alike: a straight stem and a crown built of clumps of leaves. h height, lo where the crown starts (0 the ground, 1 the top), w reach at the widest,
+     hang: young boughs rise, old ones droop, r0 stem at the foot, old: the top has rounded off and the crown is widest halfway, thin: the weather side, stub: dead boughs left on the pole */
+  const CEDAR = [
+    { h: 94, lo: .42, w: 19, hang: 5, r0: 4.4, old: 1, stub: 2, seed: 11 },         // old: bare below, heavy on top
+    { h: 58, lo: .05, w: 19, hang: 2, r0: 2, seed: 23 },                            // young: a cone down to the ground
+    { h: 86, lo: .28, w: 18, hang: 4, r0: 3, thin: -1, stub: 1, seed: 37 },          // wind has taken one side
+    { h: 76, lo: .14, w: 12, hang: 0, r0: 2.4, seed: 41 },                          // slender
+    { h: 68, lo: .3, w: 21, hang: 7, r0: 4, old: 1, thin: 1, seed: 59 },            // low and broad, boughs hanging
+    { h: 95, lo: .58, w: 13, hang: 2, r0: 3, stub: 4, seed: 67 },                   // grown up among others: a tall bare pole
+  ];
+  const cedar = (n, snow) => { const key = 'filmcedar' + n + (snow ? 's' : ''); let c = kept.get(key); if (c) return c; const o = CEDAR[n], r = seeded(o.seed), b = new Pix(60, 100), X = 28, Y = 98, T0 = Y - o.h, clumps = [];
+    b.part(t => { t.cap(X, Y, X, Y - o.h * .8, o.r0, 1, 9); t.poly([[X - o.r0 - 3, Y + 1], [X - o.r0 + .5, Y - 9], [X + o.r0 - .5, Y - 9], [X + o.r0 + 2, Y + 1]], 9) }, D_); for (let y = Y - 3; y > T0 + 30; y -= 7 + r() * 4) b.line(X + 1 - o.r0 * .4, y, X + 1 - o.r0 * .4, y - 4, K);
+    for (let i = 0; i < (o.stub || 0); i++) { const y = Y - o.h * o.lo * (.55 + i * .13), s = i % 2 ? 1 : -1; b.line(X + s * o.r0 * .7, y, X + s * (o.r0 + 5), y + 2, K, 1.4); b.line(X + s * o.r0 * .7, y, X + s * (o.r0 + 4), y + 2, D_) }
+    for (let y = o.h * o.lo, i = 0; y < o.h - 7; y += 4.2 + r() * 2.6, i++) { const v = (y - o.h * o.lo) / (o.h * (1 - o.lo)), full = o.old ? Math.sin(Math.PI * (.24 + v * .7)) : 1 - v * .9, s = i % 2 ? 1 : -1, w = o.w * full * (.72 + r() * .4) * (o.thin === s ? .5 : 1);
+      for (const [q, k] of [[1, 1], [-.55, .9]]) for (let u = .25; u < 1.01; u += .25) { const x = X + s * q * w * u, d = (3.7 - u * 1.9) * (o.w > 15 ? 1.05 : .85) * k; clumps.push([Math.max(4, Math.min(48, x)), Y - y + (o.hang + (snow ? 2 : 0)) * u * u - (o.hang ? 0 : 4 * u), d, u]) } }
+    b.part(t => { for (const [x, y, d] of clumps) t.cap(x - d * .7, y, x + d * .7, y + .6, d, d * .9, 9); if (o.old) for (const [x, y, d] of [[-7, 13, 3.4], [6, 12, 3.6], [-3, 8, 3.6], [3, 6, 3.2], [-1, 3, 2.4]]) t.disc(X + x, T0 + y, d, 9); else t.poly([[X - 5, T0 + 13], [X - 2, T0 + 4], [X, T0 - 1], [X + 2, T0 + 5], [X + 5, T0 + 13]], 9) }, D_);
+    /* the shade under some of the clumps */
+    clumps.forEach(([x, y, d, u], i) => { if (u < .7 && i % 3) return; for (let k = -d; k <= d; k++) { const yy = Math.round(y + d * .9 - Math.abs(k) * .35); if (r() < .86 && b.d[yy * 60 + Math.round(x + k)] === D_) b.set(x + k, yy, K) } });
+    if (snow) { const A = b.d.slice(), at = (x, y) => y < 0 || y > 99 ? 0 : A[y * 60 + x], low = Y - o.h * o.lo + 6; for (let x = 1; x < 59; x++) { let last = -9; for (let y = 1; y < low; y++) if (at(x, y) === D_ && at(x, y - 1) !== D_ && y - last > 6) { last = y; const k = grain(x >> 2, y >> 3, n); if (k < .3) continue; b.d[y * 60 + x] = k > .52 ? W_ : L_; if (k > .7 && at(x, y + 1) === D_) b.d[(y + 1) * 60 + x] = L_ } } for (let i = -8; i < 9; i++) { b.set(X + i, 99, W_); if (Math.abs(i) < 6) b.set(X + i, 98, i % 3 ? W_ : L_) } }
+    kept.set(key, c = b.canvas()); return c };
+  const pine = (g, x, y, k, snow) => g.drawImage(cedar(k, snow), Math.round(x), y - 96);
   return { S, dark, back };
 })();
 
@@ -1040,7 +1234,7 @@ const mistGrove = g => {
   for (const [x, w] of [[12, 9], [37, 7], [283, 7], [303, 9]]) stalk(x, w, 104, 150, 30);
   for (const [x, y, d] of [[21, 44, 1], [44, 62, 1], [37, 34, -1], [283, 40, -1], [303, 60, -1], [290, 30, 1], [102, 30, 1], [166, 34, -1]]) spray(x, y, d, 13);
   for (let y = 96; y < GROUND; y++) for (let x = 0; x < VW; x++) if ((y - 96) / 54 * .3 + .05 * Math.sin(x / 23 + y / 7) > dith(x, y)) rect(g, L_, x, y, 1, 1);
-  floor(g, .08, .3); const q = seeded(9); for (let i = 0; i < 44; i++) { const x = q() * 318, y = 150 + q() * 28; BG.line(g, i % 4 ? D_ : L_, x, y, x + 3 + q() * 4, y + q() * 2 - 1) }
+  floor(g, .08, .3); SOIL.bamboo(g);
 };
 /* the deciding round is darker. A grove is all upright lines, and a net of dots would break them: every colour goes one step down instead */
 const gloom = n => bgs[n + '^'] || (bgs[n + '^'] = (() => { const c = mk(VW, VH), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(scene(n), 0, 0); relit(g, (c, x, y) => c === W_ ? L_ : c === L_ ? D_ : c === D_ && (x + y) % 2 && y < GROUND ? K : 0, GROUND + 1); return c })());

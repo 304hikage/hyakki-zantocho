@@ -23,7 +23,7 @@ const COSTUME = [null,
   suit({ n: [7, 9], r: ['......R.........', '......L.........', '..LLLLLLLLLLL...', '..LDDDDDDDDDL...', '..LDRRDDDRRDL...', '..LDRRDDDRRDL...', '..LDDDDDDDDDL...', '..LLWKWKWKWLL...', '..LLLLLLLLLLL...', '....DDDDDDD.....'] }, L_, D_, { leg: ['bone', L_, D_, 2.4], arm: [L_, D_, 2.4], lamp: 1 }),
   suit({ n: [7, 9], r: ['...WWWWWWWW.....', '..WWWWWWWWWWW...', '.WWWKKKKKKKKWW..', '.WWKDDDDWWDDKW..', '.WWKDDDDDWWDKW..', '.WWKDDDDDDDDKW..', '.LWKDDDDDDDDKW..', '.LWWKKKKKKKKWW..', '..LWWWWWWWWWW...', '...LLWWWWWW.....'] }, W_, L_, { pack: 1, sash: R_, lamp: 1 }),
   suit({ n: [7, 10], r: ['.....RRR........', '...RRRLL........', '..RR.LLLLLL.....', '..R.LLLLLLLL....', '...LLLLLLLLLL...', '...LKKKKKKKKK...', '...LLLLWLLLLL...', '...DLKWKWKWLL...', '...DLKWKWKWL....', '....DLLLLLL.....', '.....DDLLL......'] }, L_, D_, { plate: 1, cape: 1 }),
-  suit({ n: [7, 13], r: ['WW..............', 'WWRR............', '..RRRRRR........', '...RRRRRRR......', '...RRRRRRRR.....', '..WWWWWWWWWWW...', '..WWWWWWWWWWW...', '..DDLLWWWWWWW...', '..DDLLWWKWWKW...', '..DLWWWWWWWWW...', '...WWWWWWKKW....', '...WWWWWWWWW....', '....WWWWWWW.....', '.....WWWWW......'] }, R_, D_, { skin: W_, leg: ['hak', R_, R_], ft: { c: D_ }, sash: K }),
+  suit({ n: [7, 13], r: ['WW..............', 'WWRR............', '..RRRRRR........', '...RRRRRRR......', '...RRRRRRRR.....', '..WWWWWWWWWWW...', '..WWWWWWWWWWW...', '..DDKKKKKKKKK...', '..DDLLWWKWWKW...', '..DLWWWWWWWWW...', '...WWWWWWKKW....', '...WWWWWWWWW....', '....WWWWWWW.....', '.....WWWWW......'] }, R_, D_, { skin: W_, leg: ['hak', R_, R_], ft: { c: D_ }, sash: K }),
   as('rokuro', { longneck: 0, neckup: 13 }), as('tsuchi'), as('rikishi', { arm: [W_, L_, 3.8] }), as('umibozu', { arm: [L_, D_, 3.6] }), as('maihime', { arm: [R_, D_, 3.4] }),
   /* 死神, a guest from over the sea. The scythe stays on the back: the hand holds the real weapon */
   suit({ n: [7, 12], r: ['.....DDDDDD.....', '...DDDDDDDDDD...', '..DDDDDDDDDDDD..', '.DDDDDKKKKKKDDD.', '.DDDDKWWWWWWKDD.', 'DDDDKWWWWWWWWKD.', 'DDDDKWKKWWKKWKD.', 'DDDDKWKRWWKRWKD.', 'DDDDKWWWKKWWWKD.', 'DDDDDKWWWWWWKDD.', '.DDDDKWKWKWKKD..', '..DDDDKKKKKKD...', '...DDDDDDDDD....'] }, D_, K, { leg: ['hak', D_, K], arm: [D_, K, 4], skin: W_, sash: R_, scythe: 1 }),
@@ -54,7 +54,7 @@ HEAD.gantetsu = HEAD.gantetsu2 = { n: [2, 3], r: ['....', '....', '....'] };
 /* 玄斎, 白蔵, 円海: their heads are drawn with their bodies (moonlit, giant and monk in sprites.js) */
 for (const id of ['gensai', 'hakuzo', 'enkai']) HEAD[id] = HEAD[id + 2] = { n: [2, 3], r: ['....', '....', '....'] };
 HEAD.sayo = { n: HEAD.kitsune.n, eye: HEAD.kitsune.eye, r: tint(HEAD.kitsune.r, { W: 'D', L: 'K', K: 'W' }) };
-HEAD.osumi = { n: HEAD.yuki.n, eye: HEAD.yuki.eye, r: [...HEAD.yuki.r.slice(0, 16), ...Array.from({ length: 18 }, (_, i) => i < 12 ? 'DLDDD...........' : i < 16 ? 'DLDD............' : '.DD.............')] };
+HEAD.osumi = { n: HEAD.yuki.n, look: 1, eye: [[6, 8], [11, 8]], r: [...HEAD.yuki.r.slice(0, 6), 'DLDDDWWWWWWWW...', 'DLDDLWWWKWKWW...', 'DLDDLWKKWWWKK...', ...HEAD.yuki.r.slice(9, 16), ...Array.from({ length: 18 }, (_, i) => i < 12 ? 'DLDDD...........' : i < 16 ? 'DLDD............' : '.DD.............')] };
 /* 朱羅: an 阿修羅. Three faces under one knot of hair */
 HEAD.shura = { n: [10, 17], eye: [[7, 11], [12, 11]], r: ['.........DDD.........', '........DDDDD........', '........DDDDD........', '.........RRR.........', '.......DDDDDDD.......', '......DDDDDDDDD......', '..DDDDDDDDDDDDDDDDD..', '.DDDDDRRRRWRRRRDDDDD.', '.LLDDDWWWWWWWWWDDDLL.', '.LLLLDWDDWWWDDWDLLLL.', '.KLLLDWWWWWWWWWDLLLK.', 'LLLLLDWKKWWWKKWDLLLLL', '.LLLLDWWWWWWWWWDLLLL.', '.KKLLDWWWWLWWWWDLLKK.', '.LLLLDWWWWWWWWWDLLLL.', '..LLLDLWWRRRWWLDLLL..', '.......LWWWWWL.......', '........LWWWL........'] };
 HEAD.shura2 = { ...HEAD.shura, r: tint(HEAD.shura.r, { W: 'R', L: 'R', R: 'W' }) };
@@ -422,7 +422,7 @@ const lay = (H, bits, o = {}) => {      // draw over a head. bits: [x, y, rows] 
   const px = {}, put = (x, y, c) => { if (c === '_') delete px[x + ',' + y]; else if (c !== '.') px[x + ',' + y] = c }; H.r.forEach((r, j) => { const y = j - H.n[1]; if (o.cut !== undefined && y < o.cut) return; [...r].forEach((c, i) => put(i - H.n[0], y, o.tint && o.tint[c] || c)) });
   for (const [x, y, rows] of bits) rows.forEach((r, j) => [...r].forEach((c, i) => put(x + i, y + j, c)));
   const at = Object.keys(px).map(k => k.split(',').map(Number)), x0 = Math.min(...at.map(p => p[0])), y0 = Math.min(...at.map(p => p[1])), w = Math.max(...at.map(p => p[0])) - x0 + 1, h = Math.max(...at.map(p => p[1])) - y0 + 1;
-  return { n: [-x0, -y0], eye: H.eye && !o.blind ? H.eye.map(([x, y]) => [x - H.n[0] - x0, y - H.n[1] - y0]) : 0, r: Array.from({ length: h }, (_, j) => Array.from({ length: w }, (_, i) => px[(i + x0) + ',' + (j + y0)] || '.').join('')) };
+  return { n: [-x0, -y0], look: H.look, eye: H.eye && !o.blind ? H.eye.map(([x, y]) => [x - H.n[0] - x0, y - H.n[1] - y0]) : 0, r: Array.from({ length: h }, (_, j) => Array.from({ length: w }, (_, i) => px[(i + x0) + ',' + (j + y0)] || '.').join('')) };
 };
 /* what they wear on top of it. n as in TRIM, 3: over everything but the near arm and the blade */
 const PIECE = {

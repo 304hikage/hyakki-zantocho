@@ -2,7 +2,7 @@
 /* More heads and bodies: the ronin's wardrobe (order matches the lists in gear.js) and six more opponents. */
 const HAIR = ['.DD.............', 'DDKD............', '.DDDDDDDD.......', '..DDKDDDDDD.....', '..DDDDDKDDDD....', '..DDDDDDDDKDD...', '..DDDLDDDWWDD...', '..DDLLWWWWWWW...', '..DLLWWWWWWW....', '..DLLWKKWWKK....', '..DLLWWWWWWWW...', '...LLLWWWWWW....', '....LLLWKKW.....', '.....LLLWW......'];
 /* the wanderer's own face: dot for dot the one under the 編笠 (HEAD.ronin). Whatever sits on the head, this is what looks out from under it. HAIR above keeps the face of other people */
-const FACE = ['..DDLLWWWWWWW...', '..DDLLWWKWWKW...', '...DLLWWWWWWWW..', '...LLLWWWWWWW...', '....LLLWWKKW....', '.....LLLWWW.....'], HERO = [...HAIR.slice(0, 7), '..DDLLWWWWWWW...', ...FACE];
+const FACE = ['..DDKKKKKKKKK...', '..DDLLWWKWWKW...', '...DLLWWWWWWWW..', '...LLLWWWWWWW...', '....LLLWWKKW....', '.....LLLWWW.....'], HERO = [...HAIR.slice(0, 6), '..DDDLDDDDDDD...', '..DDLLDDDWDDD...', '..DDLLKKKWKKK...', ...FACE.slice(1)];
 const BASKET = ['.....LLLLL......', '...LLWWLWWLL....', '..LLWLLWLLWLL...', '..LWLLWLLWLLL...', '.LLLWLLWLLWLLL..', '.LWLLWLLWLLWLL..', '.LLWLLWLLWLLWL..', '.LWLLKKKKKKKLL..', '.LLWKWWKKWWKWL..', '.LLLWLLWLLWLLL..', '.LWLLWLLWLLWLL..', '..LLWLLWLLWLL...', '..DDDDDDDDDDD...', '....LLWWW.......'];
 Object.assign(HEAD, {
   /* 着せ替え */
@@ -16,7 +16,7 @@ Object.assign(HEAD, {
     '...DDDD.........', '..DDLDDD........', '..DLDDDDD.......', '..DLDDDDD.......', '..DDLDDDDD......', '..DDDDDDDD......', '.WWWWWWWWWWW....',
     '..DDDDDDDDDD....', ...HERO.slice(7)] },
   g9: { n: [7, 12], r: [
-    '....DDDDDD......', '..DDDDDDDDDD....', '.DDDLDDDDDDDD...', '.DDLDDDDDDDDD...', 'RRRRRRRRRRRRRR..', 'RDRDDDDDDDDDDD..', 'R.DDLLWWWWWWW...',
+    '....DDDDDD......', '..DDDDDDDDDD....', '.DDDLDDDDDDDD...', '.DDLDDDDDDDDD...', 'RRRRRRRRRRRRRR..', 'RDRDDDDDDDDDDD..', 'R.DDKKKKKKKKK...',
     'R.DDLLWWKWWKW...', '..DDDDDDDDDDDD..', '..DDDDDLDDDDDD..', '...DDDDDDDDDD...', '....DDDDDDD.....', '.....DDDDD......'] },
   g10: { n: [8, 13], r: BASKET },
   g11: { n: HEAD.gasha.n, r: HEAD.gasha.r.map((r, i) => i < 3 ? r.replace(/W/g, '.') : r) },
@@ -129,16 +129,32 @@ Object.assign(BODY_OF, {
   maihime:  { top: [W_, L_], leg: ['hak', R_, D_], arm: [R_, D_, 4], skin: W_, sash: K, skirt: 1, wp: 'fan' },
 });
 
+/* ---------- 目 ---------- each foe looks at you in his own way: only the rows round the eyes, by row number; eye is where the red light of the higher ranks goes */
+const LOOKS = {
+  yuki:     { eye: [[6, 7], [10, 7]], 6: 'DLDDDKWWWWWWK...', 7: 'DLDDLWKKWWKKW...' },      // 切れ長: long and cool, the outer corner lifted
+  maihime:  { eye: [[7, 10], [11, 10]], 9: '...DDRKWWWWWWKR...', 10: '...DDWWKKWWKKWW...' },      // 流し目, a touch of red at the corner
+  rokuro:   { eye: [[6, 7], [11, 7]], 7: '..DDWWKKWWWKW...', 8: '..DDWKWWKWKWK...' },      // smiling, and that is the worst of it
+  okappiki: { eye: [[7, 9], [10, 9]], 8: '..DLLKKKWKKW....', 9: '..DLLWWKWWKW....' },      // じろり: a heavy lid, the pupil already on you
+  ryukyu:   { eye: [[7, 8], [10, 8]], 7: 'R.DLLDDDWDDDW...', 8: 'R.DLLWWKWWKWW...' },      // thick straight brows, small steady eyes
+  kusari:   { eye: [[6, 7], [9, 7]], 6: '.DDDLKKWWWWKK...', 7: 'DDDLLWKKWKKWW...' },      // にらむ
+  rikishi:  { eye: [[5, 11], [10, 11]], 9: '.DDWKKKWWWKKKW..', 10: '.DLWWWWWWWWWWW..', 11: '.LLWWKWWWWWKWW..' },      // thick level brows over two beads: he does not budge
+  shinobi:  { eye: [[6, 7], [10, 7]], 5: '.DDDDDDDDDDDDD..', 6: '.DDDKKWWWWWKKD..', 7: '.DDDDWKWWWKWDD..' },      // two slits under the shadow of the iron
+  tsuchi:   { eye: [], 6: 'DDDLKKWWWWKKD...', 7: 'DDDLWRKWWKRWW...' },      // red, like the two on the brow
+  sohei:    { eye: [[6, 7], [11, 7]], 5: 'LWWLWDDDWWDDDW..', 6: 'LWWDWWWWWWWWWD..', 7: 'LWWDWKKKWWKKKD..' },      // 半眼, as he sits before the altar
+  ashigaru: { eye: [[7, 8], [10, 8]], 7: '..DDLKKKWKKW....', 8: '..DLLWWKWWKWW...' },      // the same heavy lids as 岡っ引き
+};
+for (const id in LOOKS) { const { eye, ...o } = LOOKS[id]; HEAD[id] = { ...HEAD[id], eye, look: 1, r: HEAD[id].r.map((r, i) => o[i] || r) } }
+
 /* 南蛮の剣士 and 海賊: a wide hat with a plume, a tricorne over an eye patch */
 { const far = (n, rows) => rows.map(r => '.'.repeat(n) + r), ALL = FACE;
 HEAD.g21 = { n: [12, 14], r: ['...WWWWW................', '.WWWLWWWWW..............', 'WWLWWWLWWWWDDDDDD.......', 'WLW..WWWLWWDDDDDDD......', 'WW.....WWWLWDDDDDD......', 'W........WWRRRRRRR....DD', '....DDDDDDDDDDDDDDDDDDD.', '.DDDDDDDDDDDDDDDDDDDDD..', '....KKKKKKKKKKKKKKKK....', ...far(5, ALL)] };
-HEAD.g22 = { n: [10, 14], r: ['......KKKKKKKKKK......', '....KKKKKWWWWKKKKK....', '..KKKKKKWKWKWWKKKKKK..', '.KKKKKKKWWWWWWKKKKKKK.', 'KKKKKKKKKWKWKKKKKKKKKK', 'WKKKKKKKKKKKKKKKKKKKKW', '.WWKKKKKKKKKKKKKKKKWW.', '...WWWWKKKKKKKKWWWW...', '.......WWWWWWWW.......', ...far(3, ['..KKKLWWWWWWW...', '..DDLKKKKWWKW...', '...DLLKKKWWWWW..', '...LLLWKWWWWW...', ...ALL.slice(4)])] };
+HEAD.g22 = { n: [10, 14], r: ['......KKKKKKKKKK......', '....KKKKKWWWWKKKKK....', '..KKKKKKWKWKWWKKKKKK..', '.KKKKKKKWWWWWWKKKKKKK.', 'KKKKKKKKKWKWKKKKKKKKKK', 'WKKKKKKKKKKKKKKKKKKKKW', '.WWKKKKKKKKKKKKKKKKWW.', '...WWWWKKKKKKKKWWWW...', '.......WWWWWWWW.......', ...far(3, ['..KKKKKKKKKKK...', '..DDLKKKKWWKW...', '...DLLKKKWWWWW..', '...LLLWKWWWWW...', ...ALL.slice(4)])] };
 /* 曲芸師, 火消し, 令嬢, 猛獣使い, 海の王, 料理人 */
-HEAD.g23 = { n: [10, 13], r: ['...RRR........DDD....', '..RRRRR......DDDDD...', '.RRRRRRR....DDDDDDD..', '.RR..RRRR..DDDD..DD..', '.R....RRRRRDDDD...D..', 'WW....RRRRRDDDD...WW.', 'WW...WWWWWWWWWWW..WW.', '.....WWWWWWWWWWW.....', ...far(3, ALL.map((r, i) => i === 0 ? '..DDLLWWRWWRW...' : i === 2 ? '...DLLWWRWWRWW..' : r))] };
-HEAD.g24 = { n: [7, 12], r: ['....DDDDDDD.....', '..DDDWDDWDDDD...', '..DDDDDDDDDDDD..', '.DWDDWDDWDDWDD..', '.RRRRRRRRRRRRR..', '.DDDDDDDDDDDDD..', '.DWDDLWWWWWWWD..', '.DDDDLWWKWWKWD..', '.DDWDDDDDDDDDD..', '.WDDDDWDDWDDD...', '.DDDWDDDDDDD....', 'DDWDDDDWDDD.....', 'DDDDDWDDD.......'] };
-HEAD.g25 = { n: [12, 12], r: ['.........DDDDDDD........', '........DDDDDDDDD.......', '......RRDDDDDDDDD.......', '.....RRWRRRRRRRRR.......', 'DDD...RRDDDDDDDDD...DDD.', '.DDDDDDDDDDDDDDDDDDDDD..', '....KKKKKKKKKKKKKKKK....', ...far(5, ['DDDDLLWWWWWWW..', 'DDDDLLWWKWWKW..', 'DDDDLLWWWWWWWW.', 'DDDDLLWWWWWWW..', 'DDDDDLLWWKKW...', 'DDDDDLLLWWW....', 'DDDD...........', '.DDD...........', '..DD...........'])] };
+HEAD.g23 = { n: [10, 13], r: ['...RRR........DDD....', '..RRRRR......DDDDD...', '.RRRRRRR....DDDDDDD..', '.RR..RRRR..DDDD..DD..', '.R....RRRRRDDDD...D..', 'WW....RRRRRDDDD...WW.', 'WW...WWWWWWWWWWW..WW.', '.....WWWWWWWWWWW.....', ...far(3, ALL.map((r, i) => i === 2 ? '...DLLWWRWWRWW..' : r))] };
+HEAD.g24 = { n: [7, 12], r: ['....DDDDDDD.....', '..DDDWDDWDDDD...', '..DDDDDDDDDDDD..', '.DWDDWDDWDDWDD..', '.RRRRRRRRRRRRR..', '.DDDDDDDDDDDDD..', '.DWDDKKKKKKKKD..', '.DDDDLWWKWWKWD..', '.DDWDDDDDDDDDD..', '.WDDDDWDDWDDD...', '.DDDWDDDDDDD....', 'DDWDDDDWDDD.....', 'DDDDDWDDD.......'] };
+HEAD.g25 = { n: [12, 12], r: ['.........DDDDDDD........', '........DDDDDDDDD.......', '......RRDDDDDDDDD.......', '.....RRWRRRRRRRRR.......', 'DDD...RRDDDDDDDDD...DDD.', '.DDDDDDDDDDDDDDDDDDDDD..', '....KKKKKKKKKKKKKKKK....', ...far(5, ['DDDDKKKKKKKKK..', 'DDDDLLWWKWWKW..', 'DDDDLLWWWWWWWW.', 'DDDDLLWWWWWWW..', 'DDDDDLLWWKKW...', 'DDDDDLLLWWW....', 'DDDD...........', '.DDD...........', '..DD...........'])] };
 HEAD.g26 = { n: [8, 14], r: ['....DDDDDDDDD.....', '....DDDDDDDDD.....', '....DLDDDDDDD.....', '....DLDDDDDDD.....', '....DLDDDDDDD.....', '....DLDDDDDDD.....', '....RRRRRRRRR.....', '.DDDDDDDDDDDDDDD..', '..KKKKKKKKKKKKK...', ...far(1, ALL)] };
-HEAD.g27 = { n: [7, 11], r: ['..R...R...R..R..', '..RR..RR.RR.RR..', '...RR.RRRRR.RR..', '..RRRRRRRRRRRR..', '..RRRRWWWRRRR...', '..LLRRWDWRRRR...', '.LLLLLWWWWWWW...', '.LLLLLWWKWWKW...', '.LLLLLWWWWWWWW..', '.LLLLLWWWWWWW...', '.LLLLLLWWKKW....', 'LLLLLLLLWWW.....', 'LLLL............', 'LLL.............', '.LL.....LL......'] };
+HEAD.g27 = { n: [7, 11], r: ['..R...R...R..R..', '..RR..RR.RR.RR..', '...RR.RRRRR.RR..', '..RRRRRRRRRRRR..', '..RRRRWWWRRRR...', '..LLRRWDWRRRR...', '.LLLKKKKKKKKK...', '.LLLLLWWKWWKW...', '.LLLLLWWWWWWWW..', '.LLLLLWWWWWWW...', '.LLLLLLWWKKW....', 'LLLLLLLLWWW.....', 'LLLL............', 'LLL.............', '.LL.....LL......'] };
 HEAD.g28 = { n: [7, 13], r: ['....WWWWWWW.....', '..WWWWWWWWWWW...', '.LWWWWWWWWWWWW..', '.LWWWLWWLWWWWW..', '.LLWWLWWLWWWW...', '..LWWLWWLWWW....', '..LWWWWWWWWW....', '..KKKKKKKKKK....', ...ALL] }; }
 /* 大銀杏 and 花簪: worn by the ronin too */
 HEAD.g16 = { n: [8, 14], r: ['.....WWWWWW.....', '...DDWWWWWWWW...', '..DDWWLLWWWWWW..', '.DDWWLLLLWWWLWW.', '.DDWWLLLLWWWWWW.', 'DDWWWWLLWWWWWWWW', 'DDWWWWWWWWWWWWWW', 'DDWWWKKKWWWKKKWW', 'DDWWKWWWKWKWWWKW', 'DDWWWWWWWWWWWWWW', 'DDLWWWWWWWWWLLWW', '.DDWWWKWWWKWLLW.', '.DDWLWWKKKWWWWW.', '..DDWWWWWWWWWW..', '..RDDWWWWWWWW...', '.RR..WWWWWW.....'] };      // 満月の面
