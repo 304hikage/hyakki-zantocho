@@ -239,7 +239,7 @@ class Duel {
     g.restore();
     for (const w of this.words) { const y = w.y - Math.min(6, w.t) * .8; if (w.bar) rect(g, K, 0, y - 2, VW, 21); const hw = Math.max(24, w.s.length * 8) * w.z; text(g, w.s, Math.max(hw, Math.min(320 - hw, w.x)), y, w.c, { a: .5, z: w.z, e: K }) }
     if (still) { rect(g, K, 0, 0, VW, 20); return }
-    for (const [a, b, r, c] of this.gleam) { const x = a + jx, y = b + jy; if (this.place === 'torii') discB(g, K, x, y, r + 1); rect(g, K, x - r - 2, y - 2, r * 2 + 5, 5); rect(g, K, x - 2, y - r - 2, 5, r * 2 + 5); rect(g, c, x - r, y, r * 2 + 1, 1); rect(g, c, x, y - r, 1, r * 2 + 1); rect(g, W_, x - 1, y - 1, 3, 3) }      // in front of everyone and every word, with a black edge: the cue must never be lost
+    for (const [a, b, r, c] of this.gleam) { const x = a + jx, y = b + jy; if (this.place === 'torii' || this.place.endsWith('#snow')) discB(g, K, x, y, r + 1); rect(g, K, x - r - 2, y - 2, r * 2 + 5, 5); rect(g, K, x - 2, y - r - 2, 5, r * 2 + 5); rect(g, c, x - r, y, r * 2 + 1, 1); rect(g, c, x, y - r, 1, r * 2 + 1); rect(g, W_, x - 1, y - 1, 3, 3) }      // in front of everyone and every word, with a black edge: the cue must never be lost
     this.hud(g, S);
     if (S.phase === 'intro' && this.introT(S) < 0) this.card(g); else if (S.phase === 'intro') { if (this.introT(S) < 40 && this.last) rect(g, K, 0, 52, VW, 36); if (this.introT(S) < 40) text(g, this.endless || this.plain ? 'いざ' : this.last ? '最後の一太刀' : kan(S.round) + '本目', 160, 54, this.last ? R_ : W_, { a: .5, z: 2, e: K }); else text(g, '構え', 160, 54, W_, { a: .5, z: 2, e: K }) }
   }

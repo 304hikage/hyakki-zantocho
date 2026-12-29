@@ -34,12 +34,15 @@ const BG = {
   pine(g, x, y, h, d, c = K, rim = 0) { const X = v => x + d * (Math.sin(v * 3.4) * h * .13 + v * h * .12); for (let v = 0; v < 1; v += .5 / h) rect(g, c, X(v), y - v * h, Math.max(1, (1 - v) * h * .07 + 1), 1); for (const [v, o, w] of [[.42, 1, .3], [.55, -1, .34], [.7, 1, .32], [.82, -1, .28], [1, 0, .3]]) { const cx = X(v) + o * h * .2, cy = y - v * h, l = w * h; BG.line(g, c, X(v - .06), y - (v - .06) * h, cx, cy + 1); for (let i = -l; i <= l; i++) { const t = Math.sqrt(1 - (i / l) ** 2) * h * .07 + (Math.round(cx + i) * 7 % 3) * .5; rect(g, c, cx + i, cy - t, 1, t + 1.5); if (rim && Math.round(cx + i) % 4) rect(g, rim, cx + i, cy - t - (rim === W_ ? 1 : 0), 1, rim === W_ ? 2 : 1) } } },
 };
 
+let WX = '';      // the hour, while a scene is being painted for one ('' : its own sky)
 const SCENES = {
   waste(g) {      // an old battlefield at sunset
+    if (!WX) {
     shade(g, 0, 0, VW, GROUND, (x, y) => .02 + Math.pow(y / GROUND, 2.2) * .62);
     discB(g, R_, 160, 96, 48, j => j > 8 && (j - 8) % 9 < Math.min(5, (j - 4) / 8));
     for (const [x, y, w] of [[96, 78, 66], [180, 66, 58], [30, 58, 44], [252, 84, 52], [120, 91, 40]]) for (let j = 0; j < 3; j++) { const a = [6, 0, 14][j], b = [9, 3, 20][j]; rect(g, j === 1 ? K : D_, x + a, y + j, w - a - b, 1) }
-    ridge(g, D_, 126, 7, 11); for (let x = 0; x < VW; x++) { const r = seeded(11), a = [r() * 6, r() * 6, r() * 6], h = Math.round(126 - 7 * (Math.sin(x / 47 + a[0]) + .5 * Math.sin(x / 19 + a[1]) + .22 * Math.sin(x / 7 + a[2]))); if (Math.abs(x - 160) < 92 && (x * 5) % 7 < 5) rect(g, Math.abs(x - 160) < 46 ? R_ : L_, x, h, 1, 1) }
+    }
+    ridge(g, D_, 126, 7, 11); for (let x = 0; x < VW; x++) { const r = seeded(11), a = [r() * 6, r() * 6, r() * 6], h = Math.round(126 - 7 * (Math.sin(x / 47 + a[0]) + .5 * Math.sin(x / 19 + a[1]) + .22 * Math.sin(x / 7 + a[2]))); if (!WX && Math.abs(x - 160) < 92 && (x * 5) % 7 < 5) rect(g, Math.abs(x - 160) < 46 ? R_ : L_, x, h, 1, 1) }
     ridge(g, K, 137, 5, 29); BG.pine(g, 30, 146, 58, 1); BG.pine(g, 300, 146, 34, -1);
     for (const [x, h, k, t] of [[70, 20, 0, 3], [92, 15, 1, -3], [118, 11, 0, -2], [206, 13, 1, 3], [232, 22, 2, 4], [252, 14, 0, -3], [276, 17, 1, 2]]) {      // blades, arrows and a torn banner left standing
       BG.line(g, K, x, 146, x + t, 146 - h, 2); BG.line(g, L_, x, 145, x + t, 146 - h);
@@ -47,12 +50,14 @@ const SCENES = {
     floor(g); BG.grit(g, 301);
   },
   river(g) {
+    if (!WX) {
     shade(g, 0, 0, VW, 104, (x, y) => .03 + y / 104 * .22 + Math.max(0, .3 - Math.hypot(x - 238, y - 44) / 190));
     discB(g, W_, 238, 44, 19); for (const [x, y, r] of [[232, 40, 3], [244, 50, 4], [240, 35, 2], [229, 50, 2]]) discB(g, L_, x, y, r); for (const [x, y, w] of [[206, 55, 40], [230, 58, 44], [214, 31, 22]]) { rect(g, D_, x + 5, y - 1, w - 14, 1); rect(g, K, x, y, w, 1); rect(g, D_, x + 9, y + 1, w - 15, 1) }
+    }
     ridge(g, D_, 94, 5, 19, 108); ridge(g, K, 98, 4, 7, 108); { const r = seeded(8); for (let x = 150; x < 322; x += 5 + r() * 6) discB(g, K, Math.round(x), 101 - Math.round(r() * 5), 3 + Math.round(r() * 3)) }
     for (const [x, w] of [[172, 15], [197, 11]]) { BG.poly(g, K, [[x - 3, 98], [x + 3, 90], [x + w - 3, 90], [x + w + 3, 98]]); rect(g, K, x, 98, w, 6); rect(g, D_, x + 2, 90, w - 4, 1); rect(g, W_, x + 4, 100, 2, 2) }
     shade(g, 0, 104, VW, GROUND, (x, y) => .1 + (y - 104) / 46 * .16); rect(g, D_, 150, 104, 170, 1);
-    for (let y = 106; y < 146; y += 3) { const w = 6 + ((y * 13) % 17); rect(g, W_, 238 - w / 2 + ((y * 7) % 9) - 4, y, w, 1); if (y % 2) rect(g, L_, 238 + ((y * 11) % 31) - 24, y + 1, 5, 1) }
+    if (!WX) for (let y = 106; y < 146; y += 3) { const w = 6 + ((y * 13) % 17); rect(g, W_, 238 - w / 2 + ((y * 7) % 9) - 4, y, w, 1); if (y % 2) rect(g, L_, 238 + ((y * 11) % 31) - 24, y + 1, 5, 1) }
     BG.poly(g, K, [[184, 121], [190, 126], [212, 126], [220, 119], [212, 123], [190, 123]]); BG.line(g, L_, 185, 121, 190, 123); BG.line(g, L_, 190, 123, 211, 123); BG.line(g, L_, 211, 123, 219, 119); BG.line(g, K, 194, 124, 180, 112); for (let i = 0; i < 5; i++) rect(g, K, 188 + (i * 7) % 5, 128 + i * 2, 26 - i * 4, 1);
     /* an arched bridge: two rails, posts with onion caps, the ends of the boards, piers tied across */
     const H = x => 112 - Math.round(20 * Math.sin((x + 12) / 170 * Math.PI));
@@ -65,9 +70,11 @@ const SCENES = {
     floor(g, .1, .36); BG.grit(g, 302);
   },
   grave(g) {
+    if (!WX) {
     shade(g, 0, 0, VW, GROUND, (x, y) => .03 + Math.pow(y / GROUND, 1.6) * .42);
     for (let j = -17; j <= 17; j++) for (let i = -17; i <= 17; i++) { const d = i * i + j * j; if (d > 300) continue; if ((i - 8) ** 2 + (j + 5) ** 2 > 236) rect(g, i < -12 || (i * 3 + j) % 11 ? W_ : L_, 84 + i, 40 + j, 1, 1); else if (d > 262) rect(g, D_, 84 + i, 40 + j, 1, 1) }
     for (const [x, y, w] of [[60, 50, 54], [150, 34, 60], [226, 58, 70]]) for (let j = 0; j < 3; j++) rect(g, j === 1 ? D_ : K, x + [8, 0, 16][j], y + j, w - [20, 0, 26][j], 1);
+    }
     ridge(g, D_, 122, 5, 41); { const r = seeded(3); for (let i = 0; i < 30; i++) { const x = r() * 320, h = 3 + r() * 5; rect(g, K, x, 125 - h, 2 + r() * 2, h + 6) } } ridge(g, K, 134, 4, 63);
     /* a dead tree with a crow on it */
     const br = (x, y, a, l, w) => { if (l < 4) return; const X = x + Math.cos(a) * l, Y = y - Math.sin(a) * l; BG.line(g, K, x, y, X, Y, w); br(X, Y, a + .5, l * .66, w > 1 ? w - 1 : 1); br(X, Y, a - .42, l * .72, w > 1 ? w - 1 : 1) }; br(300, 147, 1.75, 30, 5); br(299, 126, 2.7, 18, 2);
@@ -85,7 +92,9 @@ const SCENES = {
     floor(g, .08, .34); BG.grit(g, 303);
   },
   bamboo(g) {
+    if (!WX) {
     shade(g, 0, 0, VW, GROUND, (x, y) => .1 + .3 * Math.exp(-Math.pow((x - 160) / 90, 2)) + (y / GROUND) * .16);
+    }
     const r = seeded(77), leaves = (x, y, n, s, c, e) => { for (let i = 0; i < n; i++) { const a = .5 + r() * 2.1, l = s * (.7 + r() * .6), X = x + Math.cos(a) * l, Y = y + Math.sin(a) * l, m = [(x + X) / 2, (y + Y) / 2]; BG.poly(g, c, [[x, y], [m[0] + s * .13, m[1]], [X, Y], [m[0] - s * .13, m[1] + 1]]); if (e) BG.line(g, e, x, y, m[0], m[1]) } };
     for (const [n, c, e, w] of [[22, D_, K, 3], [13, L_, D_, 5], [6, K, D_, 8]]) for (let i = 0; i < n; i++) {
       const x = r() * 330 - 8, tl = (r() - .5) * 14; if (w === 8 && x > 60 && x < 252) continue; const gap = 18 + w, X = y => x + tl * (1 - y / GROUND), mid = w === 5 && x > 40 && x < 280, skin = mid ? D_ : c;      // where the two stand no stalk is as white as a blade
@@ -97,7 +106,9 @@ const SCENES = {
     floor(g, .08, .3); { const q = seeded(9); for (let i = 0; i < 44; i++) { const x = q() * 318, y = 150 + q() * 28; BG.line(g, i % 4 ? D_ : L_, x, y, x + 3 + q() * 4, y + q() * 2 - 1) } }
   },
   torii(g) {
+    if (!WX) {
     shade(g, 0, 0, VW, GROUND, (x, y) => .04 + Math.pow(y / GROUND, 1.5) * .34);
+    }
     ridge(g, D_, 104, 8, 33); ridge(g, K, 112, 9, 13);
     const fir = (x, h) => { for (let k = 0; k < 6; k++) { const w = 4 + k * h * .045, y = 146 - h + k * h * .15; BG.poly(g, K, [[x, y], [x + w, y + h * .2], [x + w * .5, y + h * .17], [x, y + h * .21], [x - w * .5, y + h * .17], [x - w, y + h * .2]]); for (const d of [-1, 1]) BG.line(g, k % 2 ? L_ : W_, x + d * w * .35, y + h * .09, x + d * w * .9, y + h * .185) } rect(g, K, x - 1, 140, 3, 8) };
     fir(46, 58); fir(4, 84); fir(270, 50); fir(316, 88); fir(66, 36);
@@ -112,12 +123,14 @@ const SCENES = {
     for (const x of [18, 292]) {      // stone lanterns: jewel, roof with curled corners, fire box, table, shaft, foot
       rect(g, K, x - 2, 92, 5, 5); rect(g, L_, x - 1, 93, 3, 4); rect(g, W_, x, 91, 1, 2); BG.poly(g, K, [[x - 3, 96], [x + 3, 96], [x + 11, 104], [x - 11, 104]]); BG.poly(g, L_, [[x - 2, 98], [x + 2, 98], [x + 8, 103], [x - 8, 103]]); BG.line(g, W_, x - 9, 102, x - 2, 97, 2); BG.line(g, W_, x + 8, 102, x + 2, 97, 2); for (const d of [-1, 1]) { rect(g, K, x + d * 10 - 1, 100, 3, 4); rect(g, W_, x + d * 10, 101, 1, 2) }
       rect(g, K, x - 6, 104, 13, 12); rect(g, D_, x - 5, 105, 11, 10); rect(g, K, x - 3, 106, 7, 8); rect(g, R_, x - 2, 107, 5, 6); rect(g, W_, x, 110, 1, 2); rect(g, K, x - 9, 115, 19, 5); rect(g, L_, x - 8, 116, 17, 2); rect(g, D_, x - 6, 118, 13, 1); rect(g, K, x - 4, 120, 9, 24); rect(g, D_, x - 3, 120, 7, 22); rect(g, L_, x - 3, 120, 2, 22); rect(g, K, x - 4, 131, 9, 1); rect(g, L_, x - 4, 132, 9, 1); rect(g, K, x - 9, 141, 19, 6); rect(g, L_, x - 8, 142, 17, 4); rect(g, W_, x - 8, 141, 17, 2) }
-    shade(g, 0, GROUND - 4, VW, VH, (x, y) => .92 - (y - GROUND + 4) / 34 * .3 - (Math.sin(x / 19 + y) > .93 && y > 154 ? .2 : 0)); rect(g, W_, 0, GROUND - 5, VW, 2);
+    if (WX) floor(g, .1, .36); else { shade(g, 0, GROUND - 4, VW, VH, (x, y) => .92 - (y - GROUND + 4) / 34 * .3 - (Math.sin(x / 19 + y) > .93 && y > 154 ? .2 : 0)); rect(g, W_, 0, GROUND - 5, VW, 2); }
   },
   castle(g) {
+    if (!WX) {
     shade(g, 0, 0, VW, GROUND, (x, y) => .02 + (y / GROUND) * .16);
     for (let x = 0; x < VW; x++) { const h = 40 + 26 * Math.abs(Math.sin(x / 23)) + 18 * Math.abs(Math.sin(x / 9 + 1)) + 22 * Math.exp(-Math.pow((x - 160) / 70, 2)); for (let y = 0; y < h; y++) if ((1 - y / h) * 1.25 > dith(x, 147 - y)) rect(g, R_, x, 147 - y, 1, 1) }
     { const r = seeded(12); for (let i = 0; i < 9; i++) { let x = r() * 320, y = 74 - r() * 20; for (let k = 0; k < 5; k++) { const w = 14 - k * 2; for (let a = -w; a < w; a++) for (let b = -4; b < 4; b++) if (a * a / w / w + b * b / 16 < 1 && dith(Math.round(x + a), Math.round(y + b)) < .34) rect(g, K, x + a, y + b, 1, 1); x += 7; y -= 7 } } }
+    }
     /* the outer wall: tiled, with holes to shoot from */
     for (const [a, b] of [[0, 78], [242, 320]]) { rect(g, K, a, 124, b - a, 23); rect(g, D_, a, 123, b - a, 1); for (let x = a; x < b; x += 3) rect(g, D_, x, 125, 1, 1); for (let x = a + 9; x < b - 4; x += 17) { if (x / 17 & 1) { rect(g, R_, x, 132, 3, 3) } else BG.poly(g, R_, [[x, 134], [x + 2, 131], [x + 4, 134]]) } }
     /* the foot of the keep: sides like an opened fan, long stones laid crosswise at the corners */
@@ -133,8 +146,10 @@ const SCENES = {
     floor(g, .06, .26); BG.grit(g, 306);
   },
   town(g) {
+    if (!WX) {
     shade(g, 0, 0, VW, GROUND, (x, y) => .03 + Math.pow(y / GROUND, 2) * .3); discB(g, W_, 160, 38, 15); for (const [x, y, r] of [[155, 34, 3], [165, 43, 3], [163, 31, 1]]) discB(g, L_, x, y, r);
     for (const [x, y, w] of [[118, 48, 44], [168, 27, 34]]) { rect(g, K, x, y, w, 1); rect(g, D_, x + 7, y + 1, w - 15, 1) }
+    }
     /* far roofs and a fire watch tower */
     for (const [x, w, y] of [[104, 40, 112], [138, 36, 106], [168, 34, 113]]) { BG.poly(g, K, [[x - 4, y + 6], [x + 6, y - 5], [x + w - 6, y - 5], [x + w + 4, y + 6]]); rect(g, K, x, y + 6, w, 40); rect(g, D_, x + 6, y - 5, w - 12, 1); }
     { const x = 206, y = 58; BG.line(g, K, x + 1, y + 13, x - 4, 146, 2); BG.line(g, K, x + 11, y + 13, x + 16, 146, 2); for (let v = 0; v < 5; v++) { BG.line(g, K, x - v, y + 18 + v * 14, x + 12 + v, y + 30 + v * 14); BG.line(g, K, x + 12 + v, y + 18 + v * 14, x - v, y + 30 + v * 14) } rect(g, K, x - 3, y + 11, 19, 3); rect(g, D_, x - 3, y + 11, 19, 1); for (const o of [-2, 4, 9, 14]) rect(g, K, x + o, y, 1, 12); BG.poly(g, K, [[x - 6, y + 1], [x + 6, y - 8], [x + 18, y + 1]]); BG.line(g, D_, x - 5, y + 1, x + 17, y + 1); rect(g, L_, x + 5, y + 3, 3, 4); rect(g, K, x + 6, y + 6, 1, 2) }
@@ -151,7 +166,7 @@ const SCENES = {
     floor(g, .08, .3); BG.grit(g, 307, D_, L_, 22);
   },
   camp(g) {
-    shade(g, 0, 0, VW, GROUND, (x, y) => .04 + Math.pow(y / GROUND, 1.8) * .4); ridge(g, D_, 92, 12, 51); ridge(g, K, 104, 5, 8);
+    if (!WX) shade(g, 0, 0, VW, GROUND, (x, y) => .04 + Math.pow(y / GROUND, 1.8) * .4); ridge(g, D_, 92, 12, 51); ridge(g, K, 104, 5, 8);
     /* far fires on the hills, a rack of spears behind the curtain */
     for (const [x, y] of [[52, 98], [150, 96], [174, 99], [286, 97]]) { rect(g, R_, x, y, 2, 2); rect(g, W_, x, y + 1, 1, 1); rect(g, D_, x, y - 5, 1, 4) }
     for (const x0 of [92, 222]) { for (let i = 0; i < 7; i++) { const x = x0 + i * 4; rect(g, K, x, 82 - i % 2 * 3, 1, 24); rect(g, L_, x, 78 - i % 2 * 3, 1, 4); rect(g, W_, x, 77 - i % 2 * 3, 1, 2); rect(g, R_, x, 83 - i % 2 * 3, 1, 1) } rect(g, K, x0 - 3, 92, 31, 2) }
@@ -161,7 +176,7 @@ const SCENES = {
     floor(g, .1, .36); BG.grit(g, 308);
   },
   snow(g) {
-    shade(g, 0, 0, VW, GROUND, (x, y) => .06 + y / GROUND * .34); const M = x => Math.round(98 - 20 * Math.sin(x / 47 + 1) - 9 * Math.abs(Math.sin(x / 17)) - 2 * Math.sin(x / 5));
+    if (!WX) shade(g, 0, 0, VW, GROUND, (x, y) => .06 + y / GROUND * .34); const M = x => Math.round(98 - 20 * Math.sin(x / 47 + 1) - 9 * Math.abs(Math.sin(x / 17)) - 2 * Math.sin(x / 5));
     for (let x = 0; x < VW; x++) { const y = Math.round(78 - 12 * Math.sin(x / 61 + 3) - 7 * Math.abs(Math.sin(x / 21 + 1))); for (let v = y; v < 120; v++) if ((v - y < 7 ? .62 : .36) > dith(x, v)) rect(g, D_, x, v, 1, 1) }
     for (let x = 0; x < VW; x++) { const y = M(x), lit = M(x + 2) <= y; rect(g, D_, x, y, 1, 146 - y); rect(g, W_, x, y, 1, 5 + (Math.floor(x / 3) * 5) % 7); for (let v = y + 5; v < y + 26; v++) if ((lit ? .5 : .16) * (1 - (v - y) / 27) > dith(x, v)) rect(g, lit ? L_ : W_, x, v, 1, 1); if (!lit) for (let v = y + 12; v < 146; v++) if (.24 > dith(x + v, v)) rect(g, K, x, v, 1, 1) }
     /* a farmhouse under deep thatch, one window lit */
@@ -189,21 +204,23 @@ const SCENES = {
 const SCENE_OF = { nobushi: 'waste', kappa: 'river', gasha: 'grave', tengu: 'bamboo', kitsune: 'torii', oni: 'castle', ashigaru: 'camp', tsuji: 'town', neko: 'town', yuki: 'snow', nyudo: 'grave', musha: 'camp', sohei: 'torii', shinobi: 'castle', okappiki: 'town', ryukyu: 'river', kusari: 'waste', kage: 'grave', rokuro: 'town', karakasa: 'bamboo', tsuchi: 'bamboo', rikishi: 'town', umibozu: 'river', maihime: 'snow', ittan: 'grave', jizo: 'snow', gama: 'river', karakuri: 'dojo', ungai: 'torii', gantetsu: 'castle', gensai: 'river', hakuzo: 'grave', sayo: 'bamboo', osumi: 'snow', shura: 'castle', enkai: 'torii', soju: 'town', kurogane: 'castle', ofumi: 'town', tsukumo: 'town', senryo: 'town', ronin: 'waste' };
 const bgs = {};
 function scene(n, moon) {
+  if (n.includes('#')) return bgs[n] || (bgs[n] = hourScene(...n.split('#')));
   const k = n + (moon ? '*' : ''); if (bgs[k]) return bgs[k]; const c = mk(VW, VH), g = c.getContext('2d'), over = moon && { grave: [84, 44], river: [237, 48], town: [158, 46] }[n];      // those three have a white moon to cover
   shade.moon = moon && !over ? n === 'torii' ? [288, 58] : [236, 58] : null; SCENES[n](g); if (over) redMoon(g, ...over); return bgs[k] = c;
 }
 
 /* moving bits: grass, water, crows, spirit fires, leaves, snow, embers */
-function sceneLife(g, n, t, front) {
-  const r = seeded(99);
+function sceneLife(g, place, t, front) {
+  const [n, w] = place.split('#'), r = seeded(99); if (w) hourLife(g, n, w, t, front);
+  if (w && (n === 'torii' || n === 'snow' || n === 'castle' || n === 'waste' && w === 'snow')) return;
   const bird = (x, y, f, w) => { rect(g, K, x, y, w, 2); rect(g, K, x - w + 1, y - (f ? 2 : -1), w, 1); rect(g, K, x + w - 1, y - (f ? 2 : -1), w, 1) };
   if (n === 'waste') {
     if (front) for (let i = 0; i < 46; i++) { const x = i * 7.2 + r() * 5, h = 10 + r() * 15, sw = Math.sin(t / 34 + x / 40) * 4 + 3; for (let y = 0; y < h; y++) rect(g, K, x + sw * (y / h) * (y / h), 182 - y, 1, 1); for (let k = 0; k < 6; k++) rect(g, k % 3 ? L_ : W_, x + sw + k * .7, 178 - h + k, 2, 1) }
-    else for (let i = 0; i < 3; i++) bird((i * 130 + t * .12) % 360 - 20, 40 + i * 13, Math.floor(t / 14 + i) % 2, 3);
+    else if (!w) for (let i = 0; i < 3; i++) bird((i * 130 + t * .12) % 360 - 20, 40 + i * 13, Math.floor(t / 14 + i) % 2, 3);
   }
   if (n === 'river' && !front) for (let i = 0; i < 26; i++) { const y = 108 + r() * 36, x = (r() * 340 + t * (.1 + r() * .2)) % 340 - 10; rect(g, i % 4 ? L_ : W_, x, y, 4 + r() * 9, 1) }
   if (n === 'grave') for (let i = 0; i < 3; i++) {
-    if (!front) bird(330 - (i * 120 + t * .3) % 370, 52 + i * 11 + Math.sin(t / 30 + i) * 3, Math.floor(t / 9 + i) % 2, 5);
+    if (!front) { if (!w) bird(330 - (i * 120 + t * .3) % 370, 52 + i * 11 + Math.sin(t / 30 + i) * 3, Math.floor(t / 9 + i) % 2, 5) }
     else { const x = 40 + i * 118 + Math.sin(t / 60 + i * 2) * 12, y = 92 + Math.sin(t / 38 + i) * 8, f = Math.floor(t / 8 + i) % 3; if (f < 2) { rect(g, R_, x, y, 3, 4); rect(g, R_, x + 1, y - 2 - f, 1, 2); rect(g, W_, x + 1, y + 1, 1, 2) } }
   }
   if (n === 'bamboo' && front) for (let i = 0; i < 12; i++) { const y = (r() * 190 + t * (.35 + r() * .3)) % 190, x = r() * 320 + Math.sin(t / 24 + i) * 9, c = L_; rect(g, c, x, y, 3, 1); rect(g, c, x + 1, y + 1, 1, 1) }
@@ -995,3 +1012,68 @@ const FILM = (() => {
   const wideP = key => { const n = +key.slice(-1); key = 'film' + key; let c = kept.get(key); if (!c) { const b = new Pix(60, 100); b.part(t => { t.cap(30, 98, 27 + n * 3, 40, 3.4, 2, 9) }, D_); for (const [a, h, w] of [[30, 58, 24], [27 + n * 3, 42, 19], [28 + n * 2, 27, 13]]) b.part(t => t.poly([[a - w, h + 6 + n], [a - w * .4, h - 5], [a + w * .3, h - 7], [a + w, h + 5], [a + w * .3, h + 3], [a - w * .3, h + 5]], 9), D_); kept.set(key, c = b.canvas()) } return c };
   return { S, dark, back };
 })();
+
+/* ---------- the same place, another hour ---------- 'bamboo#mist' is the bamboo grove in the morning mist. A scene paints no sky of its own while WX is set: it is
+   laid as a cut-out over the sky of that hour. Only the picture changes; the numbers of a duel know nothing of it */
+const stars = (g, seed, n, y1) => { const r = seeded(seed); for (let i = 0; i < n; i++) { const x = r() * 320, y = 22 + r() * (y1 - 22), c = r(); rect(g, c > .8 ? W_ : c > .4 ? L_ : D_, x, y, 1, 1); if (c > .95) { rect(g, D_, x - 1, y, 1, 1); rect(g, D_, x + 1, y, 1, 1); rect(g, D_, x, y - 1, 1, 1); rect(g, D_, x, y + 1, 1, 1) } } };
+const cloud = (g, x, y, w) => { for (let j = 0; j < 3; j++) rect(g, j === 1 ? K : D_, x + [6, 0, 14][j], y + j, w - [15, 0, 34][j], 1) };
+const SKY = {
+  /* as in 広重: a black cloud lies along the top and thins out downwards */
+  rain(g) { shade(g, 0, 0, VW, GROUND, (x, y) => { const e = 44 + 9 * Math.sin(x / 31) + 5 * Math.sin(x / 12 + 2); return y < e ? .02 + .1 * Math.max(0, Math.sin(x / 17 + y / 6)) * (y / e) : Math.min(.3, .05 + (y - e) / 210) }) },
+  mist(g) { shade(g, 0, 0, VW, GROUND, (x, y) => .1 + .26 * Math.min(1, y / 110)); for (let j = -14; j <= 14; j++) for (let i = -14; i <= 14; i++) if (i * i + j * j < 200 && dith(232 + i, 46 + j) < .8 - Math.max(0, j) / 26) rect(g, L_, 232 + i, 46 + j, 1, 1) },      // the sun is a pale disc in it
+  night(g, n) { shade(g, 0, 0, VW, GROUND, (x, y) => .01 + Math.pow(y / GROUND, 2.4) * .2); stars(g, 61, 90, 118); const X = n === 'river' ? 238 : n === 'snow' || n === 'torii' ? 254 : 92, Y = 40; shade(g, X - 34, Y - 18, X + 34, Y + 34, (x, y) => .02 + Math.max(0, .24 - Math.hypot(x - X, y - Y) / 130)); discB(g, W_, X, Y, 12); for (const [x, y, r] of [[-4, -3, 2], [4, 4, 3], [2, -6, 1]]) discB(g, L_, X + x, Y + y, r) },
+  snow(g) { shade(g, 0, 0, VW, GROUND, (x, y) => .13 + .2 * (y / GROUND) + .04 * Math.sin(x / 40 + y / 14)) },
+  storm(g) { shade(g, 0, 0, VW, GROUND, (x, y) => .2 + .14 * Math.sin(x / 44 + y / 17) * Math.sin(y / 23) + .1 * y / GROUND) },
+  dawn(g) { shade(g, 0, 0, VW, GROUND, (x, y) => .08 + Math.pow(y / 120, 1.6) * .42 + Math.max(0, .18 - Math.hypot(x - 226, y - 62) / 300)); discB(g, R_, 226, 58, 17); cloud(g, 186, 60, 58); cloud(g, 60, 42, 70); cloud(g, 214, 44, 46) },
+  /* 狐の嫁入り: it rains while the sun is out */
+  sun(g) { SKY.dawn(g) },
+  lamp(g) { shade(g, 0, 0, VW, GROUND, (x, y) => .01 + Math.pow(y / GROUND, 2) * .16); stars(g, 62, 110, 92) },
+};
+const relit = (g, map, y1 = VH) => { const d = g.getImageData(0, 0, VW, y1), a = d.data, h = PAL.map(p => p ? [1, 3, 5].map(i => parseInt(p.slice(i, i + 2), 16)) : [0, 0, 0]); for (let i = 0; i < a.length; i += 4) if (a[i + 3]) { const c = h.findIndex((q, k) => k && q[0] === a[i] && q[1] === a[i + 1] && q[2] === a[i + 2]), m = c > 0 && map(c, i / 4 % VW, Math.floor(i / 4 / VW)); if (m) { a[i] = h[m][0]; a[i + 1] = h[m][1]; a[i + 2] = h[m][2] } } g.putImageData(d, 0, 0) };
+/* what the hour does to the things that stand there */
+const HOUR = {
+  snow(g, n) {      // it lies on whatever is open to the sky
+    const a = g.getImageData(0, 0, VW, GROUND - 4).data, on = (x, y) => y < GROUND - 4 && a[(y * VW + x) * 4 + 3] > 0;
+    for (let x = 0; x < VW; x++) for (let y = 24; y < 140; y++) if (on(x, y) && !on(x, y - 1) && !on(x, y - 2) && on(x, y + 1) && on(x, y + 2) && on(x, y + 3)) { const h = 1 + ((x >> 2) * 7 % 5 < 3 ? 1 : 0); rect(g, W_, x, y - 1, 1, h + 1); if (x % 3) rect(g, L_, x, y + h, 1, 1) }
+    snowy(g);
+  },
+  night(g, n) { if (n === 'bamboo') relit(g, (c, x, y) => c === W_ ? L_ : c === L_ && (x + y) % 2 ? D_ : 0, 146) },
+  mist(g, n) {      // far things pale and lose their edges, near ones stay dark: no line is drawn round the mist itself
+    relit(g, (c, x, y) => { const f = Math.max(0, .62 * Math.exp(-Math.pow((y - 116) / 26, 2)) + .1 * Math.sin(x / 37 + y / 9)); return c === R_ ? 0 : f > dith(x, y) ? c === K ? D_ : c === W_ ? L_ : c === D_ && f - .42 > dith(x + 2, y + 1) ? L_ : D_ : 0 }, 146) },
+  rain(g) { const r = seeded(33); for (let i = 0; i < 16; i++) { const x = r() * 300, y = 154 + r() * 23, w = 8 + r() * 24; rect(g, K, x, y, w, 1); rect(g, L_, x + 3, y + 1, w - 6, 1); rect(g, D_, x + 1, y + 2, w - 4, 1) } },      // puddles
+};
+HOUR.sun = HOUR.rain;
+const snowy = g => { shade(g, 0, GROUND - 4, VW, VH, (x, y) => .92 - (y - GROUND + 4) / 34 * .28 - (Math.sin(x / 21 + y) > .94 && y > 154 ? .2 : 0)); rect(g, W_, 0, GROUND - 5, VW, 2) };
+function hourScene(n, w) {
+  const c = mk(VW, VH), g = c.getContext('2d'), l = mk(VW, VH), q = l.getContext('2d', { willReadFrequently: true });
+  WX = w; try { SCENES[n](q) } finally { WX = '' }
+  if (n === 'dojo') {      // evening: the paper is dark, two lamps are lit
+    relit(q, (c, x, y) => { const k = Math.min(Math.hypot(x - 74, y - 92), Math.hypot(x - 246, y - 92)); return k < 40 + dith(x, y) * 26 ? 0 : c === W_ ? D_ : c === L_ ? (x + y) % 2 ? D_ : K : c === D_ ? (x + y) % 3 ? K : 0 : 0 }, 112);
+    relit(q, (c, x, y) => y < 112 ? 0 : c === W_ || c === L_ ? Math.min(Math.abs(x - 74), Math.abs(x - 246)) < 46 - (y - 112) * .4 + dith(x, y) * 30 ? 0 : D_ : 0);
+    for (const x of [74, 246]) { rect(q, K, x - 8, 80, 17, 27); rect(q, W_, x - 6, 82, 13, 20); rect(q, L_, x - 6, 82, 3, 20); rect(q, R_, x - 1, 92, 3, 6); rect(q, K, x - 1, 82, 1, 20); rect(q, K, x - 6, 91, 13, 1); rect(q, K, x - 9, 105, 19, 3); rect(q, D_, x - 8, 105, 17, 1) }
+    g.drawImage(l, 0, 0); return c;
+  }
+  SKY[w](g, n); if (HOUR[w]) HOUR[w](q, n); g.drawImage(l, 0, 0);
+  if (n === 'river' && w !== 'lamp') { const X = w === 'night' ? 238 : w === 'mist' ? 232 : 0; if (X) for (let y = 107; y < 146; y += 4) rect(g, w === 'mist' ? L_ : W_, X - 5 + (y * 7) % 9 - 4, y, 5 + (y * 13) % 8, 1) }
+  return c;
+}
+/* what moves. Nothing here is as bright and as long as a blade */
+const FOG = []; const fogBand = i => FOG[i] || (FOG[i] = (() => { const c = mk(VW, 44), g = c.getContext('2d'), k = i ? 3 : 2; for (let y = 0; y < 44; y++) for (let x = 0; x < VW; x++) { const v = Math.sin(y / 44 * Math.PI) * (.26 + .24 * Math.sin(x / VW * 6.2832 * k + i * 2 + Math.sin(y / 9)) + .12 * Math.sin(x / VW * 6.2832 * 7 + y / 6)); if (v > dith(x, y)) rect(g, v - .34 > dith(x + 1, y + 2) ? L_ : D_, x, y, 1, 1) } return c })());
+const hourLife = (g, n, w, t, front) => {
+  const r = seeded(front ? 271 : 137), few = OPT.calm ? .5 : 1;
+  if (w === 'rain' || w === 'sun') {      // two rains, one falling straight and one aslant, as they are cut on two blocks
+    const N = (front ? 14 : 84) * (w === 'sun' ? .6 : 1) * few; for (let i = 0; i < N; i++) { const a = r(), b = r(), k = i % 3 ? .22 : .05, l = front ? 13 : 7 + (i % 4) * 2, v = front ? 7 : 5, y = (b * 200 + t * v) % 200 - 12, x = ((a * 360 - (b * 200 + t * v) % 200 * k) % 340 + 340) % 340 - 6; for (let j = 0; j < l; j++) if (y + j < 150 + b * 24) rect(g, front || i % 3 ? L_ : D_, x - j * k, y + j, 1, 1) }
+    if (!front) for (let i = 0; i < 18; i++) { const u = (t + i * 7) % 18, s = seeded(500 + i * 31 + Math.floor((t + i * 7) / 18) * 17), x = s() * 320, y = 152 + s() * 25; if (u < 4) rect(g, L_, x, y - 2, 1, 2); else if (u < 10) { rect(g, L_, x - 2 - (u >> 2), y, 2, 1); rect(g, L_, x + 1 + (u >> 2), y, 2, 1) } }
+  }
+  if (w === 'snow') for (let i = 0; i < 34; i++) { const a = r(), b = r(), c = r(); if (front && i % 3) continue; const x = a * 340 + Math.sin(t / 40 + i) * 8 - t * .12; rect(g, W_, ((x % 340) + 340) % 340 - 10, (b * 184 + t * (.3 + c * .4)) % 184, front ? 2 : 1, front ? 2 : 1) }
+  if (w === 'storm') for (let i = 0; i < (front ? 26 : 170) * few; i++) { const a = r(), b = r(), c = r(), v = 1.6 + c * 1.6, y = (b * 184 + t * v * .6) % 184, x = ((a * 340 - t * v * 1.7) % 340 + 340) % 340 - 10; const k = front ? 2 : c > .55 ? 4 : 2; for (let j = 0; j < k; j++) rect(g, front || c > .7 ? W_ : L_, x + j * 2, y - (j >> 1), 2, front ? 2 : 1) }
+  if (w === 'mist' && !front) for (const i of [0, 1]) { const x = Math.floor(t * (i ? .14 : .23)) % VW; for (const o of [0, VW]) g.drawImage(fogBand(i), i ? x - o : o - x, i ? 74 : 104) }
+  if (w === 'night' && !front && (n === 'bamboo' || n === 'waste')) for (let i = 0; i < 9; i++) { const x = 20 + r() * 280 + Math.sin(t / 50 + i * 2) * 14, y = 84 + r() * 52 + Math.sin(t / 37 + i) * 7; if ((t + i * 41) % 130 < 74) { rect(g, L_, x, y, 2, 2); if ((t + i * 41) % 130 % 37 < 20) rect(g, W_, x, y, 1, 1) } }      // fireflies
+  if (w === 'lamp' && !front) for (let i = 0; i < 9; i++) {      // paper lamps set afloat, each with its light on the water
+    const z = (i * 5 % 9) / 8, y = Math.round(111 + z * 27 + Math.sin(t / 30 + i) * .8), x = Math.round((i * 79 + t * (.07 + z * .07)) % 350 - 15), s = z > .66 ? 4 : z > .3 ? 3 : 2, h = s * 2 + 1; rect(g, K, x - s - 1, y - h - 1, s * 2 + 3, h + 3); rect(g, W_, x - s, y - h, s * 2 + 1, h); rect(g, R_, x - (s > 2 ? 1 : 0), y - (s > 3 ? 5 : 3), s > 2 ? 3 : 1, s > 3 ? 4 : 2); rect(g, D_, x - s - 1, y, s * 2 + 3, 1); if (s > 2) { rect(g, L_, x - s, y - h, 1, h); rect(g, K, x - s, y - h, s * 2 + 1, 1) }
+    for (let j = 2; j < 4 + s * 2; j += 2) rect(g, j % 4 ? R_ : L_, x - s + Math.round(Math.sin(t / 14 + j + i)), y + j, Math.max(1, s * 2 - j / 2), 1) }
+};
+/* which hour each battle of the hundred is fought at. The chiefs, the red moon (51-60) and the fire (91-100) keep their own */
+const HOURS = { 5: 'night', 13: 'rain', 28: 'snow', 34: 'night', 76: 'rain', 7: 'mist', 18: 'rain', 24: 'lamp', 25: 'mist', 27: 'rain', 38: 'lamp', 48: 'mist', 64: 'rain', 74: 'snow', 8: 'mist', 16: 'rain', 29: 'snow', 9: 'mist', 12: 'rain', 17: 'night', 21: 'rain', 35: 'mist', 39: 'night', 46: 'mist', 78: 'night', 86: 'rain',
+  11: 'night', 19: 'mist', 44: 'sun', 66: 'night', 73: 'mist', 32: 'night', 41: 'snow', 79: 'rain', 84: 'mist', 23: 'rain', 37: 'snow', 62: 'rain', 65: 'mist', 71: 'snow', 72: 'night', 81: 'mist', 87: 'rain', 89: 'snow', 31: 'mist', 69: 'rain', 82: 'snow', 85: 'mist', 45: 'storm', 47: 'dawn', 83: 'night', 88: 'storm', 68: 'night' };
+const placeAt = n => { const p = SCENE_OF[FOES[foeAt(n).type].id]; return HOURS[n] ? p + '#' + HOURS[n] : p };

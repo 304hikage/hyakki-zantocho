@@ -1214,7 +1214,7 @@ function Omoi(v, next) {
   } };
 }
 /* two volumes have a sight of their own, for the eye only: the red moon, and the castle on fire */
-const viewOf = n => n > 50 && n <= 60 ? { view: 'moon' } : n > 90 ? { view: 'fire', place: 'castle' } : {};
+const viewOf = n => n > 50 && n <= 60 ? { view: 'moon' } : n > 90 ? { view: 'fire', place: 'castle' } : { place: placeAt(n) };
 /* a volume opens on its own land, seen in the dark */
 const land = v => (g, p) => { g.drawImage(scene(VPLACE[v]), 0, 0); if (v === 5) { discB(g, K, 84, 44, 33); discB(g, R_, 84, 44, 31) } for (let y = 0; y < VH; y += 2) for (let x = y % 4 / 2; x < VW; x += 2) rect(g, K, x, y, 1, 1); rect(g, K, 0, 44, VW, 64); rect(g, D_, 0, 44, VW, 1); rect(g, D_, 0, 107, VW, 1) };
 function newStory() { SAVE.n = 1; if (!SAVE.cleared) { SAVE.omoi = []; SAVE.hab = blank() } save(); SND.music(null); if (SAVE.cleared) go(pages(AGAIN, () => battle(1), g => openArt(g, 5))); else battle(1) }      // the film before the title has told the rest
